@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "pack_id": "mi-kernel-wiki-public",
+  "classification": "public",
+  "pages": [
+    {
+      "id": "demo-aiter-integration",
+      "title": "aiter Integration Guide (DEMO)",
+      "type": "integration",
+      "classification": "public",
+      "confidence": "source-reported",
+      "tags": [
+        "aiter",
+        "rocprof",
+        "integration",
+        "workflow",
+        "profiling"
+      ],
+      "ip_blocks": [
+        "DEMO-IP"
+      ],
+      "file_path": "wiki/demo-aiter-integration.md"
+    },
+    {
+      "id": "demo-coalescing-pattern",
+      "title": "Memory Coalescing Pattern (DEMO)",
+      "type": "pattern",
+      "classification": "public",
+      "confidence": "source-reported",
+      "tags": [
+        "coalescing",
+        "memory",
+        "bandwidth",
+        "optimization",
+        "pattern"
+      ],
+      "ip_blocks": [
+        "DEMO-IP"
+      ],
+      "file_path": "wiki/demo-coalescing-pattern.md"
+    },
+    {
+      "id": "demo-compute-unit",
+      "title": "Compute Unit Architecture (DEMO)",
+      "type": "hardware",
+      "classification": "public",
+      "confidence": "source-reported",
+      "tags": [
+        "CU",
+        "SIMD",
+        "wavefront",
+        "scheduler",
+        "compute"
+      ],
+      "ip_blocks": [
+        "DEMO-IP"
+      ],
+      "file_path": "wiki/demo-compute-unit.md"
+    },
+    {
+      "id": "demo-divergence-patterns",
+      "title": "SIMD Divergence Patterns (DEMO)",
+      "type": "pattern",
+      "classification": "public",
+      "confidence": "source-reported",
+      "tags": [
+        "divergence",
+        "simd",
+        "branch",
+        "optimization",
+        "wavefront"
+      ],
+      "ip_blocks": [
+        "DEMO-IP"
+      ],
+      "file_path": "wiki/demo-divergence-patterns.md"
+    },
+    {
+      "id": "demo-gpu-overview",
+      "title": "GPU Architecture Overview (DEMO)",
+      "type": "hardware",
+      "classification": "public",
+      "confidence": "source-reported",
+      "tags": [
+        "gpu",
+        "architecture",
+        "overview",
+        "compute-units"
+      ],
+      "ip_blocks": [
+        "DEMO-IP"
+      ],
+      "file_path": "wiki/demo-gpu-overview.md"
+    },
+    {
+      "id": "demo-instruction-basics",
+      "title": "GPU Instruction Set Basics (DEMO)",
+      "type": "instruction",
+      "classification": "public",
+      "confidence": "source-reported",
+      "tags": [
+        "isa",
+        "instructions",
+        "valu",
+        "salu",
+        "memory"
+      ],
+      "ip_blocks": [
+        "DEMO-IP"
+      ],
+      "file_path": "wiki/demo-instruction-basics.md"
+    },
+    {
+      "id": "demo-l1-cache",
+      "title": "L1 Cache Architecture (DEMO)",
+      "type": "hardware",
+      "classification": "public",
+      "confidence": "source-reported",
+      "tags": [
+        "cache",
+        "L1",
+        "memory",
+        "latency"
+      ],
+      "ip_blocks": [
+        "DEMO-IP"
+      ],
+      "file_path": "wiki/demo-l1-cache.md"
+    },
+    {
+      "id": "demo-l2-cache",
+      "title": "L2 Cache Architecture (DEMO)",
+      "type": "hardware",
+      "classification": "public",
+      "confidence": "source-reported",
+      "tags": [
+        "cache",
+        "L2",
+        "memory",
+        "bandwidth"
+      ],
+      "ip_blocks": [
+        "DEMO-IP"
+      ],
+      "file_path": "wiki/demo-l2-cache.md"
+    },
+    {
+      "id": "demo-memory-hierarchy",
+      "title": "Memory Hierarchy (DEMO)",
+      "type": "hardware",
+      "classification": "public",
+      "confidence": "source-reported",
+      "tags": [
+        "memory",
+        "cache",
+        "L1",
+        "L2",
+        "HBM",
+        "LDS"
+      ],
+      "ip_blocks": [
+        "DEMO-IP"
+      ],
+      "file_path": "wiki/demo-memory-hierarchy.md"
+    },
+    {
+      "id": "demo-pmc-basics",
+      "title": "PMC Basics (DEMO)",
+      "type": "counter",
+      "classification": "public",
+      "confidence": "source-reported",
+      "tags": [
+        "pmc",
+        "profiling",
+        "counters",
+        "rocprof"
+      ],
+      "ip_blocks": [
+        "DEMO-IP"
+      ],
+      "file_path": "wiki/demo-pmc-basics.md"
+    },
+    {
+      "id": "demo-pmc-block-spec",
+      "title": "PMC Block Specification (DEMO)",
+      "type": "counter",
+      "classification": "public",
+      "confidence": "source-reported",
+      "tags": [
+        "pmc",
+        "counters",
+        "block",
+        "register-budget"
+      ],
+      "ip_blocks": [
+        "DEMO-IP"
+      ],
+      "file_path": "wiki/demo-pmc-block-spec.md"
+    },
+    {
+      "id": "demo-ref-card",
+      "title": "DEMO Reference Card (Synthetic)",
+      "type": "source",
+      "classification": "public",
+      "confidence": "source-reported",
+      "tags": [
+        "source",
+        "demo",
+        "synthetic"
+      ],
+      "ip_blocks": [
+        "DEMO-IP"
+      ],
+      "file_path": "wiki/demo-ref-card.md"
+    },
+    {
+      "id": "demo-tdm-overview",
+      "title": "Tensor Data Mover Overview (DEMO)",
+      "type": "technique",
+      "classification": "public",
+      "confidence": "source-reported",
+      "tags": [
+        "tdm",
+        "tensor",
+        "dma",
+        "tile",
+        "async",
+        "diagnosis"
+      ],
+      "ip_blocks": [
+        "DEMO-IP"
+      ],
+      "file_path": "wiki/demo-tdm-overview.md"
+    }
+  ]
+}

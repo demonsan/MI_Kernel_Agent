@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "pack_id": "mi-kernel-wiki-public",
+  "classification": "public",
+  "page_dir": "wiki",
+  "source_dir": "sources",
+  "data_dir": "data",
+  "pages": [
+    "demo-aiter-integration",
+    "demo-coalescing-pattern",
+    "demo-compute-unit",
+    "demo-divergence-patterns",
+    "demo-gpu-overview",
+    "demo-instruction-basics",
+    "demo-l1-cache",
+    "demo-l2-cache",
+    "demo-memory-hierarchy",
+    "demo-pmc-basics",
+    "demo-pmc-block-spec",
+    "demo-ref-card",
+    "demo-tdm-overview"
+  ],
+  "sources": [
+    "demo-ref-card"
+  ]
+}
