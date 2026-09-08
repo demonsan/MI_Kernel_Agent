@@ -90,12 +90,20 @@ All issues from the quality review have been addressed and verified by targeted 
 
 ## Known Limitations (v0.1)
 
-- Framework-only: No hardware benchmarks, no remote push
+- Framework-only: No hardware benchmarks; not yet installed in real aiter checkout
+- Feature branch published to GitHub; main branch not merged; private knowledge excluded
 - No executable configs: v0.1 NEVER emits rocprof configs (plan_only=true, executable=false)
 - Lexical search only: No embeddings/semantic search
 - Full rebuild indexing: No incremental updates
 - TOCTOU: Path safety does not protect against concurrent hostile FS mutations
 - Nested wiki tree: Flat wiki/ directory only; nested structure deferred
+
+## Delivery
+
+- **Feature branch**: `feature/mi-kernel-wiki-bootstrap`
+- **GitHub branch URL**: <https://github.com/demonsan/MI_Kernel_Agent/tree/feature/mi-kernel-wiki-bootstrap>
+- **Status**: Published; not merged to main; private knowledge excluded
+- **Validation**: Local tests 160 pass, 1 skip (symlink on Windows); no CI run claims
 
 ## Private Pack
 
