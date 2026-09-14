@@ -1,0 +1,1129 @@
+{
+  "questions": [
+    {
+      "question_id": "Q01_wave_occupancy_measured",
+      "question_text": "What was the measured wave residency (occupancy) of this kernel?",
+      "family": "residency-measured",
+      "scope": "kernel-window",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        { "signal_id": "sq.level_waves", "role": "numerator", "necessity": "required", "source_kind": "counter-collection" },
+        { "signal_id": "sq.accum_prev", "role": "pairing-companion", "necessity": "required", "source_kind": "counter-collection" },
+        { "signal_id": "sq.waves", "role": "denominator", "necessity": "required", "source_kind": "counter-collection" },
+        { "signal_id": "sq.busy_cycles", "role": "positive-control", "necessity": "optional", "source_kind": "counter-collection" }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": ["P.PAIRED", "P.NOSAT", "P.SAMEPASS", "P.UNIT.CONFIRMED", "P.ZERO.CONTROLLED"],
+      "conversions": ["C6"],
+      "guardrails": [
+        "occupancy_from_saturated_or_unpaired_level_counter",
+        "zero_treated_as_negative_without_positive_control",
+        "cross_group_ratio_as_same_pass",
+        "distribution_not_reported"
+      ],
+      "not_measurable_by": ["power-telemetry"],
+      "measurable_by_instrument_note": "An instruction trace observes wave start and end events across work-group processors and can bound concurrency within its coverage, but it does not yield device residency.",
+      "subclaims": [
+        {
+          "subclaim_id": "Q01a_average_wave_life",
+          "text": "Average wave life in cycles, via the level counter's own prescribed formula.",
+          "required_signals": [
+            { "signal_id": "sq.level_waves", "role": "numerator", "necessity": "required", "source_kind": "counter-collection" },
+            { "signal_id": "sq.accum_prev", "role": "pairing-companion", "necessity": "required", "source_kind": "counter-collection" },
+            { "signal_id": "sq.waves", "role": "denominator", "necessity": "required", "source_kind": "counter-collection" }
+          ],
+          "validity_conditions": ["P.PAIRED", "P.NOSAT", "P.SAMEPASS"],
+          "conversions": ["C6"]
+        },
+        {
+          "subclaim_id": "Q01b_unmeasurable_negative",
+          "text": "The supportable negative: wave occupancy is unmeasurable from this capture.",
+          "required_signals": [
+            { "signal_id": "sq.level_waves", "role": "context", "necessity": "required", "source_kind": "counter-collection" }
+          ],
+          "validity_conditions": [],
+          "conversions": []
+        }
+      ],
+      "verdict_rules": [
+        {
+          "when": "any_required_signal_absent",
+          "verdict": "not-collected",
+          "reason_id": "level_pair_not_collected",
+          "message": "The level counter, its next-slot integrator, or the wave-count divisor was not collected in this capture.",
+          "would_close_it": "Design one group containing the level counter at slot N, its integrator at slot N+1, and the wave-count divisor, plus a same-block positive control."
+        },
+        {
+          "when": "guardrail_triggered:occupancy_from_saturated_or_unpaired_level_counter",
+          "verdict": "not-computable",
+          "reason_id": "level_counter_unpaired_or_saturated",
+          "message": "Wave occupancy is unmeasurable from this capture. No occupancy conclusion is drawn in either direction. That is a statement about the measurement, not about the hardware and not about the kernel.",
+          "would_close_it": "Archive the profiler runtime configuration so slot adjacency can be verified; shorten the dispatch so the integrator stays below its ceiling; request per-instance output."
+        },
+        {
+          "when": "guardrail_triggered:zero_treated_as_negative_without_positive_control",
+          "verdict": "not-computable",
+          "reason_id": "zero_without_positive_control",
+          "message": "A zero level reading has at least five distinct explanations and this capture cannot distinguish among them.",
+          "would_close_it": "Add a same-block, same-group event guaranteed to be non-zero."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": ["average_wave_life_cycles"],
+        "mandatory_labels": ["private-derived-from-unvalidated-event"],
+        "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Archive the profiler runtime configuration alongside a capture, place the integrator immediately after the level counter, keep the dispatch short enough to avoid saturation, and collect the wave-count divisor in the same pass.",
+      "wiki_ref": "mi400-event-accum-prev-level",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-accum-prev-level sections 5.3, 6, 8, 9, 11", "detail": "pairing, zero reading, what the pair can and cannot support, collection constraints" },
+        { "kind": "wiki-page", "locator": "mi400-attribution-rules section 5.2", "detail": "the worked insufficient-evidence template for this exact question" }
+      ],
+      "notes": [
+        "In every capture in this pack to date this question resolves to not-computable, because no capture has archived the profiler runtime configuration."
+      ]
+    },
+
+    {
+      "question_id": "Q02_static_residency_ceiling",
+      "question_text": "Given hardware capacity and this kernel's configuration, how many units can be resident at most?",
+      "family": "residency-static-bound",
+      "scope": "kernel-window",
+      "claim_category": "static-bound",
+      "required_signals": [],
+      "one_of_groups": [],
+      "validity_conditions": ["P.SIZECONST.SOURCED"],
+      "conversions": ["C9"],
+      "guardrails": ["static_bound_presented_as_measured_occupancy"],
+      "not_measurable_by": [],
+      "measurable_by_instrument_note": "No counter value participates. This is computed from cited hardware constants and dispatch-level kernel configuration fields.",
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "precondition_failed:P.SIZECONST.SOURCED",
+          "verdict": "not-computable",
+          "reason_id": "shape_constant_unsourced",
+          "message": "A hardware capacity constant lacks a citation, or the allocation granularity is version-conflicted in a way that changes the result. The static bound cannot be computed unambiguously; both candidate ceilings must be reported with the conflict disclosed.",
+          "would_close_it": "Cite each capacity constant to a specific source and page or line, and resolve or disclose the allocation-granularity conflict."
+        },
+        {
+          "when": "dispatch_launch_config_absent",
+          "verdict": "not-collected",
+          "reason_id": "launch_config_absent",
+          "message": "The kernel configuration fields must be read from a dispatch-level artifact, not inferred from prose. They are absent from this capture.",
+          "would_close_it": "Record the dispatch parameters alongside the capture."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": ["static_residency_bound"],
+        "mandatory_labels": ["static-bound-not-measurement"],
+        "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Not applicable when answerable; the bound is deterministic given cited constants and dispatch fields.",
+      "wiki_ref": "mi400-attribution-rules",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-attribution-rules section 1 and 1.1", "detail": "RULE 1, its preconditions, the mandatory sentence and the non-reportable conclusions" },
+        { "kind": "wiki-page", "locator": "mi400-occupancy-resources", "detail": "static residency capacities are held on that page; this pack does not restate their values" }
+      ],
+      "notes": [
+        "Both the winning resource and the runners-up must be reported. The bound is an upper bound; actual residency may be lower for reasons the bound does not model."
+      ]
+    },
+
+    {
+      "question_id": "Q03_matrix_fraction_mainloop",
+      "question_text": "What fraction of the steady-state loop period is occupied by matrix work?",
+      "family": "compute-continuity",
+      "scope": "mainloop-steady",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        { "signal_id": "att.instruction_timestamp", "role": "window", "necessity": "required", "source_kind": "instruction-trace" },
+        { "signal_id": "att.latency", "role": "numerator", "necessity": "required", "source_kind": "instruction-trace" },
+        { "signal_id": "att.stall", "role": "numerator", "necessity": "required", "source_kind": "instruction-trace" },
+        { "signal_id": "att.hitcount", "role": "denominator", "necessity": "required", "source_kind": "instruction-trace" }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": [
+        "P.UNIT.CONFIRMED",
+        "P.SAMERUN",
+        "P.WINDOW.SCOPED",
+        "P.WINDOW.MAINLOOP",
+        "P.ITER.KNOWN",
+        "P.CLOCK.DOMAIN"
+      ],
+      "conversions": ["C4", "C7"],
+      "guardrails": [
+        "whole_kernel_denominator_substituted_for_mainloop",
+        "cross_run_division",
+        "distribution_not_reported",
+        "cherry_picked_iteration",
+        "instrument_divergence_not_declared"
+      ],
+      "not_measurable_by": ["power-telemetry"],
+      "measurable_by_instrument_note": "Counter collection cannot locate the steady-loop boundary: no coverage family or hardware event in this pack marks loop entry or exit, and the counting window is larger than the dispatch.",
+      "subclaims": [
+        {
+          "subclaim_id": "Q03a_per_iteration_period",
+          "text": "The measured iteration period = total mainloop cycles / iteration count.",
+          "required_signals": [
+            { "signal_id": "att.instruction_timestamp", "role": "window", "necessity": "required", "source_kind": "instruction-trace" }
+          ],
+          "validity_conditions": ["P.WINDOW.MAINLOOP", "P.ITER.KNOWN"],
+          "conversions": ["C4"]
+        },
+        {
+          "subclaim_id": "Q03b_per_iteration_matrix_time",
+          "text": "Per-iteration matrix time = matrix instruction count per iteration multiplied by the per-execution base duration.",
+          "required_signals": [
+            { "signal_id": "att.latency", "role": "numerator", "necessity": "required", "source_kind": "instruction-trace" },
+            { "signal_id": "att.stall", "role": "numerator", "necessity": "required", "source_kind": "instruction-trace" },
+            { "signal_id": "att.hitcount", "role": "denominator", "necessity": "required", "source_kind": "instruction-trace" }
+          ],
+          "validity_conditions": ["P.UNIT.CONFIRMED", "P.SAMERUN"],
+          "conversions": []
+        }
+      ],
+      "verdict_rules": [
+        {
+          "when": "precondition_failed:P.WINDOW.MAINLOOP",
+          "verdict": "not-computable",
+          "reason_id": "mainloop_window_unestablished",
+          "message": "No steady-state loop window is established in this capture with boundary evidence, so the mainloop denominator does not exist. A whole-kernel denominator is NOT substituted: it includes prologue, epilogue and non-loop work and answers a different question.",
+          "would_close_it": "Establish the loop window from the instruction trace's repeating structure, or bound it with shader-side perf-level markers, and record the iteration count with it."
+        },
+        {
+          "when": "precondition_failed:P.ITER.KNOWN",
+          "verdict": "not-computable",
+          "reason_id": "iteration_count_absent",
+          "message": "The iteration count for the steady loop is not recorded in this capture, so no per-iteration period can be formed.",
+          "would_close_it": "Record the iteration count alongside the window, or derive it from the trace's repeating structure and annotate it with that evidence."
+        },
+        {
+          "when": "any_required_signal_absent",
+          "verdict": "not-collected",
+          "reason_id": "trace_fields_absent",
+          "message": "The instruction-trace fields required for the per-execution base duration were not collected.",
+          "would_close_it": "Capture an instruction trace covering the kernel of interest."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": ["matrix_fraction_mainloop_steady", "per_execution_base_duration", "matrix_chain_continuity"],
+        "mandatory_labels": ["trace-coverage-is-a-subset"],
+        "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Supply a mainloop-steady window with boundary evidence and an observed iteration count.",
+      "wiki_ref": "matrix-efficiency-metrics",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "matrix-efficiency-metrics, Metric Hierarchy item 2 and Computation", "detail": "the formula and the primary optimization target" },
+        { "kind": "wiki-page", "locator": "mi400-trace-att-sqtt", "detail": "the field semantics the per-execution base duration depends on, and the coverage limitation" }
+      ],
+      "notes": [
+        "This is the primary compute-bound optimization target. The wiki defines the metric but supplies NO method for locating the steady-loop boundary; the engine therefore treats the window as caller-annotated evidence or marks the question not-computable."
+      ]
+    },
+
+    {
+      "question_id": "Q04_matrix_fraction_whole_kernel",
+      "question_text": "What fraction of the whole kernel window is occupied by matrix work?",
+      "family": "compute-continuity",
+      "scope": "kernel-window",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        { "signal_id": "sq.inst_cycles_valu_wmma", "role": "numerator", "necessity": "required", "source_kind": "counter-collection" },
+        { "signal_id": "sq.cycles", "role": "denominator", "necessity": "one-of", "one_of_group": "kernel_cycle_denominator", "source_kind": "counter-collection" },
+        { "signal_id": "sq.busy_cycles", "role": "denominator", "necessity": "one-of", "one_of_group": "kernel_cycle_denominator", "source_kind": "counter-collection" }
+      ],
+      "one_of_groups": [
+        { "group_name": "kernel_cycle_denominator", "description": "Either a total-cycle or a busy-cycle counter of the same block in the same group. The two are different quantities and the choice must be stated." }
+      ],
+      "validity_conditions": [
+        "P.UNIT.CONFIRMED",
+        "P.SAMEPASS",
+        "P.SAMEBLOCK",
+        "P.AGG.COMPATIBLE",
+        "P.CLOCK.DOMAIN",
+        "P.NOSAT",
+        "P.ZERO.CONTROLLED"
+      ],
+      "conversions": ["C7"],
+      "guardrails": [
+        "cross_group_ratio_as_same_pass",
+        "cross_run_division",
+        "reduction_mismatch_ratio",
+        "zero_treated_as_negative_without_positive_control",
+        "counting_window_dilution_not_labelled",
+        "counter_windowing_status_unknown",
+        "distribution_not_reported"
+      ],
+      "not_measurable_by": ["power-telemetry"],
+      "measurable_by_instrument_note": null,
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "one_of_group_unsatisfied:kernel_cycle_denominator",
+          "verdict": "not-collected",
+          "reason_id": "missing_denominator",
+          "message": "No same-block, same-group cycle-domain denominator was collected, so no fraction can be formed. The absolute cycle count is reported as-is.",
+          "would_close_it": "Add a same-block cycle-domain denominator to the same group. One group should contain at least one cycle-domain denominator plus the events of interest."
+        },
+        {
+          "when": "guardrail_triggered:cross_group_ratio_as_same_pass",
+          "verdict": "not-computable",
+          "reason_id": "cross_group_ratio_as_same_pass",
+          "message": "Numerator and denominator sit in different groups and were never observed simultaneously.",
+          "would_close_it": "Place them in the same group."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": ["matrix_fraction_whole_kernel"],
+        "mandatory_labels": ["diluted-lower-bound", "issue-occupancy-not-pipe-busy"],
+        "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Collect a same-block cycle-domain denominator in the same group as the matrix cycle counter.",
+      "wiki_ref": "matrix-efficiency-metrics",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "matrix-efficiency-metrics, Metric Hierarchy item 1", "detail": "kernel-level matrix fraction includes prologue, epilogue and non-loop work" },
+        { "kind": "wiki-page", "locator": "mi400-technique-pmc-strategy, Window Awareness and Ratio Design Principles", "detail": "diluted lower bound; same group, same block, same scope" }
+      ],
+      "notes": [
+        "Answering this question does NOT answer Q03. If the user asked about the mainloop, emitting this instead triggers the whole-kernel-denominator guardrail."
+      ]
+    },
+
+    {
+      "question_id": "Q05_cost_per_matrix_instruction",
+      "question_text": "What is the cycle cost per matrix instruction?",
+      "family": "instruction-mix",
+      "scope": "kernel-window",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        { "signal_id": "sq.inst_cycles_valu_wmma", "role": "numerator", "necessity": "required", "source_kind": "counter-collection" },
+        { "signal_id": "sq.insts_valu_xdlmacc", "role": "denominator", "necessity": "required", "source_kind": "counter-collection" }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": ["P.UNIT.CONFIRMED", "P.SAMEPASS", "P.SAMEBLOCK", "P.AGG.COMPATIBLE", "P.ZERO.CONTROLLED"],
+      "conversions": ["C5"],
+      "guardrails": [
+        "cost_per_instruction_called_percentage",
+        "cross_group_ratio_as_same_pass",
+        "cross_run_division",
+        "strictest_marking_not_propagated",
+        "instrument_divergence_not_declared",
+        "distribution_not_reported"
+      ],
+      "not_measurable_by": ["power-telemetry"],
+      "measurable_by_instrument_note": null,
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "guardrail_triggered:cost_per_instruction_called_percentage",
+          "verdict": "not-computable",
+          "reason_id": "cost_per_instruction_called_percentage",
+          "message": "The quotient is a cost in cycles per instruction. It is not a percentage and not bounded by 1.",
+          "would_close_it": "Report it as a cost with its scope stated, or collect a cycle-domain denominator for a genuine fraction."
+        },
+        {
+          "when": "guardrail_triggered:cross_group_ratio_as_same_pass",
+          "verdict": "partially-answerable",
+          "reason_id": "cross_group_ratio_as_same_pass",
+          "message": "The two counters sit in different groups; the quotient is cross-pass and must be labelled so.",
+          "would_close_it": "Place both counters in the same group; this is the direct fix and should be the default group design."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": ["cycles_per_matrix_instruction"],
+        "mandatory_labels": ["cost-not-percentage"],
+        "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Place the cycle counter and the instruction counter in the SAME counter group.",
+      "wiki_ref": "mi400-event-wmma-cycles",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-wmma-cycles sections 6.5 and 10", "detail": "the verdict table and the same-group requirement" },
+        { "kind": "wiki-page", "locator": "mi400-attribution-rules section 2.1", "detail": "the unit-mismatch trap" }
+      ],
+      "notes": [
+        "The derived value inherits the stricter disclosure marking and the weaker validation status of its two inputs."
+      ]
+    },
+
+    {
+      "question_id": "Q06_matrix_repeat_rate",
+      "question_text": "What is the back-to-back issue interval (repeat rate) of the matrix instruction on this target?",
+      "family": "compute-continuity",
+      "scope": "per-wave",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        { "signal_id": "att.latency", "role": "numerator", "necessity": "required", "source_kind": "instruction-trace" },
+        { "signal_id": "att.stall", "role": "numerator", "necessity": "required", "source_kind": "instruction-trace" },
+        { "signal_id": "att.hitcount", "role": "denominator", "necessity": "required", "source_kind": "instruction-trace" }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": ["P.SAMERUN", "P.UNIT.CONFIRMED", "P.CLOCK.DOMAIN"],
+      "conversions": [],
+      "guardrails": ["cross_run_division", "distribution_not_reported", "strength_upgraded_on_reproduction"],
+      "not_measurable_by": ["counter-collection", "power-telemetry"],
+      "measurable_by_instrument_note": "Counter collection cannot answer this: the exported counters are a cycles-of-work-sent aggregate and an instruction-class aggregate, and neither times back-to-back issue intervals. The instruction trace measures the quantity directly.",
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "any_required_signal_absent",
+          "verdict": "not-collected",
+          "reason_id": "trace_fields_absent",
+          "message": "The instruction-trace fields required for the per-execution base duration were not collected.",
+          "would_close_it": "Capture an instruction trace covering the opcode of interest."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": ["per_execution_base_duration"],
+        "mandatory_labels": ["trace-coverage-is-a-subset"],
+        "max_strength": "DIRECTLY-OBSERVABLE"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Use an instruction trace. A counter ratio is a useful cross-check but is not itself a measured repeat rate.",
+      "wiki_ref": "mi400-event-wmma-cycles",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-wmma-cycles sections 6.1, 6.3, 6.4, 6.5", "detail": "the measurement, its scope limits, repeat rate is not latency, and what a counter ratio cannot say" },
+        { "kind": "wiki-page", "locator": "mi400-trace-att-sqtt", "detail": "per-execution base duration formula and its constancy per opcode on this generation" }
+      ],
+      "notes": [
+        "The measured value must be reported as trace-measured on this architecture for this opcode, never as a hardware property, and never restated as latency."
+      ]
+    },
+
+    {
+      "question_id": "Q07_local_stall_magnitude",
+      "question_text": "How many stall cycles were recorded for a named local stall condition, and what fraction of the block's busy cycles is that?",
+      "family": "local-stall-magnitude",
+      "scope": "per-block-busy",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        { "signal_id": "tcp.vmw_lds_bank_conflict", "role": "numerator", "necessity": "required", "source_kind": "counter-collection" },
+        { "signal_id": "tcp.vmw_busy", "role": "denominator", "necessity": "optional", "source_kind": "counter-collection" }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": ["P.UNIT.CONFIRMED", "P.ZERO.CONTROLLED", "P.SAMEPASS", "P.SAMEBLOCK", "P.AGG.COMPATIBLE"],
+      "conversions": ["C7"],
+      "guardrails": [
+        "missing_same_block_denominator",
+        "stall_cycles_converted_to_wall_time",
+        "cost_per_instruction_called_percentage",
+        "zero_treated_as_negative_without_positive_control",
+        "reduction_mismatch_ratio",
+        "double_count_superset_bucket",
+        "distribution_not_reported"
+      ],
+      "not_measurable_by": ["power-telemetry"],
+      "measurable_by_instrument_note": "An instruction trace records that a stall occurred at an address but cannot say why, and it does not observe the memory subsystem.",
+      "subclaims": [
+        {
+          "subclaim_id": "Q07a_raw_stall_cycles",
+          "text": "The recorded stall-cycle count in its native unit, in the block that counted it.",
+          "required_signals": [
+            { "signal_id": "tcp.vmw_lds_bank_conflict", "role": "numerator", "necessity": "required", "source_kind": "counter-collection" }
+          ],
+          "validity_conditions": ["P.UNIT.CONFIRMED", "P.ZERO.CONTROLLED"],
+          "conversions": []
+        },
+        {
+          "subclaim_id": "Q07b_stall_fraction",
+          "text": "The stall fraction against a same-block, same-pass busy-cycle denominator.",
+          "required_signals": [
+            { "signal_id": "tcp.vmw_lds_bank_conflict", "role": "numerator", "necessity": "required", "source_kind": "counter-collection" },
+            { "signal_id": "tcp.vmw_busy", "role": "denominator", "necessity": "required", "source_kind": "counter-collection" }
+          ],
+          "validity_conditions": ["P.SAMEPASS", "P.SAMEBLOCK", "P.AGG.COMPATIBLE", "P.UNIT.CONFIRMED"],
+          "conversions": ["C7"]
+        }
+      ],
+      "verdict_rules": [
+        {
+          "when": "subclaim_supported:Q07a_raw_stall_cycles AND subclaim_unsupported:Q07b_stall_fraction",
+          "verdict": "partially-answerable",
+          "reason_id": "missing_denominator",
+          "message": "The stall counter recorded a value in cycles. No same-block, same-pass cycle-domain denominator was collected, so this capture supplies no validated denominator or collection semantics for a stall-time fraction. The absolute value is reported as-is.",
+          "would_close_it": "Add a same-block busy-cycle or total-cycle counter to the same group. Name the specific missing event and block in the capture-design action item."
+        },
+        {
+          "when": "guardrail_triggered:zero_treated_as_negative_without_positive_control",
+          "verdict": "not-computable",
+          "reason_id": "zero_without_positive_control",
+          "message": "A zero across every dispatch is a genuine zero only if the extraction path distinguishes zero from a missing field AND a same-block, same-group positive control reads non-zero.",
+          "would_close_it": "Add a positive control to the group."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": ["lds_bank_conflict_stall_cycles", "lds_bank_conflict_stall_fraction"],
+        "mandatory_labels": ["native-unit-only"],
+        "max_strength": "DIRECTLY-OBSERVABLE"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Pair the stall counter with a same-block cycle-domain denominator in the same group.",
+      "wiki_ref": "mi400-event-lds-bank-conflict",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-lds-bank-conflict sections 4, 4.1, 6, 7, 9", "detail": "unit, the arithmetic error, what it can and cannot support, the same-block denominator requirement" },
+        { "kind": "wiki-page", "locator": "mi400-attribution-rules section 2", "detail": "RULE 2 and its insufficient-evidence output wording" }
+      ],
+      "notes": [
+        "The named signal here is one instance of the family. Other local stall counters use the same question shape with their own block's denominator."
+      ]
+    },
+
+    {
+      "question_id": "Q08_stall_hideability",
+      "question_text": "Was this stall hidden by concurrent independent work, or was it on the critical path?",
+      "family": "stall-hideability",
+      "scope": "per-wave",
+      "claim_category": "end-to-end-bottleneck",
+      "required_signals": [
+        { "signal_id": "att.stall", "role": "numerator", "necessity": "required", "source_kind": "instruction-trace" },
+        { "signal_id": "att.instruction_timestamp", "role": "window", "necessity": "required", "source_kind": "instruction-trace" },
+        { "signal_id": "att.wave_state_timeline", "role": "context", "necessity": "required", "source_kind": "instruction-trace" }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": ["P.SAMERUN", "P.CLOCK.DOMAIN"],
+      "conversions": [],
+      "guardrails": [
+        "hideability_asserted_without_concurrency_evidence",
+        "stall_cycles_converted_to_wall_time",
+        "covariation_not_enumerated"
+      ],
+      "not_measurable_by": ["power-telemetry"],
+      "measurable_by_instrument_note": "The concurrency half can be evidenced by an instruction trace within its coverage. The INDEPENDENCE half is not observable from any instrument in this pack and must be asserted explicitly by the caller or the rule pack.",
+      "subclaims": [
+        {
+          "subclaim_id": "Q08a_pipe_gap",
+          "text": "Whether the matrix-pipe gap before the stalled execution was greater than zero, distinguishing recoverable idle from pipeline-saturation back-pressure.",
+          "required_signals": [
+            { "signal_id": "att.instruction_timestamp", "role": "numerator", "necessity": "required", "source_kind": "instruction-trace" }
+          ],
+          "validity_conditions": ["P.SAMERUN", "P.CLOCK.DOMAIN"],
+          "conversions": []
+        },
+        {
+          "subclaim_id": "Q08b_concurrency",
+          "text": "Whether two or more independent units were concurrently active over the stall interval, within the trace's coverage.",
+          "required_signals": [
+            { "signal_id": "att.wave_state_timeline", "role": "context", "necessity": "required", "source_kind": "instruction-trace" }
+          ],
+          "validity_conditions": ["P.SAMERUN"],
+          "conversions": []
+        },
+        {
+          "subclaim_id": "Q08c_independence",
+          "text": "Whether the concurrent work is independent of the stalled operation's result.",
+          "required_signals": [],
+          "validity_conditions": [],
+          "conversions": []
+        }
+      ],
+      "verdict_rules": [
+        {
+          "when": "subclaim_unsupported:Q08c_independence",
+          "verdict": "unknown",
+          "reason_id": "hideability_unsupported",
+          "message": "Hideability requires evidence of concurrent independent work. Independence is not inferable from a timeline and no instrument in this pack observes it. No conclusion is drawn in either direction.",
+          "would_close_it": "Assert independence explicitly from the kernel source or schedule, or run a controlled experiment that removes the stall and measures the end-to-end effect."
+        },
+        {
+          "when": "pipe_gap_zero",
+          "verdict": "partially-answerable",
+          "reason_id": "saturation_backpressure_not_recoverable_idle",
+          "message": "The measured pipe gap before the stalled execution is zero, so this stall is pipeline-saturation back-pressure, not recoverable idle. That is a supported negative about recoverability; it is not a statement that the stall is hidden.",
+          "would_close_it": "Not applicable; this sub-answer is complete on its own terms."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": ["matrix_chain_continuity"],
+        "mandatory_labels": ["trace-coverage-is-a-subset"],
+        "max_strength": "CONSISTENT-WITH-MODEL"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Concurrency evidence in the same run and window, an explicit independence assertion, and a measured non-zero pipe gap. All three, or the answer stays unknown.",
+      "wiki_ref": "mi400-trace-att-sqtt",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-trace-att-sqtt, Interpreting Stall for Saturated Pipeline Instructions and What Trace Can and Cannot Answer", "detail": "the pipe-gap rule; the trace cannot say why a stall occurred" },
+        { "kind": "wiki-page", "locator": "mi400-attribution-rules section 2.2", "detail": "a local stall may be fully hidden; converting it to time requires an end-to-end accounting model" }
+      ],
+      "notes": [
+        "The wiki supports the pipe-gap sub-answer and the concurrency sub-answer within trace coverage. It supports NOTHING for the independence sub-answer, so the composite question defaults to unknown."
+      ]
+    },
+
+    {
+      "question_id": "Q09_why_did_the_wave_not_issue",
+      "question_text": "Why did this wave fail to issue on a given cycle?",
+      "family": "issue-arbitration",
+      "scope": "per-wave",
+      "claim_category": "insufficient-evidence",
+      "required_signals": [
+        { "signal_id": "instrument.stochastic_issue_sampler", "role": "numerator", "necessity": "required", "source_kind": "counter-collection" }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": [],
+      "conversions": [],
+      "guardrails": ["executable_config_from_unbound_events", "search_negative_stated_as_capability_negative"],
+      "not_measurable_by": ["counter-collection", "instruction-trace", "power-telemetry"],
+      "measurable_by_instrument_note": "A stochastic per-wave issue sampler exists in the architecture and records, per sampled wave, whether it issued, what instruction type it attempted, and why it did not issue - including the explicit reason that it did not win arbitration against other waves. Its payload structure is known; its enable sequence, sampling-interval register, event name, selector and host-side collection path are NOT in any source available to this pack, so it cannot be planned as a collection pass. Its PC attribution also carries an unquantified sampling skid.",
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "always",
+          "verdict": "not-measurable-by-this-instrument",
+          "reason_id": "stochastic_sampler_unplannable",
+          "message": "No coverage family or hardware event in this pack answers why a wave did not issue. The instrument that would answer it directly is the stochastic per-wave issue sampler, which is unplannable as a collection pass from the available sources.",
+          "would_close_it": "Obtain the counter users' guide that supplies the sampler's enable sequence and collection path. Until then, use controlled experiments with in-shader timing primitives instead."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [],
+        "mandatory_labels": [],
+        "max_strength": "UNSUPPORTED"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Obtain the authoritative counter users' guide; it is cited by the available sources but is not among them.",
+      "wiki_ref": "mi400-technique-pmc-strategy",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-technique-pmc-strategy, strategy implication 1 and section C", "detail": "the sampler is the ideal instrument for issue/stall questions but has no binding, event name or enable sequence, so it cannot be planned as a pass" },
+        { "kind": "wiki-page", "locator": "mi400-technique-pmc-strategy section C closing note", "detail": "the sampling skid is stated as 'a few additional instructions' and is NOT quantified" }
+      ],
+      "notes": [
+        "This is the canonical not-measurable-by-this-instrument verdict in the pack. Note it is a statement about the instrument and the available documentation, NOT about the hardware."
+      ]
+    },
+
+    {
+      "question_id": "Q10_memory_traffic_bytes",
+      "question_text": "How many bytes of traffic did the kernel generate at a named cache level?",
+      "family": "memory-traffic",
+      "scope": "kernel-window",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        { "signal_id": "gl1c.req_multicast_128b", "role": "family-member", "necessity": "required", "source_kind": "counter-collection" },
+        { "signal_id": "gl1c.req_multicast_256b", "role": "family-member", "necessity": "required", "source_kind": "counter-collection" },
+        { "signal_id": "gl1c.req_unicast_128b", "role": "family-member", "necessity": "required", "source_kind": "counter-collection" },
+        { "signal_id": "gl1c.req_unicast_256b", "role": "family-member", "necessity": "required", "source_kind": "counter-collection" }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": [
+        "P.UNIT.CONFIRMED",
+        "P.SAMEPASS",
+        "P.SAMEBLOCK",
+        "P.AGG.COMPATIBLE",
+        "P.PAIRSET.COMPLETE",
+        "P.SIZECONST.SOURCED",
+        "P.ZERO.CONTROLLED"
+      ],
+      "conversions": ["C1"],
+      "guardrails": [
+        "incomplete_request_size_family",
+        "cross_hierarchy_byte_comparison",
+        "cross_group_ratio_as_same_pass",
+        "zero_treated_as_negative_without_positive_control",
+        "distribution_not_reported"
+      ],
+      "not_measurable_by": ["instruction-trace"],
+      "measurable_by_instrument_note": "The instruction trace does not observe memory-subsystem state, cache contents or device bandwidth.",
+      "subclaims": [
+        {
+          "subclaim_id": "Q10a_request_counts",
+          "text": "Request counts in each collected logical-size bucket.",
+          "required_signals": [
+            { "signal_id": "gl1c.req_multicast_256b", "role": "numerator", "necessity": "one-of", "one_of_group": "any_bucket", "source_kind": "counter-collection" },
+            { "signal_id": "gl1c.req_unicast_128b", "role": "numerator", "necessity": "one-of", "one_of_group": "any_bucket", "source_kind": "counter-collection" }
+          ],
+          "validity_conditions": ["P.UNIT.CONFIRMED", "P.ZERO.CONTROLLED"],
+          "conversions": []
+        },
+        {
+          "subclaim_id": "Q10b_logical_bytes",
+          "text": "Logical request bytes from a complete family in one pass.",
+          "required_signals": [
+            { "signal_id": "gl1c.req_multicast_128b", "role": "family-member", "necessity": "required", "source_kind": "counter-collection" },
+            { "signal_id": "gl1c.req_multicast_256b", "role": "family-member", "necessity": "required", "source_kind": "counter-collection" },
+            { "signal_id": "gl1c.req_unicast_128b", "role": "family-member", "necessity": "required", "source_kind": "counter-collection" },
+            { "signal_id": "gl1c.req_unicast_256b", "role": "family-member", "necessity": "required", "source_kind": "counter-collection" }
+          ],
+          "validity_conditions": ["P.PAIRSET.COMPLETE", "P.SAMEPASS", "P.SIZECONST.SOURCED"],
+          "conversions": ["C1"]
+        }
+      ],
+      "verdict_rules": [
+        {
+          "when": "guardrail_triggered:incomplete_request_size_family",
+          "verdict": "not-collected",
+          "reason_id": "incomplete_request_size_family",
+          "message": "One or more members of the request-size family were not collected in this pass, so neither byte formula can be evaluated. No partial sum is substituted.",
+          "would_close_it": "Place all four request-size events in one group; the block budget permits exactly that, and it also makes the multicast share a real same-pass fraction."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": ["gl1c_logical_request_bytes"],
+        "mandatory_labels": ["hierarchy-level-cache-request-side", "total-traffic-not-useful-traffic"],
+        "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Collect the complete request-size family in one group.",
+      "wiki_ref": "mi400-event-gl1c-multicast-unicast",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-gl1c-multicast-unicast sections 2.1, 5, 6, 7, 9", "detail": "byte formulas and their scope, logical request semantics, the sampling-window trap, collection design fix" }
+      ],
+      "notes": [
+        "The result is cache-side logical request bytes. It is not device memory traffic and is not comparable to a fabric or DRAM byte figure without declaring a cross-level model."
+      ]
+    },
+
+    {
+      "question_id": "Q11_effective_bandwidth",
+      "question_text": "What effective bandwidth did the kernel achieve?",
+      "family": "memory-traffic",
+      "scope": "kernel-window",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        { "signal_id": "gl1c.req_multicast_128b", "role": "family-member", "necessity": "required", "source_kind": "counter-collection" },
+        { "signal_id": "gl1c.req_multicast_256b", "role": "family-member", "necessity": "required", "source_kind": "counter-collection" },
+        { "signal_id": "gl1c.req_unicast_128b", "role": "family-member", "necessity": "required", "source_kind": "counter-collection" },
+        { "signal_id": "gl1c.req_unicast_256b", "role": "family-member", "necessity": "required", "source_kind": "counter-collection" },
+        { "signal_id": "att.clock_correlation", "role": "frequency-source", "necessity": "one-of", "one_of_group": "time_source", "source_kind": "instruction-trace" },
+        { "signal_id": "telemetry.gfxclk_effective", "role": "frequency-source", "necessity": "one-of", "one_of_group": "time_source", "source_kind": "power-telemetry" }
+      ],
+      "one_of_groups": [
+        { "group_name": "time_source", "description": "A validated frequency or elapsed-time source for the SAME run, window and clock regime as the byte counters." }
+      ],
+      "validity_conditions": [
+        "P.PAIRSET.COMPLETE",
+        "P.SAMERUN",
+        "P.WINDOW.SCOPED",
+        "P.CLOCK.VALIDATED",
+        "P.CLOCK.WINDOW",
+        "P.CLOCK.REGIME",
+        "P.SIZECONST.SOURCED"
+      ],
+      "conversions": ["C1", "C8"],
+      "guardrails": [
+        "cross_run_division",
+        "cycles_to_time_without_validated_clock",
+        "count_redundant_traffic_as_bandwidth",
+        "cross_hierarchy_byte_comparison",
+        "incomplete_request_size_family",
+        "traffic_volume_presented_as_bottleneck",
+        "distribution_not_reported"
+      ],
+      "not_measurable_by": [],
+      "measurable_by_instrument_note": "Requires a joint capture: byte-producing counters and a same-run timing source in the same clock regime.",
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "one_of_group_unsatisfied:time_source",
+          "verdict": "not-computable",
+          "reason_id": "bandwidth_window_mismatch",
+          "message": "The byte counters and any available timing or frequency source come from different runs, windows or clock regimes, so the denominator cannot be joined to the numerator.",
+          "would_close_it": "Capture the byte counters and a timing source in the same run and clock regime, or record paired readings of the two clock domains."
+        },
+        {
+          "when": "useful_byte_requirement_absent",
+          "verdict": "partially-answerable",
+          "reason_id": "useful_bytes_indistinguishable_from_traffic",
+          "message": "No signal in this rule pack separates useful bytes from redundant refetched bytes. The figure is TRAFFIC, not effective bandwidth, and is labelled accordingly.",
+          "would_close_it": "Supply the algorithm's useful-byte requirement as a shape-derived constant so redundancy can be quantified as the difference."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": ["effective_bandwidth", "gl1c_logical_request_bytes"],
+        "mandatory_labels": ["hierarchy-level-must-be-stated", "total-traffic-not-useful-traffic"],
+        "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Joint capture of a complete request-size family plus a same-run, same-regime timing source, plus an algorithmic useful-byte requirement.",
+      "wiki_ref": "mi400-attribution-rules",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-attribution-rules sections 6.2 and 6.3", "detail": "high traffic is not a bottleneck; the cross-run comparison boundary" },
+        { "kind": "wiki-page", "locator": "mi400-event-gl1c-multicast-unicast section 5", "detail": "byte accounting must not cross hierarchy levels" }
+      ],
+      "notes": [
+        "This is the memory-bound optimization target's primary metric and it is NOT computable in v0.1 from any capture shape in this pack."
+      ]
+    },
+
+    {
+      "question_id": "Q12_cycles_to_wall_time",
+      "question_text": "How much wall time does this cycle count correspond to?",
+      "family": "time-attribution",
+      "scope": "kernel-window",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        { "signal_id": "att.clock_correlation", "role": "frequency-source", "necessity": "one-of", "one_of_group": "frequency", "source_kind": "instruction-trace" },
+        { "signal_id": "telemetry.gfxclk_effective", "role": "frequency-source", "necessity": "one-of", "one_of_group": "frequency", "source_kind": "power-telemetry" }
+      ],
+      "one_of_groups": [
+        { "group_name": "frequency", "description": "A validated frequency for the cycle counter's own clock domain, covering the conversion window, in the same clock regime and the same run." }
+      ],
+      "validity_conditions": ["P.CLOCK.VALIDATED", "P.CLOCK.WINDOW", "P.CLOCK.REGIME", "P.CLOCK.DOMAIN", "P.NOSAT"],
+      "conversions": ["C2"],
+      "guardrails": ["cycles_to_time_without_validated_clock", "cross_run_division", "stall_cycles_converted_to_wall_time"],
+      "not_measurable_by": [],
+      "measurable_by_instrument_note": null,
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "guardrail_triggered:cycles_to_time_without_validated_clock",
+          "verdict": "not-computable",
+          "reason_id": "cycles_to_time_without_validated_clock",
+          "message": "No validated frequency source exists for this clock domain over this window and clock regime, so no time value is produced.",
+          "would_close_it": "Archive a frequency reading measured in the same window, run and clock regime as the cycle count, or capture paired readings of the two clock domains."
+        },
+        {
+          "when": "input_quantity_kind:cycles-stall",
+          "verdict": "not-computable",
+          "reason_id": "stall_cycles_to_wall_time",
+          "message": "Stall cycles in one block are not wall-time loss and may be fully hidden. Converting them to time requires an end-to-end accounting model this counter alone cannot fund.",
+          "would_close_it": "Run a controlled experiment isolating the stall-producing factor with an end-to-end timing metric."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [],
+        "mandatory_labels": ["clock-domain-stated", "clock-regime-stated"],
+        "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "A frequency with measured-in-window or reported-constant status, covering the conversion window, in the same clock regime and run.",
+      "wiki_ref": "mi400-event-wmma-cycles",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-wmma-cycles sections 4 and 7 item 5", "detail": "a cycle count becomes time only via a clock the counter does not carry; replay and timing runs commonly sit in different clock regimes" },
+        { "kind": "wiki-page", "locator": "mi400-technique-pmc-strategy section E", "detail": "the two in-shader clocks and the recorded frequency conflict between sources" }
+      ],
+      "notes": [
+        "A profiling replay and a timing run are different runs. A frequency from one does not convert cycles from the other."
+      ]
+    },
+
+    {
+      "question_id": "Q13_frequency_limiter_census",
+      "question_text": "Which frequency limiter was binding during the measured window?",
+      "family": "limiter-census",
+      "scope": "telemetry-window",
+      "claim_category": "limiter-census",
+      "required_signals": [
+        { "signal_id": "telemetry.frequency_limiter_field", "role": "numerator", "necessity": "required", "source_kind": "power-telemetry" },
+        { "signal_id": "telemetry.frequency_limiter_result", "role": "context", "necessity": "required", "source_kind": "power-telemetry" }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": ["P.WINDOW.SCOPED", "P.SAMERUN", "P.PAIRSET.COMPLETE"],
+      "conversions": [],
+      "guardrails": ["limiter_field_set_incomplete", "limiter_sole_reported_as_tied", "traffic_volume_presented_as_bottleneck"],
+      "not_measurable_by": ["counter-collection", "instruction-trace"],
+      "measurable_by_instrument_note": "Only the power-telemetry export carries limiter fields.",
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "guardrail_triggered:limiter_field_set_incomplete",
+          "verdict": "not-computable",
+          "reason_id": "limiter_field_set_incomplete",
+          "message": "Every exported limiter field must be enumerated and the aggregate result column excluded; a partial list invalidates the argmin.",
+          "would_close_it": "Export the complete limiter field set for the window with start and end timestamps."
+        },
+        {
+          "when": "window_no_overlap_with_analysis_window",
+          "verdict": "not-collected",
+          "reason_id": "limiter_window_absent",
+          "message": "Limiter telemetry exists only for a window that does not overlap the window of interest, which sits in a different clock regime. Which limiter binds during the window of interest is unknown.",
+          "would_close_it": "Capture limiter telemetry over the window of interest."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": ["frequency_limiter_census"],
+        "mandatory_labels": ["window-scoped", "field-set-scoped"],
+        "max_strength": "DIRECTLY-OBSERVABLE"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Not applicable when answerable.",
+      "wiki_ref": "mi400-attribution-rules",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-attribution-rules sections 3, 3.1, 3.2", "detail": "RULE 3, the three never-optional qualifiers, the sole-versus-tied distinction" }
+      ],
+      "notes": [
+        "Active is not exclusive. Being at the minimum binds FREQUENCY; it does not rank causes of kernel time and excludes no other bottleneck."
+      ]
+    },
+
+    {
+      "question_id": "Q14_dominant_bottleneck",
+      "question_text": "What is the dominant bottleneck of this kernel?",
+      "family": "end-to-end-bottleneck",
+      "scope": "kernel-window",
+      "claim_category": "end-to-end-bottleneck",
+      "required_signals": [],
+      "one_of_groups": [],
+      "validity_conditions": [],
+      "conversions": [],
+      "guardrails": [
+        "covariation_not_enumerated",
+        "traffic_volume_presented_as_bottleneck",
+        "cross_run_division",
+        "stall_cycles_converted_to_wall_time",
+        "search_negative_stated_as_capability_negative"
+      ],
+      "not_measurable_by": [],
+      "measurable_by_instrument_note": "No single capture answers this. It requires a controlled experiment set in which the candidate factor is varied one at a time, plus an end-to-end metric, plus counters covering every plausible alternative.",
+      "subclaims": [
+        {
+          "subclaim_id": "Q14a_isolation",
+          "text": "One factor varies; everything else is held fixed.",
+          "required_signals": [],
+          "validity_conditions": [],
+          "conversions": []
+        },
+        {
+          "subclaim_id": "Q14b_accounting",
+          "text": "The observed end-to-end delta is quantitatively explained by the proposed mechanism, with the arithmetic shown and the residual stated with sign and magnitude.",
+          "required_signals": [],
+          "validity_conditions": [],
+          "conversions": []
+        },
+        {
+          "subclaim_id": "Q14c_ruled_out_alternatives",
+          "text": "Every co-varying factor is enumerated and each is either held fixed or shown insufficient to explain the delta.",
+          "required_signals": [],
+          "validity_conditions": [],
+          "conversions": []
+        }
+      ],
+      "verdict_rules": [
+        {
+          "when": "single_capture_no_controlled_variation",
+          "verdict": "not-computable",
+          "reason_id": "isolation_absent",
+          "message": "No bottleneck can be identified from a single capture with no controlled variation. Any mechanism may be stated only as a labelled causal hypothesis, together with the experiment that would test it.",
+          "would_close_it": "Run a controlled experiment varying one factor at a time, with the co-variation checklist enumerated and an end-to-end timing metric recorded."
+        },
+        {
+          "when": "guardrail_triggered:covariation_not_enumerated",
+          "verdict": "not-computable",
+          "reason_id": "covariation_not_enumerated",
+          "message": "Several factors changed together between the configurations; none is isolated, and the observed delta is consistent with several of them.",
+          "would_close_it": "Enumerate every co-varying factor and vary one at a time."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": ["same_work_invariant_check"],
+        "mandatory_labels": ["isolation-accounting-alternatives-all-shown"],
+        "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Isolation AND accounting AND ruled-out alternatives - all three, or the claim is demoted.",
+      "wiki_ref": "mi400-attribution-rules",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-attribution-rules section 4, 4.1, 4.2", "detail": "RULE 4, the accounting-versus-mechanism distinction, the co-variation checklist" }
+      ],
+      "notes": [
+        "Without full isolation the strongest available output collapses to a labelled causal hypothesis. Prefer explicit accounting language and never let a quantitative accounting statement carry a mechanism connotation."
+      ]
+    },
+
+    {
+      "question_id": "Q15_instruction_mix",
+      "question_text": "What was the instruction mix of this kernel?",
+      "family": "instruction-mix",
+      "scope": "kernel-window",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        { "signal_id": "sq.insts_valu_xdlmacc", "role": "numerator", "necessity": "one-of", "one_of_group": "instruction_source", "source_kind": "counter-collection" },
+        { "signal_id": "att.hitcount", "role": "numerator", "necessity": "one-of", "one_of_group": "instruction_source", "source_kind": "instruction-trace" }
+      ],
+      "one_of_groups": [
+        { "group_name": "instruction_source", "description": "Either the counter path or the trace path. The two are documented to disagree and the instrument must be named." }
+      ],
+      "validity_conditions": ["P.UNIT.CONFIRMED", "P.SAMEPASS", "P.ZERO.CONTROLLED"],
+      "conversions": ["C5"],
+      "guardrails": [
+        "instrument_divergence_not_declared",
+        "missing_same_block_denominator",
+        "cross_group_ratio_as_same_pass",
+        "cross_run_division",
+        "distribution_not_reported"
+      ],
+      "not_measurable_by": ["power-telemetry"],
+      "measurable_by_instrument_note": null,
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "both_instrument_sources_present",
+          "verdict": "partially-answerable",
+          "reason_id": "instrument_divergence",
+          "message": "Counter-derived and trace-derived instruction counts are documented to disagree for scaled matrix instructions. Both are reported with the instrument named and the difference stated.",
+          "would_close_it": "Not applicable; report both."
+        },
+        {
+          "when": "input_quantity_kind:count",
+          "verdict": "partially-answerable",
+          "reason_id": "missing_denominator",
+          "message": "Class counts are available but this rule pack carries no same-pass instruction-total signal, so no share can be formed. The absolute counts are reported as-is.",
+          "would_close_it": "Add a same-block, same-group instruction-total counter to this rule pack and collect it with the class counts."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": ["same_work_invariant_check"],
+        "mandatory_labels": ["instrument-named"],
+        "max_strength": "DIRECTLY-OBSERVABLE"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Collect a same-block, same-group instruction total.",
+      "wiki_ref": "mi400-technique-pmc-strategy",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-technique-pmc-strategy section D", "detail": "counters and thread trace disagree on instruction count; any mix or instructions-per-cycle figure must state which instrument produced it" },
+        { "kind": "wiki-page", "locator": "mi400-event-xdlmacc section 5.1", "detail": "the counter names an execution resource, not an opcode: it does not restrict to a single opcode, shape or data type" }
+      ],
+      "notes": [
+        "The counter counts instructions issued to a named execution RESOURCE. Claiming it equals the number of a specific opcode is an added assumption, not a reading of the definition."
+      ]
+    },
+
+    {
+      "question_id": "Q16_cache_behaviour",
+      "question_text": "What were the cache hit and miss rates for this kernel?",
+      "family": "cache-behaviour",
+      "scope": "per-block-busy",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        { "signal_id": "pmc.MI400_SQG_WAVE_DEPENDENCY_WAIT", "role": "context", "necessity": "optional", "source_kind": "counter-collection" }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": ["P.UNIT.CONFIRMED", "P.SAMEPASS", "P.SAMEBLOCK", "P.ZERO.CONTROLLED"],
+      "conversions": ["C7"],
+      "guardrails": [
+        "executable_config_from_unbound_events",
+        "catalog_id_reported_as_event_name",
+        "missing_same_block_denominator",
+        "search_negative_stated_as_capability_negative"
+      ],
+      "not_measurable_by": ["instruction-trace", "power-telemetry"],
+      "measurable_by_instrument_note": "The instruction trace cannot observe memory-subsystem state or cache contents.",
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "only_unbound_catalog_families_available",
+          "verdict": "not-collected",
+          "reason_id": "cache_hit_miss_family_unbound",
+          "message": "Coverage families for cache hit and miss behaviour exist in the catalog, but all of them are unbound: event_name, selector, raw_units and aggregation_scope are null. No hardware event name in this pack observes them, so nothing in this capture answers the question. This is a statement about this capture and this pack's documentation, not about the hardware.",
+          "would_close_it": "Obtain the counter users' guide that binds the coverage families to event names and selectors, then design a group containing them plus a same-block cycle-domain denominator and a positive control."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [],
+        "mandatory_labels": [],
+        "max_strength": "UNSUPPORTED"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Bind the coverage families to real event names and selectors, then collect them with a denominator and a positive control in one group.",
+      "wiki_ref": "mi400-pmc-records",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-technique-pmc-strategy, Caveats", "detail": "all PMC event selectors in this pack are unbound; actual binding requires the event list or register spec" },
+        { "kind": "wiki-page", "locator": "mi400-attribution-rules section 5.4", "detail": "a negative about a search is not a negative about capability" }
+      ],
+      "notes": [
+        "This question stands for the whole family of 74 unbound coverage records: they identify WHAT would be observed, never HOW to observe it."
+      ]
+    },
+
+    {
+      "question_id": "Q17_counter_windowing_completeness",
+      "question_text": "Did the collected counts cover all waves, or were some waves excluded by per-wave counter masking?",
+      "family": "other",
+      "scope": "kernel-window",
+      "claim_category": "insufficient-evidence",
+      "required_signals": [],
+      "one_of_groups": [],
+      "validity_conditions": [],
+      "conversions": [],
+      "guardrails": ["counter_windowing_status_unknown"],
+      "not_measurable_by": ["instruction-trace", "power-telemetry"],
+      "measurable_by_instrument_note": "The masking state is a hardware register value at wave launch plus a shader-writable mode bit. Neither appears in any capture artifact in this pack.",
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "always",
+          "verdict": "not-collected",
+          "reason_id": "counter_windowing_state_not_archived",
+          "message": "Per-wave counter masking exists and is driven from a hardware register at wave launch plus a shader-writable mode bit. No capture in this pack archives that state, so a collected count may exclude waves by design and a low count is ambiguous between 'did not happen' and 'was not counted'.",
+          "would_close_it": "Archive the wave-launch register state alongside the capture and confirm the mask bit is clear."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [],
+        "mandatory_labels": ["counter-windowing-status-unknown"],
+        "max_strength": "UNSUPPORTED"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Archive the wave-launch register state with the capture.",
+      "wiki_ref": "mi400-technique-pmc-strategy",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-technique-pmc-strategy, counter windowing row and section A", "detail": "counter windowing exists; polarity settled; any measurement assuming all waves are counted must confirm the mask state" }
+      ],
+      "notes": [
+        "This question exists so that the ambiguity is surfaced explicitly rather than silently assumed away in every counter-derived figure."
+      ]
+    },
+
+    {
+      "question_id": "Q18_selector_programming_verified",
+      "question_text": "Was each counter actually programmed to the selector its name implies?",
+      "family": "other",
+      "scope": "collection-window",
+      "claim_category": "insufficient-evidence",
+      "required_signals": [],
+      "one_of_groups": [],
+      "validity_conditions": ["P.PROGVERIFIED"],
+      "conversions": [],
+      "guardrails": ["executable_config_from_unbound_events"],
+      "not_measurable_by": ["instruction-trace", "power-telemetry"],
+      "measurable_by_instrument_note": "Only the profiler's archived runtime configuration can establish this after the fact.",
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "source_config_not_archived",
+          "verdict": "not-collected",
+          "reason_id": "profiler_config_not_archived",
+          "message": "No profiler runtime configuration is archived with this capture, so the counter-definition file actually loaded at runtime is unavailable, slot adjacency cannot be checked, and hardware arming has no supporting artifact. Unverified selector programming caps every claim built on these counters.",
+          "would_close_it": "Archive the profiler configuration, the runtime and driver versions, the device id, the binary hash and the dispatch parameters alongside the counter output."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [],
+        "mandatory_labels": ["programming-verified"],
+        "max_strength": "DIRECTLY-OBSERVABLE"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Archive the profiler runtime configuration with every capture.",
+      "wiki_ref": "mi400-technique-pmc-strategy",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-technique-pmc-strategy, Minimum Viable Group Design", "detail": "without the profiler configuration, slot adjacency cannot be verified and programming-verified can never move to true" },
+        { "kind": "wiki-page", "locator": "mi400-attribution-rules section 0.1 item 4", "detail": "unverified selector programming caps every claim" }
+      ],
+      "notes": [
+        "This question resolves to not-collected for every capture in this pack, and its answer propagates as programming_verified=false onto every counter-derived claim."
+      ]
+    }
+  ]
+}
