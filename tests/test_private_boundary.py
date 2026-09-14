@@ -409,6 +409,10 @@ class TestPathSafetyUnchanged(unittest.TestCase):
 def _run(*args, env: dict | None = None) -> subprocess.CompletedProcess:
     run_env = dict(os.environ)
     run_env.pop("MI_KERNEL_KB_ROOT", None)
+    # Private pages contain non-cp1252 characters (e.g. U+2192). Without this
+    # the Windows default console codec raises UnicodeEncodeError inside the
+    # CLI — unrelated to the private/public boundary under test.
+    run_env["PYTHONIOENCODING"] = "utf-8"
     if env:
         run_env.update(env)
     return subprocess.run(
