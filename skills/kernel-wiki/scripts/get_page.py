@@ -55,6 +55,8 @@ def find_pages_by_ids(page_ids: list[str], skill_root: Path) -> list[Page]:
 
 
 def main():
+    from lib.wiki_core import use_utf8_stdio
+    use_utf8_stdio()
     parser = argparse.ArgumentParser(
         description="Retrieve a wiki page by ID or path",
     )

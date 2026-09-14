@@ -71,8 +71,8 @@ Confidence levels:
 ## Repository layout (kda-style)
 
 ```
-├── AGENTS.md              ← agent instructions (this file)
-├── CLAUDE.md              ← pointer to AGENTS.md
+├── CLAUDE.md              ← repo-facing agent instructions (kda entry point)
+├── AGENTS.md              ← identical copy for tooling compatibility
 ├── README.md, LICENSE, .gitignore
 ├── docs/                  ← workflow documentation
 │   └── agent-flow.md

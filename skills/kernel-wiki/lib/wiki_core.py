@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Any, Optional
@@ -286,11 +287,17 @@ def _is_symlink_or_reparse(path: Path) -> bool:
     try:
         if path.is_symlink():
             return True
-        import stat as _stat_mod
+        # A path that does not exist yet is not a reparse point. Treating the
+        # absent case as "suspicious" would block installing into a fresh
+        # target directory, which is the normal first install.
         st = path.stat()
         if hasattr(st, 'st_file_attributes') and (st.st_file_attributes & 0x400):
             return True
+    except FileNotFoundError:
+        return False
     except OSError:
+        # A path we cannot stat for any other reason stays refused: that is
+        # the conservative direction for a containment check.
         return True
     return False
 
@@ -960,3 +967,17 @@ def validate_roots(public_root, private_root=None):
 def check_public_release(root):
     """No longer needed in internal-only single-pack model."""
     return (True, [])
+
+
+def use_utf8_stdio() -> None:
+    """Force UTF-8 on stdout/stderr.
+
+    The corpus contains characters the Windows locale codec (cp1252) cannot
+    encode, so without this a console print raises UnicodeEncodeError and a
+    parent capturing with ``text=True`` decodes nothing. Safe on POSIX, where
+    the streams are already UTF-8.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8")

@@ -24,7 +24,8 @@
           ]
         },
         "locator": { "type": "string" },
-        "detail": { "type": "string" }
+        "detail": { "type": "string" },
+        "in_repo_locator": { "type": "string" }
       },
       "required": ["kind", "locator", "detail"],
       "additionalProperties": false
@@ -379,7 +380,8 @@
             "properties": {
               "name": { "type": "string" },
               "value": { "type": "string" },
-              "unchanged_by_this_pack": { "type": "boolean" }
+              "unchanged_by_this_pack": { "type": "boolean" },
+              "in_repo_locator": { "type": "object" }
             },
             "required": ["name", "value", "unchanged_by_this_pack"],
             "additionalProperties": false
@@ -404,7 +406,8 @@
     "manifest": { "$ref": "#/definitions/pack_manifest" },
     "signals": { "type": "array", "items": { "$ref": "#/definitions/signal" } },
     "metrics": { "type": "array", "items": { "$ref": "#/definitions/metric" } },
-    "guardrails": { "type": "array", "items": { "$ref": "#/definitions/guardrail" } }
+    "guardrails": { "type": "array", "items": { "$ref": "#/definitions/guardrail" } },
+    "definition_file": { "type": "object" }
   },
   "required": ["manifest"],
   "additionalProperties": false

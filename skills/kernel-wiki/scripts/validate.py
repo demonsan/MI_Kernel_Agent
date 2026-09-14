@@ -213,6 +213,8 @@ def _validate_pmc(pmc_data: dict, errors: list[str], source_path: str,
 
 
 def main():
+    from lib.wiki_core import use_utf8_stdio
+    use_utf8_stdio()
     parser = argparse.ArgumentParser(description="Validate kernel-wiki corpus")
     parser.add_argument("--repo-root", default=None, help="Skill root")
     parser.add_argument("--include-private", action="store_true", help="(legacy, no-op)")

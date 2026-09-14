@@ -41,6 +41,8 @@ def auto_skill_root() -> Path:
 
 
 def main():
+    from lib.wiki_core import use_utf8_stdio
+    use_utf8_stdio()
     parser = argparse.ArgumentParser(
         description="Query the kernel-wiki corpus",
         formatter_class=argparse.RawDescriptionHelpFormatter,

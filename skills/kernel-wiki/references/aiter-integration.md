@@ -1,108 +1,101 @@
-# aiter Integration Guide
+# Skill Linking Guide (kda pattern)
 
 ## Overview
 
-mi-kernel-wiki installs as an **agent-skill filesystem integration**
-into aiter, not as an operator plugin. It does not import aiter or
-torch at runtime and does not modify any existing aiter operators.
-
-## Installation
+kernel-wiki is a kda-style workflow-repository skill. Installation means
+linking the skill directory into `~/.claude/skills/`:
 
 ```bash
-# From the mi-kernel-wiki repository root:
-python scripts/install.py --aiter-root /path/to/aiter
-
-# Dry-run first to preview:
-python scripts/install.py --aiter-root /path/to/aiter --dry-run
+python skills/kernel-wiki/scripts/install.py --target ~/.claude/skills/kernel-wiki --dry-run
+python skills/kernel-wiki/scripts/install.py --target ~/.claude/skills/kernel-wiki
 ```
 
-### What gets installed
+## What gets installed
 
-Only files from the **public allowlist** are copied:
+The entire `skills/kernel-wiki/` tree is copied to the target:
 
 ```
-<aiter>/.claude/skills/mi-kernel-wiki/
+~/.claude/skills/kernel-wiki/
   SKILL.md
-  README.md
-  AGENTS.md
-  index.md
-  references/
-    schema.md
-    primer.md
-    examples.md
-    aiter-integration.md
-  wiki/
-    *.md                 (public pages only)
-  data/
-    manifest.json
-    pmc.json            (public fixture)
+  lib/
+    wiki_core.py
+    analyzer/
   scripts/
     query.py
     get_page.py
     pmc_plan.py
+    capture_check.py
+    analyze.py
     validate.py
     build_indices.py
     repo_status.py
     install.py
-  lib/
-    wiki_core.py
+  wiki/
+    mi400/           (46 pages)
+    common/           (1 page)
+  data/
+    manifest.json
+    search_index.json
+    pmc.json
+    event_semantics.json
+  queries/
+    by-ip.md
+    by-symptom.md
+    by-technique.md
+    by-source.md
+  rules/
+    signals.json
+    metrics.json
+    questions.json
+    guardrails.json
+    manifest.json
+  references/
+    schema.md
+    primer.md
+    examples.md
+    skill-linking.md  ← this file
+    analyzer/
 ```
 
-### What is NEVER copied
+## What is NEVER installed
 
-- Private-classified pages or sources
 - `.git/` directory
-- Local configuration files
-- Private root paths
+- `tests/` directory
 - Secret or credential files
-- Source documents (PDF, PPTX, etc.)
-- Private `MEMORY.md` or similar
 
 ## Uninstallation
 
 ```bash
-python scripts/install.py --aiter-root /path/to/aiter --uninstall
+python scripts/install.py --target ~/.claude/skills/kernel-wiki --uninstall
 ```
 
 Only removes files whose content hashes match the installation receipt.
 Modified or user-added files are left untouched.
 
-## Using the skill in aiter
+## Using the skill after linking
 
-After installation, the agent skill is available at:
-```
-<aiter>/.claude/skills/mi-kernel-wiki/SKILL.md
-```
-
-The skill provides progressive retrieval for AMD GPU architecture,
-PMC, and TDM kernel diagnosis queries. See `SKILL.md` for the full
-trigger description and workflow.
-
-## Private Knowledge
-
-Private/internal knowledge is NEVER installed into aiter. It now lives
-inside this repo at `knowledge-private/`, which is a **reserved private
-area**: `install.py` denies it statically (against `RELEASE_ALLOWLIST` at
-import time), per allowlist entry during collection, and again when
-resolving source paths. Only the public demo surface is copied.
-
-To use private knowledge alongside the public wiki:
+The skill is available at `~/.claude/skills/kernel-wiki/SKILL.md`.
+All scripts work from the installed root:
 
 ```bash
-# in-repo pack — no environment variable required
-python scripts/query.py "..." --include-private
-
-# or point at a pack elsewhere
-export MI_KERNEL_KB_ROOT=/path/to/other/pack
-python scripts/query.py "..." --include-private
+cd ~/.claude/skills/kernel-wiki
+python scripts/query.py "L1 cache bandwidth" --arch mi400 --json
 ```
 
-The installer does not read, reference, or copy from `MI_KERNEL_KB_ROOT`
-or from `knowledge-private/`.
+## Profiling skills are NOT installed
 
-## Existing aiter skills
+The four profiling skills (`mi450-pmc-collect`, `mi450-att-collect`,
+`mi450-clock-control`, `mi450-pm-capture`) contain bash scripts and
+binaries that run on the target MI450/gfx1250 machine. They are used
+directly from the repository — never installed to `~/.claude/skills/`.
 
-mi-kernel-wiki is designed to coexist with existing aiter skills in
-`.claude/skills/` (e.g., `aiter-op-test`, `aiter-config-shape`,
-`opus-kernel-best-practice`, `validate-kernel-pr`). The installer
-never modifies or removes these.
+## Public path refusal
+
+`install.py` refuses destinations that look like public/published
+locations. The check matches paths containing:
+- `/public/`
+- `/release/`
+- `/published/`
+- `/open/`
+
+This is intentional: the knowledge is internal-only.

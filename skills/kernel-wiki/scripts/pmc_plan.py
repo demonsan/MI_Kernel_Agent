@@ -203,6 +203,8 @@ def plan_passes(objective: str, pmc_data: dict, ip_filter: str | None = None,
 
 
 def main():
+    from lib.wiki_core import use_utf8_stdio
+    use_utf8_stdio()
     parser = argparse.ArgumentParser(
         description="Generate conceptual PMC sampling plan",
         formatter_class=argparse.RawDescriptionHelpFormatter,

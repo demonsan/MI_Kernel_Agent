@@ -381,7 +381,7 @@ def _run(*args, env: dict | None = None) -> subprocess.CompletedProcess:
     if env:
         run_env.update(env)
     return subprocess.run(
-        [PYTHON, *args], capture_output=True, text=True,
+        [PYTHON, *args], capture_output=True, text=True, encoding="utf-8",
         cwd=str(_REPO_ROOT), timeout=120, env=run_env,
     )
 

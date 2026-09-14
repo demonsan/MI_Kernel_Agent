@@ -72,7 +72,8 @@ see §4. `data/pmc.json` SHA-256 is unchanged:
 
 ## 2. Verbatim source definitions
 
-From `mi_automation/meta/asic/MI450/pmc_config/counter_defs.yaml`,
+From `mi_automation/meta/asic/MI450/pmc_config/counter_defs.yaml` (now also at
+`skills/mi450-pmc-collect/counters/config.yaml`, same SHA-256),
 **lines 5236–5265**, quoted byte-for-byte — the full four-event family, because
 the two named events cannot be read correctly in isolation from their siblings:
 
@@ -119,6 +120,7 @@ the two named events cannot be read correctly in isolation from their siblings:
 | SHA-256 | `8C40FC64ECB0B2A9709ADAAD696DFCF03E429776F069BAB352501AFDC2D18870` |
 | Total lines | 45 543 |
 | Lines quoted | 5236–5265 (target events at 5244–5251 and 5252–5259) |
+| In-repo copy | `skills/mi450-pmc-collect/counters/config.yaml` — same SHA-256, byte-for-byte identical. The `mi_automation/…` path above records where this file was obtained at provenance time; the in-repo copy makes it clone-resolvable. |
 
 ### 2.1 The file's own byte formula — and its scope
 

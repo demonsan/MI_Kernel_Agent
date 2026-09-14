@@ -48,6 +48,8 @@ def count_files_by_extension(root: Path) -> dict[str, int]:
 
 
 def main():
+    from lib.wiki_core import use_utf8_stdio
+    use_utf8_stdio()
     parser = argparse.ArgumentParser(description="Report kernel-wiki repo status")
     parser.add_argument("--repo-root", default=None, help="Skill root")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Output as JSON")

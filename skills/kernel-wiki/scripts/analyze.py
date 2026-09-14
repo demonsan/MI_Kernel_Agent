@@ -133,6 +133,8 @@ def _usage_error(parser):
 
 
 def main() -> None:
+    from lib.wiki_core import use_utf8_stdio
+    use_utf8_stdio()
     parser = argparse.ArgumentParser(
         description="analyzer v0.1 — observability matrix first, refusal as a first-class result",
         formatter_class=argparse.RawDescriptionHelpFormatter,

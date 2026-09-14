@@ -80,7 +80,8 @@ binding.** `data/pmc.json` SHA-256 is unchanged:
 
 ## 2. Verbatim source definition
 
-From `mi_automation/meta/asic/MI450/pmc_config/counter_defs.yaml`,
+From `mi_automation/meta/asic/MI450/pmc_config/counter_defs.yaml` (now also at
+`skills/mi450-pmc-collect/counters/config.yaml`, same SHA-256),
 **lines 14722–14729**, quoted byte-for-byte:
 
 ```yaml
@@ -103,6 +104,7 @@ From `mi_automation/meta/asic/MI450/pmc_config/counter_defs.yaml`,
 | Size | 1 497 370 bytes |
 | Total lines | 45 543 |
 | Lines quoted | 14722–14729 |
+| In-repo copy | `skills/mi450-pmc-collect/counters/config.yaml` — same SHA-256, byte-for-byte identical. The `mi_automation/…` path above records where this file was obtained at provenance time; the in-repo copy makes it clone-resolvable. |
 
 ### 2.1 Immediate neighbour — do not confuse
 

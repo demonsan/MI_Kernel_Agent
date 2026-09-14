@@ -1,18 +1,21 @@
 # kernel-wiki
 
 > GPU Architecture & PMC Diagnostics Knowledge Framework | v0.2
-> Inspired by [mit-han-lab/KernelWiki](https://github.com/mit-han-lab/KernelWiki)
 > Layout: NVlabs/kda workflow-repository shape
 >
-> **INTERNAL-ONLY.** Public GitHub origin removed. Working tree contains
-> internal MI400-family knowledge. Do not push anywhere public.
+> **INTERNAL-ONLY.** Working tree contains internal MI400-family knowledge.
+> Do not push anywhere public.
 > (Internal remote at `srdcws008:git/mi-kernel-agent.git`)
 
 ## Overview
 
 kernel-wiki is a knowledge organization framework for GPU architecture
-and PMC (Performance Monitoring Counter) diagnostics. Designed as an
-external coding-agent skill installable into `~/.claude/skills/`.
+and PMC (Performance Monitoring Counter) diagnostics. It is a **kda-style
+workflow repository**: the knowledge skill links into `~/.claude/skills/`,
+and implementation work (profiling, analysis, captures) happens in a
+separate task workspace. Profiling skills (PMC, ATT, PM, clock control)
+are used directly from this repository — they contain bash scripts and
+binaries that run on the target MI450/gfx1250 machine.
 
 ### Features
 

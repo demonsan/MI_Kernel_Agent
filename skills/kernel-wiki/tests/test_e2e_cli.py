@@ -33,16 +33,17 @@ from pathlib import Path
 _REPO_ROOT = Path(__file__).resolve().parent.parent  # skills/kernel-wiki/
 _REPO_TOP = _REPO_ROOT.parent.parent  # repo root for AGENTS.md etc.
 PYTHON = sys.executable
+_TEST_ENV = {**os.environ, "PYTHONIOENCODING": "utf-8"}
 
 
 def _run(*args, **kwargs) -> subprocess.CompletedProcess:
     """Run a CLI command from the repo root."""
     return subprocess.run(
         [PYTHON, *args],
-        capture_output=True,
-        text=True,
+        capture_output=True, text=True, encoding="utf-8",
         cwd=str(_REPO_ROOT),
         timeout=30,
+        env=_TEST_ENV,
         **kwargs,
     )
 

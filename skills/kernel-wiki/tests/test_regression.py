@@ -35,6 +35,7 @@ from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_REPO_ROOT))
+_TEST_ENV = {**os.environ, "PYTHONIOENCODING": "utf-8"}
 
 from lib.wiki_core import (
     parse_frontmatter, render_frontmatter, load_page, load_pages_from_dir,
@@ -715,7 +716,8 @@ class TestV01PlanOnlyAlways(unittest.TestCase):
         result = __import__('subprocess').run(
             [sys.executable, str(_REPO_ROOT / "scripts" / "pmc_plan.py"),
              "cache", "--json"],
-            capture_output=True, text=True, cwd=str(_REPO_ROOT), timeout=30
+            capture_output=True, text=True, encoding="utf-8", cwd=str(_REPO_ROOT), timeout=30,
+            env=_TEST_ENV,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         data = json.loads(result.stdout)
@@ -728,7 +730,8 @@ class TestV01PlanOnlyAlways(unittest.TestCase):
         result = __import__('subprocess').run(
             [sys.executable, str(_REPO_ROOT / "scripts" / "pmc_plan.py"),
              "L1 hit", "--json"],
-            capture_output=True, text=True, cwd=str(_REPO_ROOT), timeout=30
+            capture_output=True, text=True, encoding="utf-8", cwd=str(_REPO_ROOT), timeout=30,
+            env=_TEST_ENV,
         )
         data = json.loads(result.stdout)
         self.assertTrue(data.get("refused_configs"),

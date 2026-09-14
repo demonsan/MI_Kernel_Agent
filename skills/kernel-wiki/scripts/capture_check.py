@@ -45,6 +45,8 @@ def _usage_error(parser):
 
 
 def main() -> None:
+    from lib.wiki_core import use_utf8_stdio
+    use_utf8_stdio()
     parser = argparse.ArgumentParser(
         description="Validate a capture and show what it can support (no metrics)",
         epilog=__doc__,

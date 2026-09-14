@@ -319,6 +319,8 @@ def uninstall(dest_root: Path, dry_run: bool = False) -> tuple[bool, list[str]]:
 
 
 def main():
+    from lib.wiki_core import use_utf8_stdio
+    use_utf8_stdio()
     parser = argparse.ArgumentParser(
         description="Install kernel-wiki as agent skill",
         formatter_class=argparse.RawDescriptionHelpFormatter,

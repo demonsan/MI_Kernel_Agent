@@ -12,6 +12,7 @@ Run with:
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -21,6 +22,10 @@ from pathlib import Path
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 PYTHON = sys.executable
 DEMO_PACK = _REPO_ROOT / "tests" / "fixtures" / "analyzer_rules" / "demo"
+
+# Force UTF-8 in subprocess on Windows (cp1252 reader thread cannot decode
+# Unicode output produced by scripts that use use_utf8_stdio()).
+_TEST_ENV = {**os.environ, "PYTHONIOENCODING": "utf-8"}
 
 sys.path.insert(0, str(_REPO_ROOT))
 from tests.test_analyzer_core import (  # noqa: E402
@@ -44,7 +49,8 @@ def _run(*args, **kwargs):
         cmd_args.insert(2, str(DEMO_PACK))
     return subprocess.run(
         [PYTHON, *cmd_args],
-        capture_output=True, text=True, cwd=str(_REPO_ROOT), timeout=120,
+        capture_output=True, text=True, encoding="utf-8", cwd=str(_REPO_ROOT), timeout=120,
+        env=_TEST_ENV,
         **kwargs,
     )
 

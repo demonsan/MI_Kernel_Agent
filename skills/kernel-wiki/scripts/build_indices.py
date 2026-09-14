@@ -82,6 +82,8 @@ def build_and_save_index(root: Path):
 
 
 def main():
+    from lib.wiki_core import use_utf8_stdio
+    use_utf8_stdio()
     parser = argparse.ArgumentParser(description="Build search indices for kernel-wiki")
     parser.add_argument("--repo-root", default=None, help="Skill root")
     parser.add_argument("--private-root", default=None, help="(legacy, ignored)")

@@ -74,7 +74,8 @@ substitute one for the other.
 
 ## 2. Verbatim source definitions
 
-From `mi_automation/meta/asic/MI450/pmc_config/counter_defs.yaml`,
+From `mi_automation/meta/asic/MI450/pmc_config/counter_defs.yaml` (now also at
+`skills/mi450-pmc-collect/counters/config.yaml`, same SHA-256),
 **lines 12979–12986** and **13020–13029**, quoted byte-for-byte:
 
 ```yaml
@@ -115,6 +116,7 @@ Un-escaped, the `LEVEL_WAVES` description reads:
 | SHA-256 | `8C40FC64ECB0B2A9709ADAAD696DFCF03E429776F069BAB352501AFDC2D18870` |
 | Total lines | 45 543 |
 | Lines quoted | 12979–12986 and 13020–13029 (surrounding context 12975–13035) |
+| In-repo copy | `skills/mi450-pmc-collect/counters/config.yaml` — same SHA-256, byte-for-byte identical. The `mi_automation/…` path above records where this file was obtained at provenance time; the in-repo copy makes it clone-resolvable. |
 
 ### 2.1 Neighbouring events quoted for context
 
