@@ -1,0 +1,6 @@
+# Keeps knowledge-private/sources/ present after clone.
+#
+# The private manifest declares "source_dir": "sources". Git does not track
+# empty directories, so without this file a fresh clone would be missing the
+# directory the loader expects. Source-type pages currently live in wiki/;
+# this directory holds source documents added later.

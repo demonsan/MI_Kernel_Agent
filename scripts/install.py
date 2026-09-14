@@ -155,11 +155,11 @@ RELEASE_ALLOWLIST = [
     "lib/analyzer/report.py",
     "lib/analyzer/ingest.py",
 
-    # Tests (optional but allowed)
-    "tests/__init__.py",
-    "tests/test_wiki_core.py",
-    "tests/test_analyzer_core.py",
-    "tests/test_analyzer_cli.py",
+    # NOTE: tests/ is deliberately NOT distributed. The suites are internal
+    # artifacts: tests/test_analyzer_cli.py carries a denylist of internal
+    # device codenames (used to assert their ABSENCE from the engine), and
+    # shipping that list would publish the very strings it exists to guard.
+    # Tests are run from this repo, never from an installed skill.
 ]
 
 # Validate the allowlist itself: no traversal, no absolute paths, no forbidden patterns

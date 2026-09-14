@@ -370,6 +370,54 @@ class TestInstallerPrivateDeny(unittest.TestCase):
                 for name in PRIVATE_AREA_NAMES:
                     self.assertNotIn(f"{name}/", line.replace("\\", "/"))
 
+    # -- internal markers must not ride along in released files ---------
+    #
+    # The private-AREA check above is about location. This one is about
+    # content: an allowlisted file can sit entirely outside
+    # knowledge-private/ and still publish internal infrastructure or
+    # unreleased device codenames. Split into fragments so this test file
+    # is not itself a greppable list.
+    INTERNAL_MARKERS = [
+        "srdcws",                      # internal git host
+        "gfx" + "1250",                # unreleased ISA targets
+        "MI" + "430", "MI" + "450",
+        "aqui" + "la", "helio" + "sp",  # internal program codenames
+        "opus_" + "gemm", "dcg" + "pu",
+        "XDL" + "MACC", "SIDE" + "MACC",
+        "SQ_PERF" + "_SEL", "GL1C_PERF" + "_SEL", "GL2C_PERF" + "_SEL",
+    ]
+
+    def test_released_files_contain_no_internal_markers(self):
+        offenders = []
+        for rel in self.install_mod.RELEASE_ALLOWLIST:
+            src = _REPO_ROOT / rel
+            if not src.is_file():
+                continue
+            try:
+                content = src.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                continue
+            for marker in self.INTERNAL_MARKERS:
+                if marker in content:
+                    offenders.append(f"{rel}: {marker}")
+        self.assertEqual(
+            offenders, [],
+            msg=(
+                "internal markers found in files install.py would publish; "
+                "remove the entry from RELEASE_ALLOWLIST or scrub the file: "
+                f"{offenders}"
+            ),
+        )
+
+    def test_tests_dir_is_not_distributed(self):
+        """Test suites are internal: they encode internal codenames and
+        repo-local paths, and are never needed by an installed skill."""
+        shipped = [
+            rel for rel in self.install_mod.RELEASE_ALLOWLIST
+            if rel.replace("\\", "/").startswith("tests/")
+        ]
+        self.assertEqual(shipped, [], msg=f"tests/ entries in allowlist: {shipped}")
+
 
 # =======================================================================
 # 6. Path safety is NOT weakened

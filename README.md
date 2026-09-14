@@ -2,7 +2,7 @@
 
 > GPU 架构与 PMC 诊断知识框架 | v0.1  
 > 受 [mit-han-lab/KernelWiki](https://github.com/mit-han-lab/KernelWiki) 组织概念启发，独立原创实现  
-> 仓库：内部专用，托管于 srdcws008（`~/git/mi-kernel-agent.git`）。已移除公开 GitHub 远端；工作树含内部知识，禁止推送至任何公开位置。
+> 仓库：内部专用。已移除公开 GitHub 远端；工作树含内部知识，禁止推送至任何公开位置。（内部远端地址见 `git remote -v`，不在此处记录。）
 
 ## 概述
 

@@ -185,9 +185,18 @@ class TestQueryBehavior(unittest.TestCase):
 class TestPrivatePublicSeparation(unittest.TestCase):
 
     def setUp(self):
+        # The private pack now ships in-repo, so these no longer depend on a
+        # machine-specific MI_KERNEL_KB_ROOT. The env var still overrides.
         self.private_root = os.environ.get("MI_KERNEL_KB_ROOT", "")
         if not self.private_root or not Path(self.private_root).is_dir():
-            self.skipTest("MI_KERNEL_KB_ROOT not set or not found")
+            in_repo = _REPO_ROOT / "knowledge-private"
+            if (in_repo / "data" / "manifest.json").is_file():
+                self.private_root = str(in_repo)
+            else:
+                self.skipTest(
+                    "no private pack: MI_KERNEL_KB_ROOT unset and "
+                    "knowledge-private/ not present"
+                )
 
     def test_private_root_without_include_private_errors(self):
         """--private-root without --include-private must error."""

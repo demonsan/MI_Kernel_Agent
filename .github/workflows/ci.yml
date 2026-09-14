@@ -1,3 +1,7 @@
+# INACTIVE on the internal remote: this repository is hosted on an internal
+# Git server, not GitHub, so no runner executes this workflow. It is kept as
+# the checked-in definition of the gate — run the same steps locally before
+# pushing. Do not read a green badge into its presence; there is none.
 name: mi-kernel-wiki CI
 
 on:
