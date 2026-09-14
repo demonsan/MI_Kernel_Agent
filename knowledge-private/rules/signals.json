@@ -1,0 +1,2174 @@
+{
+  "signals": [
+    {
+      "signal_id": "sq.insts_valu_xdlmacc",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "SQ_PERF_SEL_INSTS_VALU_XDLMACC",
+      "catalog_id": null,
+      "block": "SQ",
+      "source_kind": "counter-collection",
+      "selector": 144,
+      "select_register": "SQ_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "instructions",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "count",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-device",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["sq.insts_valu_sidemacc_event143"],
+      "saturation_model": null,
+      "known_zero_explanations": [
+        "no instruction issued to the xdl-macc resource in the counting window",
+        "counter not armed (VMP arming unverified)",
+        "per-wave counter masking active (DISABLE_PERF==1 for the counted waves)"
+      ],
+      "zero_requires_positive_control": true,
+      "determinism_tag": "deterministic",
+      "determinism_tag_semantics": "unknown",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "established",
+      "can_support": [
+        "a count of instructions issued to the xdl-macc execution resource over the collection window, device level after instance summation",
+        "a denominator for a cycles-per-instruction cost ratio within the same block and same group",
+        "a same-work check across two builds computing the same problem",
+        "comparison against a shape-derived expectation, labelled derived-from-shape"
+      ],
+      "cannot_support": [
+        "any cycle, time or occupancy statement",
+        "a FLOP count without an assumed ops-per-instruction constant the event does not supply",
+        "the claim that it increments exactly once per matrix instruction; multi-pass issue, internal expansion or micro-op fan-out are not excluded by any available source",
+        "the claim of zero redundant matrix work",
+        "identification of which opcode issued; the definition names an execution resource, not an opcode, shape or data type",
+        "a rate: dividing by wall time mixes this counter's pass with a clock domain it was not sampled in",
+        "any bottleneck attribution"
+      ],
+      "collection_constraints": [
+        "windowable; no 'Not windowed' marker in the definition",
+        "not a level counter; do not place ACCUM_PREV after it",
+        "place in the SAME group as sq.inst_cycles_valu_wmma for a same-pass cost ratio",
+        "in a serial multi-pass replay each group is a separate replay; any cross-group ratio is cross-pass"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no rocprofv3 config.yaml archived alongside any capture of this event; VMP arming unverified",
+      "disclosure_marking": "AMDONLY",
+      "validation_status": "not-validated",
+      "wiki_ref": "mi400-event-xdlmacc",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-xdlmacc", "detail": "sections 1-9" },
+        { "kind": "counter-definition-file", "locator": "mi_automation/meta/asic/MI450/pmc_config/counter_defs.yaml lines 13711-13718", "detail": "verbatim definition, block SQ, event 144, gfx1250" },
+        { "kind": "workbook", "locator": "sheet_master_list.json row 5985 of 7302", "detail": "Validated=No, Disclosure=AMDONLY; descriptions byte-identical to counter_defs.yaml so the two locators are NOT independent evidence" },
+        { "kind": "derived-in-pack", "locator": "data/event_semantics.json events[0]", "detail": "machine-readable sidecar for the same page" }
+      ]
+    },
+
+    {
+      "signal_id": "sq.inst_cycles_valu_wmma",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "SQ_PERF_SEL_INST_CYCLES_VALU_WMMA",
+      "catalog_id": null,
+      "block": "SQ",
+      "source_kind": "counter-collection",
+      "selector": 359,
+      "select_register": "SQ_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "cycles",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "cycles-issue-occupancy",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-device",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": ["sq.inst_cycles_valu_dp_event358"],
+      "do_not_confuse_with": ["sq.inst_cycles_valu_dp_event358", "sq.insts_valu_xdlmacc"],
+      "saturation_model": null,
+      "known_zero_explanations": [
+        "no matrix work sent in the counting window",
+        "counter not armed (VMP arming unverified)",
+        "per-wave counter masking active"
+      ],
+      "zero_requires_positive_control": true,
+      "determinism_tag": "emulated",
+      "determinism_tag_semantics": "unknown",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "established",
+      "can_support": [
+        "a count of cycles of matrix work SENT over the collection window, in the SQ/SIMD issue-cycle domain, device level after instance summation",
+        "a numerator for a cycles-per-instruction cost ratio against an instruction counter of the same block and same group",
+        "a same-work check across builds computing the same problem shape",
+        "an issue-occupancy CEILING model, explicitly labelled derived"
+      ],
+      "cannot_support": [
+        "an instruction count; it accumulates cycles of work sent, not instructions and not completions",
+        "pipeline latency or a dependent-issue interval",
+        "pipe utilization on its own: a utilization figure needs a denominator, an agreed instance reduction and a same-pass window, none of which this event carries",
+        "a deterministic hardware cycle count; the definition tags it {emulated} and the tag's vendor meaning is not defined in any available source",
+        "cycle-for-cycle comparison against a clock or a per-iteration time from another run; PMC replay and timing runs commonly sit in different clock regimes",
+        "a vendor datasheet peak; a derived issue-occupancy ceiling is not a datasheet figure",
+        "any bottleneck attribution"
+      ],
+      "collection_constraints": [
+        "windowable; no 'Not windowed' marker; distinct per-dispatch values observed",
+        "not a level counter; no ACCUM_PREV pairing",
+        "must sit in the SAME group as sq.insts_valu_xdlmacc for a same-pass cost ratio",
+        "do not sum with the DP-pipe bucket at selector 358: that bucket already contains these cycles",
+        "counter_defs.yaml line 20409 declares reduce(...,max)/reduce(SQ_PERF_SEL_BUSY_CYCLES,max); the max reducer makes that a DIFFERENT quantity from an instance-summed ratio and it is recorded, not endorsed"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no rocprofv3 config.yaml archived alongside any capture of this event; VMP arming unverified",
+      "disclosure_marking": "PUBLIC",
+      "validation_status": "validated",
+      "wiki_ref": "mi400-event-wmma-cycles",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-wmma-cycles", "detail": "sections 1-11" },
+        { "kind": "counter-definition-file", "locator": "counter_defs.yaml lines 14722-14729", "detail": "verbatim definition, block SQ, event 359, gfx1250, {emulated}" },
+        { "kind": "workbook", "locator": "sheet_master_list.json row 6097 of 7302", "detail": "Validated=Yes, Disclosure=PUBLIC" },
+        { "kind": "derived-in-pack", "locator": "data/event_semantics.json events[1]", "detail": "machine-readable sidecar" }
+      ]
+    },
+
+    {
+      "signal_id": "sq.inst_cycles_valu_dp_event358",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": null,
+      "catalog_id": null,
+      "block": "SQ",
+      "source_kind": "counter-collection",
+      "selector": 358,
+      "select_register": "SQ_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "partially-bound",
+      "executable_config_allowed": false,
+      "unit": "cycles",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "cycles-issue-occupancy",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-device",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": ["sq.inst_cycles_valu_wmma"],
+      "do_not_confuse_with": ["sq.inst_cycles_valu_wmma"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": "emulated",
+      "determinism_tag_semantics": "unknown",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "partial",
+      "can_support": [
+        "a superset bucket of cycles of work sent to the DP pipe, which the definition states INCLUDES matrix cycles"
+      ],
+      "cannot_support": [
+        "any use as an independent addend alongside selector 359; summing them double-counts",
+        "emission into an executable configuration: the event NAME for selector 358 is not recorded verbatim in any page of this pack, only its description and selector"
+      ],
+      "collection_constraints": [
+        "recorded only so that the do_not_sum_with relation against selector 359 is machine-checkable"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no config.yaml archived; and the event name itself is not recorded in this pack",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-event-wmma-cycles",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-wmma-cycles section 2.1", "detail": "quotes the description and selector 358 but not the event name; the name is therefore recorded as null rather than invented" }
+      ]
+    },
+
+    {
+      "signal_id": "sq.insts_valu_sidemacc_event143",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": null,
+      "catalog_id": null,
+      "block": "SQ",
+      "source_kind": "counter-collection",
+      "selector": 143,
+      "select_register": "SQ_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "partially-bound",
+      "executable_config_allowed": false,
+      "unit": "instructions",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "count",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-device",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["sq.insts_valu_xdlmacc"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": "deterministic",
+      "determinism_tag_semantics": "unknown",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "partial",
+      "can_support": [
+        "a count of instructions issued to the side-macc execution resource"
+      ],
+      "cannot_support": [
+        "substitution for selector 144; side-macc and xdl-macc are separate selectors and are not interchangeable",
+        "emission into an executable configuration: the verbatim event name is not recorded in this pack"
+      ],
+      "collection_constraints": [
+        "recorded only so that the do_not_confuse_with relation against selector 144 is machine-checkable"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no config.yaml archived; event name not recorded in this pack",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-event-xdlmacc",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-xdlmacc section 2.1", "detail": "counter_defs.yaml lines 13705-13710 quoted: 'side-macc' at event 143" }
+      ]
+    },
+
+    {
+      "signal_id": "sq.cycles",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "SQ_PERF_SEL_CYCLES",
+      "catalog_id": null,
+      "block": "SQ",
+      "source_kind": "counter-collection",
+      "selector": 2,
+      "select_register": "SQ_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "cycles",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "cycles-elapsed",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-device",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["sq.busy_cycles"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": "nondeterministic",
+      "determinism_tag_semantics": "unknown",
+      "constraint_tags": ["global"],
+      "constraint_tag_semantics": "unknown",
+      "semantics_status": "partial",
+      "can_support": [
+        "a same-block, same-group cycle-domain denominator for an SQ-block utilization fraction"
+      ],
+      "cannot_support": [
+        "wall time without a validated frequency source and clock domain",
+        "a denominator for a counter in any block other than SQ without a declared cross-block mapping",
+        "a kernel-internal fraction when the counting window exceeds the dispatch; the result is then a diluted lower bound"
+      ],
+      "collection_constraints": [
+        "must be in the SAME group as its numerator to make a fraction same-pass",
+        "tagged {nondeterministic, global}; the vendor meaning of both tags is not defined in any source available to this pack"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no config.yaml archived; VMP arming unverified",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-event-accum-prev-level",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-accum-prev-level section 2.1", "detail": "quoted for context: 'Total Clock cycles. {nondeterministic, global}', event 2" }
+      ]
+    },
+
+    {
+      "signal_id": "sq.busy_cycles",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "SQ_PERF_SEL_BUSY_CYCLES",
+      "catalog_id": null,
+      "block": "SQ",
+      "source_kind": "counter-collection",
+      "selector": 3,
+      "select_register": "SQ_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "cycles",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "cycles-pipe-busy",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-engine",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["sq.cycles"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": "nondeterministic",
+      "determinism_tag_semantics": "unknown",
+      "constraint_tags": ["global", "C2"],
+      "constraint_tag_semantics": "unknown",
+      "semantics_status": "partial",
+      "can_support": [
+        "a same-block, same-group busy-cycle denominator for an SQ-block utilization fraction"
+      ],
+      "cannot_support": [
+        "elapsed time",
+        "device utilization: the definition scopes it to 'any SQs in SE reporting busy', which is an OR over instances in a shader engine, not a device fraction",
+        "a denominator for a max-reduced numerator; reduction must match"
+      ],
+      "collection_constraints": [
+        "definition reads 'Clock cycles while any SQs in SE reporting busy' - an ANY predicate at engine scope, which is NOT the same quantity as a summed per-instance busy count",
+        "C2 constraint marker carried verbatim; its meaning is not defined in any available source"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no config.yaml archived; VMP arming unverified",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-event-accum-prev-level",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-accum-prev-level section 2.1", "detail": "quoted for context, event 3" },
+        { "kind": "wiki-page", "locator": "mi400-event-wmma-cycles section 2.2", "detail": "named as the denominator of the file's own pre-declared derived expression, with a max reducer" }
+      ]
+    },
+
+    {
+      "signal_id": "sq.waves",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "SQ_PERF_SEL_WAVES",
+      "catalog_id": null,
+      "block": "SQ",
+      "source_kind": "counter-collection",
+      "selector": 4,
+      "select_register": "SQ_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "waves",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "count",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-device",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["sq.level_waves"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": "emulated",
+      "determinism_tag_semantics": "unknown",
+      "constraint_tags": ["global", "C1"],
+      "constraint_tag_semantics": "unknown",
+      "semantics_status": "partial",
+      "can_support": [
+        "the divisor named by the level-waves definition itself for an average wave life quotient",
+        "a count of waves sent to the SQs over the window"
+      ],
+      "cannot_support": [
+        "occupancy: a count of waves launched is not a residency level",
+        "use as a divisor unless it is in the SAME pass as the integrated level value"
+      ],
+      "collection_constraints": [
+        "must be in the same pass as the level/integrator pair for the average-wave-life quotient to be same-pass"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no config.yaml archived; VMP arming unverified",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-event-accum-prev-level",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-accum-prev-level sections 2.1 and 5.3", "detail": "event 4; named as the divisor in the LEVEL_WAVES definition text" }
+      ]
+    },
+
+    {
+      "signal_id": "sq.level_waves",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "SQ_PERF_SEL_LEVEL_WAVES",
+      "catalog_id": null,
+      "block": "SQ",
+      "source_kind": "counter-collection",
+      "selector": 6,
+      "select_register": "SQ_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "waves",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "level",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-device",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": false,
+      "requires_pairing": true,
+      "pairing_requirement": {
+        "companion_signal_id": "sq.accum_prev",
+        "relation": "next-slot-integrator",
+        "adjacency_required": true,
+        "mandatory": true,
+        "note": "The definition itself states: 'Set next counter to ACCUM_PREV and divide by SQ_PERF_SEL_WAVES for average wave life cycle.' A level counter at slot N without the integrator at slot N+1 produces no usable integral at all. Adjacency cannot be verified from CSV output alone; without an archived profiler configuration it is unverified for every group."
+      },
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["sq.waves", "sqg.accum_prev"],
+      "saturation_model": null,
+      "known_zero_explanations": [
+        "the paired accumulator is saturated; the pair's output is unusable and the level read may be clamped or meaningless",
+        "wave count genuinely zero in the sampled window",
+        "empty or misaligned window: the level was sampled outside the period in which waves were resident",
+        "driver or profiler read-path clamp between hardware and CSV",
+        "broken pairing or wrong slot adjacency, so no integration occurred",
+        "counter not armed at all - excluded only by a same-block same-group positive control"
+      ],
+      "zero_requires_positive_control": true,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": ["level", "global", "C1"],
+      "constraint_tag_semantics": "unknown",
+      "semantics_status": "partial",
+      "can_support": [
+        "average wave life in cycles via the definition's own formula, PROVIDED adjacency is verified, the integrator is not saturated, and the wave divisor is collected in the same pass",
+        "a supportable negative result: 'wave occupancy is unmeasurable from this capture'"
+      ],
+      "cannot_support": [
+        "a total when read on its own at the end of a window; it reports an instantaneous level",
+        "the inference that a zero reading means occupancy is zero",
+        "any occupancy claim in either direction from a zero reading",
+        "substitution for the static resource bound, which is a different kind of statement entirely"
+      ],
+      "collection_constraints": [
+        "level counters are not windowable in the ordinary sense; the window integral is what the integrator produces",
+        "slot adjacency is a hard requirement and consumes TWO SQ select registers for one metric",
+        "the integrator must not be shared: one integrator integrates exactly one neighbour",
+        "shorten the dispatch to keep the integrator below its ceiling",
+        "the wave divisor must be in the same pass",
+        "Validated=No and Disclosure=AMDONLY: any occupancy figure derived from it is PRIVATE and rests on an event the vendor workbook does not mark validated"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no rocprofv3 config.yaml archived; slot adjacency is therefore unverified, which is a specific and material gap for this pair; VMP arming unverified",
+      "disclosure_marking": "AMDONLY",
+      "validation_status": "not-validated",
+      "wiki_ref": "mi400-event-accum-prev-level",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-accum-prev-level sections 1-12", "detail": "identity, verbatim definition, pairing rule, zero reading rule, saturation scope" },
+        { "kind": "counter-definition-file", "locator": "counter_defs.yaml lines 13020-13029", "detail": "verbatim definition, block SQ, event 6, gfx1250, {level, global, C1}" },
+        { "kind": "workbook", "locator": "sheet_master_list.json row 5907 of 7302", "detail": "Validated=No, Disclosure=AMDONLY" }
+      ]
+    },
+
+    {
+      "signal_id": "sq.accum_prev",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "SQ_PERF_SEL_ACCUM_PREV",
+      "catalog_id": null,
+      "block": "SQ",
+      "source_kind": "counter-collection",
+      "selector": 1,
+      "select_register": "SQ_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "unit-of-paired-signal",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "integrator",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-device",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": true,
+      "pairing_requirement": {
+        "companion_signal_id": "sq.level_waves",
+        "relation": "next-slot-integrator",
+        "adjacency_required": true,
+        "mandatory": true,
+        "note": "Slot-relative, not event-relative: 'counter N-1' means the physical select slot below it in the same select register block, NOT a named event. Reordering a group silently changes what it accumulates. It takes different values in different groups. A bare value is unreadable without naming its group and the event occupying the preceding slot."
+      },
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["sqg.accum_prev"],
+      "saturation_model": {
+        "ceiling_expression": "(2^32 - 1) * instance_count",
+        "ceiling_status": "consistent-with-model",
+        "on_saturation": "must-not-divide"
+      },
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "partial",
+      "can_support": [
+        "a running integral of an explicitly named neighbour, with the neighbour named and slot adjacency verified",
+        "detection of saturation: a value equal to the ceiling expression across multiple dispatch rows is a strong saturation signal and should trigger a window redesign, not a division"
+      ],
+      "cannot_support": [
+        "anything at all when reported without naming counter N-1: it has no intrinsic unit and no referent",
+        "division when saturated; a quotient with a saturated numerator is a lower bound at best and in practice meaningless",
+        "proof of the instance count, the per-instance register width, or the clamp mechanism - a saturated value selects a FAMILY of models, not a unique one",
+        "any conclusion about a level counter it does not integrate: saturation is slot-local"
+      ],
+      "collection_constraints": [
+        "no determinism tag",
+        "no source available to this pack states the PMC counter register width; 32 bits per instance is CONSISTENT-WITH-MODEL only",
+        "the assumed instance count is CONSISTENT-WITH-MODEL and needs independent corroboration",
+        "clamp versus wrap is CONSISTENT-WITH-MODEL, strongly favoured but not proven; hardware clamp, sticky saturation and a driver read-path clamp produce identical observations",
+        "the same-named sibling in the SQG block is a DIFFERENT block; do not substitute",
+        "the 'Set next counter to ACCUM_PREV and divide by ...' phrase appears for a whole family of level counters, so the pairing rule generalises"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no rocprofv3 config.yaml archived; slot adjacency unverified; VMP arming unverified",
+      "disclosure_marking": "PUBLIC",
+      "validation_status": "validated",
+      "wiki_ref": "mi400-event-accum-prev-level",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-accum-prev-level sections 1-12", "detail": "identity, unit inheritance, slot-relative semantics, saturation detection and scope rule" },
+        { "kind": "counter-definition-file", "locator": "counter_defs.yaml lines 12979-12986", "detail": "verbatim: 'For counter N, increment by the value of counter N-1.', block SQ, event 1, gfx1250" },
+        { "kind": "workbook", "locator": "sheet_master_list.json row 5902 of 7302", "detail": "Validated=Yes, Disclosure=PUBLIC" }
+      ]
+    },
+
+    {
+      "signal_id": "sqg.accum_prev",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "SQG_PERF_SEL_ACCUM_PREV",
+      "catalog_id": null,
+      "block": "SQG",
+      "source_kind": "counter-collection",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "definition-file",
+      "binding_status": "partially-bound",
+      "executable_config_allowed": false,
+      "unit": "unit-of-paired-signal",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "integrator",
+      "aggregation_default": "unknown",
+      "aggregation_scope": "unknown",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": true,
+      "pairing_requirement": {
+        "companion_signal_id": "sqg.accum_prev",
+        "relation": "next-slot-integrator",
+        "adjacency_required": true,
+        "mandatory": true,
+        "note": "Recorded only to make the SQ/SQG block distinction machine-checkable. Its own companion in a given group is whatever occupies the preceding slot, which this pack does not know."
+      },
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["sq.accum_prev"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "unknown",
+      "semantics_status": "unknown",
+      "can_support": [],
+      "cannot_support": [
+        "substitution for the SQ-block integrator: SQ and SQG are different blocks",
+        "any quotient; this pack records no selector and no semantics for it"
+      ],
+      "collection_constraints": [
+        "recorded at counter_defs.yaml line 12670 as a same-named sibling in a different block"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no config.yaml archived; no selector recorded in this pack",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-event-accum-prev-level",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-accum-prev-level section 1", "detail": "'SQ and SQG are different blocks; do not substitute one for the other.'" }
+      ]
+    },
+
+    {
+      "signal_id": "tcp.vmw_lds_bank_conflict",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "TX_PERF_SEL_VMW_LDS_BANK_CONFLICT",
+      "catalog_id": null,
+      "block": "TCP",
+      "source_kind": "counter-collection",
+      "selector": 132,
+      "select_register": "TCP_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "cycles",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "cycles-stall",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-device",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": ["tcp.vmw_lds_bank_conflict_row0", "tcp.vmw_lds_bank_conflict_row1"],
+      "do_not_sum_with": ["tcp.vmw_lds_bank_conflict_row0", "tcp.vmw_lds_bank_conflict_row1"],
+      "do_not_confuse_with": ["tcp.vmw_lds_addr_conflict", "pmc.MI400_LDS_BANK_CONFLICT"],
+      "saturation_model": null,
+      "known_zero_explanations": [
+        "no bank-conflict stall cycles occurred in the counting window",
+        "counter not armed (VMP arming unverified)",
+        "extraction path did not distinguish zero from a missing field"
+      ],
+      "zero_requires_positive_control": true,
+      "determinism_tag": "emulated",
+      "determinism_tag_semantics": "unknown",
+      "constraint_tags": ["C1"],
+      "constraint_tag_semantics": "unknown",
+      "semantics_status": "established",
+      "can_support": [
+        "a count of stall cycles attributable to conflicting bank addresses in the TCP block over the collection window",
+        "a presence/absence determination, given a positive control",
+        "a descriptive comparison of the same event across configurations, with scopes stated",
+        "a per-row imbalance study, if the two per-row siblings are collected instead",
+        "an input to a recorded-local-stall statement, reported in its native unit"
+      ],
+      "cannot_support": [
+        "a conflict PERCENTAGE of instructions: dividing cycles by instructions yields cycles-per-instruction, which is not dimensionless and not bounded by 1",
+        "conversion to wall-time loss: stall cycles in one block may be fully hidden by other waves, by other work in the same wave, or by an unrelated dominant stall",
+        "ranking of bottlenecks; a non-zero value proves stall cycles existed, not that they mattered",
+        "explanation of a performance difference between two builds that differ in many factors",
+        "identification of the offending access pattern, array, stride or instruction; no addressing information is carried",
+        "distinction between bank conflict and address conflict"
+      ],
+      "collection_constraints": [
+        "physical block is TCP, not LDS and not SQ",
+        "windowable; no 'Not windowed' marker (contrast TCP event 131, 'Count of inflight UTCL0 requests. Not windowed.')",
+        "pair with a TCP busy-cycle denominator IN THE SAME GROUP if a utilization figure is wanted; otherwise a stall-fraction claim is an insufficient-evidence output and the missing event name and block must be named",
+        "do not sum selector 132 with 133/134",
+        "not a level counter; no integrator pairing",
+        "C1 constraint marker carried verbatim; meaning not defined in any available source; verify against the register spec before designing a mixed group"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no rocprofv3 config.yaml archived alongside any capture of this event; VMP arming unverified",
+      "disclosure_marking": "PUBLIC",
+      "validation_status": "validated",
+      "wiki_ref": "mi400-event-lds-bank-conflict",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-lds-bank-conflict sections 1-10", "detail": "identity, unit, the cycles-vs-instructions arithmetic error, missing-denominator rule" },
+        { "kind": "counter-definition-file", "locator": "counter_defs.yaml lines 17115-17123", "detail": "verbatim: 'Number of cycles LDS0+LDS1 is stalled by conflicting bank addresses. {emulated, C1}', block TCP, event 132" },
+        { "kind": "workbook", "locator": "sheet_master_list.json row 6696 of 7302", "detail": "Validated=Yes, Disclosure=PUBLIC" }
+      ]
+    },
+
+    {
+      "signal_id": "tcp.vmw_lds_bank_conflict_row0",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "TX_PERF_SEL_VMW_LDS_BANK_CONFLICT_ROW0",
+      "catalog_id": null,
+      "block": "TCP",
+      "source_kind": "counter-collection",
+      "selector": 133,
+      "select_register": "TCP_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "cycles",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "cycles-stall",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-device",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": ["tcp.vmw_lds_bank_conflict_row1"],
+      "do_not_sum_with": ["tcp.vmw_lds_bank_conflict"],
+      "do_not_confuse_with": ["tcp.vmw_lds_addr_conflict"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": "emulated",
+      "determinism_tag_semantics": "unknown",
+      "constraint_tags": ["C1"],
+      "constraint_tag_semantics": "unknown",
+      "semantics_status": "established",
+      "can_support": [
+        "the first-row half of a per-row bank-conflict imbalance study, when collected together with the second-row sibling"
+      ],
+      "cannot_support": [
+        "addition to the combined selector 132; that double-counts"
+      ],
+      "collection_constraints": [
+        "collect 133 and 134 together to see per-row imbalance"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no config.yaml archived; VMP arming unverified",
+      "disclosure_marking": "PUBLIC",
+      "validation_status": "validated",
+      "wiki_ref": "mi400-event-lds-bank-conflict",
+      "provenance": [
+        { "kind": "counter-definition-file", "locator": "counter_defs.yaml lines 17124-17141", "detail": "verbatim per-row definitions, events 133 and 134" },
+        { "kind": "workbook", "locator": "sheet_master_list.json rows 6697-6698", "detail": "same metadata as the combined event" }
+      ]
+    },
+
+    {
+      "signal_id": "tcp.vmw_lds_bank_conflict_row1",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "TX_PERF_SEL_VMW_LDS_BANK_CONFLICT_ROW1",
+      "catalog_id": null,
+      "block": "TCP",
+      "source_kind": "counter-collection",
+      "selector": 134,
+      "select_register": "TCP_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "cycles",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "cycles-stall",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-device",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": ["tcp.vmw_lds_bank_conflict_row0"],
+      "do_not_sum_with": ["tcp.vmw_lds_bank_conflict"],
+      "do_not_confuse_with": ["tcp.vmw_lds_addr_conflict"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": "emulated",
+      "determinism_tag_semantics": "unknown",
+      "constraint_tags": ["C1"],
+      "constraint_tag_semantics": "unknown",
+      "semantics_status": "established",
+      "can_support": [
+        "the second-row half of a per-row bank-conflict imbalance study"
+      ],
+      "cannot_support": [
+        "addition to the combined selector 132; that double-counts"
+      ],
+      "collection_constraints": [
+        "collect 133 and 134 together to see per-row imbalance"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no config.yaml archived; VMP arming unverified",
+      "disclosure_marking": "PUBLIC",
+      "validation_status": "validated",
+      "wiki_ref": "mi400-event-lds-bank-conflict",
+      "provenance": [
+        { "kind": "counter-definition-file", "locator": "counter_defs.yaml lines 17124-17141", "detail": "verbatim per-row definitions, events 133 and 134" }
+      ]
+    },
+
+    {
+      "signal_id": "tcp.vmw_lds_addr_conflict",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "TX_PERF_SEL_VMW_LDS_ADDR_CONFLICT",
+      "catalog_id": null,
+      "block": "TCP",
+      "source_kind": "counter-collection",
+      "selector": null,
+      "select_register": "TCP_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "partially-bound",
+      "executable_config_allowed": false,
+      "unit": "unknown",
+      "unit_status": "unknown",
+      "quantity_kind": "unknown",
+      "aggregation_default": "unknown",
+      "aggregation_scope": "unknown",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["tcp.vmw_lds_bank_conflict"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "unknown",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "unknown",
+      "semantics_status": "unknown",
+      "can_support": [],
+      "cannot_support": [
+        "substitution for the bank-conflict event; address conflict is a different selector and a different phenomenon",
+        "any arithmetic: this pack records neither its selector number nor its unit"
+      ],
+      "collection_constraints": [
+        "recorded at counter_defs.yaml line 17142 as a distinct adjacent event; its selector number and description are not quoted in any page of this pack"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no config.yaml archived; selector and unit not recorded in this pack",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-event-lds-bank-conflict",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-lds-bank-conflict section 2.1", "detail": "'A distinct, adjacent event exists at line 17142 ... address conflict, not bank conflict. Do not substitute one for the other.'" }
+      ]
+    },
+
+    {
+      "signal_id": "tcp.vmw_busy",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "TX_PERF_SEL_VMW_VMW_BUSY",
+      "catalog_id": null,
+      "block": "TCP",
+      "source_kind": "counter-collection",
+      "selector": null,
+      "select_register": "TCP_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "partially-bound",
+      "executable_config_allowed": false,
+      "unit": "cycles",
+      "unit_status": "inferred",
+      "quantity_kind": "cycles-pipe-busy",
+      "aggregation_default": "unknown",
+      "aggregation_scope": "unknown",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": [],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "unknown",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "unknown",
+      "semantics_status": "partial",
+      "can_support": [
+        "the denominator named by the definition file's own pre-declared expression for a bank-conflict stall fraction"
+      ],
+      "cannot_support": [
+        "use as a validated denominator in v0.1: its unit is INFERRED from the name 'busy', its selector is not recorded in this pack, and the file's expression uses a max reducer over instances, which is a different quantity from an instance-summed ratio"
+      ],
+      "collection_constraints": [
+        "named at counter_defs.yaml line 21265 in expression reduce(TX_PERF_SEL_VMW_LDS_BANK_CONFLICT,max)/reduce(TX_PERF_SEL_VMW_VMW_BUSY,max); recorded as a fact about the definition file, not certified as computable from instance-summed exported aggregates"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no config.yaml archived; selector not recorded in this pack",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-event-lds-bank-conflict",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-lds-bank-conflict section 2.2", "detail": "records the file's own derived expression and its max reducer" }
+      ]
+    },
+
+    {
+      "signal_id": "gl1c.req_multicast_128b",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "GL1C_PERF_SEL_REQ_MULTICAST_128B",
+      "catalog_id": null,
+      "block": "GL1C",
+      "source_kind": "counter-collection",
+      "selector": 39,
+      "select_register": "GL1C_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "requests",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "count",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-engine",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": true,
+      "pairing_requirement": {
+        "companion_signal_id": "gl1c.req_multicast_256b",
+        "relation": "family-member",
+        "adjacency_required": false,
+        "mandatory": true,
+        "note": "The multicast byte formula needs BOTH members of the pair. A byte figure from one member alone silently assumes the other is zero; that assumption is untested and the byte figure must not be published."
+      },
+      "family_members": ["gl1c.req_multicast_256b"],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["gl1c.req_unicast_128b"],
+      "saturation_model": null,
+      "known_zero_explanations": [
+        "no multicast request in this logical-size bucket occurred",
+        "counter not armed",
+        "a change in access pattern, address alignment or coalescing opportunity shifted which request path was exercised, with no configuration change at all"
+      ],
+      "zero_requires_positive_control": true,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "established",
+      "can_support": [
+        "a count of requests in the named logical-size bucket at the GL1C block",
+        "a family member of the multicast byte formula"
+      ],
+      "cannot_support": [
+        "bytes on its own",
+        "any downstream inference; a request may hit in GL1C, hit in GL2, or miss further out, and the counter is blind to which"
+      ],
+      "collection_constraints": [
+        "GL1C register budget is 4 counters TOTAL, not 4 unicast plus 4 multicast",
+        "commonly omitted from a group; when omitted, the multicast byte formula cannot be evaluated - say so rather than substituting a partial sum"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no config.yaml archived; VMP arming unverified",
+      "disclosure_marking": "PUBLIC",
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-event-gl1c-multicast-unicast",
+      "provenance": [
+        { "kind": "counter-definition-file", "locator": "counter_defs.yaml lines 5236-5265", "detail": "the full four-event family quoted verbatim, events 39-42" }
+      ]
+    },
+
+    {
+      "signal_id": "gl1c.req_multicast_256b",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "GL1C_PERF_SEL_REQ_MULTICAST_256B",
+      "catalog_id": null,
+      "block": "GL1C",
+      "source_kind": "counter-collection",
+      "selector": 40,
+      "select_register": "GL1C_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "requests",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "count",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-engine",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": true,
+      "pairing_requirement": {
+        "companion_signal_id": "gl1c.req_multicast_128b",
+        "relation": "family-member",
+        "adjacency_required": false,
+        "mandatory": true,
+        "note": "Both members of the multicast pair are required for the byte formula."
+      },
+      "family_members": ["gl1c.req_multicast_128b"],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["gl1c.req_unicast_256b"],
+      "saturation_model": null,
+      "known_zero_explanations": [
+        "no multicast request in this logical-size bucket occurred",
+        "counter not armed",
+        "access pattern or alignment shifted which request path was exercised, with no configuration change",
+        "a non-zero multicast TIMEOUT bucket alongside a multicast REQUEST counter reading exactly zero is a known, unresolved pattern: either the two cover different paths or one selector is mis-programmed. It WEAKENS the zero reading and must be reported."
+      ],
+      "zero_requires_positive_control": true,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "established",
+      "can_support": [
+        "a count of GL1C requests in the named logical-size bucket",
+        "a presence/absence determination, given a positive control",
+        "a GL1C-side logical byte estimate, only when BOTH pair members are collected in the same pass and the result is labelled 'GL1C logical request bytes'",
+        "a distributional observation across builds, with cross-pass provenance stated",
+        "the multicast/unicast and size labels, which come from the event NAMES themselves rather than from an interpretation of counter semantics"
+      ],
+      "cannot_support": [
+        "HBM or DRAM bytes; wrong hierarchy level entirely",
+        "a multicast share or percentage when the pair is split across groups: no pass then contains both a numerator and a denominator",
+        "confirmation of the actual per-request size; 256B and 128B are known only from the names",
+        "a configurable 'mode': nothing in a capture shows a mode register, and the word does interpretive work the data does not fund",
+        "attribution of a shift to a specific kernel or compiler decision without source, disassembly, binary and configuration dump",
+        "a quantity from a small non-zero value: single-digit raw values with tens-of-percent dispersion read as noise-level, effectively zero",
+        "amplification: how many consumers a multicast request serves is not counted by this event"
+      ],
+      "collection_constraints": [
+        "GL1C register budget is 4 counters TOTAL",
+        "place events 39, 40, 41, 42 in the SAME group; that makes the byte formulas evaluable and the multicast share a real same-pass fraction",
+        "no determinism tag appears in the definition; neither deterministic nor emulated may be assumed. These request counters are observed to be materially noisier across dispatches than the deterministic instruction counters, so always report dispersion",
+        "do not mix these request counters with fabric or DRAM byte counters in a single bandwidth statement without declaring the hierarchy-level change"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no rocprofv3 config.yaml archived; VMP arming unverified; the timeout/request disagreement is live evidence that a mis-programming possibility cannot be excluded",
+      "disclosure_marking": "PUBLIC",
+      "validation_status": "validated",
+      "wiki_ref": "mi400-event-gl1c-multicast-unicast",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-gl1c-multicast-unicast sections 1-10", "detail": "identity, unit, logical-size semantics, the sampling-window trap" },
+        { "kind": "counter-definition-file", "locator": "counter_defs.yaml lines 5244-5251; byte formulas at lines 20656, 20663/20684", "detail": "verbatim definition and the file's own byte expressions" },
+        { "kind": "workbook", "locator": "sheet_master_list.json row 1980 of 7302", "detail": "Validated=Yes, Disclosure=PUBLIC, no IP Arch signoff" }
+      ]
+    },
+
+    {
+      "signal_id": "gl1c.req_unicast_128b",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "GL1C_PERF_SEL_REQ_UNICAST_128B",
+      "catalog_id": null,
+      "block": "GL1C",
+      "source_kind": "counter-collection",
+      "selector": 41,
+      "select_register": "GL1C_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "requests",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "count",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-engine",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": true,
+      "pairing_requirement": {
+        "companion_signal_id": "gl1c.req_unicast_256b",
+        "relation": "family-member",
+        "adjacency_required": false,
+        "mandatory": true,
+        "note": "Both members of the unicast pair are required for the unicast byte formula."
+      },
+      "family_members": ["gl1c.req_unicast_256b"],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["gl1c.req_multicast_128b"],
+      "saturation_model": null,
+      "known_zero_explanations": [
+        "no unicast request in this logical-size bucket occurred",
+        "counter not armed",
+        "access pattern or alignment shifted which request path was exercised, with no configuration change"
+      ],
+      "zero_requires_positive_control": true,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "established",
+      "can_support": [
+        "a count of GL1C requests in the named logical-size bucket",
+        "a family member of the unicast byte formula",
+        "a presence/absence determination, given a positive control"
+      ],
+      "cannot_support": [
+        "HBM or DRAM bytes",
+        "a unicast share when the pair is split across groups",
+        "confirmation of the actual per-request size"
+      ],
+      "collection_constraints": [
+        "frequently placed in a DIFFERENT group from the multicast siblings; when it is, any multicast:unicast ratio, share or percentage is cross-pass and the two numbers were never observed simultaneously",
+        "the fix is a design change, not an analysis change: put all four request-size events in one group"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no rocprofv3 config.yaml archived; VMP arming unverified",
+      "disclosure_marking": "PUBLIC",
+      "validation_status": "validated",
+      "wiki_ref": "mi400-event-gl1c-multicast-unicast",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-gl1c-multicast-unicast sections 1-10", "detail": "identity, unit, the sampling-window trap" },
+        { "kind": "counter-definition-file", "locator": "counter_defs.yaml lines 5252-5259", "detail": "verbatim definition, event 41" },
+        { "kind": "workbook", "locator": "sheet_master_list.json row 1981 of 7302", "detail": "Validated=Yes, Disclosure=PUBLIC, no IP Arch signoff" }
+      ]
+    },
+
+    {
+      "signal_id": "gl1c.req_unicast_256b",
+      "name_kind": "instrument-event-name",
+      "instrument_event_name": "GL1C_PERF_SEL_REQ_UNICAST_256B",
+      "catalog_id": null,
+      "block": "GL1C",
+      "source_kind": "counter-collection",
+      "selector": 42,
+      "select_register": "GL1C_PERFCOUNTER0_SELECT",
+      "selector_provenance": "definition-file",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "requests",
+      "unit_status": "confirmed-by-definition",
+      "quantity_kind": "count",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-engine",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": true,
+      "pairing_requirement": {
+        "companion_signal_id": "gl1c.req_unicast_128b",
+        "relation": "family-member",
+        "adjacency_required": false,
+        "mandatory": true,
+        "note": "Both members of the unicast pair are required for the unicast byte formula."
+      },
+      "family_members": ["gl1c.req_unicast_128b"],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["gl1c.req_multicast_256b"],
+      "saturation_model": null,
+      "known_zero_explanations": [
+        "no unicast request in this logical-size bucket occurred",
+        "counter not armed"
+      ],
+      "zero_requires_positive_control": true,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "established",
+      "can_support": [
+        "a count of GL1C requests in the named logical-size bucket",
+        "a family member of the unicast byte formula"
+      ],
+      "cannot_support": [
+        "HBM or DRAM bytes",
+        "evaluation of the unicast byte formula on its own"
+      ],
+      "collection_constraints": [
+        "commonly omitted from a group; when omitted the unicast byte formula cannot be evaluated"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no config.yaml archived; VMP arming unverified",
+      "disclosure_marking": "PUBLIC",
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-event-gl1c-multicast-unicast",
+      "provenance": [
+        { "kind": "counter-definition-file", "locator": "counter_defs.yaml lines 5260-5265", "detail": "verbatim definition, event 42" }
+      ]
+    },
+
+    {
+      "signal_id": "att.latency",
+      "name_kind": "tool-column",
+      "instrument_event_name": null,
+      "catalog_id": null,
+      "block": "SQ/SIMD",
+      "source_kind": "instruction-trace",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "tool-output",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "cycles",
+      "unit_status": "stated-by-tool",
+      "quantity_kind": "cycles-elapsed",
+      "aggregation_default": "none",
+      "aggregation_scope": "per-instruction-address",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": true,
+      "pairing_requirement": {
+        "companion_signal_id": "att.stall",
+        "relation": "same-group-divisor",
+        "adjacency_required": false,
+        "mandatory": true,
+        "note": "Latency is INCLUSIVE of stall (latency >= stall always). Latency is NOT active + stall + idle. Any per-execution duration must subtract stall and divide by the execution count."
+      },
+      "family_members": ["att.stall", "att.hitcount"],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["att.idle"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": false,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "established",
+      "can_support": [
+        "a per-execution base duration when combined with stall and the execution count",
+        "a per-wave timeline within the trace's coverage"
+      ],
+      "cannot_support": [
+        "utilization: summing latency across waves and dividing by wall time is invalid three times over - latency includes stall, waves overlap, and coverage is a subset",
+        "extension of a single-wave or single-slot observation to full device utilization without independent residency evidence"
+      ],
+      "collection_constraints": [
+        "coverage is always a subset: per shader-engine, per compute-unit, per SIMD, per slot, per wave",
+        "instruction-execution detail is limited to a single work-group processor per shader engine at a time; per-WGP results are NOT aggregatable into a device-wide figure"
+      ],
+      "programming_verified": true,
+      "programming_verified_reason": "trace field semantics are stated by the tool's own output format; no selector programming is involved",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-trace-att-sqtt",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-trace-att-sqtt, Field Semantics", "detail": "Latency = INCLUSIVE of Stall; Latency != active + Stall + Idle" }
+      ]
+    },
+
+    {
+      "signal_id": "att.stall",
+      "name_kind": "tool-column",
+      "instrument_event_name": null,
+      "catalog_id": null,
+      "block": "SQ/SIMD",
+      "source_kind": "instruction-trace",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "tool-output",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "cycles",
+      "unit_status": "stated-by-tool",
+      "quantity_kind": "cycles-stall",
+      "aggregation_default": "none",
+      "aggregation_scope": "per-instruction-address",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": ["att.latency", "att.hitcount"],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["att.idle"],
+      "saturation_model": null,
+      "known_zero_explanations": [
+        "no issue-level stall was recorded at the point this field observes",
+        "the pipe was busy but the stall is recorded elsewhere"
+      ],
+      "zero_requires_positive_control": false,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "established",
+      "can_support": [
+        "a recorded stall duration at a specific instruction address within the trace's coverage",
+        "with a measured pipe gap: the distinction between recoverable idle and pipeline-saturation back-pressure"
+      ],
+      "cannot_support": [
+        "the REASON a stall occurred - data dependency, resource conflict, barrier and others are indistinguishable from the trace alone",
+        "the inference that stall > 0 means wasted time for a fixed-cadence pipe: if the measured pipe gap before the execution is zero, the stall is saturation back-pressure, not recoverable idle",
+        "the inference that stall = 0 means no bottleneck; it only means no issue-level stall at this point"
+      ],
+      "collection_constraints": [
+        "check the pipeline gap BEFORE the instruction, not just the stall field"
+      ],
+      "programming_verified": true,
+      "programming_verified_reason": "trace field semantics stated by the tool's output format",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-trace-att-sqtt",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-trace-att-sqtt, Interpreting Stall for Saturated Pipeline Instructions", "detail": "the zero-pipe-gap rule" }
+      ]
+    },
+
+    {
+      "signal_id": "att.hitcount",
+      "name_kind": "tool-column",
+      "instrument_event_name": null,
+      "catalog_id": null,
+      "block": "SQ/SIMD",
+      "source_kind": "instruction-trace",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "tool-output",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "executions",
+      "unit_status": "stated-by-tool",
+      "quantity_kind": "count",
+      "aggregation_default": "sum-over-instances",
+      "aggregation_scope": "per-instruction-address",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": ["att.latency", "att.stall"],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["sq.insts_valu_xdlmacc"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": false,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "established",
+      "can_support": [
+        "an execution count, i.e. the sum of per-wave executions at an address - NOT a sampling hit count",
+        "the divisor of the per-execution base duration"
+      ],
+      "cannot_support": [
+        "interchangeability with a counter-derived instruction count: the counter and the trace are documented to DISAGREE for scaled matrix instructions, differing by exactly the number of scale instructions, which hardware counts as one instruction while the trace records as a unique instruction. Any instruction-mix or IPC figure must state which instrument produced it.",
+        "division of a counter value from a different run by this count"
+      ],
+      "collection_constraints": [
+        "scope is the traced subset only"
+      ],
+      "programming_verified": true,
+      "programming_verified_reason": "trace field semantics stated by the tool's output format",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-trace-att-sqtt",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-trace-att-sqtt, Field Semantics", "detail": "Hitcount = execution count, NOT sampling hit count" },
+        { "kind": "wiki-page", "locator": "mi400-technique-pmc-strategy section D", "detail": "source-stated divergence between counter-derived and trace-derived instruction counts" }
+      ]
+    },
+
+    {
+      "signal_id": "att.idle",
+      "name_kind": "tool-column",
+      "instrument_event_name": null,
+      "catalog_id": null,
+      "block": "SQ/SIMD",
+      "source_kind": "instruction-trace",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "tool-output",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "unknown",
+      "unit_status": "unknown",
+      "quantity_kind": "unknown",
+      "aggregation_default": "none",
+      "aggregation_scope": "per-instruction-address",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": ["att.latency", "att.stall"],
+      "do_not_confuse_with": ["att.stall"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": false,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "unknown",
+      "can_support": [],
+      "cannot_support": [
+        "any primary analysis: the wiki states idle semantics are uncertain and the field is to be treated as supplementary only",
+        "arithmetic of the form latency = active + stall + idle, which the wiki explicitly denies"
+      ],
+      "collection_constraints": [
+        "supplementary evidence only; the engine must emit verdict unknown-semantics for any question that requires it"
+      ],
+      "programming_verified": true,
+      "programming_verified_reason": "the field is emitted by the tool; its MEANING, not its presence, is what is unknown",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-trace-att-sqtt",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-trace-att-sqtt, Field Semantics", "detail": "'Idle semantics uncertain - do not use in primary analysis; treat as supplementary only'" }
+      ]
+    },
+
+    {
+      "signal_id": "att.instruction_timestamp",
+      "name_kind": "tool-column",
+      "instrument_event_name": null,
+      "catalog_id": null,
+      "block": "SQ/SIMD",
+      "source_kind": "instruction-trace",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "tool-output",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "cycles",
+      "unit_status": "stated-by-tool",
+      "quantity_kind": "time",
+      "aggregation_default": "none",
+      "aggregation_scope": "per-wave",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["telemetry.sample_timestamp"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": false,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "established",
+      "can_support": [
+        "a per-wave instruction timeline in the trace's own clock domain",
+        "the inter-execution pipe gap that the stall-interpretation rule requires",
+        "identification of a repeating steady-state loop structure, when combined with instruction addresses, as caller-annotatable evidence for a mainloop window"
+      ],
+      "cannot_support": [
+        "wall time without an explicit correlation to a fixed-frequency domain",
+        "comparison against a counter timestamp from a different run"
+      ],
+      "collection_constraints": [
+        "the trace clock domain and any device fixed-frequency domain are DIFFERENT domains; a correlation record must exist in the capture before they may be compared"
+      ],
+      "programming_verified": true,
+      "programming_verified_reason": "emitted by the tool",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-trace-att-sqtt",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-trace-att-sqtt, What Trace Can and Cannot Answer", "detail": "CAN: when each instruction executed, its duration and stall, wave timeline, instruction mix, per-wave execution counts" }
+      ]
+    },
+
+    {
+      "signal_id": "att.wave_state_timeline",
+      "name_kind": "tool-column",
+      "instrument_event_name": null,
+      "catalog_id": null,
+      "block": "SQ/SPI",
+      "source_kind": "instruction-trace",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "tool-output",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "state",
+      "unit_status": "stated-by-tool",
+      "quantity_kind": "state",
+      "aggregation_default": "none",
+      "aggregation_scope": "per-wave",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["sq.level_waves"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": false,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "partial",
+      "can_support": [
+        "evidence that two or more traced waves were concurrently active over an interval, WITHIN the trace's stated coverage - the concurrency half of the hideability test"
+      ],
+      "cannot_support": [
+        "device occupancy: the trace observes a subset of slots and waves",
+        "the independence half of the hideability test: whether the concurrent work depends on the stalled operation is not observable from a state timeline",
+        "substitution for a residency counter"
+      ],
+      "collection_constraints": [
+        "wave start and end events are recorded for all waves on all work-group processors, but instruction execution detail is limited to a single work-group processor per shader engine"
+      ],
+      "programming_verified": true,
+      "programming_verified_reason": "emitted by the tool",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-trace-att-sqtt",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-trace-att-sqtt, Tool and Coverage", "detail": "'single-wave or single-slot observations cannot be generalized to full GPU utilization without independent occupancy evidence'" },
+        { "kind": "wiki-page", "locator": "mi400-technique-pmc-strategy, thread trace row", "detail": "wave start/end recorded for all WGPs; instruction execution limited to a single WGP per SE" }
+      ]
+    },
+
+    {
+      "signal_id": "att.clock_correlation",
+      "name_kind": "tool-column",
+      "instrument_event_name": null,
+      "catalog_id": null,
+      "block": null,
+      "source_kind": "instruction-trace",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "tool-output",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "hertz",
+      "unit_status": "stated-by-tool",
+      "quantity_kind": "frequency",
+      "aggregation_default": "mean-over-instances",
+      "aggregation_scope": "per-device",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["telemetry.gfxclk_effective"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": false,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "partial",
+      "can_support": [
+        "a shader-clock to fixed-frequency correlation for the TRACED dispatch window only, when the tool emits paired readings of both clocks",
+        "a frequency with status derived-from-correlation for cycles-to-time conversion within that same window"
+      ],
+      "cannot_support": [
+        "a frequency for a counter-collection replay: PMC replay and trace runs are different runs and commonly different clock regimes",
+        "a frequency for any window it does not cover; a mean over a longer window is not a frequency for a shorter one unless the regime is shown constant"
+      ],
+      "collection_constraints": [
+        "the in-shader clock read has a documented read latency that is a floor on measurement granularity, and the in-shader shader-clock read is valid only within one wave, whereas the fixed-frequency read is valid across SIMDs"
+      ],
+      "programming_verified": true,
+      "programming_verified_reason": "emitted by the tool",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-technique-pmc-strategy",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-technique-pmc-strategy section E", "detail": "in-shader timing primitives: a shader-clock read valid only within one wave, and a fixed-frequency read valid across SIMDs; a documented read latency floor; a recorded frequency conflict" },
+        { "kind": "wiki-page", "locator": "mi400-trace-att-sqtt", "detail": "trace-derived per-execution base duration relies on these timestamps" }
+      ]
+    },
+
+    {
+      "signal_id": "telemetry.sample_timestamp",
+      "name_kind": "tool-column",
+      "instrument_event_name": null,
+      "catalog_id": null,
+      "block": null,
+      "source_kind": "power-telemetry",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "tool-output",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "timestamp",
+      "unit_status": "stated-by-tool",
+      "quantity_kind": "time",
+      "aggregation_default": "none",
+      "aggregation_scope": "per-sample",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["att.instruction_timestamp"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": false,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "partial",
+      "can_support": [
+        "the start and end timestamps that scope a telemetry window, which the limiter census requires"
+      ],
+      "cannot_support": [
+        "alignment with a counter-collection dispatch window or a trace window without an explicit correlation record; the telemetry sampling clock is its own domain",
+        "any claim about a window the samples do not cover"
+      ],
+      "collection_constraints": [
+        "state the window with start and end timestamps and state the clock regime of the window"
+      ],
+      "programming_verified": true,
+      "programming_verified_reason": "emitted by the telemetry tool; no selector programming is involved",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-attribution-rules",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-attribution-rules section 3, precondition (c) and 3.1 item 2", "detail": "the window is stated with start and end timestamps; a census in one window says nothing about another" }
+      ]
+    },
+
+    {
+      "signal_id": "telemetry.frequency_limiter_field",
+      "name_kind": "tool-column",
+      "instrument_event_name": null,
+      "catalog_id": null,
+      "block": null,
+      "source_kind": "power-telemetry",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "tool-output",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "hertz",
+      "unit_status": "stated-by-tool",
+      "quantity_kind": "frequency",
+      "aggregation_default": "none",
+      "aggregation_scope": "per-sample",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": true,
+      "pairing_requirement": {
+        "companion_signal_id": "telemetry.frequency_limiter_result",
+        "relation": "family-member",
+        "adjacency_required": false,
+        "mandatory": true,
+        "note": "The limiter census is an argmin over the COMPLETE set of exported limiter fields, with the aggregate/result column EXCLUDED from the competition. A partial field list invalidates the argmin."
+      },
+      "family_members": ["telemetry.frequency_limiter_result"],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["telemetry.gfxclk_effective"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": false,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "established",
+      "can_support": [
+        "a per-sample statement of which exported limiter field was at the minimum, counted separately as SOLE (strictly below all others) and TIED (at the minimum with at least one other field equal)",
+        "a window-scoped and field-set-scoped limiter census"
+      ],
+      "cannot_support": [
+        "the claim that a field is the sole binding limiter without the field-set qualifier; the claim is about the EXPORT, not about the hardware, and internal limiters not surfaced by the tool are invisible",
+        "extension to a window with no limiter data",
+        "the conclusion 'therefore power is the bottleneck' or 'therefore the kernel is not memory-bound'; being at the minimum binds FREQUENCY, it does not rank causes of kernel time",
+        "treating 'at the minimum' and 'strictly sole minimum' as the same statistic"
+      ],
+      "collection_constraints": [
+        "enumerate EVERY exported limiter field by name; a partial list invalidates the argmin",
+        "exclude the aggregate/result column from the competition",
+        "state the window with start and end timestamps and state the clock regime of the window",
+        "tied rows commonly cluster at a run's start and end, i.e. at ramp and drain, which is itself informative and is erased by a flat '100 % sole' summary",
+        "telemetry samples live on their own sampling clock, a separate domain from the counter and trace domains"
+      ],
+      "programming_verified": true,
+      "programming_verified_reason": "emitted by the telemetry tool; no selector programming is involved",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-attribution-rules",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-attribution-rules section 3 (RULE 3 - Frequency Limit Sources) and 3.1-3.2", "detail": "preconditions, the sole-vs-tied distinction, the three never-optional qualifiers" }
+      ]
+    },
+
+    {
+      "signal_id": "telemetry.frequency_limiter_result",
+      "name_kind": "tool-column",
+      "instrument_event_name": null,
+      "catalog_id": null,
+      "block": null,
+      "source_kind": "power-telemetry",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "tool-output",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "hertz",
+      "unit_status": "stated-by-tool",
+      "quantity_kind": "frequency",
+      "aggregation_default": "none",
+      "aggregation_scope": "per-sample",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": ["telemetry.frequency_limiter_field"],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["telemetry.frequency_limiter_field"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": false,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "established",
+      "can_support": [
+        "a per-sample cross-check of how often the aggregate result equalled a given limiter field"
+      ],
+      "cannot_support": [
+        "participation in the argmin competition; it is the aggregate and must be excluded"
+      ],
+      "collection_constraints": [
+        "must be marked result_field_excluded = true in the capture"
+      ],
+      "programming_verified": true,
+      "programming_verified_reason": "emitted by the telemetry tool",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-attribution-rules",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-attribution-rules section 3", "detail": "'The result column is excluded from the competition.'" }
+      ]
+    },
+
+    {
+      "signal_id": "telemetry.gfxclk_effective",
+      "name_kind": "tool-column",
+      "instrument_event_name": null,
+      "catalog_id": null,
+      "block": null,
+      "source_kind": "power-telemetry",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "tool-output",
+      "binding_status": "bound",
+      "executable_config_allowed": false,
+      "unit": "hertz",
+      "unit_status": "stated-by-tool",
+      "quantity_kind": "frequency",
+      "aggregation_default": "none",
+      "aggregation_scope": "per-sample",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": true,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["att.clock_correlation"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": false,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "partial",
+      "can_support": [
+        "a frequency value for the telemetry window it was sampled in"
+      ],
+      "cannot_support": [
+        "a validated frequency source for a counter-collection replay in a DIFFERENT run or a different clock regime",
+        "a frequency for a window the telemetry samples do not cover"
+      ],
+      "collection_constraints": [
+        "a limiter census in a steady-state run at one clock says nothing about a profiling replay at another",
+        "the telemetry sampling clock is its own domain; a correlation record is required before it may be used to convert cycles in another domain"
+      ],
+      "programming_verified": true,
+      "programming_verified_reason": "emitted by the telemetry tool",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-attribution-rules",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-attribution-rules sections 3.1 and 6.3", "detail": "window scoping and the cross-run comparison boundary" }
+      ]
+    },
+
+    {
+      "signal_id": "pmc.MI400_SQG_WAVE_OCCUPANCY",
+      "name_kind": "catalog-id",
+      "instrument_event_name": null,
+      "catalog_id": "MI400_SQG_WAVE_OCCUPANCY",
+      "block": "MI400-SQG",
+      "source_kind": "counter-collection",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "none",
+      "binding_status": "unbound",
+      "executable_config_allowed": false,
+      "unit": "unknown",
+      "unit_status": "unknown",
+      "quantity_kind": "unknown",
+      "aggregation_default": "unknown",
+      "aggregation_scope": "unknown",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["sq.level_waves"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "unknown",
+      "can_support": [
+        "identification of a COVERAGE FAMILY that would observe wave residency, for capture-design purposes only"
+      ],
+      "cannot_support": [
+        "emission into any executable instrument configuration: it is an internal KB catalog identifier, not a hardware event name, with event_name and selector null",
+        "any arithmetic: raw_units, aggregation_scope and normalization are all null",
+        "identification with the hardware level-waves event; a catalog family and a hardware event are different naming systems and must never be conflated"
+      ],
+      "collection_constraints": [
+        "one of 74 coverage records, all binding_status=unbound; a coverage family is not guaranteed to consume exactly one hardware counter register, and a per-block register budget alone does not guarantee that a profiling pass is schedulable",
+        "the desired_metric_units field records the INTERPRETATION the family aims at, not the raw counter unit"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "unbound coverage family; no event name, no selector",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-pmc-records",
+      "provenance": [
+        { "kind": "derived-in-pack", "locator": "data/pmc.json block MI400-SQG", "detail": "coverage-family record, binding_status unbound, desired_metric_units waves, candidate_scope simd" },
+        { "kind": "wiki-page", "locator": "mi400-event-accum-prev-level section 0", "detail": "explicitly names this catalog ID as an internal identifier that is NOT the hardware event name" }
+      ]
+    },
+
+    {
+      "signal_id": "pmc.MI400_LDS_BANK_CONFLICT",
+      "name_kind": "catalog-id",
+      "instrument_event_name": null,
+      "catalog_id": "MI400_LDS_BANK_CONFLICT",
+      "block": "MI400-GL0-UTCL0",
+      "source_kind": "counter-collection",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "none",
+      "binding_status": "unbound",
+      "executable_config_allowed": false,
+      "unit": "unknown",
+      "unit_status": "unknown",
+      "quantity_kind": "unknown",
+      "aggregation_default": "unknown",
+      "aggregation_scope": "unknown",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["tcp.vmw_lds_bank_conflict"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "unknown",
+      "can_support": [
+        "identification of a coverage family aimed at LDS bank conflicts, for capture-design purposes only"
+      ],
+      "cannot_support": [
+        "binding to the hardware bank-conflict event: the catalog record's desired_metric_units is 'events' while the hardware event's unit is CYCLES, which is exactly the kind of mismatch that makes an unconsidered binding wrong",
+        "emission into an executable configuration",
+        "any arithmetic"
+      ],
+      "collection_constraints": [
+        "the catalog record sits in a different block grouping than the hardware event's physical block"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "unbound coverage family; no event name, no selector",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-event-lds-bank-conflict",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-lds-bank-conflict section 0", "detail": "the units mismatch between the catalog record and the hardware event is stated explicitly" },
+        { "kind": "derived-in-pack", "locator": "data/pmc.json block MI400-GL0-UTCL0", "detail": "coverage-family record, unbound, desired_metric_units events" }
+      ]
+    },
+
+    {
+      "signal_id": "pmc.MI400_GL1C_MULTICAST_BW",
+      "name_kind": "catalog-id",
+      "instrument_event_name": null,
+      "catalog_id": "MI400_GL1C_MULTICAST_BW",
+      "block": "MI400-GL1C",
+      "source_kind": "counter-collection",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "none",
+      "binding_status": "unbound",
+      "executable_config_allowed": false,
+      "unit": "unknown",
+      "unit_status": "unknown",
+      "quantity_kind": "unknown",
+      "aggregation_default": "unknown",
+      "aggregation_scope": "unknown",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": ["gl1c.req_multicast_256b", "gl1c.req_multicast_128b"],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "unknown",
+      "can_support": [
+        "identification of a coverage family aimed at multicast bandwidth, for capture-design purposes only"
+      ],
+      "cannot_support": [
+        "binding to the multicast request events: the catalog ID desires BYTES while those events count REQUESTS",
+        "emission into an executable configuration",
+        "any arithmetic"
+      ],
+      "collection_constraints": [
+        "six GL1C coverage records exist against a four-register budget, so not all can be collected in one pass"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "unbound coverage family; no event name, no selector",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-event-gl1c-multicast-unicast",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-event-gl1c-multicast-unicast section 0", "detail": "names the six GL1C catalog IDs against a 4-register budget and the bytes-versus-requests mismatch" },
+        { "kind": "derived-in-pack", "locator": "data/pmc.json block MI400-GL1C", "detail": "coverage-family record, unbound, desired_metric_units bytes" }
+      ]
+    },
+
+    {
+      "signal_id": "pmc.MI400_SQG_WAVE_DEPENDENCY_WAIT",
+      "name_kind": "catalog-id",
+      "instrument_event_name": null,
+      "catalog_id": "MI400_SQG_WAVE_DEPENDENCY_WAIT",
+      "block": "MI400-SQG",
+      "source_kind": "counter-collection",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "none",
+      "binding_status": "unbound",
+      "executable_config_allowed": false,
+      "unit": "unknown",
+      "unit_status": "unknown",
+      "quantity_kind": "unknown",
+      "aggregation_default": "unknown",
+      "aggregation_scope": "unknown",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": [],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "unknown",
+      "can_support": [
+        "identification of the coverage family that would observe time waves spend blocked on data, for capture-design purposes only"
+      ],
+      "cannot_support": [
+        "reading any wave-private dependency or completion counter: those are architectural state, per wave, 1-6 bits, saturating-by-stall, with no event name and no selector concept at all. This family OBSERVES the effects; it is not those counters and must never be described as reading them.",
+        "emission into an executable configuration",
+        "any arithmetic"
+      ],
+      "collection_constraints": [
+        "unbound; event_name, selector, raw_units, normalization and aggregation_scope are all null"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "unbound coverage family",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-dependency-counters",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-dependency-counters sections 0 and 7", "detail": "the PMC-versus-dependency-counter distinction and the coverage-family table" }
+      ]
+    },
+
+    {
+      "signal_id": "pmc.MI400_SQ_VMEM_STALL",
+      "name_kind": "catalog-id",
+      "instrument_event_name": null,
+      "catalog_id": "MI400_SQ_VMEM_STALL",
+      "block": "MI400-SQ",
+      "source_kind": "counter-collection",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "none",
+      "binding_status": "unbound",
+      "executable_config_allowed": false,
+      "unit": "unknown",
+      "unit_status": "unknown",
+      "quantity_kind": "unknown",
+      "aggregation_default": "unknown",
+      "aggregation_scope": "unknown",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": [],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "unknown",
+      "can_support": [
+        "identification of the coverage family that would observe vector-memory issue backpressure, for capture-design purposes only"
+      ],
+      "cannot_support": [
+        "emission into an executable configuration",
+        "any arithmetic"
+      ],
+      "collection_constraints": [
+        "unbound; all binding metadata null"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "unbound coverage family",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-dependency-counters",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-dependency-counters section 7", "detail": "coverage-family table" },
+        { "kind": "derived-in-pack", "locator": "data/pmc.json block MI400-SQ", "detail": "coverage-family record, unbound, desired_metric_units cycles" }
+      ]
+    },
+
+    {
+      "signal_id": "pmc.MI400_ADDRESSER_TENSOR_INSTR",
+      "name_kind": "catalog-id",
+      "instrument_event_name": null,
+      "catalog_id": "MI400_ADDRESSER_TENSOR_INSTR",
+      "block": "MI400-GL0-UTCL0",
+      "source_kind": "counter-collection",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "none",
+      "binding_status": "unbound",
+      "executable_config_allowed": false,
+      "unit": "unknown",
+      "unit_status": "unknown",
+      "quantity_kind": "unknown",
+      "aggregation_default": "unknown",
+      "aggregation_scope": "unknown",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": [],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": true,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "unknown",
+      "can_support": [
+        "identification of the coverage family aimed at tensor-mover activity at the addresser, for capture-design purposes only"
+      ],
+      "cannot_support": [
+        "description as reading the wave-private tensor completion counter; it is a coverage family about activity, not that counter",
+        "emission into an executable configuration",
+        "any arithmetic"
+      ],
+      "collection_constraints": [
+        "the GL0/UTCL0 register budget is shared across local memory, the L0 cache, translation, the addresser and two interfaces; trade-offs are required within the block"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "unbound coverage family",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-dependency-counters",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-dependency-counters section 7", "detail": "'MI400_ADDRESSER_TENSOR_INSTR is a coverage family about TDM activity - it is not TENSORcnt and must never be described as reading it.'" }
+      ]
+    },
+
+    {
+      "signal_id": "instrument.stochastic_issue_sampler",
+      "name_kind": "derived",
+      "instrument_event_name": null,
+      "catalog_id": null,
+      "block": "SQ",
+      "source_kind": "counter-collection",
+      "selector": null,
+      "select_register": null,
+      "selector_provenance": "none",
+      "binding_status": "unbound",
+      "executable_config_allowed": false,
+      "unit": "unknown",
+      "unit_status": "unknown",
+      "quantity_kind": "unknown",
+      "aggregation_default": "unknown",
+      "aggregation_scope": "per-wave",
+      "instance_count": null,
+      "instance_count_status": "unknown",
+      "windowable": null,
+      "requires_pairing": false,
+      "pairing_requirement": null,
+      "family_members": [],
+      "do_not_sum_with": [],
+      "do_not_confuse_with": [],
+      "saturation_model": null,
+      "known_zero_explanations": [],
+      "zero_requires_positive_control": false,
+      "determinism_tag": null,
+      "determinism_tag_semantics": "not-applicable",
+      "constraint_tags": [],
+      "constraint_tag_semantics": "not-applicable",
+      "semantics_status": "partial",
+      "can_support": [
+        "nothing in v0.1. Recorded so that the engine can answer 'why did this wave not issue?' with not-measurable-by-this-instrument and NAME the instrument that could answer it."
+      ],
+      "cannot_support": [
+        "planning as a collection pass: the source gives bit positions inside wave-readable snapshot registers reachable only through a register read and a trap handler. It gives no enable sequence, no sampling-interval register, no Perfmon event name or selector, and no host-side collection path.",
+        "PC-based attribution without a skid caveat: the source states a shader may execute a few additional instructions before taking the trap, and the skid is NOT quantified"
+      ],
+      "collection_constraints": [
+        "the authoritative counter list is deferred to a document that is not among the available sources; this is positive evidence that the reviewed sources cannot supply event names or selectors, and is NOT evidence that named events do not exist"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no binding, no enable sequence, no host-side collection path",
+      "disclosure_marking": null,
+      "validation_status": "unknown",
+      "wiki_ref": "mi400-technique-pmc-strategy",
+      "provenance": [
+        { "kind": "wiki-page", "locator": "mi400-technique-pmc-strategy sections 'What the SPG says about profiling hardware' and C", "detail": "payload structure known; no binding, no enable sequence, no selector; sampling skid unquantified" }
+      ]
+    }
+  ]
+}

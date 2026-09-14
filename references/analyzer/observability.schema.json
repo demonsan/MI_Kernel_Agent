@@ -1,0 +1,316 @@
+{
+  "$schema_dialect": "jsonschema-ish/draft-subset-1",
+  "title": "Observability Matrix — question records and verdict records",
+  "description": "Vendor-neutral shape for analyzer v0.1 observability questions and their machine-emittable verdicts. Companion prose: OBSERVABILITY_MATRIX.md.",
+  "classification": "public",
+  "schema_version": 1,
+
+  "definitions": {
+
+    "verdict_value": {
+      "type": "string",
+      "enum": [
+        "answerable",
+        "partially-answerable",
+        "not-collected",
+        "not-computable",
+        "not-measurable-by-this-instrument",
+        "unknown-semantics",
+        "unknown"
+      ]
+    },
+
+    "scope_value": {
+      "type": "string",
+      "enum": [
+        "kernel-window",
+        "mainloop-steady",
+        "per-iteration",
+        "per-wave",
+        "per-block-busy",
+        "collection-window",
+        "telemetry-window"
+      ]
+    },
+
+    "claim_category": {
+      "type": "string",
+      "enum": [
+        "static-bound",
+        "recorded-local-observation",
+        "limiter-census",
+        "end-to-end-bottleneck",
+        "insufficient-evidence"
+      ]
+    },
+
+    "strength_value": {
+      "type": "string",
+      "enum": [
+        "DIRECTLY-OBSERVABLE",
+        "DERIVED-WITH-STATED-ASSUMPTIONS",
+        "SPECIFICATION-CONFIRMED",
+        "CONSISTENT-WITH-MODEL",
+        "CAUSAL-HYPOTHESIS",
+        "UNSUPPORTED"
+      ]
+    },
+
+    "signal_requirement": {
+      "type": "object",
+      "properties": {
+        "signal_id": { "type": "string" },
+        "role": {
+          "type": "string",
+          "enum": [
+            "numerator",
+            "denominator",
+            "pairing-companion",
+            "positive-control",
+            "identity",
+            "window",
+            "frequency-source",
+            "family-member",
+            "context"
+          ]
+        },
+        "necessity": {
+          "type": "string",
+          "enum": ["required", "one-of", "optional"]
+        },
+        "one_of_group": { "type": ["string", "null"] },
+        "source_kind": {
+          "type": "string",
+          "enum": ["counter-collection", "instruction-trace", "power-telemetry", "any"]
+        }
+      },
+      "required": ["signal_id", "role", "necessity", "source_kind"],
+      "additionalProperties": false
+    },
+
+    "verdict_rule": {
+      "type": "object",
+      "properties": {
+        "when": {
+          "type": "string",
+          "description": "Declarative predicate id evaluated by the engine, e.g. 'any_required_signal_absent', 'precondition_failed:P.SAMEPASS', 'guardrail_triggered:cross_run_division'."
+        },
+        "verdict": { "$ref": "#/definitions/verdict_value" },
+        "reason_id": { "type": "string" },
+        "message": { "type": "string" },
+        "would_close_it": { "type": ["string", "null"] }
+      },
+      "required": ["when", "verdict", "reason_id", "message", "would_close_it"],
+      "additionalProperties": false
+    },
+
+    "subclaim": {
+      "type": "object",
+      "properties": {
+        "subclaim_id": { "type": "string" },
+        "text": { "type": "string" },
+        "required_signals": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/signal_requirement" }
+        },
+        "validity_conditions": { "type": "array", "items": { "type": "string" } },
+        "conversions": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["subclaim_id", "text", "required_signals", "validity_conditions", "conversions"],
+      "additionalProperties": false
+    },
+
+    "question": {
+      "type": "object",
+      "properties": {
+        "question_id": { "type": "string" },
+        "question_text": { "type": "string" },
+        "family": {
+          "type": "string",
+          "enum": [
+            "residency-measured",
+            "residency-static-bound",
+            "compute-continuity",
+            "instruction-mix",
+            "local-stall-magnitude",
+            "stall-hideability",
+            "memory-traffic",
+            "cache-behaviour",
+            "limiter-census",
+            "time-attribution",
+            "end-to-end-bottleneck",
+            "issue-arbitration",
+            "other"
+          ]
+        },
+        "scope": { "$ref": "#/definitions/scope_value" },
+        "claim_category": { "$ref": "#/definitions/claim_category" },
+        "required_signals": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/signal_requirement" }
+        },
+        "one_of_groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "group_name": { "type": "string" },
+              "description": { "type": "string" }
+            },
+            "required": ["group_name", "description"],
+            "additionalProperties": false
+          }
+        },
+        "validity_conditions": { "type": "array", "items": { "type": "string" } },
+        "conversions": { "type": "array", "items": { "type": "string" } },
+        "guardrails": { "type": "array", "items": { "type": "string" } },
+        "not_measurable_by": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["counter-collection", "instruction-trace", "power-telemetry"]
+          }
+        },
+        "measurable_by_instrument_note": { "type": ["string", "null"] },
+        "subclaims": { "type": "array", "items": { "$ref": "#/definitions/subclaim" } },
+        "verdict_rules": { "type": "array", "items": { "$ref": "#/definitions/verdict_rule" } },
+        "on_answerable": {
+          "type": "object",
+          "properties": {
+            "metric_ids": { "type": "array", "items": { "type": "string" } },
+            "mandatory_labels": { "type": "array", "items": { "type": "string" } },
+            "max_strength": { "$ref": "#/definitions/strength_value" }
+          },
+          "required": ["metric_ids", "mandatory_labels", "max_strength"],
+          "additionalProperties": false
+        },
+        "default_verdict": { "$ref": "#/definitions/verdict_value" },
+        "default_reason_id": { "type": "string" },
+        "would_close_it": { "type": "string" },
+        "wiki_ref": { "type": "string" },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": { "type": "string" },
+                  "locator": { "type": "string" },
+                  "detail": { "type": "string" }
+                },
+                "required": ["kind", "locator", "detail"],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": [
+        "question_id",
+        "question_text",
+        "family",
+        "scope",
+        "claim_category",
+        "required_signals",
+        "validity_conditions",
+        "conversions",
+        "guardrails",
+        "not_measurable_by",
+        "verdict_rules",
+        "on_answerable",
+        "default_verdict",
+        "default_reason_id",
+        "would_close_it",
+        "wiki_ref",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+
+    "verdict_record": {
+      "type": "object",
+      "properties": {
+        "question_id": { "type": "string" },
+        "verdict": { "$ref": "#/definitions/verdict_value" },
+        "scope": { "$ref": "#/definitions/scope_value" },
+        "claim_category": { "$ref": "#/definitions/claim_category" },
+        "reason_id": { "type": "string" },
+        "message": { "type": "string" },
+        "supported_subclaims": { "type": "array", "items": { "type": "string" } },
+        "unsupported_subclaims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "subclaim_id": { "type": "string" },
+              "verdict": { "$ref": "#/definitions/verdict_value" },
+              "reason_id": { "type": "string" }
+            },
+            "required": ["subclaim_id", "verdict", "reason_id"],
+            "additionalProperties": false
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "signal_id": { "type": "string" },
+              "role": { "type": "string" },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "not-collected",
+                  "not-present-in-capture",
+                  "not-emitted-by-tool",
+                  "not-applicable",
+                  "unknown-semantics",
+                  "unknown"
+                ]
+              }
+            },
+            "required": ["signal_id", "role", "kind"],
+            "additionalProperties": false
+          }
+        },
+        "failed_preconditions": { "type": "array", "items": { "type": "string" } },
+        "triggered_guardrails": { "type": "array", "items": { "type": "string" } },
+        "evidence": { "type": "array", "items": { "type": "string" } },
+        "would_close_it": { "type": ["string", "null"] },
+        "labels": { "type": "array", "items": { "type": "string" } },
+        "wiki_ref": { "type": "string" },
+        "strength": { "$ref": "#/definitions/strength_value" }
+      },
+      "required": [
+        "question_id",
+        "verdict",
+        "scope",
+        "claim_category",
+        "reason_id",
+        "message",
+        "supported_subclaims",
+        "unsupported_subclaims",
+        "missing",
+        "failed_preconditions",
+        "triggered_guardrails",
+        "evidence",
+        "would_close_it",
+        "labels",
+        "wiki_ref",
+        "strength"
+      ],
+      "additionalProperties": false
+    }
+  },
+
+  "type": "object",
+  "properties": {
+    "questions": { "type": "array", "items": { "$ref": "#/definitions/question" } },
+    "verdicts": { "type": "array", "items": { "$ref": "#/definitions/verdict_record" } }
+  },
+  "required": ["questions"],
+  "additionalProperties": false
+}

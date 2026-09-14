@@ -1,0 +1,544 @@
+{
+  "schema_version": 1,
+  "artifact_id": "mi400-event-semantics",
+  "classification": "private",
+  "generated_by": "wiki generalization pass (case-bound content removed; see mi400-corrections-ledger section 43)",
+  "generated_utc": "2026-09-10",
+  "purpose": "Machine-readable sidecar for the wiki event-semantics pages. Documents HARDWARE EVENT NAMES only: identity, verbatim definition, unit, increment semantics, classification, what the event cannot support, and generic collection considerations. This file creates NO binding for any data/pmc.json catalog record, and contains NO capture-specific values, configurations, hostnames, group labels or file paths.",
+  "non_claims": [
+    "No data/pmc.json catalog ID is bound by this file.",
+    "All 74 data/pmc.json coverage records remain binding_status=unbound with event_name=null and selector=null.",
+    "programming-verified is false for every event listed: no capture has archived the profiler's runtime config.yaml, and VMP arming has no supporting artifact.",
+    "This file records no observed counter values. Capture-specific observations live in private task records, not in the knowledge pack."
+  ],
+  "canonical_anchors": {
+    "pmc_json_sha256": "1EFD3E69FDD621BA43A08DBA84B1FDE179713EFA30F18BA248316773EE651601",
+    "pmc_json_unchanged_by_this_artifact": true
+  },
+  "sources": {
+    "counter_defs_yaml": {
+      "path": "mi_automation/meta/asic/MI450/pmc_config/counter_defs.yaml",
+      "sha256": "8C40FC64ECB0B2A9709ADAAD696DFCF03E429776F069BAB352501AFDC2D18870",
+      "size_bytes": 1497370,
+      "total_lines": 45543,
+      "note": "Definition file for the MI450 pmc_config tree. It is NOT necessarily the file loaded at runtime by any given profiler invocation; unless a capture archives its own config.yaml, programming-verified remains false."
+    },
+    "workbook_master_list": {
+      "path": "tasks/pmc-binding-opus/classification/extract/sheet_master_list.json",
+      "sheet": "Master List",
+      "data_rows": 7302,
+      "independence_note": "Descriptions in this workbook are byte-identical to counter_defs.yaml. Agreement between the two locators is consistent with a common upstream origin and is NOT cross-validation."
+    }
+  },
+  "unit_vocabulary": {
+    "instructions": "a count of instructions issued to a named execution resource",
+    "cycles": "an accumulation of clock cycles in the counting block's clock domain",
+    "requests": "a count of requests in a named logical-size bucket at the counting block",
+    "waves": "an instantaneous level of resident waves",
+    "unit_of_previous_counter": "no intrinsic unit; inherits the unit of the counter in the preceding select slot"
+  },
+  "strength_vocabulary": {
+    "DIRECTLY-OBSERVABLE": "the raw counter value itself, no formula",
+    "DERIVED-WITH-STATED-ASSUMPTIONS": "computed from raw values with an explicit formula; every assumption listed",
+    "SPECIFICATION-CONFIRMED": "matches a stated spec or vendor claim; the spec is cited",
+    "CONSISTENT-WITH-MODEL": "does not contradict a hypothesis, but alternatives exist",
+    "CAUSAL-HYPOTHESIS": "asserts X caused Y; requires isolation not present in the capture",
+    "UNSUPPORTED": "not backed by evidence in the capture or in the static sources"
+  },
+  "events": [
+    {
+      "wiki_page": "mi400-event-xdlmacc",
+      "event_name": "SQ_PERF_SEL_INSTS_VALU_XDLMACC",
+      "block": "SQ",
+      "selector": 144,
+      "select_register": "SQ_PERFCOUNTER0_SELECT",
+      "architecture": "gfx1250",
+      "source_definition_verbatim": "Number of instructions issued that execute on the xdl-macc. {deterministic}",
+      "source_lines": [
+        13711,
+        13718
+      ],
+      "determinism_tag": "deterministic",
+      "constraint_tags": [],
+      "unit": "instructions",
+      "unit_status": "confirmed",
+      "unit_evidence": "The definition text itself reads 'Number of instructions issued'.",
+      "increment_semantics": "instruction-count on issue to the xdl-macc execution resource",
+      "counts_at_issue_not_retire": true,
+      "workbook": {
+        "row": 5985,
+        "subsystem": "SH",
+        "block": "SQ",
+        "num": 144,
+        "architected": 0,
+        "validated": "No",
+        "disclosure": "AMDONLY",
+        "disclosure_change": "PUBLIC",
+        "public_perfmon_candidates": "PUBLIC",
+        "ip_arch_signoff": "Brian Emberling Dec2025"
+      },
+      "can_support": [
+        "a count of instructions issued to the xdl-macc resource, device level after instance summation",
+        "a denominator for cycles-per-instruction ratios within the same block",
+        "a same-work check across two builds of the same problem",
+        "comparison against a shape-derived expectation, labelled as shape-derived"
+      ],
+      "cannot_support": [
+        "any cycle, time or occupancy statement",
+        "a FLOP count without an assumed ops-per-instruction constant",
+        "the claim that it increments exactly once per WMMA instruction",
+        "the claim of zero redundant matrix work",
+        "identification of which opcode issued; the definition names a resource, not an opcode",
+        "restriction to a single WMMA opcode, shape, or data type",
+        "any bottleneck attribution"
+      ],
+      "collection_constraints": {
+        "windowable": true,
+        "windowable_evidence": "no 'Not windowed' marker in the definition; distinct per-dispatch values observed",
+        "requires_accum_prev_pairing": false,
+        "do_not_confuse_with": [
+          {
+            "event_name": "SQ_PERF_SEL_INSTS_VALU_SIDEMACC_like_event_143",
+            "selector": 143,
+            "reason": "line 13705 defines 'side-macc' at event 143; xdl-macc is event 144"
+          }
+        ]
+      },
+      "programming_verified": false,
+      "programming_verified_reason": "no capture has archived the profiler runtime config.yaml; VMP arming unverified"
+    },
+    {
+      "wiki_page": "mi400-event-wmma-cycles",
+      "event_name": "SQ_PERF_SEL_INST_CYCLES_VALU_WMMA",
+      "block": "SQ",
+      "selector": 359,
+      "select_register": "SQ_PERFCOUNTER0_SELECT",
+      "architecture": "gfx1250",
+      "source_definition_verbatim": "Number of cycles of work sent for wmma. {emulated}",
+      "source_lines": [
+        14722,
+        14729
+      ],
+      "determinism_tag": "emulated",
+      "constraint_tags": [],
+      "unit": "cycles",
+      "unit_status": "confirmed",
+      "unit_evidence": "The definition text itself reads 'Number of cycles of work sent for wmma'.",
+      "increment_semantics": "cycle-accumulating; cycles of WMMA work SENT (issue-side occupancy), not completed and not pipe-busy",
+      "workbook": {
+        "row": 6097,
+        "subsystem": "SH",
+        "block": "SQ",
+        "num": 359,
+        "architected": 0,
+        "validated": "Yes",
+        "disclosure": "PUBLIC",
+        "disclosure_change": null,
+        "public_perfmon_candidates": "PUBLIC",
+        "ip_arch_signoff": "Brian Emberling Dec2025"
+      },
+      "can_support": [
+        "a count of cycles of WMMA work sent, device level after instance summation",
+        "a numerator for a cycles-per-instruction ratio with the cross-pass provenance stated",
+        "a same-work check across builds",
+        "an issue-occupancy ceiling model, labelled capture-derived"
+      ],
+      "cannot_support": [
+        "an instruction count",
+        "pipeline latency or dependent-issue interval",
+        "WMMA pipe utilization without a same-pass same-block denominator and a declared instance reduction",
+        "a deterministic hardware cycle claim; the definition tags it emulated",
+        "comparison against sclk or t_iter drawn from a different run without declaring the mixed-source construction",
+        "any bottleneck attribution"
+      ],
+      "collection_constraints": {
+        "windowable": true,
+        "requires_accum_prev_pairing": false,
+        "do_not_sum_with": [
+          {
+            "event_name": "SQ event 358",
+            "selector": 358,
+            "reason": "'Number of cycles of work sent to DP pipe, include wmma cycles' is a superset bucket; summing double-counts"
+          }
+        ],
+        "recommended_fix": "place SQ_PERF_SEL_INST_CYCLES_VALU_WMMA and SQ_PERF_SEL_INSTS_VALU_XDLMACC in the SAME group to make the ratio same-pass",
+        "file_declared_derived_expression": "reduce(SQ_PERF_SEL_INST_CYCLES_VALU_WMMA,max)/reduce(SQ_PERF_SEL_BUSY_CYCLES,max)",
+        "file_declared_derived_expression_line": 20409,
+        "file_declared_derived_expression_note": "recorded as a fact about the definition file; uses max reduction, which is a different quantity from an instance-summed ratio"
+      },
+      "programming_verified": false,
+      "programming_verified_reason": "no capture has archived the profiler runtime config.yaml; VMP arming unverified",
+      "related_measured_quantity": {
+        "quantity": "WMMA repeat rate (issue occupancy / back-to-back issue interval)",
+        "opcode_class": "BF16 WMMA 16x16x32",
+        "architecture": "gfx1250",
+        "value_cycles": 8,
+        "method": "instruction trace (ATT/SQTT) timestamp measurement; per-execution base duration = (Latency - Stall) / Hitcount, constant per opcode on gfx12",
+        "confidence": "measured",
+        "provenance": "measured via instruction trace; full provenance in private task records",
+        "spec_relationship": "the SPG repeat-rate spec row is F16; the measurement confirms BF16 at the same 8 cycles on gfx1250. Two separate facts about two data-type rows.",
+        "not_latency": "repeat rate is issue occupancy, not pipeline latency; latency may differ and was not measured",
+        "counter_ratio_caveat": "a ratio of this counter to SQ_PERF_SEL_INSTS_VALU_XDLMACC is NOT itself a measured repeat rate; see corrections ledger C30 and C32"
+      }
+    },
+    {
+      "wiki_page": "mi400-event-lds-bank-conflict",
+      "event_name": "TX_PERF_SEL_VMW_LDS_BANK_CONFLICT",
+      "block": "TCP",
+      "selector": 132,
+      "select_register": "TCP_PERFCOUNTER0_SELECT",
+      "architecture": "gfx1250",
+      "source_definition_verbatim": "Number of cycles LDS0+LDS1 is stalled by conflicting bank addresses. {emulated, C1}",
+      "source_lines": [
+        17115,
+        17123
+      ],
+      "determinism_tag": "emulated",
+      "constraint_tags": [
+        "C1"
+      ],
+      "constraint_tag_note": "C1 meaning is not defined in any source available to this pack. Recorded, not interpreted.",
+      "unit": "cycles",
+      "unit_status": "confirmed",
+      "unit_evidence": "The definition text itself reads 'Number of cycles ... is stalled'.",
+      "unit_critical_warning": "The unit is CYCLES. This event is NOT a conflict percentage of LDS instructions and must never be reported as one.",
+      "increment_semantics": "cycle-accumulating stall counter; one conflicting pattern can hold the stall for many cycles, so it reports duration, not incidence",
+      "workbook": {
+        "row": 6696,
+        "subsystem": "TEX",
+        "block": "TCP",
+        "num": 132,
+        "architected": 0,
+        "validated": "Yes",
+        "disclosure": "PUBLIC",
+        "disclosure_change": null,
+        "public_perfmon_candidates": "PUBLIC",
+        "ip_arch_signoff": "Jeffrey Allan 12/12/25"
+      },
+      "forbidden_formulas": [
+        {
+          "expression": "TX_PERF_SEL_VMW_LDS_BANK_CONFLICT / <LDS instruction count>",
+          "why_wrong": "divides cycles by instructions; the unit cycles-per-instruction is dimensionally legal as an average stall-cycle cost per LDS instruction, but the quotient is NOT a conflict-instruction percentage (it is not dimensionless and not bounded by 1), and even as a cost-per-instruction metric it is unvalidated when numerator and denominator cross TCP and SQ blocks with different instance counts and aggregation, and additionally when the two counters sit in different profiler passes",
+          "correct_alternative": "a cycles-per-instruction cost metric is dimensionally valid; numerator and denominator must be attributable to the same workload scope, with compatible instance aggregation, and with collection windows or cross-run correspondence explicitly justified. Cycles and instructions are different kinds of quantities; a literal set-inclusion relation between them is not required, and different physical counter blocks do not by themselves invalidate a ratio, but their mapping cannot be assumed. A stall-time fraction (cycles divided by relevant cycles) is a different metric requiring a common clock basis, compatible time window and instance aggregation, and no duplicate or overlapping counting; matching units alone is insufficient. Where the cross-block aggregation and cross-replay correspondence have not been established, the numerical quotient may be calculated but is not a validated per-instruction stall-cost metric."
+        }
+      ],
+      "can_support": [
+        "a count of stall cycles attributable to LDS bank-address conflicts in TCP",
+        "a presence/absence determination; an exact zero across every dispatch is a clean negative",
+        "a descriptive comparison of the same recorded event across configurations, reported in cycles with its scopes stated",
+        "a per-row imbalance study if events 133 and 134 are collected instead",
+        "a Recorded-Local-Stall statement in its native unit"
+      ],
+      "cannot_support": [
+        "a conflict percentage of LDS instructions",
+        "conversion to wall-time loss; stall cycles in one block may be fully hidden",
+        "bottleneck ranking",
+        "an explanation of a performance difference by itself when many factors co-varied",
+        "identification of the offending access pattern, array, stride or instruction",
+        "distinguishing bank conflict from address conflict"
+      ],
+      "collection_constraints": {
+        "windowable": true,
+        "windowable_evidence": "no 'Not windowed' marker; contrast TCP event 131 'Count of inflight UTCL0 requests. Not windowed.' at line 17109",
+        "requires_accum_prev_pairing": false,
+        "do_not_sum_with": [
+          {
+            "event_name": "TX_PERF_SEL_VMW_LDS_BANK_CONFLICT_ROW0",
+            "selector": 133,
+            "reason": "event 132 already includes LDS0"
+          },
+          {
+            "event_name": "TX_PERF_SEL_VMW_LDS_BANK_CONFLICT_ROW1",
+            "selector": 134,
+            "reason": "event 132 already includes LDS1"
+          }
+        ],
+        "do_not_confuse_with": [
+          {
+            "event_name": "TX_PERF_SEL_VMW_LDS_ADDR_CONFLICT",
+            "source_line": 17142,
+            "reason": "address conflict, not bank conflict"
+          }
+        ],
+        "file_declared_derived_expression": "reduce(TX_PERF_SEL_VMW_LDS_BANK_CONFLICT,max)/reduce(TX_PERF_SEL_VMW_VMW_BUSY,max)",
+        "file_declared_derived_expression_line": 21265,
+        "file_declared_derived_expression_note": "denominator is a busy-cycle counter, not an instruction count; max reduction",
+        "stall_fraction_status": "A stall-time fraction requires a same-block, same-group cycle-domain denominator. Where none is collected, the fraction is an insufficient-evidence output and the missing event and block must be named. This is a statement about the evidence, NOT a claim that every possible rate is mathematically impossible, and NOT a blanket ban on division."
+      },
+      "programming_verified": false,
+      "programming_verified_reason": "no capture has archived the profiler runtime config.yaml; VMP arming unverified"
+    },
+    {
+      "wiki_page": "mi400-event-gl1c-multicast-unicast",
+      "event_name": "GL1C_PERF_SEL_REQ_MULTICAST_256B",
+      "block": "GL1C",
+      "selector": 40,
+      "select_register": "GL1C_PERFCOUNTER0_SELECT",
+      "architecture": "gfx1250",
+      "source_definition_verbatim": "Number of multicast requests with logical size 256B",
+      "source_lines": [
+        5244,
+        5251
+      ],
+      "determinism_tag": null,
+      "determinism_tag_note": "No determinism tag appears in the definition. Neither deterministic nor emulated may be assumed.",
+      "constraint_tags": [],
+      "unit": "requests",
+      "unit_status": "confirmed",
+      "unit_qualifier": "with logical size 256B",
+      "increment_semantics": "one increment per multicast request whose LOGICAL size falls in the 256B bucket; logical request-size event, not physical HBM bytes",
+      "workbook": {
+        "row": 1980,
+        "subsystem": "CMM",
+        "block": "GL1",
+        "num": 40,
+        "architected": 0,
+        "validated": "Yes",
+        "disclosure": "PUBLIC",
+        "disclosure_change": null,
+        "public_perfmon_candidates": "PUBLIC",
+        "ip_arch_signoff": null
+      },
+      "sibling_family": [
+        {
+          "event_name": "GL1C_PERF_SEL_REQ_MULTICAST_128B",
+          "selector": 39,
+          "source_lines": [
+            5236,
+            5243
+          ]
+        },
+        {
+          "event_name": "GL1C_PERF_SEL_REQ_MULTICAST_256B",
+          "selector": 40,
+          "source_lines": [
+            5244,
+            5251
+          ]
+        },
+        {
+          "event_name": "GL1C_PERF_SEL_REQ_UNICAST_128B",
+          "selector": 41,
+          "source_lines": [
+            5252,
+            5259
+          ]
+        },
+        {
+          "event_name": "GL1C_PERF_SEL_REQ_UNICAST_256B",
+          "selector": 42,
+          "source_lines": [
+            5260,
+            5267
+          ]
+        }
+      ],
+      "can_support": [
+        "a count of GL1C multicast requests in the 256B logical-size bucket",
+        "a presence/absence determination",
+        "a GL1C-side logical byte estimate only when both pair members are collected in the same pass",
+        "a distributional observation across builds with cross-pass provenance stated"
+      ],
+      "cannot_support": [
+        "HBM or DRAM bytes; wrong hierarchy level",
+        "a multicast share or percentage when the pair is split across counter groups",
+        "confirmation of the actual physical per-request size",
+        "demonstration of a configurable request mode",
+        "attribution to a specific kernel or compiler decision",
+        "resolution of a multicast-timeout versus multicast-request disagreement"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no capture has archived the profiler runtime config.yaml; VMP arming unverified"
+    },
+    {
+      "wiki_page": "mi400-event-gl1c-multicast-unicast",
+      "event_name": "GL1C_PERF_SEL_REQ_UNICAST_128B",
+      "block": "GL1C",
+      "selector": 41,
+      "select_register": "GL1C_PERFCOUNTER0_SELECT",
+      "architecture": "gfx1250",
+      "source_definition_verbatim": "Number of unicast requests with logical size 128B",
+      "source_lines": [
+        5252,
+        5259
+      ],
+      "determinism_tag": null,
+      "constraint_tags": [],
+      "unit": "requests",
+      "unit_status": "confirmed",
+      "unit_qualifier": "with logical size 128B",
+      "increment_semantics": "one increment per unicast request whose LOGICAL size falls in the 128B bucket",
+      "workbook": {
+        "row": 1981,
+        "subsystem": "CMM",
+        "block": "GL1",
+        "num": 41,
+        "architected": 0,
+        "validated": "Yes",
+        "disclosure": "PUBLIC",
+        "disclosure_change": null,
+        "public_perfmon_candidates": "PUBLIC",
+        "ip_arch_signoff": null
+      },
+      "can_support": [
+        "a count of GL1C unicast requests in the 128B logical-size bucket",
+        "a presence/absence determination",
+        "a distributional observation across builds with cross-pass provenance stated"
+      ],
+      "cannot_support": [
+        "HBM or DRAM bytes",
+        "a unicast share or percentage when the pair is split across counter groups",
+        "treating a noise-floor value as a quantity",
+        "confirmation of the actual physical per-request size",
+        "attribution to a specific kernel or compiler decision"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no capture has archived the profiler runtime config.yaml; VMP arming unverified"
+    },
+    {
+      "wiki_page": "mi400-event-accum-prev-level",
+      "event_name": "SQ_PERF_SEL_ACCUM_PREV",
+      "block": "SQ",
+      "selector": 1,
+      "select_register": "SQ_PERFCOUNTER0_SELECT",
+      "architecture": "gfx1250",
+      "source_definition_verbatim": "For counter N, increment by the value of counter N-1.",
+      "source_lines": [
+        12979,
+        12986
+      ],
+      "determinism_tag": null,
+      "constraint_tags": [],
+      "unit": "unit_of_previous_counter",
+      "unit_status": "inherited",
+      "unit_evidence": "The definition defines the increment as the value of the preceding counter; ACCUM_PREV has no intrinsic unit.",
+      "increment_semantics": "running integral of the counter occupying the PRECEDING SELECT SLOT; slot-relative, not event-relative",
+      "workbook": {
+        "row": 5902,
+        "subsystem": "SH",
+        "block": "SQ",
+        "num": 1,
+        "architected": 0,
+        "validated": "Yes",
+        "disclosure": "PUBLIC",
+        "disclosure_change": null,
+        "public_perfmon_candidates": "PUBLIC",
+        "ip_arch_signoff": "Brian Emberling Dec2025"
+      },
+      "can_support": [
+        "a running integral of an explicitly named neighbour with verified slot adjacency",
+        "detection of saturation"
+      ],
+      "cannot_support": [
+        "anything at all without naming counter N-1",
+        "any quotient when saturated",
+        "proof of instance count, register width, or clamp mechanism from a saturated value alone"
+      ],
+      "saturation": {
+        "ceiling_identity": "(2^32 - 1) * instance_count",
+        "detection": "a reading landing bit-exactly on the ceiling across multiple dispatch rows is a strong saturation signal; rows just below it in the same capture strengthen the reading",
+        "scope_rule": "SLOT-LOCAL: saturation affects ONLY the level counter in the adjacent slot N+1. Other level counters in different slots, and non-level counters in any slot, are unaffected. Do not count 'affected groups'.",
+        "determination_method": [
+          "is there a {level} counter at slot N?",
+          "is SQ_PERF_SEL_ACCUM_PREV at slot N+1?",
+          "does the ACCUM_PREV value equal (2^32 - 1) * instance_count?"
+        ],
+        "component_strengths": {
+          "the_rows_read_the_ceiling_value": "DIRECTLY-OBSERVABLE",
+          "assumed_instance_count": "CONSISTENT-WITH-MODEL; requires independent corroboration",
+          "per_instance_width_32_bits": "CONSISTENT-WITH-MODEL; no source states PMC counter width",
+          "clamp_rather_than_wrap": "CONSISTENT-WITH-MODEL, strongly favoured; mechanism and locus undetermined"
+        },
+        "alternatives_not_excluded": [
+          "twice the instance count with half reading 0",
+          "half the instance count reporting twice into the sum",
+          "a larger population of narrower counters (arithmetically valid, physically absurd)"
+        ],
+        "forbidden_phrasing": [
+          "this single number proves three things at once",
+          "all level counters in the capture are compromised"
+        ]
+      },
+      "programming_verified": false,
+      "programming_verified_reason": "no capture has archived the profiler runtime config.yaml; VMP arming unverified"
+    },
+    {
+      "wiki_page": "mi400-event-accum-prev-level",
+      "event_name": "SQ_PERF_SEL_LEVEL_WAVES",
+      "block": "SQ",
+      "selector": 6,
+      "select_register": "SQ_PERFCOUNTER0_SELECT",
+      "architecture": "gfx1250",
+      "source_definition_verbatim": "Track the aggregated number of waves over certain period of time, Set next counter to ACCUM_PREV and divide by SQ_PERF_SEL_WAVES for average wave life cycle.  {level, global, C1}",
+      "source_lines": [
+        13020,
+        13029
+      ],
+      "determinism_tag": null,
+      "constraint_tags": [
+        "level",
+        "global",
+        "C1"
+      ],
+      "unit": "waves",
+      "unit_status": "confirmed",
+      "unit_note": "waves as an INSTANTANEOUS LEVEL; accumulated via ACCUM_PREV the unit becomes wave-cycles; divided by SQ_PERF_SEL_WAVES the unit becomes cycles (average wave life)",
+      "increment_semantics": "level counter; reports an instantaneous level, not a monotonically increasing count",
+      "workbook": {
+        "row": 5907,
+        "subsystem": "SH",
+        "block": "SQ",
+        "num": 6,
+        "architected": 0,
+        "validated": "No",
+        "disclosure": "AMDONLY",
+        "disclosure_change": "PUBLIC",
+        "public_perfmon_candidates": "PUBLIC",
+        "ip_arch_signoff": "Brian Emberling Dec2025"
+      },
+      "pairing_rule": {
+        "requires_next_slot": "SQ_PERF_SEL_ACCUM_PREV",
+        "requires_divisor": "SQ_PERF_SEL_WAVES",
+        "stated_by": "the event definition itself",
+        "consumes_select_registers": 2,
+        "adjacency_verifiable_from_csv": false,
+        "adjacency_requirement": "MANDATORY: the level counter at slot N requires SQ_PERF_SEL_ACCUM_PREV at slot N+1."
+      },
+      "zero_reading_rule": {
+        "statement": "SQ_PERF_SEL_LEVEL_WAVES = 0 does NOT automatically mean average occupancy = 0",
+        "candidate_explanations": [
+          "ACCUM_PREV saturated, making the pair's output unusable",
+          "wave count genuinely zero in the sampled window",
+          "empty or misaligned window",
+          "driver / rocprofiler read-path clamp",
+          "broken pairing: LEVEL_WAVES not followed by ACCUM_PREV so no integration occurred",
+          "counter not armed at all; VMP arming is unverified whenever the profiler configuration is not archived"
+        ],
+        "only_supportable_conclusion": "wave occupancy is UNMEASURABLE from such a capture; a statement about the measurement, not about the hardware and not about the kernel",
+        "strength": "DIRECTLY-OBSERVABLE (the zero); the unmeasurability conclusion follows from it and depends on none of the saturation inferences"
+      },
+      "can_support": [
+        "average wave life in cycles, only if adjacency is verified, ACCUM_PREV is not saturated, and SQ_PERF_SEL_WAVES is collected",
+        "a negative result about measurability"
+      ],
+      "cannot_support": [
+        "occupancy is zero",
+        "the kernel is occupancy-limited",
+        "the kernel is not occupancy-limited",
+        "substitution for a static resource bound"
+      ],
+      "programming_verified": false,
+      "programming_verified_reason": "no capture has archived the profiler runtime config.yaml; VMP arming unverified"
+    }
+  ],
+  "collection_considerations": {
+    "ratio_design": "Numerator and denominator must share the same group (same profiler pass), the same block, and the same scope.",
+    "window_awareness": "The PMC counting window is larger than the dispatch duration; free-running counters count idle periods between dispatches. Any fraction derived from PMC counters is a DILUTED LOWER BOUND of the kernel-internal ratio, not an exact measurement.",
+    "positive_control": "A counter reading 0 is a valid negative result only if another counter in the same block, same group, same pass reads non-zero.",
+    "missing_denominator": "When a same-group cycle-domain denominator is absent, any percentage claim is insufficient-evidence and must name the specific missing event and block.",
+    "cross_run_boundary": "Trace-versus-PMC comparisons across different runs are valid qualitatively only; quantitative arithmetic combining values from different runs is invalid.",
+    "group_label_is_not_a_run": "Two configurations collected under the same group LABEL are still separate executions, processes and time windows.",
+    "aliased_selectors": "Check for bit-identical selector pairs before spending two select registers; WAIT_BARRIER (SQ:39) and INST_BARRIER_STALL (SQ:329) have been observed to be the same physical signal.",
+    "archive_with_the_run": "Archive the profiler/pmc_line configuration, ROCm and driver versions, GPU device ID, binary hash and dispatch parameters alongside the counter output."
+  }
+}

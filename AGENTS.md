@@ -39,7 +39,35 @@ Returns a conceptual plan with passes, counter budgets, and binding
 status. **Always check `refused_configs`** — if `true`, unbound
 counters were requested and no rocprof config can be emitted.
 
-### 4. Validate before answering
+### 4. Analyze a capture
+
+```bash
+# what can this capture support? (no metrics computed)
+python scripts/capture_check.py --capture <capture-dir-or-json> [--json]
+
+# full analysis: verdicts first, then only licensed metrics
+python scripts/analyze.py --capture <capture-dir-or-json> [--rules PATH] [--json]
+```
+
+The analyzer (`lib/analyzer/`) runs the observability matrix BEFORE any
+metric: every question in the loaded rule pack gets a verdict
+(`answerable`, `not-computable`, `not-collected`, ...), and metrics are
+computed only for answerable/partially-answerable questions. A refused
+computation is a structured result — what is observable, what is missing
+and of which kind, what would close it — never a hedged estimate.
+
+- `--capture` accepts a normalized capture JSON or a raw capture
+  directory (counter-collection CSV trees, instruction-trace CSV/JSON,
+  power-telemetry CSV — ingested automatically).
+- Default rules are the public demo pack (synthetic DEMO-IP). Private
+  rule packs require an explicit `--rules PATH` (same opt-in discipline
+  as `--include-private`).
+- Exit codes: 0 ran (refusals in output are results, not errors);
+  1 usage; 2 internal bug; 3 capture invalid; 4 rule pack invalid;
+  5 `--strict` with a triggered guardrail; 6 `--emit-config` refused.
+- Unknown and zero are distinct throughout; a missing field is never 0.
+
+### 5. Validate before answering
 
 Always check the confidence level of information you relay:
 
@@ -52,7 +80,7 @@ Always check the confidence level of information you relay:
 **Never claim `measured` confidence** unless the page includes
 explicit benchmark fields.
 
-### 5. No fabrication
+### 6. No fabrication
 
 - If `event_name: null` or `binding_status: unbound`, **do not**
   invent an event name or selector.
@@ -123,6 +151,8 @@ always include their source locators.
 | `query.py` | `python scripts/query.py "keywords" --ip IP --json` |
 | `get_page.py` | `python scripts/get_page.py PAGE_ID --follow-sources` |
 | `pmc_plan.py` | `python scripts/pmc_plan.py "objective" --json` |
+| `analyze.py` | `python scripts/analyze.py --capture PATH --rules PATH --json` |
+| `capture_check.py` | `python scripts/capture_check.py --capture PATH --json` |
 | `validate.py` | `python scripts/validate.py` |
 | `build_indices.py` | `python scripts/build_indices.py` |
 | `repo_status.py` | `python scripts/repo_status.py --json` |

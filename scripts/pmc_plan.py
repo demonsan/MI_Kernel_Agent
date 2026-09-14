@@ -37,7 +37,7 @@ _SCRIPT_DIR = Path(__file__).resolve().parent
 _REPO_ROOT = _SCRIPT_DIR.parent
 sys.path.insert(0, str(_REPO_ROOT))
 
-from lib.wiki_core import validate_roots, load_pack
+from lib.wiki_core import validate_roots, load_pack, resolve_private_root
 
 
 def load_pmc_data(root: Path) -> dict | None:
@@ -371,11 +371,12 @@ def main():
 
     private_root = None
     if args.include_private:
-        priv = args.private_root or os.environ.get("MI_KERNEL_KB_ROOT")
+        priv = resolve_private_root(public_root, args.private_root, opted_in=True)
         if not priv:
             print(
-                "Error: --include-private requires --private-root or "
-                "MI_KERNEL_KB_ROOT",
+                "Error: --include-private found no private pack: pass "
+                "--private-root, set MI_KERNEL_KB_ROOT, or place the pack in "
+                "the in-repo knowledge-private/ directory",
                 file=sys.stderr,
             )
             sys.exit(1)

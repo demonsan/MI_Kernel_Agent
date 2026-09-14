@@ -1,0 +1,1905 @@
+{
+  "schema_version": 1,
+  "classification": "private",
+  "description": "MI400 Perfmon counter coverage records derived from MI400 Performance Architecture and Perfmon Events presentation (Xiaomin Lu, Aug 2026) and MI400 Shader Programming Guide. Not captured/verified in this knowledge pack; source has image-only tables not fully reviewed. Coverage families are documented but individual event selector encodings are absent in the currently reviewed/extracted catalog and image-table verification is pending â€” this does NOT assert absence in the original Perfmon deck.",
+  "blocks": [
+    {
+      "id": "MI400-CPC",
+      "logical_ip": "CPC",
+      "register_budget": 2,
+      "ownership_status": "family-level; event binding pending",
+      "binding_status": "unbound",
+      "comment": "CPC counters: event names and selectors absent in currently reviewed/extracted Perfmon catalog; image-table verification pending. Coverage: workgroup dispatch, CPC-SPI interface stalls. Perfmon P11, P13, P27.",
+      "counters": [
+        {
+          "id": "MI400_CPC_WG_DISPATCH",
+          "record_kind": "coverage-family",
+          "family": "CPC_DISPATCH",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "workgroups",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "se",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_CPC_WG_DISPATCH is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P13 'Workgroup Dispatch'"
+          ],
+          "description": "Workgroup dispatch count from CPC to SPI. Coverage family from P13."
+        },
+        {
+          "id": "MI400_CPC_SPI_STALL",
+          "record_kind": "coverage-family",
+          "family": "CPC_SPI_INTERFACE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "se",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_CPC_SPI_STALL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P13 'Interface Stalls'"
+          ],
+          "description": "CPC-SPI interface stall cycles. Coverage family from P13. Indicates CP/front-end cannot feed SEs."
+        }
+      ],
+      "record_kind": "coverage-family"
+    },
+    {
+      "id": "MI400-SPI",
+      "logical_ip": "SPI",
+      "register_budget": 6,
+      "ownership_status": "family-level; event binding pending",
+      "binding_status": "unbound",
+      "comment": "SPI counters: coverage families documented in Perfmon P13, P27. Event names and selectors absent in currently reviewed/extracted catalog; image-table verification pending.",
+      "counters": [
+        {
+          "id": "MI400_SPI_WAVE_DISPATCH",
+          "record_kind": "coverage-family",
+          "family": "SPI_WAVE_DISPATCH",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "waves",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "se",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SPI_WAVE_DISPATCH is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P13",
+            "Perfmon P27"
+          ],
+          "description": "Wave dispatch count. Coverage from P13, P27 'Wave Dispatch: Workgroups/Waves, Wave latency, Wave scheduling rate, VGPR init cycles, SGPR init cycles'."
+        },
+        {
+          "id": "MI400_SPI_PER_PIPE_OCCUPANCY",
+          "record_kind": "coverage-family",
+          "family": "SPI_PIPE_OCCUPANCY",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "waves",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "se",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SPI_PER_PIPE_OCCUPANCY is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P13",
+            "Perfmon P27"
+          ],
+          "description": "Per-pipe wave occupancy. Coverage from P13, P27."
+        },
+        {
+          "id": "MI400_SPI_PER_QUEUE_OCCUPANCY",
+          "record_kind": "coverage-family",
+          "family": "SPI_QUEUE_OCCUPANCY",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "waves",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "se",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SPI_PER_QUEUE_OCCUPANCY is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P13",
+            "Perfmon P27"
+          ],
+          "description": "Per-queue wave occupancy (32 queue slots). Coverage from P13, P27."
+        },
+        {
+          "id": "MI400_SPI_RESOURCE_WAVESLOT_FULL",
+          "record_kind": "coverage-family",
+          "family": "SPI_RESOURCE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "percent",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SPI_RESOURCE_WAVESLOT_FULL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400",
+            "spg-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P13",
+            "Perfmon P27",
+            "SPG 5.2.3 printed 215; SPG 3.3.2.1 printed 32-33"
+          ],
+          "description": "% waveslot full â€” wave-slot utilization. Coverage from P13, P27 'Resource Allocation'. SPG context: the hard wave-slot limit per SIMD is NOT unambiguously stated in the SPG (5.2.3 printed 215 says wave_slot_number is 'a constant 0..9' while adjacent pseudocode loops 'For waves N = 0..15'). This family is the discriminator that would resolve it. VGPRs allocate in 16-VGPR blocks from a pool of 64 per SIMD (SPG 3.3.2.1). Architectural context only - no event binding implied."
+        },
+        {
+          "id": "MI400_SPI_RESOURCE_VGPR_PRESSURE",
+          "record_kind": "coverage-family",
+          "family": "SPI_RESOURCE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "percent",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SPI_RESOURCE_VGPR_PRESSURE is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400",
+            "spg-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P13",
+            "Perfmon P27",
+            "SPG 3.3.1.1 printed 30; SPG 3.3.2.1 printed 32-33"
+          ],
+          "description": "% VGPR pressure â€” register-file limitation. Coverage from P13, P27. SPG context: VGPRs allocate in blocks of 16 (wave32) from a pool of 64 blocks per SIMD; MI450 has 1024 VGPRs per SIMD. SGPRs are FIXED at 106 + 16 TTMP per wave and are NOT an occupancy lever on MI400 (SPG 3.3.1.1/3.3.2.1). Architectural context only - no event binding implied."
+        },
+        {
+          "id": "MI400_SPI_RESOURCE_LDS_FULL",
+          "record_kind": "coverage-family",
+          "family": "SPI_RESOURCE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "percent",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SPI_RESOURCE_LDS_FULL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400",
+            "spg-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P13",
+            "Perfmon P27",
+            "SPG 3.3.4, printed 36 (physical 45)"
+          ],
+          "description": "% LDS full â€” LDS allocation limiting waves. For TDM, correlates with staging ring depth. Coverage from P13, P27. SPG context: LDS is allocated per workgroup in 2048-byte blocks (SPG 3.3.4, printed 36), which is DISTINCT from the 64 kB LDS/WGP$ partition chunk. Perfmon P10 states 1 kB - versioned conflict retained. Architectural context only - no event binding implied."
+        },
+        {
+          "id": "MI400_SPI_RESOURCE_BARRIER",
+          "record_kind": "coverage-family",
+          "family": "SPI_RESOURCE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "percent",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SPI_RESOURCE_BARRIER is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400",
+            "spg-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P13",
+            "Perfmon P27",
+            "SPG 4.3.6.2 printed 76; SPG 2.2 printed 24"
+          ],
+          "description": "% Barrier â€” barrier resource exhaustion. Coverage from P13, P27. SPG context: up to 16 named barriers per workgroup, allocated from a pool of 64 per WGP (SPG 4.3.6.2, printed 76). Single-wave workgroups allocate NO barrier resource and treat barrier ops as S_NOP (SPG 2.2, printed 24). Architectural context only - no event binding implied."
+        },
+        {
+          "id": "MI400_SPI_RESOURCE_BULKY",
+          "record_kind": "coverage-family",
+          "family": "SPI_RESOURCE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "percent",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SPI_RESOURCE_BULKY is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P27"
+          ],
+          "description": "% Bulky â€” bulky-wave limitation. Coverage from P27."
+        },
+        {
+          "id": "MI400_SPI_RESOURCE_TEMP",
+          "record_kind": "coverage-family",
+          "family": "SPI_RESOURCE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "percent",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SPI_RESOURCE_TEMP is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P27"
+          ],
+          "description": "% Temp â€” temporary resource pressure. Coverage from P27."
+        },
+        {
+          "id": "MI400_SPI_RESOURCE_TG_LIMIT",
+          "record_kind": "coverage-family",
+          "family": "SPI_RESOURCE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "percent",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SPI_RESOURCE_TG_LIMIT is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P27"
+          ],
+          "description": "% tg_limit â€” threadgroup count limit hit. Coverage from P27."
+        },
+        {
+          "id": "MI400_SPI_RESOURCE_WAVE_LIMIT",
+          "record_kind": "coverage-family",
+          "family": "SPI_RESOURCE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "percent",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SPI_RESOURCE_WAVE_LIMIT is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P27"
+          ],
+          "description": "% wave_limit â€” wave count limit hit. Coverage from P27."
+        },
+        {
+          "id": "MI400_SPI_WG_CLUSTER_COMMIT",
+          "record_kind": "coverage-family",
+          "family": "SPI_COMMIT",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "se",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SPI_WG_CLUSTER_COMMIT is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P13",
+            "Perfmon P27"
+          ],
+          "description": "WG/Cluster/GOG commit latency and count. Coverage from P13, P27."
+        }
+      ],
+      "record_kind": "coverage-family"
+    },
+    {
+      "id": "MI400-SQG",
+      "logical_ip": "SQG (SeQuencer Group)",
+      "register_budget": 8,
+      "ownership_status": "family-level; event binding pending",
+      "binding_status": "unbound",
+      "comment": "SQG counters: coverage families from Perfmon P13, P15. Event names and selectors absent in currently reviewed/extracted catalog; image-table verification pending. Shared with SQ block observables; precise split between SQ and SQG events not provided.",
+      "counters": [
+        {
+          "id": "MI400_SQG_INSTR_MIX_SALU",
+          "record_kind": "coverage-family",
+          "family": "SQG_INSTR_MIX",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "instructions",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "simd",
+          "normalization": "per_cycle",
+          "normalization_status": "desired-metric-normalization-not-raw-counter-normalization",
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SQG_INSTR_MIX_SALU is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P15"
+          ],
+          "description": "SALU/SMEM instruction count. Coverage from P15 'Instr Mix: SALU/SMEM'."
+        },
+        {
+          "id": "MI400_SQG_INSTR_MIX_VALU",
+          "record_kind": "coverage-family",
+          "family": "SQG_INSTR_MIX",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "instructions",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "simd",
+          "normalization": "per_cycle",
+          "normalization_status": "desired-metric-normalization-not-raw-counter-normalization",
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SQG_INSTR_MIX_VALU is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P15"
+          ],
+          "description": "VALU instruction count including DP, Trans, WMMA sub-categories. Coverage from P15."
+        },
+        {
+          "id": "MI400_SQG_WAVE_DEPENDENCY_WAIT",
+          "record_kind": "coverage-family",
+          "family": "SQG_WAVE_LIFE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "simd",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SQG_WAVE_DEPENDENCY_WAIT is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P15"
+          ],
+          "description": "Wave dependency wait cycles. Coverage from P15 'Wave lifetime: Dependency Wait'."
+        },
+        {
+          "id": "MI400_SQG_WAVE_ISSUE_WAIT",
+          "record_kind": "coverage-family",
+          "family": "SQG_WAVE_LIFE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "simd",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SQG_WAVE_ISSUE_WAIT is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P15"
+          ],
+          "description": "Wave issue wait cycles. Coverage from P15 'Wave lifetime: Issue Wait'."
+        },
+        {
+          "id": "MI400_SQG_WAVE_EXEC",
+          "record_kind": "coverage-family",
+          "family": "SQG_WAVE_LIFE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "simd",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SQG_WAVE_EXEC is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P15"
+          ],
+          "description": "Wave execution cycles. Coverage from P15 'Wave lifetime: Exec'."
+        },
+        {
+          "id": "MI400_SQG_WAVE_OCCUPANCY",
+          "record_kind": "coverage-family",
+          "family": "SQG_WAVE_LIFE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "waves",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "simd",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SQG_WAVE_OCCUPANCY is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P15"
+          ],
+          "description": "Wave occupancy count. Coverage from P15 'Wave Stats: Wave Occupancy'."
+        },
+        {
+          "id": "MI400_SQG_WAVE_DIVERGENCE",
+          "record_kind": "coverage-family",
+          "family": "SQG_WAVE_LIFE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "events",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "simd",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SQG_WAVE_DIVERGENCE is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P15"
+          ],
+          "description": "Wave divergence events. Coverage from P15 'Wave Stats: Wave Divergence'."
+        },
+        {
+          "id": "MI400_SQG_VMEM_LOAD_LATENCY",
+          "record_kind": "coverage-family",
+          "family": "SQG_MEM_LATENCY",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "simd",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SQG_VMEM_LOAD_LATENCY is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P15"
+          ],
+          "description": "VMEM load latency. Coverage from P15 'Memory Latency: VMEM load'."
+        }
+      ],
+      "record_kind": "coverage-family"
+    },
+    {
+      "id": "MI400-SQ",
+      "logical_ip": "SQ (SeQuencer per SIMD)",
+      "register_budget": 8,
+      "ownership_status": "family-level; event binding pending",
+      "binding_status": "unbound",
+      "comment": "SQ counters: coverage families from Perfmon P13, P15. Event names and selectors absent in currently reviewed/extracted catalog. FLOP/IOP event table (P16) is image-only.",
+      "counters": [
+        {
+          "id": "MI400_SQ_IPC",
+          "record_kind": "coverage-family",
+          "family": "SQ_PIPELINE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "instructions_per_cycle",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "simd",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SQ_IPC is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P15"
+          ],
+          "description": "IPC (instructions per cycle). Coverage from P15 'Pipeline Activity: IPC'."
+        },
+        {
+          "id": "MI400_SQ_ACTIVE_WGPS",
+          "record_kind": "coverage-family",
+          "family": "SQ_PIPELINE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "wgps",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "se",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SQ_ACTIVE_WGPS is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P15"
+          ],
+          "description": "Active WGPs count. Coverage from P15 'Pipeline Activity: Active WGPs'."
+        },
+        {
+          "id": "MI400_SQ_SP_GL0_BUS_UTIL",
+          "record_kind": "coverage-family",
+          "family": "SQ_BUS",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "percent",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "simd",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SQ_SP_GL0_BUS_UTIL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P15"
+          ],
+          "description": "SP->GL0 bus utilization. Coverage from P15 'Pipeline Activity: SP->GL0 bus util'."
+        },
+        {
+          "id": "MI400_SQ_GL0_SP_BUS_UTIL",
+          "record_kind": "coverage-family",
+          "family": "SQ_BUS",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "percent",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "simd",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SQ_GL0_SP_BUS_UTIL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P15"
+          ],
+          "description": "GL0->SP bus utilization. Coverage from P15."
+        },
+        {
+          "id": "MI400_SQ_FLOP_IOP",
+          "record_kind": "coverage-family",
+          "family": "SQ_COMPUTE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "operations",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "simd",
+          "normalization": "per_cycle",
+          "normalization_status": "desired-metric-normalization-not-raw-counter-normalization",
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SQ_FLOP_IOP is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P16"
+          ],
+          "description": "FLOP/IOP count for all data types. Event table on P16 is image-only; individual event names not extractable from available text. Hierarchical roofline analysis supported per P12."
+        },
+        {
+          "id": "MI400_SQ_VALU_STALL",
+          "record_kind": "coverage-family",
+          "family": "SQ_STALL",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "simd",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SQ_VALU_STALL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P15"
+          ],
+          "description": "VALU issue stall cycles. Coverage from P15 'Stalls: VALU issue stall'."
+        },
+        {
+          "id": "MI400_SQ_VMEM_STALL",
+          "record_kind": "coverage-family",
+          "family": "SQ_STALL",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "simd",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SQ_VMEM_STALL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P15"
+          ],
+          "description": "VMEM issue stall cycles. Coverage from P15 'Stalls: VMEM issue stall'."
+        },
+        {
+          "id": "MI400_SQ_SALU_STALL",
+          "record_kind": "coverage-family",
+          "family": "SQ_STALL",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "simd",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_SQ_SALU_STALL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P15"
+          ],
+          "description": "SALU issue stall cycles. Coverage from P15."
+        }
+      ],
+      "record_kind": "coverage-family"
+    },
+    {
+      "id": "MI400-GL0-UTCL0",
+      "logical_ip": "GL0 / UTCL0 / LDS / Addresser-DMA (combined block)",
+      "register_budget": 8,
+      "ownership_status": "family-level; event binding pending",
+      "binding_status": "unbound",
+      "comment": "GL0/UTCL0 combined 8-counter block (Perfmon P11). Includes LDS, GL0 cache, UTCL0 translation, Addresser/DMA, Shader->GL0 bus, and GL0->GL1 interface observables. Image-only event tables on P18 (GL0/LDS BW), P19 (LDS Bank Conflict), P20 (GL0-GL1 Interface). Event selectors absent in currently reviewed/extracted catalog; image-table verification pending.",
+      "counters": [
+        {
+          "id": "MI400_GL0_UTIL",
+          "record_kind": "coverage-family",
+          "family": "GL0_CACHE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "percent",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL0_UTIL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P17"
+          ],
+          "description": "GL0 cache utilization. Coverage from P17 'GL0 Cache Accesses: Util'."
+        },
+        {
+          "id": "MI400_GL0_HIT_MISS",
+          "record_kind": "coverage-family",
+          "family": "GL0_CACHE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "accesses",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL0_HIT_MISS is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P17"
+          ],
+          "description": "GL0 cache hit/miss. Coverage from P17 'Cache Hit/Miss'."
+        },
+        {
+          "id": "MI400_GL0_CAPACITY_STALL",
+          "record_kind": "coverage-family",
+          "family": "GL0_CACHE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL0_CAPACITY_STALL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P17"
+          ],
+          "description": "GL0 capacity stall cycles. Coverage from P17 'Cache Stalls (Capacity/LFIFO)'. May indicate downstream GL1/GLARB/GL2 backpressure, not just local sizing."
+        },
+        {
+          "id": "MI400_GL0_LFIFO_STALL",
+          "record_kind": "coverage-family",
+          "family": "GL0_CACHE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL0_LFIFO_STALL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P17"
+          ],
+          "description": "GL0 LFIFO stall cycles (outstanding miss queue). Coverage from P17. High LFIFO stall may be downstream GL1/GLARB/GL2 backpressure."
+        },
+        {
+          "id": "MI400_GL0_GL1_BW",
+          "record_kind": "coverage-family",
+          "family": "GL0_GL1_INTERFACE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "bytes",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": "per_cycle",
+          "normalization_status": "desired-metric-normalization-not-raw-counter-normalization",
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL0_GL1_BW is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P14",
+            "Perfmon P17"
+          ],
+          "description": "GL0-GL1 interface bandwidth (Read/Write/Atomic). Coverage from P14, P17. P20 image-only."
+        },
+        {
+          "id": "MI400_GL0_GL1_STALL",
+          "record_kind": "coverage-family",
+          "family": "GL0_GL1_INTERFACE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL0_GL1_STALL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P14",
+            "Perfmon P17"
+          ],
+          "description": "GL0-GL1 interface stall cycles. Coverage from P14, P17. Indicates GL1 credit/acceptance backpressure."
+        },
+        {
+          "id": "MI400_LDS_BANK_CONFLICT",
+          "record_kind": "coverage-family",
+          "family": "LDS",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "events",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_LDS_BANK_CONFLICT is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400",
+            "spg-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P17",
+            "SPG 4.7.1 printed 160; SPG 5.7.6 printed 236"
+          ],
+          "description": "LDS bank conflict events (load and store). Coverage from P17 'Bank Conflict (load/store)'. P19 image-only. SPG context: 64 banks x 4 bytes; bank index = ADDR[7:2], repeating every 256 bytes. Conflicts become serial accesses (SPG 4.7). NOTE: this family does NOT observe the LDS atomic-unit limit - F32-Add/PK_ADD_F16/F64-Add have 1 unit per CU and are slow at conflict-free addresses (SPG 5.7.6, printed 236). Architectural context only - no event binding implied."
+        },
+        {
+          "id": "MI400_LDS_SEGMENT_CONFLICT",
+          "record_kind": "coverage-family",
+          "family": "LDS",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "events",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_LDS_SEGMENT_CONFLICT is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400",
+            "spg-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P17",
+            "SPG 4.7.1, printed 160 (physical 169)"
+          ],
+          "description": "LDS segment conflict events. Coverage from P17 'Segment Conflict'. SPG context: LDS is physically 6 'segments', each a row of 64 SRAMs of 256x32 (64 kB per segment, 384 kB total); Segment index = ADDR[18:16]. Segments are the unit partitioned between LDS and WGP$. Architectural context only - no event binding implied."
+        },
+        {
+          "id": "MI400_LDS_BW",
+          "record_kind": "coverage-family",
+          "family": "LDS",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "bytes",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": "per_cycle",
+          "normalization_status": "desired-metric-normalization-not-raw-counter-normalization",
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_LDS_BW is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P17"
+          ],
+          "description": "LDS bandwidth (load/store/atomic). Coverage from P17."
+        },
+        {
+          "id": "MI400_UTCL0_HIT_MISS",
+          "record_kind": "coverage-family",
+          "family": "UTCL0",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "requests",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_UTCL0_HIT_MISS is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P17"
+          ],
+          "description": "UTCL0 translation hit/miss/duplicate miss. Coverage from P17 'UTCL0 Hit/Miss/Dup-Miss'."
+        },
+        {
+          "id": "MI400_UTCL0_UTCL1_LATENCY",
+          "record_kind": "coverage-family",
+          "family": "UTCL0",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_UTCL0_UTCL1_LATENCY is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P17"
+          ],
+          "description": "UTCL0->UTCL1 latency. Coverage from P17."
+        },
+        {
+          "id": "MI400_ADDRESSER_TENSOR_INSTR",
+          "record_kind": "coverage-family",
+          "family": "ADDRESSER_DMA",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "instructions",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_ADDRESSER_TENSOR_INSTR is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400",
+            "spg-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P17",
+            "SPG 4.10.8, printed 207 (physical 216)"
+          ],
+          "description": "Tensor instruction count issued through Addresser/DMA. Coverage from P17 'Addresser: Tensor Instr'. Used to verify TDM traffic is actually issued. SPG context: this is a TDM ACTIVITY coverage family. It is NOT the wave-private TENSORcnt dependency counter and must never be described as reading it. TDM in-flight limits are 3/wave and 6/SIMD to XACK, 63 to completion; the XACK stage is not observable by software because TDM does not use XCNT (SPG 4.10.1/4.10.8). Architectural context only - no event binding implied."
+        },
+        {
+          "id": "MI400_ADDRESSER_ASYNC_BW",
+          "record_kind": "coverage-family",
+          "family": "ADDRESSER_DMA",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "bytes",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": "per_cycle",
+          "normalization_status": "desired-metric-normalization-not-raw-counter-normalization",
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_ADDRESSER_ASYNC_BW is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400",
+            "spg-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P17",
+            "SPG 5.7.7 printed 237; SPG 4.9.9 printed 193"
+          ],
+          "description": "Async BW (TDM, Copy) through Addresser/DMA path. Coverage from P17. SPG context: ASYNC load/store peak rate is 16 threads per cycle per SIMD-pair (SPG 5.7.7, printed 237) - half the 32-lane rate. Async LDS writes may land OUT OF ORDER even though ASYNCcnt decrements in order (SPG 4.9.9). Architectural context only - no event binding implied."
+        }
+      ],
+      "record_kind": "coverage-family"
+    },
+    {
+      "id": "MI400-GL1A",
+      "logical_ip": "GL1A (GL1 Arbiter)",
+      "register_budget": 4,
+      "ownership_status": "family-level; event binding pending",
+      "binding_status": "unbound",
+      "comment": "GL1A counters: new in MI430. Coverage families from Perfmon P14, P21. Event names and selectors absent in currently reviewed/extracted catalog; image-table verification pending. 4 counters total.",
+      "counters": [
+        {
+          "id": "MI400_GL1A_ARB_UTIL",
+          "record_kind": "coverage-family",
+          "family": "GL1A_ARBITER",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "percent",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "se",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL1A_ARB_UTIL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P21"
+          ],
+          "description": "GL1 arbiter utilization. Coverage from P21 'GL1 Arbiter: Util'."
+        },
+        {
+          "id": "MI400_GL1A_ARB_LATENCY",
+          "record_kind": "coverage-family",
+          "family": "GL1A_ARBITER",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "se",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL1A_ARB_LATENCY is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P21"
+          ],
+          "description": "GL1 arbitration latency. Coverage from P21 'GL1 Arbiter: Arb Latency'."
+        },
+        {
+          "id": "MI400_GL1A_ARB_STALL",
+          "record_kind": "coverage-family",
+          "family": "GL1A_ARBITER",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "se",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL1A_ARB_STALL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P21"
+          ],
+          "description": "GL1 arbitration stalls. Coverage from P21 'GL1 Arbiter: Arb Stalls'. Request contention among TCP/SQC/TDM clients."
+        }
+      ],
+      "record_kind": "coverage-family"
+    },
+    {
+      "id": "MI400-GL1C",
+      "logical_ip": "GL1C (GL1 Tracker â€” Unicast and Multicast)",
+      "register_budget": 4,
+      "ownership_status": "family-level; event binding pending",
+      "binding_status": "unbound",
+      "comment": "GL1C counters: new in MI430. 4 counters TOTAL per block instance â€” NOT 4 unicast + 4 multicast. Coverage families from Perfmon P14, P21. P22 (Multicast) and P23 (Bandwidth) are image-only event tables.",
+      "counters": [
+        {
+          "id": "MI400_GL1C_UNICAST_UTIL",
+          "record_kind": "coverage-family",
+          "family": "GL1C_UNICAST",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "percent",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "se",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL1C_UNICAST_UTIL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P21"
+          ],
+          "description": "GL1 unicast tracker utilization. Coverage from P21 'GL1 Unicast Tracker: Util'."
+        },
+        {
+          "id": "MI400_GL1C_UNICAST_BW",
+          "record_kind": "coverage-family",
+          "family": "GL1C_UNICAST",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "bytes",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "se",
+          "normalization": "per_cycle",
+          "normalization_status": "desired-metric-normalization-not-raw-counter-normalization",
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL1C_UNICAST_BW is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P21"
+          ],
+          "description": "GL1 unicast bandwidth (Load/Store/Atomic). Coverage from P21. P23 image-only."
+        },
+        {
+          "id": "MI400_GL1C_UNICAST_OUT_OF_BUF",
+          "record_kind": "coverage-family",
+          "family": "GL1C_UNICAST",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "events",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "se",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL1C_UNICAST_OUT_OF_BUF is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P21"
+          ],
+          "description": "GL1 unicast out-of-buffer events â€” return buffer pressure. Coverage from P21 'Out-of-Buffer'. Signals GL1 saturation."
+        },
+        {
+          "id": "MI400_GL1C_MULTICAST_TIMEOUT",
+          "record_kind": "coverage-family",
+          "family": "GL1C_MULTICAST",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "events",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "se",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL1C_MULTICAST_TIMEOUT is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400",
+            "spg-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P21",
+            "SPG 4.9.8, printed 192-193 (physical 201-202)"
+          ],
+          "description": "GL1 multicast timeout events. Coverage from P21 'Multicast timeout'. P22 image-only. High timeout implies cluster participants did not join in time. SPG context: requesters that miss the multicast timeout window receive a SEPARATE later broadcast; the shader receives NO notification that a timeout occurred (SPG 4.9.8). M0[16] selects early timeout. Architectural context only - no event binding implied."
+        },
+        {
+          "id": "MI400_GL1C_MULTICAST_LATE_ARRIVAL",
+          "record_kind": "coverage-family",
+          "family": "GL1C_MULTICAST",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "events",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "se",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL1C_MULTICAST_LATE_ARRIVAL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P21"
+          ],
+          "description": "GL1 multicast late arrival events. Coverage from P21 'Multicast Late Arrival'."
+        },
+        {
+          "id": "MI400_GL1C_MULTICAST_BW",
+          "record_kind": "coverage-family",
+          "family": "GL1C_MULTICAST",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "bytes",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "se",
+          "normalization": "per_cycle",
+          "normalization_status": "desired-metric-normalization-not-raw-counter-normalization",
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL1C_MULTICAST_BW is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400",
+            "spg-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P21",
+            "SPG 4.9.8, printed 192 (physical 201)"
+          ],
+          "description": "GL1 multicast bandwidth (128B/256B transactions). Coverage from P21 'Multicast bandwidth'. P23 image-only. SPG context: MI400's GL1 can merge AT MOST 5 requests into a data return, capping data return amplification at 5x regardless of cluster size (up to 16 workgroups). Multicast loads force-miss the WGP$ regardless of SCOPE/Temporal bits. Architectural context only - no event binding implied."
+        }
+      ],
+      "record_kind": "coverage-family"
+    },
+    {
+      "id": "MI400-GLARBA",
+      "logical_ip": "GLARBA",
+      "register_budget": 4,
+      "ownership_status": "family-level; event binding pending",
+      "binding_status": "unbound",
+      "comment": "GLARBA counters: new in MI430. Coverage families from Perfmon P14. Precise split between A and C sub-blocks not documented. Event names and selectors absent in currently reviewed/extracted catalog.",
+      "counters": [
+        {
+          "id": "MI400_GLARBA_BW",
+          "record_kind": "coverage-family",
+          "family": "GLARB",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "bytes",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "xcc",
+          "normalization": "per_cycle",
+          "normalization_status": "desired-metric-normalization-not-raw-counter-normalization",
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GLARBA_BW is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P14"
+          ],
+          "description": "GLARB request bandwidth. Coverage from P14 'GLARB: Request Bandwidth'."
+        },
+        {
+          "id": "MI400_GLARBA_ARB_EFFICIENCY",
+          "record_kind": "coverage-family",
+          "family": "GLARB",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "percent",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "xcc",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GLARBA_ARB_EFFICIENCY is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P14"
+          ],
+          "description": "GLARB arbitration efficiency. Coverage from P14 'GLARB: Arbitration Efficiency'."
+        }
+      ],
+      "record_kind": "coverage-family"
+    },
+    {
+      "id": "MI400-GLARBC",
+      "logical_ip": "GLARBC",
+      "register_budget": 4,
+      "ownership_status": "family-level; event binding pending",
+      "binding_status": "unbound",
+      "comment": "GLARBC counters: new in MI430. Coverage families from Perfmon P14. Precise split between A and C sub-blocks not documented. Event names and selectors absent in currently reviewed/extracted catalog.",
+      "counters": [
+        {
+          "id": "MI400_GLARBC_GL2_BW",
+          "record_kind": "coverage-family",
+          "family": "GLARB_GL2_INTERFACE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "bytes",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "xcc",
+          "normalization": "per_cycle",
+          "normalization_status": "desired-metric-normalization-not-raw-counter-normalization",
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GLARBC_GL2_BW is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P14"
+          ],
+          "description": "GLARB<->GL2 interface bandwidth. Coverage from P14 'GLARB-GL2: Interface Bandwidth'."
+        },
+        {
+          "id": "MI400_GLARBC_GL2_STALL",
+          "record_kind": "coverage-family",
+          "family": "GLARB_GL2_INTERFACE",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "xcc",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GLARBC_GL2_STALL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P14"
+          ],
+          "description": "GLARB<->GL2 interface stalls. Coverage from P14 'GLARB-GL2: Interface Stalls'. Indicates GL2A/GL2C/EA backpressure."
+        }
+      ],
+      "record_kind": "coverage-family"
+    },
+    {
+      "id": "MI400-GL2A",
+      "logical_ip": "GL2A (GL2 Arbitration)",
+      "register_budget": 4,
+      "ownership_status": "family-level; event binding pending",
+      "binding_status": "unbound",
+      "comment": "GL2A counters: coverage families from Perfmon P14, P24. Event names and selectors absent in currently reviewed/extracted catalog; image-table verification pending. 4 counters.",
+      "counters": [
+        {
+          "id": "MI400_GL2A_ARB_UTIL",
+          "record_kind": "coverage-family",
+          "family": "GL2A_ARBITRATION",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "percent",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "aid",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL2A_ARB_UTIL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P24"
+          ],
+          "description": "GL2 arbitration utilization. Coverage from P24 'GL2 Arbitraction: Utilization'."
+        },
+        {
+          "id": "MI400_GL2A_ARB_LATENCY",
+          "record_kind": "coverage-family",
+          "family": "GL2A_ARBITRATION",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "aid",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL2A_ARB_LATENCY is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P24"
+          ],
+          "description": "GL2 arbitration latency. Coverage from P24 'GL2 Arbitraction: Latency'."
+        },
+        {
+          "id": "MI400_GL2A_ARB_STALL",
+          "record_kind": "coverage-family",
+          "family": "GL2A_ARBITRATION",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "aid",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL2A_ARB_STALL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P24"
+          ],
+          "description": "GL2 arbitration stalls â€” multi-client/XCD contention. Coverage from P24 'GL2 Arbitraction: Stalls'."
+        }
+      ],
+      "record_kind": "coverage-family"
+    },
+    {
+      "id": "MI400-GL2C",
+      "logical_ip": "GL2C (GL2 Cache Channel)",
+      "register_budget": 4,
+      "ownership_status": "family-level; event binding pending",
+      "binding_status": "unbound",
+      "comment": "GL2C counters: coverage families from Perfmon P14, P24. P25 (Request/Bandwidth) and P26 (GL2-SoC BW) are image-only event tables. Event selectors absent in currently reviewed/extracted catalog; image-table verification pending. 4 counters per channel instance.",
+      "counters": [
+        {
+          "id": "MI400_GL2C_UTIL",
+          "record_kind": "coverage-family",
+          "family": "GL2C",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "percent",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "channel",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL2C_UTIL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P24"
+          ],
+          "description": "GL2C utilization. Coverage from P24 'GL2 Requests: Util'."
+        },
+        {
+          "id": "MI400_GL2C_HIT_MISS",
+          "record_kind": "coverage-family",
+          "family": "GL2C",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "accesses",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "channel",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL2C_HIT_MISS is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P24"
+          ],
+          "description": "GL2C cache hit/miss. Coverage from P24 'GL2 Lookup: Hit/Miss'."
+        },
+        {
+          "id": "MI400_GL2C_LOOKUP_STALL",
+          "record_kind": "coverage-family",
+          "family": "GL2C",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "channel",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL2C_LOOKUP_STALL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P24"
+          ],
+          "description": "GL2C lookup stalls and triage. Coverage from P24 'GL2 Lookup: Stalls and Triage'."
+        },
+        {
+          "id": "MI400_GL2C_WB_INV",
+          "record_kind": "coverage-family",
+          "family": "GL2C",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "events",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "channel",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL2C_WB_INV is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P24"
+          ],
+          "description": "GL2C writeback/invalidate events. Coverage from P24 'GL2 Lookup: WB/Inv'."
+        },
+        {
+          "id": "MI400_GL2C_PIPELINE_STALL",
+          "record_kind": "coverage-family",
+          "family": "GL2C",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "channel",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL2C_PIPELINE_STALL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P14"
+          ],
+          "description": "GL2C pipeline stalls and triage. Coverage from P14 'Pipeline stalls and triage'."
+        },
+        {
+          "id": "MI400_GL2C_RW_ATOMIC_BW",
+          "record_kind": "coverage-family",
+          "family": "GL2C",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "bytes",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "channel",
+          "normalization": "per_cycle",
+          "normalization_status": "desired-metric-normalization-not-raw-counter-normalization",
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_GL2C_RW_ATOMIC_BW is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P24"
+          ],
+          "description": "GL2C Read/Write/Atomic bandwidth. Coverage from P24. P25 image-only."
+        }
+      ],
+      "record_kind": "coverage-family"
+    },
+    {
+      "id": "MI400-EA",
+      "logical_ip": "EA (Data Fabric Interface)",
+      "register_budget": 2,
+      "ownership_status": "family-level; event binding pending",
+      "binding_status": "unbound",
+      "comment": "EA counters: coverage families from Perfmon P14, P24. 2 counters. P26 (GL2-SoC BW) is image-only. Per-target bandwidth categories from P12: HBM, Host CPU, PCIe, Remote Node, Remote Memory in Node.",
+      "counters": [
+        {
+          "id": "MI400_EA_REQ_BREAKDOWN",
+          "record_kind": "coverage-family",
+          "family": "EA",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "requests",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "aid",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_EA_REQ_BREAKDOWN is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P14"
+          ],
+          "description": "EA request breakdown by type. Coverage from P14 'EA: Request Breakdown'."
+        },
+        {
+          "id": "MI400_EA_DF_REQ_STALL",
+          "record_kind": "coverage-family",
+          "family": "EA",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "aid",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_EA_DF_REQ_STALL is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P14"
+          ],
+          "description": "EA-Data Fabric requests/stalls. Coverage from P14 'EA-Data Fabric Requests/stalls'."
+        },
+        {
+          "id": "MI400_EA_DF_BW_HBM",
+          "record_kind": "coverage-family",
+          "family": "EA_PER_TARGET",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "bytes",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "aid",
+          "normalization": "per_second",
+          "normalization_status": "desired-metric-normalization-not-raw-counter-normalization",
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_EA_DF_BW_HBM is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P12",
+            "Perfmon P14"
+          ],
+          "description": "EA-Data Fabric bandwidth to HBM target. Coverage from P12, P14 'EA-Data Fabric Bandwidth (per-target): HBM'."
+        },
+        {
+          "id": "MI400_EA_DF_BW_HOST",
+          "record_kind": "coverage-family",
+          "family": "EA_PER_TARGET",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "bytes",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "aid",
+          "normalization": "per_second",
+          "normalization_status": "desired-metric-normalization-not-raw-counter-normalization",
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_EA_DF_BW_HOST is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P12"
+          ],
+          "description": "EA-Data Fabric bandwidth to Host CPU target. Coverage from P12 'Host CPU'."
+        },
+        {
+          "id": "MI400_EA_DF_BW_PCIE",
+          "record_kind": "coverage-family",
+          "family": "EA_PER_TARGET",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "bytes",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "aid",
+          "normalization": "per_second",
+          "normalization_status": "desired-metric-normalization-not-raw-counter-normalization",
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_EA_DF_BW_PCIE is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P12"
+          ],
+          "description": "EA-Data Fabric bandwidth to PCIe target. Coverage from P12 'PCIe'."
+        },
+        {
+          "id": "MI400_EA_DF_BW_REMOTE",
+          "record_kind": "coverage-family",
+          "family": "EA_PER_TARGET",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "bytes",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "aid",
+          "normalization": "per_second",
+          "normalization_status": "desired-metric-normalization-not-raw-counter-normalization",
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_EA_DF_BW_REMOTE is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P12"
+          ],
+          "description": "EA-Data Fabric bandwidth to Remote Node / Remote Memory in Node targets. Coverage from P12."
+        }
+      ],
+      "record_kind": "coverage-family"
+    },
+    {
+      "id": "MI400-UTCL1",
+      "logical_ip": "UTCL1 (Unified Translation Cache Level 1)",
+      "register_budget": 4,
+      "ownership_status": "family-level; event binding pending",
+      "binding_status": "unbound",
+      "comment": "UTCL1 counters: coverage families from Perfmon P17. Event names and selectors absent in currently reviewed/extracted catalog; image-table verification pending. 4 counters.",
+      "counters": [
+        {
+          "id": "MI400_UTCL1_REQUESTS",
+          "record_kind": "coverage-family",
+          "family": "UTCL1",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "requests",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_UTCL1_REQUESTS is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P17"
+          ],
+          "description": "UTCL0<->UTCL1 request count. Coverage from P17 'UTCL0->UTCL1 req/return'."
+        },
+        {
+          "id": "MI400_UTCL1_LATENCY",
+          "record_kind": "coverage-family",
+          "family": "UTCL1",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "cycles",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_UTCL1_LATENCY is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P17"
+          ],
+          "description": "UTCL0->UTCL1 latency. Coverage from P17."
+        },
+        {
+          "id": "MI400_UTCL1_RESPONSES",
+          "record_kind": "coverage-family",
+          "family": "UTCL1",
+          "event_name": null,
+          "selector": null,
+          "raw_units": null,
+          "units": null,
+          "desired_metric_units": "responses",
+          "desired_metric_units_status": "interpretation-not-raw-counter-unit",
+          "aggregation_scope": null,
+          "candidate_scope": "wgp",
+          "normalization": null,
+          "binding_status": "unbound",
+          "catalog_id_note": "MI400_UTCL1_RESPONSES is an internal KB catalog ID; not a real hardware event name",
+          "source_refs": [
+            "perfmon-mi400"
+          ],
+          "source_locators": [
+            "Perfmon P17"
+          ],
+          "description": "UTCL1 response count to UTCL0. Coverage from P17."
+        }
+      ],
+      "record_kind": "coverage-family"
+    }
+  ],
+  "derived_metrics": [],
+  "sampling_caveats": "ALL counters in this pack are unbound: rocprof event names and selector encodings are absent in the currently reviewed/extracted Perfmon catalog. Image-table verification is pending for slides P16, P18, P19, P20, P22, P23, P25, P26 â€” original PPTX may contain event names not captured in text conversion. This absence-of-names-in-available-text does NOT assert absence in the original Perfmon deck. Actual event binding requires the MI400 perfmon event list / register spec (not included in available sources).",
+  "diagnostic_hypotheses": [
+    "Image-only slides P16/P18/P19/P20/P22/P23/P25/P26 may have event-name tables visible in original PPTX; absence of names in extracted text does not prove original PDF has none. For currently captured families, event_name/selector remain null.",
+    "Counter budgets are per-block-instance counts from Perfmon P11. Physical-instance multiplication (e.g., 8 SQ counters x 4 SIMD/WGP x 256 WGP) must account for profiling topology; do not assume all instances can be simultaneously configured with independent events without verification.",
+    "LDS granularity conflict: Perfmon P10 says 1KB; SPG section 3.3.4 says 2KB. Prefer SPG for MI450-B0 but retain conflict marker."
+  ]
+}

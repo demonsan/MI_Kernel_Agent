@@ -1,0 +1,41 @@
+{
+  "manifest": {
+    "rule_pack_id": "mi400-analyzer-rules",
+    "rule_pack_version": "0.1.0",
+    "classification": "private",
+    "target_family": "MI400 / gfx1250 (MI430 XCD-HPC and MI450 XCD-ML variants)",
+    "schema_version": 1,
+    "files": {
+      "signals": "signals.json",
+      "metrics": "metrics.json",
+      "questions": "questions.json",
+      "guardrails": "guardrails.json"
+    },
+    "non_claims": [
+      "This rule pack creates NO binding for any data/pmc.json catalog record. All 74 coverage records remain binding_status=unbound with event_name=null and selector=null.",
+      "data/pmc.json is unchanged by this pack. Its SHA-256 is 1EFD3E69FDD621BA43A08DBA84B1FDE179713EFA30F18BA248316773EE651601.",
+      "programming_verified is false for every counter-collection signal in this pack: no capture in this pack has archived the profiler runtime config.yaml, so neither selector programming nor counter slot adjacency can be verified after the fact. VMP arming has no supporting artifact.",
+      "No hardware event name, selector, block assignment or profiler configuration was derived from any wave-private dependency or completion counter name (TENSORcnt, ASYNCcnt, LOADcnt, XCNT, VA_VDST, VM_VSRC, SA_SDST and siblings). Those are architectural state, not Perfmon registers.",
+      "This pack contains no observed counter values and no capture-specific hostnames, paths, group labels or process ids. It describes semantics and preconditions only.",
+      "Where the wiki records a semantics gap, this pack records `unknown`. No semantics were invented to fill a gap.",
+      "Every entry carries a wiki_ref and at least one provenance record. An entry without both is a rule-pack validation error."
+    ],
+    "canonical_anchors": [
+      {
+        "name": "data/pmc.json sha256",
+        "value": "1EFD3E69FDD621BA43A08DBA84B1FDE179713EFA30F18BA248316773EE651601",
+        "unchanged_by_this_pack": true
+      },
+      {
+        "name": "counter_defs.yaml sha256",
+        "value": "8C40FC64ECB0B2A9709ADAAD696DFCF03E429776F069BAB352501AFDC2D18870",
+        "unchanged_by_this_pack": true
+      },
+      {
+        "name": "pmc.json unbound coverage record count",
+        "value": "74",
+        "unchanged_by_this_pack": true
+      }
+    ]
+  }
+}

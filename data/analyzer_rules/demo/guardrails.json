@@ -1,0 +1,683 @@
+{
+  "guardrails": [
+    {
+      "guardrail_id": "cross_run_division",
+      "title": "Cross-run division",
+      "required_in_v01": true,
+      "applies_to": [
+        "conversion",
+        "metric",
+        "output"
+      ],
+      "trigger": {
+        "predicate": "inputs_span_multiple_runs",
+        "inputs": [],
+        "description": "Refused: these values come from different runs. There is no shared clock and binary identity is not proven, so quantitative arithmetic combining them is invalid."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": null,
+      "message": "Refused: these values come from different runs. There is no shared clock and binary identity is not proven, so quantitative arithmetic combining them is invalid.",
+      "would_close_it": "Collect both quantities in the same run, or restrict the claim to a qualitative consistency check naming both runs.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail cross_run_division for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "cross_group_ratio_as_same_pass",
+      "title": "Cross-group ratio presented as same-pass",
+      "required_in_v01": true,
+      "applies_to": [
+        "conversion",
+        "metric",
+        "output"
+      ],
+      "trigger": {
+        "predicate": "inputs_span_multiple_groups_same_run",
+        "inputs": [],
+        "description": "Refused: inputs come from different groups of the same run (separate passes); a cross-pass ratio is permitted only with the explicit 'cross-pass' label."
+      },
+      "action": "refuse-unless-labelled",
+      "verdict_on_trigger": "not-computable",
+      "required_label": "cross-pass",
+      "message": "Refused: inputs come from different groups of the same run (separate passes); a cross-pass ratio is permitted only with the explicit 'cross-pass' label.",
+      "would_close_it": "Collect both counters in one group, or label the ratio 'cross-pass' explicitly.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail cross_group_ratio_as_same_pass for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "cycles_to_time_without_validated_clock",
+      "title": "Cycles to time without a validated clock",
+      "required_in_v01": true,
+      "applies_to": [
+        "conversion",
+        "metric",
+        "output"
+      ],
+      "trigger": {
+        "predicate": "cycles_to_time_attempted",
+        "inputs": [],
+        "description": "Refused: no validated frequency source covers the conversion window; a cycle count becomes time only through a clock the counter does not carry."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": null,
+      "message": "Refused: no validated frequency source covers the conversion window; a cycle count becomes time only through a clock the counter does not carry.",
+      "would_close_it": "Record a frequency measured in the same window and clock regime, or a paired-samples correlation between the domains.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail cycles_to_time_without_validated_clock for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "occupancy_from_saturated_or_unpaired_level_counter",
+      "title": "Occupancy from a saturated or unpaired level counter",
+      "required_in_v01": true,
+      "applies_to": [
+        "conversion",
+        "metric",
+        "question"
+      ],
+      "trigger": {
+        "predicate": "level_signal_unpaired",
+        "inputs": [],
+        "description": "Refused: the level signal is unpaired or its integrator is saturated; occupancy is unmeasurable from this capture."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": null,
+      "message": "Refused: the level signal is unpaired or its integrator is saturated; occupancy is unmeasurable from this capture.",
+      "would_close_it": "Archive the profiler runtime configuration so slot adjacency can be verified; shorten the dispatch so the integrator stays below its ceiling.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail occupancy_from_saturated_or_unpaired_level_counter for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "zero_treated_as_negative_without_positive_control",
+      "title": "Zero treated as a negative without a positive control",
+      "required_in_v01": true,
+      "applies_to": [
+        "metric",
+        "question",
+        "output"
+      ],
+      "trigger": {
+        "predicate": "zero_without_positive_control",
+        "inputs": [],
+        "description": "Refused: a zero input funds a negative finding with no same-block, same-group, same-pass non-zero control."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": null,
+      "message": "Refused: a zero input funds a negative finding with no same-block, same-group, same-pass non-zero control.",
+      "would_close_it": "Add a same-block, same-group event guaranteed to be non-zero.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail zero_treated_as_negative_without_positive_control for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "cost_per_instruction_called_percentage",
+      "title": "Cost per instruction called a percentage",
+      "required_in_v01": true,
+      "applies_to": [
+        "conversion",
+        "metric",
+        "output"
+      ],
+      "trigger": {
+        "predicate": "quotient_unit_not_dimensionless",
+        "inputs": [],
+        "description": "Refused: a cycles-per-instruction quotient is a cost, not a dimensionless share; presenting it as a percentage, share or fraction is a category error."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": "cost-not-percentage",
+      "message": "Refused: a cycles-per-instruction quotient is a cost, not a dimensionless share; presenting it as a percentage, share or fraction is a category error.",
+      "would_close_it": "Report the quotient in cycles per instruction.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail cost_per_instruction_called_percentage for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "executable_config_from_unbound_events",
+      "title": "Executable configuration from unbound events",
+      "required_in_v01": true,
+      "applies_to": [
+        "config-emission"
+      ],
+      "trigger": {
+        "predicate": "unbound_signal_in_config_emission",
+        "inputs": [],
+        "description": "Refused: the configuration-emission request includes a signal that is not bound, not executable, or whose event name or selector is null. No configuration is emitted."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": null,
+      "message": "Refused: the configuration-emission request includes a signal that is not bound, not executable, or whose event name or selector is null. No configuration is emitted.",
+      "would_close_it": "Bind the event to a tool-reported event name and selector with cited provenance.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail executable_config_from_unbound_events for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "whole_kernel_denominator_substituted_for_mainloop",
+      "title": "Whole-kernel denominator substituted for a mainloop question",
+      "required_in_v01": true,
+      "applies_to": [
+        "conversion",
+        "metric",
+        "question",
+        "output"
+      ],
+      "trigger": {
+        "predicate": "scope_mismatch_kernel_for_mainloop",
+        "inputs": [],
+        "description": "Refused: the question's scope is the steady loop while the only denominator window is a whole-kernel window; dividing a whole-kernel total by an iteration count does not produce a mainloop figure."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": null,
+      "message": "Refused: the question's scope is the steady loop while the only denominator window is a whole-kernel window; dividing a whole-kernel total by an iteration count does not produce a mainloop figure.",
+      "would_close_it": "Establish a mainloop-steady window with boundary evidence and a stated iteration count.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail whole_kernel_denominator_substituted_for_mainloop for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "stall_cycles_converted_to_wall_time",
+      "title": "Stall cycles converted to wall time",
+      "required_in_v01": false,
+      "applies_to": [
+        "conversion",
+        "metric",
+        "output"
+      ],
+      "trigger": {
+        "predicate": "stall_converted_to_wall_time",
+        "inputs": [],
+        "description": "Refused: a local stall is not a wall-time loss; it may be fully hidden by concurrent independent work."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": null,
+      "message": "Refused: a local stall is not a wall-time loss; it may be fully hidden by concurrent independent work.",
+      "would_close_it": "Provide concurrency and independence evidence before any stall-to-time statement.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail stall_cycles_converted_to_wall_time for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "incomplete_request_size_family",
+      "title": "Incomplete request-size family",
+      "required_in_v01": false,
+      "applies_to": [
+        "conversion",
+        "metric"
+      ],
+      "trigger": {
+        "predicate": "byte_family_incomplete",
+        "inputs": [],
+        "description": "Refused: the request-size family is incomplete in this pass; summing the present members alone silently assumes the absent ones are zero."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": null,
+      "message": "Refused: the request-size family is incomplete in this pass; summing the present members alone silently assumes the absent ones are zero.",
+      "would_close_it": "Design one group containing every member of the family.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail incomplete_request_size_family for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "cross_hierarchy_byte_comparison",
+      "title": "Cross-hierarchy byte comparison",
+      "required_in_v01": false,
+      "applies_to": [
+        "conversion",
+        "metric",
+        "output"
+      ],
+      "trigger": {
+        "predicate": "hierarchy_levels_mixed",
+        "inputs": [],
+        "description": "Refused: byte figures from different hierarchy levels differ by hits, allocation policy and request granularity; comparing them requires a declared cross-level model."
+      },
+      "action": "refuse-unless-labelled",
+      "verdict_on_trigger": "not-computable",
+      "required_label": "cross-level-model",
+      "message": "Refused: byte figures from different hierarchy levels differ by hits, allocation policy and request granularity; comparing them requires a declared cross-level model.",
+      "would_close_it": "Declare the cross-level model explicitly.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail cross_hierarchy_byte_comparison for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "limiter_field_set_incomplete",
+      "title": "Limiter field set incomplete",
+      "required_in_v01": false,
+      "applies_to": [
+        "metric",
+        "question"
+      ],
+      "trigger": {
+        "predicate": "limiter_field_set_incomplete",
+        "inputs": [],
+        "description": "Refused: the exported limiter field set is incomplete; an argmin over a partial set is invalid."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": null,
+      "message": "Refused: the exported limiter field set is incomplete; an argmin over a partial set is invalid.",
+      "would_close_it": "Enumerate every exported limiter field by name.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail limiter_field_set_incomplete for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "limiter_sole_reported_as_tied",
+      "title": "Limiter sole reported as tied",
+      "required_in_v01": false,
+      "applies_to": [
+        "output"
+      ],
+      "trigger": {
+        "predicate": "limiter_sole_tied_not_separated",
+        "inputs": [],
+        "description": "Refused: sole and tied limiter samples must be counted separately; a flat summary erases the distinction."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": null,
+      "message": "Refused: sole and tied limiter samples must be counted separately; a flat summary erases the distinction.",
+      "would_close_it": "Report sole, tied and not-minimum counts separately.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail limiter_sole_reported_as_tied for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "distribution_not_reported",
+      "title": "Distribution not reported",
+      "required_in_v01": false,
+      "applies_to": [
+        "metric",
+        "output"
+      ],
+      "trigger": {
+        "predicate": "distribution_missing",
+        "inputs": [],
+        "description": "Refused: this metric requires a distribution; a mean alone is never emitted for it."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": null,
+      "message": "Refused: this metric requires a distribution; a mean alone is never emitted for it.",
+      "would_close_it": "Collect repeats so a distribution across dispatches or iterations exists.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail distribution_not_reported for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "cherry_picked_iteration",
+      "title": "Cherry-picked iteration",
+      "required_in_v01": false,
+      "applies_to": [
+        "output"
+      ],
+      "trigger": {
+        "predicate": "single_extreme_sample_reported",
+        "inputs": [],
+        "description": "Refused: a single sample cannot be reported as a distribution."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": null,
+      "message": "Refused: a single sample cannot be reported as a distribution.",
+      "would_close_it": "Collect enough repeats to form a distribution.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail cherry_picked_iteration for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "covariation_not_enumerated",
+      "title": "Co-variation not enumerated",
+      "required_in_v01": false,
+      "applies_to": [
+        "metric",
+        "question",
+        "output"
+      ],
+      "trigger": {
+        "predicate": "covariation_not_enumerated",
+        "inputs": [],
+        "description": "Refused: a before/after comparison with more than one changed factor is descriptive, not isolating."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": null,
+      "message": "Refused: a before/after comparison with more than one changed factor is descriptive, not isolating.",
+      "would_close_it": "Enumerate every co-varying factor and hold all but one fixed.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail covariation_not_enumerated for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "hideability_asserted_without_concurrency_evidence",
+      "title": "Hideability asserted without concurrency evidence",
+      "required_in_v01": false,
+      "applies_to": [
+        "question",
+        "output"
+      ],
+      "trigger": {
+        "predicate": "hideability_evidence_absent",
+        "inputs": [],
+        "description": "Refused: hideability requires evidence of concurrent independent work; it is never an assumption and never inferred from occupancy."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": null,
+      "message": "Refused: hideability requires evidence of concurrent independent work; it is never an assumption and never inferred from occupancy.",
+      "would_close_it": "Observe concurrent independent work in the same run and window, and assert independence explicitly.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail hideability_asserted_without_concurrency_evidence for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "static_bound_presented_as_measured_occupancy",
+      "title": "Static bound presented as measured occupancy",
+      "required_in_v01": false,
+      "applies_to": [
+        "metric",
+        "output"
+      ],
+      "trigger": {
+        "predicate": "static_bound_presented_as_measurement",
+        "inputs": [],
+        "description": "Refused: a static resource bound is not a measured occupancy and must carry its mandatory sentence."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": "static-bound-not-measurement",
+      "message": "Refused: a static resource bound is not a measured occupancy and must carry its mandatory sentence.",
+      "would_close_it": "Report the bound with its mandatory sentence.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail static_bound_presented_as_measured_occupancy for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "counting_window_dilution_not_labelled",
+      "title": "Counting-window dilution not labelled",
+      "required_in_v01": false,
+      "applies_to": [
+        "metric",
+        "output"
+      ],
+      "trigger": {
+        "predicate": "dilution_label_absent",
+        "inputs": [],
+        "description": "A counter-derived fraction over a counting window that meets or exceeds the dispatch must carry the diluted-lower-bound label."
+      },
+      "action": "force-label",
+      "verdict_on_trigger": "partially-answerable",
+      "required_label": "diluted-lower-bound",
+      "message": "A counter-derived fraction over a counting window that meets or exceeds the dispatch must carry the diluted-lower-bound label.",
+      "would_close_it": null,
+      "exit_code_contribution": "none",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail counting_window_dilution_not_labelled for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "counter_windowing_status_unknown",
+      "title": "Counter windowing status unknown",
+      "required_in_v01": false,
+      "applies_to": [
+        "metric",
+        "output"
+      ],
+      "trigger": {
+        "predicate": "counting_windowed_unknown",
+        "inputs": [],
+        "description": "A counter-derived figure from a dispatch with unknown windowing state must say so."
+      },
+      "action": "force-label",
+      "verdict_on_trigger": "partially-answerable",
+      "required_label": "counter-windowing-status-unknown",
+      "message": "A counter-derived figure from a dispatch with unknown windowing state must say so.",
+      "would_close_it": null,
+      "exit_code_contribution": "none",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail counter_windowing_status_unknown for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "instrument_divergence_not_declared",
+      "title": "Instrument divergence not declared",
+      "required_in_v01": false,
+      "applies_to": [
+        "metric",
+        "output"
+      ],
+      "trigger": {
+        "predicate": "instrument_not_named_for_instruction_count",
+        "inputs": [],
+        "description": "An instruction figure must state whether a counter or a trace produced it."
+      },
+      "action": "force-label",
+      "verdict_on_trigger": "partially-answerable",
+      "required_label": "instrument-named",
+      "message": "An instruction figure must state whether a counter or a trace produced it.",
+      "would_close_it": null,
+      "exit_code_contribution": "none",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail instrument_divergence_not_declared for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "strength_upgraded_on_reproduction",
+      "title": "Strength upgraded on arithmetic reproduction",
+      "required_in_v01": false,
+      "applies_to": [
+        "output"
+      ],
+      "trigger": {
+        "predicate": "strength_raised_without_new_evidence",
+        "inputs": [],
+        "description": "Reproducing a number establishes arithmetic correctness only; strength is not upgraded without new evidence."
+      },
+      "action": "downgrade-strength",
+      "verdict_on_trigger": "partially-answerable",
+      "required_label": null,
+      "message": "Reproducing a number establishes arithmetic correctness only; strength is not upgraded without new evidence.",
+      "would_close_it": null,
+      "exit_code_contribution": "none",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail strength_upgraded_on_reproduction for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "unknown_semantics_value_used_in_arithmetic",
+      "title": "Unknown-semantics value used in arithmetic",
+      "required_in_v01": false,
+      "applies_to": [
+        "conversion",
+        "metric"
+      ],
+      "trigger": {
+        "predicate": "unknown_semantics_input",
+        "inputs": [],
+        "description": "Refused: a value whose semantics are not established by the rule pack must not enter arithmetic."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "unknown-semantics",
+      "required_label": null,
+      "message": "Refused: a value whose semantics are not established by the rule pack must not enter arithmetic.",
+      "would_close_it": "Obtain the defining document for the field.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail unknown_semantics_value_used_in_arithmetic for engine tests"
+        }
+      ]
+    },
+    {
+      "guardrail_id": "catalog_id_reported_as_event_name",
+      "title": "Catalog id reported as an event name",
+      "required_in_v01": false,
+      "applies_to": [
+        "output",
+        "config-emission"
+      ],
+      "trigger": {
+        "predicate": "catalog_id_rendered_as_event",
+        "inputs": [],
+        "description": "Refused: a catalog id is not an instrument event name and is never emitted as one."
+      },
+      "action": "refuse",
+      "verdict_on_trigger": "not-computable",
+      "required_label": null,
+      "message": "Refused: a catalog id is not an instrument event name and is never emitted as one.",
+      "would_close_it": "Bind the family to a tool-reported event name.",
+      "exit_code_contribution": "refusal",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic guardrail catalog_id_reported_as_event_name for engine tests"
+        }
+      ]
+    }
+  ]
+}

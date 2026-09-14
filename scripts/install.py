@@ -11,6 +11,9 @@ Usage:
 Safety:
     - Only PUBLIC allowlisted files are copied.
     - NEVER copies private packs, local config, .git, secrets, caches.
+    - The in-repo private knowledge area (knowledge-private/) is explicitly
+      DENIED: at import time against the allowlist, again per-entry during
+      collection, and again when resolving source paths.
     - REFUSES invalid aiter target (not just warning).
     - REFUSES any nonempty existing destination WITHOUT receipt.
     - REFUSES source paths outside repo.
@@ -38,7 +41,30 @@ _SCRIPT_DIR = Path(__file__).resolve().parent
 _REPO_ROOT = _SCRIPT_DIR.parent
 sys.path.insert(0, str(_REPO_ROOT))
 
-from lib.wiki_core import check_public_release, safe_resolve, _is_symlink_or_reparse
+from lib.wiki_core import (
+    check_public_release, safe_resolve, _is_symlink_or_reparse,
+    PRIVATE_AREA_NAMES, is_private_path, private_area_roots,
+)
+
+# -- Release denylist: paths that may NEVER be distributed ------------
+#
+# The private knowledge pack now lives INSIDE this repo (see
+# PRIVATE_AREA_NAMES). Containment is only as good as the deny rule that
+# backs it, so the private area is denied three times over:
+#   1. statically, at import time, against the allowlist itself;
+#   2. per-entry, while collecting files to install;
+#   3. by refusing to even stat a source path inside a private area.
+RELEASE_DENY_PREFIXES: tuple[str, ...] = tuple(
+    f"{name}/" for name in PRIVATE_AREA_NAMES
+)
+
+
+def is_denied_release_path(rel_path: str) -> bool:
+    """True when *rel_path* is inside a reserved private area (never installable)."""
+    clean = rel_path.replace("\\", "/").lstrip("./")
+    if clean in PRIVATE_AREA_NAMES:
+        return True
+    return any(clean.startswith(prefix) for prefix in RELEASE_DENY_PREFIXES)
 
 # -- Release manifest: only these files are distributed --------------
 
@@ -55,6 +81,17 @@ RELEASE_ALLOWLIST = [
     "references/primer.md",
     "references/examples.md",
     "references/aiter-integration.md",
+
+    # Analyzer contracts (vendor-neutral)
+    "references/analyzer/CAPTURE_CONTRACT.md",
+    "references/analyzer/capture.schema.json",
+    "references/analyzer/TIME_ATTRIBUTION_MODEL.md",
+    "references/analyzer/UNIT_CONVERSION_RULES.md",
+    "references/analyzer/OBSERVABILITY_MATRIX.md",
+    "references/analyzer/observability.schema.json",
+    "references/analyzer/OPTIMIZATION_TARGETS.md",
+    "references/analyzer/rulepack.schema.json",
+    "references/analyzer/ENGINE_INTERFACE.md",
 
     # Public wiki pages
     "wiki/demo-gpu-overview.md",
@@ -75,6 +112,13 @@ RELEASE_ALLOWLIST = [
     "data/manifest.json",
     "data/pmc.json",
 
+    # Analyzer demo rule pack (public, synthetic DEMO-IP data)
+    "data/analyzer_rules/demo/manifest.json",
+    "data/analyzer_rules/demo/signals.json",
+    "data/analyzer_rules/demo/metrics.json",
+    "data/analyzer_rules/demo/questions.json",
+    "data/analyzer_rules/demo/guardrails.json",
+
     # Query indices (generated markdown)
     "queries/by-ip.md",
     "queries/by-symptom.md",
@@ -89,14 +133,33 @@ RELEASE_ALLOWLIST = [
     "scripts/build_indices.py",
     "scripts/repo_status.py",
     "scripts/install.py",
+    "scripts/analyze.py",
+    "scripts/capture_check.py",
 
     # Library
     "lib/__init__.py",
     "lib/wiki_core.py",
 
+    # Analyzer engine (vendor-neutral; rule packs are DATA)
+    "lib/analyzer/__init__.py",
+    "lib/analyzer/model.py",
+    "lib/analyzer/schema.py",
+    "lib/analyzer/capture_io.py",
+    "lib/analyzer/rulepack.py",
+    "lib/analyzer/scope.py",
+    "lib/analyzer/convert.py",
+    "lib/analyzer/guardrails.py",
+    "lib/analyzer/observability.py",
+    "lib/analyzer/metrics.py",
+    "lib/analyzer/targets.py",
+    "lib/analyzer/report.py",
+    "lib/analyzer/ingest.py",
+
     # Tests (optional but allowed)
     "tests/__init__.py",
     "tests/test_wiki_core.py",
+    "tests/test_analyzer_core.py",
+    "tests/test_analyzer_cli.py",
 ]
 
 # Validate the allowlist itself: no traversal, no absolute paths, no forbidden patterns
@@ -106,6 +169,11 @@ for _rel in RELEASE_ALLOWLIST:
         raise SystemExit(f"FATAL: Invalid allowlist entry: {_rel}")
     if _clean.lower().endswith(('.pdf', '.pptx', '.docx', '.xlsx', '.doc', '.ppt', '.xls')):
         raise SystemExit(f"FATAL: Forbidden file type in allowlist: {_rel}")
+    if is_denied_release_path(_clean):
+        raise SystemExit(
+            f"FATAL: Private-area path in RELEASE_ALLOWLIST: {_rel}. "
+            f"Files under {PRIVATE_AREA_NAMES} are never distributed."
+        )
 
 
 def sha256_hex(path: Path) -> str:
@@ -181,13 +249,17 @@ def detect_aiter(aiter_root: Path) -> bool:
 
 
 def _validate_source_paths(repo_root: Path) -> None:
-    """Ensure all source paths are within the repo root."""
+    """Ensure all source paths are within the repo root and outside private areas."""
     for rel_path in RELEASE_ALLOWLIST:
         src = repo_root / rel_path
         try:
             src.resolve().relative_to(repo_root.resolve())
         except ValueError:
             raise ValueError(f"Source path outside repo: {rel_path} -> {src.resolve()}")
+        if is_denied_release_path(rel_path) or is_private_path(repo_root, src):
+            raise ValueError(
+                f"Source path inside private area (never installable): {rel_path}"
+            )
 
 
 def install(
@@ -230,6 +302,13 @@ def install(
         log.extend(f"  - {e}" for e in gate_errors)
         return False, log
     log.append("[OK] Public release gate passed")
+
+    # Report (do not install) any in-repo private area, so the exclusion is visible.
+    for area in private_area_roots(repo_root):
+        log.append(
+            f"[OK] Private area excluded from release: {area.name}/ "
+            f"(denied by RELEASE_DENY_PREFIXES)"
+        )
 
     # Build skill destination
     skills_dir = aiter_root / ".claude" / "skills"
@@ -293,6 +372,10 @@ def install(
 
     for rel_path in RELEASE_ALLOWLIST:
         src = repo_root / rel_path
+        # Hard deny: never copy anything out of a reserved private area.
+        if is_denied_release_path(rel_path) or is_private_path(repo_root, src):
+            log.append(f"ERROR: Private-area path in allowlist: {rel_path}")
+            return False, log
         if not src.is_file():
             missing_files.append(rel_path)
             continue

@@ -33,7 +33,7 @@ _REPO_ROOT = _SCRIPT_DIR.parent
 sys.path.insert(0, str(_REPO_ROOT))
 
 from lib.wiki_core import (
-    load_pack, validate_roots, _is_symlink_or_reparse,
+    load_pack, validate_roots, _is_symlink_or_reparse, is_private_path,
 )
 
 
@@ -53,10 +53,29 @@ def _guard_output_path(out_path: Path) -> None:
             )
 
 
-def build_and_save_index(root: Path):
-    """Build index from a single root and save to its data dir."""
+def build_and_save_index(root: Path, *, public_root: Path | None = None):
+    """
+    Build index from a single root and save to its data dir.
+
+    When *public_root* is given, the pack being indexed is the PUBLIC pack:
+    no page may come from a reserved private area, and no private-classified
+    entry may reach the emitted index.
+    """
     # Load pack with full validation
     pack = load_pack(root)
+
+    if public_root is not None:
+        for page in pack.pages.values():
+            if is_private_path(public_root, page.file_path):
+                raise ValueError(
+                    f"Public index build reached into a private area: "
+                    f"{page.file_path} (page {page.id!r})"
+                )
+            if page.classification == "private":
+                raise ValueError(
+                    f"Private page {page.id!r} present in the public pack; "
+                    f"refusing to build a public index."
+                )
 
     # Make file_paths root-relative instead of absolute
     root_resolved = root.resolve()
@@ -135,7 +154,7 @@ def main():
         sys.exit(1)
 
     try:
-        build_and_save_index(public_root)
+        build_and_save_index(public_root, public_root=public_root)
     except Exception as e:
         print(f"Error building public index: {e}", file=sys.stderr)
         sys.exit(1)

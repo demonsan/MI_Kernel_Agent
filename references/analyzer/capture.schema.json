@@ -1,0 +1,624 @@
+{
+  "$schema_dialect": "jsonschema-ish/draft-subset-1",
+  "title": "Normalized Capture Object",
+  "description": "Vendor-neutral shape for the analyzer v0.1 capture object. Uses only type/properties/required/additionalProperties/items/enum/const/oneOf so that a stdlib-only validator can implement it. Companion prose: CAPTURE_CONTRACT.md.",
+  "classification": "public",
+  "schema_version": 1,
+
+  "definitions": {
+
+    "absence_kind": {
+      "type": "string",
+      "enum": [
+        "not-collected",
+        "not-present-in-capture",
+        "not-emitted-by-tool",
+        "not-applicable",
+        "unknown-semantics",
+        "unknown"
+      ]
+    },
+
+    "scalar": {
+      "description": "A number that may be absent. status=observed REQUIRES a non-null value; any other status REQUIRES value=null.",
+      "type": "object",
+      "properties": {
+        "value": { "type": ["number", "null"] },
+        "status": {
+          "type": "string",
+          "enum": [
+            "observed",
+            "not-collected",
+            "not-present-in-capture",
+            "not-emitted-by-tool",
+            "not-applicable",
+            "unknown-semantics",
+            "unknown"
+          ]
+        },
+        "note": { "type": "string" }
+      },
+      "required": ["value", "status"],
+      "additionalProperties": false
+    },
+
+    "text": {
+      "type": "object",
+      "properties": {
+        "value": { "type": ["string", "null"] },
+        "status": {
+          "type": "string",
+          "enum": [
+            "observed",
+            "not-collected",
+            "not-present-in-capture",
+            "not-emitted-by-tool",
+            "not-applicable",
+            "unknown-semantics",
+            "unknown"
+          ]
+        }
+      },
+      "required": ["value", "status"],
+      "additionalProperties": false
+    },
+
+    "tool": {
+      "type": "object",
+      "properties": {
+        "name": { "$ref": "#/definitions/text" },
+        "version": { "$ref": "#/definitions/text" },
+        "version_status": {
+          "type": "string",
+          "enum": ["reported", "inferred-from-path", "unknown"]
+        }
+      },
+      "required": ["name", "version", "version_status"],
+      "additionalProperties": false
+    },
+
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string",
+          "enum": [
+            "whole-device",
+            "engine-subset",
+            "block-instance-subset",
+            "compute-unit-subset",
+            "slot-subset",
+            "wave-subset",
+            "sampled-periodic",
+            "unknown"
+          ]
+        },
+        "complete": { "type": ["boolean", "null"] },
+        "described": { "type": "string" }
+      },
+      "required": ["scope", "complete", "described"],
+      "additionalProperties": false
+    },
+
+    "time_base": {
+      "type": "object",
+      "properties": {
+        "time_base_id": { "type": "string" },
+        "domain_id": { "type": "string" },
+        "domain_kind": {
+          "type": "string",
+          "enum": ["cycle-counter", "fixed-frequency", "host-wall", "sample-index", "unknown"]
+        },
+        "tick_unit": {
+          "type": "string",
+          "enum": ["cycles", "nanoseconds", "samples", "unknown"]
+        },
+        "frequency": { "$ref": "#/definitions/scalar" },
+        "frequency_unit": {
+          "type": "string",
+          "enum": ["ticks-per-second", "unknown"]
+        },
+        "frequency_status": {
+          "type": "string",
+          "enum": [
+            "measured-in-window",
+            "reported-constant",
+            "derived-from-correlation",
+            "assumed",
+            "unknown"
+          ]
+        },
+        "frequency_window_ref": { "type": ["string", "null"] },
+        "correlated_domains": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "other_domain_id": { "type": "string" },
+              "evidence": {
+                "type": "string",
+                "enum": [
+                  "paired-samples-in-capture",
+                  "tool-reported-mapping",
+                  "assumed",
+                  "unknown"
+                ]
+              },
+              "window_ref": { "type": ["string", "null"] }
+            },
+            "required": ["other_domain_id", "evidence", "window_ref"],
+            "additionalProperties": false
+          }
+        },
+        "window_is_larger_than_dispatch": { "type": ["boolean", "null"] }
+      },
+      "required": [
+        "time_base_id",
+        "domain_id",
+        "domain_kind",
+        "tick_unit",
+        "frequency",
+        "frequency_status",
+        "correlated_domains",
+        "window_is_larger_than_dispatch"
+      ],
+      "additionalProperties": false
+    },
+
+    "artifact": {
+      "type": "object",
+      "properties": {
+        "role": { "type": "string" },
+        "relative_path": { "type": "string" },
+        "sha256": { "type": ["string", "null"] }
+      },
+      "required": ["role", "relative_path", "sha256"],
+      "additionalProperties": false
+    },
+
+    "source": {
+      "type": "object",
+      "properties": {
+        "source_id": { "type": "string" },
+        "source_kind": {
+          "type": "string",
+          "enum": ["counter-collection", "instruction-trace", "power-telemetry"]
+        },
+        "tool": { "$ref": "#/definitions/tool" },
+        "config_archived": { "type": "boolean" },
+        "config_archived_evidence": { "type": ["string", "null"] },
+        "coverage": { "$ref": "#/definitions/coverage" },
+        "time_base_ref": { "type": "string" },
+        "artifacts": { "type": "array", "items": { "$ref": "#/definitions/artifact" } }
+      },
+      "required": [
+        "source_id",
+        "source_kind",
+        "tool",
+        "config_archived",
+        "coverage",
+        "time_base_ref",
+        "artifacts"
+      ],
+      "additionalProperties": false
+    },
+
+    "run": {
+      "type": "object",
+      "properties": {
+        "run_id": { "type": "string" },
+        "source_id": { "type": "string" },
+        "boot_epoch_id": { "type": ["string", "null"] },
+        "binary_id": { "type": ["string", "null"] },
+        "clock_regime_id": { "type": ["string", "null"] },
+        "process_id": { "$ref": "#/definitions/text" }
+      },
+      "required": ["run_id", "source_id", "boot_epoch_id", "binary_id", "clock_regime_id"],
+      "additionalProperties": false
+    },
+
+    "group": {
+      "type": "object",
+      "properties": {
+        "group_id": { "type": "string" },
+        "run_id": { "type": "string" },
+        "signal_refs": { "type": "array", "items": { "type": "string" } },
+        "slot_index": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "signal_id": { "type": "string" },
+              "slot": { "$ref": "#/definitions/scalar" }
+            },
+            "required": ["signal_id", "slot"],
+            "additionalProperties": false
+          }
+        },
+        "slot_order_verified": { "type": "boolean" },
+        "positive_control_refs": { "type": "array", "items": { "type": "string" } },
+        "label_is_not_a_run": { "type": "boolean", "const": true }
+      },
+      "required": [
+        "group_id",
+        "run_id",
+        "signal_refs",
+        "slot_index",
+        "slot_order_verified",
+        "positive_control_refs",
+        "label_is_not_a_run"
+      ],
+      "additionalProperties": false
+    },
+
+    "launch_config": {
+      "type": "object",
+      "properties": {
+        "grid_size": { "$ref": "#/definitions/scalar" },
+        "workgroup_size": { "$ref": "#/definitions/scalar" },
+        "local_memory_block_size": { "$ref": "#/definitions/scalar" },
+        "scratch_size": { "$ref": "#/definitions/scalar" },
+        "vector_register_count": { "$ref": "#/definitions/scalar" },
+        "accum_register_count": { "$ref": "#/definitions/scalar" },
+        "scalar_register_count": { "$ref": "#/definitions/scalar" }
+      },
+      "required": ["grid_size", "workgroup_size"],
+      "additionalProperties": false
+    },
+
+    "dispatch": {
+      "type": "object",
+      "properties": {
+        "dispatch_id": { "type": "string" },
+        "run_id": { "type": "string" },
+        "group_id": { "type": ["string", "null"] },
+        "kernel_symbol": { "$ref": "#/definitions/text" },
+        "kernel_id": { "$ref": "#/definitions/text" },
+        "correlation_id": { "$ref": "#/definitions/text" },
+        "queue_id": { "$ref": "#/definitions/text" },
+        "launch_config": { "$ref": "#/definitions/launch_config" },
+        "window_ref": { "type": ["string", "null"] },
+        "counting_windowed": {
+          "type": "string",
+          "enum": ["true", "false", "unknown"]
+        }
+      },
+      "required": [
+        "dispatch_id",
+        "run_id",
+        "group_id",
+        "kernel_symbol",
+        "launch_config",
+        "window_ref",
+        "counting_windowed"
+      ],
+      "additionalProperties": false
+    },
+
+    "dispersion": {
+      "type": "object",
+      "properties": {
+        "n": { "type": "integer" },
+        "min": { "type": ["number", "null"] },
+        "max": { "type": ["number", "null"] },
+        "median": { "type": ["number", "null"] },
+        "p10": { "type": ["number", "null"] },
+        "p90": { "type": ["number", "null"] },
+        "cv": { "type": ["number", "null"] }
+      },
+      "required": ["n", "min", "max", "median"],
+      "additionalProperties": false
+    },
+
+    "pairing": {
+      "type": "object",
+      "properties": {
+        "requires": { "type": "array", "items": { "type": "string" } },
+        "satisfied_by": { "type": ["array", "null"], "items": { "type": "string" } },
+        "adjacency_required": { "type": "boolean" },
+        "adjacency_verified": { "type": "boolean" }
+      },
+      "required": ["requires", "satisfied_by", "adjacency_required", "adjacency_verified"],
+      "additionalProperties": false
+    },
+
+    "zero_interpretation": {
+      "type": "object",
+      "properties": {
+        "positive_control_present": { "type": "boolean" },
+        "positive_control_refs": { "type": "array", "items": { "type": "string" } },
+        "alternative_explanations": { "type": "array", "items": { "type": "string" } },
+        "usable_as_negative_result": { "type": "boolean" }
+      },
+      "required": [
+        "positive_control_present",
+        "positive_control_refs",
+        "alternative_explanations",
+        "usable_as_negative_result"
+      ],
+      "additionalProperties": false
+    },
+
+    "observation": {
+      "type": "object",
+      "properties": {
+        "observation_id": { "type": "string" },
+        "signal_id": { "type": "string" },
+        "signal_name_verbatim": { "type": "string" },
+        "signal_name_kind": {
+          "type": "string",
+          "enum": ["instrument-event-name", "catalog-id", "tool-column", "unknown"]
+        },
+        "source_id": { "type": "string" },
+        "run_id": { "type": ["string", "null"] },
+        "group_id": { "type": ["string", "null"] },
+        "dispatch_id": { "type": ["string", "null"] },
+        "value": { "$ref": "#/definitions/scalar" },
+        "raw_unit": {
+          "type": "string",
+          "enum": [
+            "instructions",
+            "cycles",
+            "requests",
+            "bytes",
+            "waves",
+            "workgroups",
+            "events",
+            "nanoseconds",
+            "hertz",
+            "watts",
+            "celsius",
+            "dimensionless",
+            "unit-of-paired-signal",
+            "unknown-semantics"
+          ]
+        },
+        "unit_status": {
+          "type": "string",
+          "enum": ["confirmed-by-definition", "stated-by-tool", "inferred", "unknown"]
+        },
+        "aggregation_applied": {
+          "type": "string",
+          "enum": [
+            "none",
+            "sum-over-instances",
+            "max-over-instances",
+            "mean-over-instances",
+            "tool-defined",
+            "unknown"
+          ]
+        },
+        "aggregation_scope": {
+          "type": "string",
+          "enum": [
+            "per-instance",
+            "per-block",
+            "per-engine",
+            "per-device",
+            "per-wave",
+            "per-slot",
+            "per-instruction-address",
+            "per-sample",
+            "unknown"
+          ]
+        },
+        "instance_count": { "$ref": "#/definitions/scalar" },
+        "time_base_ref": { "type": ["string", "null"] },
+        "window_ref": { "type": ["string", "null"] },
+        "saturation_status": {
+          "type": "string",
+          "enum": ["not-saturated", "saturated", "suspected-saturated", "unknown"]
+        },
+        "pairing": { "oneOf": [{ "$ref": "#/definitions/pairing" }, { "type": "null" }] },
+        "programming_verified": { "type": "boolean" },
+        "dispersion": { "oneOf": [{ "$ref": "#/definitions/dispersion" }, { "type": "null" }] },
+        "determinism_tag": { "$ref": "#/definitions/text" },
+        "constraint_tags": { "type": "array", "items": { "type": "string" } },
+        "disclosure_marking": { "$ref": "#/definitions/text" },
+        "validation_status": {
+          "type": "string",
+          "enum": ["validated", "not-validated", "unknown"]
+        },
+        "trace_field_role": {
+          "type": "string",
+          "enum": [
+            "latency-inclusive-of-stall",
+            "stall",
+            "execution-count",
+            "idle",
+            "timestamp",
+            "state",
+            "not-applicable",
+            "unknown-semantics"
+          ]
+        },
+        "field_family": {
+          "type": "string",
+          "enum": [
+            "counter",
+            "frequency",
+            "limiter",
+            "power",
+            "thermal",
+            "activity",
+            "bandwidth",
+            "not-applicable",
+            "unknown"
+          ]
+        },
+        "limiter_field_set_complete": { "type": ["boolean", "null"] },
+        "result_field_excluded": { "type": ["boolean", "null"] },
+        "zero_interpretation": {
+          "oneOf": [{ "$ref": "#/definitions/zero_interpretation" }, { "type": "null" }]
+        }
+      },
+      "required": [
+        "observation_id",
+        "signal_id",
+        "signal_name_verbatim",
+        "signal_name_kind",
+        "source_id",
+        "run_id",
+        "group_id",
+        "value",
+        "raw_unit",
+        "unit_status",
+        "aggregation_applied",
+        "aggregation_scope",
+        "instance_count",
+        "saturation_status",
+        "programming_verified",
+        "validation_status",
+        "zero_interpretation"
+      ],
+      "additionalProperties": false
+    },
+
+    "window": {
+      "type": "object",
+      "properties": {
+        "window_id": { "type": "string" },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "kernel-window",
+            "mainloop-steady",
+            "per-iteration",
+            "per-wave",
+            "per-block-busy",
+            "collection-window",
+            "telemetry-window"
+          ]
+        },
+        "run_id": { "type": ["string", "null"] },
+        "time_base_ref": { "type": ["string", "null"] },
+        "start": { "$ref": "#/definitions/scalar" },
+        "end": { "$ref": "#/definitions/scalar" },
+        "derivation": {
+          "type": "string",
+          "enum": ["tool-reported", "caller-annotated", "derived-from-trace", "unknown"]
+        },
+        "iteration_count": { "$ref": "#/definitions/scalar" },
+        "boundary_evidence": { "$ref": "#/definitions/text" },
+        "contains_non_loop_work": {
+          "type": "string",
+          "enum": ["true", "false", "unknown"]
+        }
+      },
+      "required": [
+        "window_id",
+        "kind",
+        "run_id",
+        "time_base_ref",
+        "start",
+        "end",
+        "derivation",
+        "iteration_count",
+        "boundary_evidence",
+        "contains_non_loop_work"
+      ],
+      "additionalProperties": false
+    },
+
+    "unknown_entry": {
+      "type": "object",
+      "properties": {
+        "ref": { "type": "string" },
+        "kind": { "$ref": "#/definitions/absence_kind" },
+        "subject": { "type": "string" },
+        "why": { "type": "string" },
+        "would_close_it": { "type": ["string", "null"] },
+        "blocks": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["ref", "kind", "subject", "why", "would_close_it", "blocks"],
+      "additionalProperties": false
+    },
+
+    "target": {
+      "type": "object",
+      "properties": {
+        "target_id": { "$ref": "#/definitions/text" },
+        "architecture": { "$ref": "#/definitions/text" },
+        "stepping": { "$ref": "#/definitions/text" },
+        "device_instance": { "$ref": "#/definitions/text" },
+        "topology": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "level": { "type": "string" },
+              "count": { "$ref": "#/definitions/scalar" }
+            },
+            "required": ["level", "count"],
+            "additionalProperties": false
+          }
+        },
+        "topology_source": {
+          "type": "string",
+          "enum": ["tool-reported", "rule-pack", "assumed", "unknown"]
+        }
+      },
+      "required": [
+        "target_id",
+        "architecture",
+        "stepping",
+        "device_instance",
+        "topology",
+        "topology_source"
+      ],
+      "additionalProperties": false
+    }
+  },
+
+  "type": "object",
+  "properties": {
+    "capture_id": { "type": "string" },
+    "schema_version": { "type": "integer", "const": 1 },
+    "normalizer": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" }
+      },
+      "required": ["name", "version"],
+      "additionalProperties": false
+    },
+    "ingested_utc": { "type": "string" },
+    "target": { "$ref": "#/definitions/target" },
+    "sources": { "type": "array", "items": { "$ref": "#/definitions/source" } },
+    "time_bases": { "type": "array", "items": { "$ref": "#/definitions/time_base" } },
+    "runs": { "type": "array", "items": { "$ref": "#/definitions/run" } },
+    "groups": { "type": "array", "items": { "$ref": "#/definitions/group" } },
+    "dispatches": { "type": "array", "items": { "$ref": "#/definitions/dispatch" } },
+    "observations": { "type": "array", "items": { "$ref": "#/definitions/observation" } },
+    "windows": { "type": "array", "items": { "$ref": "#/definitions/window" } },
+    "unknowns": { "type": "array", "items": { "$ref": "#/definitions/unknown_entry" } },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "rule_pack_id": { "type": ["string", "null"] },
+        "rule_pack_version": { "type": ["string", "null"] },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["rule_pack_id", "rule_pack_version", "notes"],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "capture_id",
+    "schema_version",
+    "normalizer",
+    "ingested_utc",
+    "target",
+    "sources",
+    "time_bases",
+    "runs",
+    "groups",
+    "dispatches",
+    "observations",
+    "windows",
+    "unknowns",
+    "provenance"
+  ],
+  "additionalProperties": false
+}

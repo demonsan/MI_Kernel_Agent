@@ -15,10 +15,40 @@ build/
 .DS_Store
 Thumbs.db
 
-# Private knowledge (never commit)
+# --- Private knowledge area -----------------------------------------
+# This repository is INTERNAL-ONLY. The private knowledge body now lives
+# in-repo at knowledge-private/ and IS version-controlled (wiki/, rules/,
+# data/, queries/, sources/, README.md, quality_check.ps1).
+#
+# It is kept out of every PUBLIC artifact by code, not by .gitignore:
+#   - lib/wiki_core.py  PRIVATE_AREA_NAMES + is_private_path()
+#   - scripts/install.py  RELEASE_DENY_PREFIXES
+# Do NOT add knowledge-private/ here; that would silently untrack it.
 MI_Kernel_Knowledge_Private/
 private/
 *.private.md
+
+# --- Bulk task & analysis artifacts (must never be committable) -------
+# The 214MB tasks/ tree and raw capture/analysis output stay out of git
+# wherever they appear, including under knowledge-private/.
+tasks/
+captures/
+analysis_out/
+profile_out/
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+*.rar
+*.sqtt
+*.att
+*.rocpd
+*.rpd
+*.sqlite
+*.sqlite3
+*.db
+*.log
 
 # Install receipt in destinations
 .mi-kernel-wiki/

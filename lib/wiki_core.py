@@ -452,47 +452,150 @@ def safe_resolve(root: str | Path, relative: str) -> Path:
     return candidate
 
 
+# -- private containment areas ---------------------------------------
+#
+# A private knowledge pack MAY live inside the public repo, but only under
+# one of these reserved top-level directory names. The name is the whole
+# contract: everything under a private area is treated as private content
+# by every publication path (release gate, installer allowlist, public
+# index build, repo status), and is only ever RETURNED to a caller that
+# explicitly opted in (--include-private / an explicit --rules PATH).
+#
+# The old rule was "the directories must be disjoint". That was a location
+# rule, and it is the wrong invariant: it forbids a perfectly safe layout
+# while guaranteeing nothing about what actually gets published. The
+# invariant enforced here instead is containment + opt-in:
+#   * private content is always identifiable by path,
+#   * never published or returned by default,
+#   * and a nested private root must announce itself via a reserved name
+#     so that the deny rules below are static and testable.
+PRIVATE_AREA_NAMES: tuple[str, ...] = ("knowledge-private",)
+
+# Default in-repo private pack subdirectory (discoverable without env vars).
+DEFAULT_PRIVATE_SUBDIR = PRIVATE_AREA_NAMES[0]
+
+
+def _is_within(child: Path, parent: Path) -> bool:
+    """True when *child* is *parent* or lives underneath it (no I/O beyond resolve)."""
+    try:
+        child.relative_to(parent)
+        return True
+    except ValueError:
+        return False
+
+
+def private_area_roots(public_root: str | Path) -> list[Path]:
+    """Return the reserved private-area directories that exist under *public_root*."""
+    root = Path(public_root).resolve()
+    return [root / name for name in PRIVATE_AREA_NAMES if (root / name).is_dir()]
+
+
+def is_private_path(public_root: str | Path, path: str | Path) -> bool:
+    """
+    True when *path* lives inside a reserved private area of *public_root*.
+
+    This is the single predicate every publication path uses to exclude
+    private content. It is purely lexical (after resolve), so it works for
+    paths that do not exist yet — e.g. installer allowlist entries.
+    """
+    root = Path(public_root).resolve()
+    p = Path(path)
+    p = p if p.is_absolute() else (root / p)
+    try:
+        p = p.resolve()
+    except OSError:
+        p = (root / Path(path)).absolute()
+    for name in PRIVATE_AREA_NAMES:
+        if _is_within(p, root / name):
+            return True
+    return False
+
+
+def default_private_root(public_root: str | Path) -> Path | None:
+    """
+    Discover the in-repo private pack root, if one is present.
+
+    Discovery is NOT opt-in: callers still have to ask for private content
+    explicitly. This exists only so that `--include-private` works without
+    requiring MI_KERNEL_KB_ROOT to be set on every machine.
+    """
+    root = Path(public_root).resolve()
+    for name in PRIVATE_AREA_NAMES:
+        candidate = root / name
+        if candidate.is_dir() and (candidate / "data" / "manifest.json").is_file():
+            return candidate
+    return None
+
+
+def resolve_private_root(
+    public_root: str | Path,
+    explicit: str | Path | None = None,
+    *,
+    opted_in: bool,
+) -> Path | None:
+    """
+    Resolve which private root to load, honouring the opt-in boundary.
+
+    Precedence when *opted_in*: explicit path > MI_KERNEL_KB_ROOT > in-repo
+    default. Without *opted_in* this always returns None — neither the env
+    var nor the in-repo default can pull private content into a result.
+    """
+    if not opted_in:
+        return None
+    if explicit:
+        return Path(explicit)
+    env = os.environ.get("MI_KERNEL_KB_ROOT")
+    if env:
+        return Path(env)
+    return default_private_root(public_root)
+
+
 def validate_roots(public_root: Path, private_root: Path | None) -> None:
     """
-    Validate root paths: private root must be disjoint from public root
-    (not equal, not ancestor, not descendant).
+    Validate root paths under the containment + opt-in model.
+
+    Accepted:
+      - disjoint public/private roots (the classic two-repo layout);
+      - a private root nested inside the public root, provided it lives
+        under a reserved private area (see PRIVATE_AREA_NAMES).
+
+    Rejected:
+      - identical roots (nothing could distinguish public from private);
+      - a public root nested inside the private root (the public tree would
+        then be unclassifiable, and the release gate meaningless);
+      - a private root nested inside the public root at an UNRESERVED path,
+        e.g. directly over wiki/ or data/, where public loaders and the
+        release gate would sweep it up silently.
     """
     if private_root is None:
         return
-    pub = public_root.resolve()
-    priv = private_root.resolve()
-
-    # Check if private is inside public
-    try:
-        priv.relative_to(pub)
-        # If we reach here, priv IS inside pub — this is bad
-        raise ValueError(
-            f"Private root is inside public root: {priv}\n"
-            f"Private pack must be outside/disjoint from public repo."
-        )
-    except ValueError as e:
-        if "Private pack" in str(e):
-            raise  # Our own rejection
-        # priv.relative_to(pub) raised ValueError because priv is NOT inside pub — good
-
-    # Check if public is inside private
-    try:
-        pub.relative_to(priv)
-        # If we reach here, pub IS inside priv — this is bad
-        raise ValueError(
-            f"Public root is inside private root: {pub}\n"
-            f"Private pack must be outside/disjoint from public repo."
-        )
-    except ValueError as e:
-        if "Public root" in str(e):
-            raise  # Our own rejection
-        # pub.relative_to(priv) raised ValueError because pub is NOT inside priv — good
+    pub = Path(public_root).resolve()
+    priv = Path(private_root).resolve()
 
     if pub == priv:
         raise ValueError(
             f"Public and private roots are identical: {pub}\n"
             f"They must be separate directories."
         )
+
+    # Public inside private is always wrong.
+    if _is_within(pub, priv):
+        raise ValueError(
+            f"Public root is inside private root: {pub}\n"
+            f"The public tree must not be nested under a private pack."
+        )
+
+    # Private inside public is allowed ONLY in a reserved, deny-listed area.
+    if _is_within(priv, pub):
+        rel = priv.relative_to(pub)
+        if not is_private_path(pub, priv):
+            raise ValueError(
+                f"Private root is inside public root at {rel.as_posix()!r}, which is "
+                f"not a recognized private area.\n"
+                f"A nested private pack must live under one of: "
+                f"{', '.join(PRIVATE_AREA_NAMES)} — that name is what keeps it out "
+                f"of the release gate, the installer allowlist, and the public index."
+            )
 
 
 # -- pack loading (validated, used by ALL CLIs) ----------------------
@@ -540,6 +643,20 @@ def load_pack(root: str | Path) -> Pack:
     # Reject page_dir / data_dir escape BEFORE reading anything
     _validate_dir_path(manifest.page_dir, "page_dir")
     _validate_dir_path(manifest.data_dir, "data_dir")
+    _validate_dir_path(manifest.source_dir, "source_dir")
+
+    # A public pack may not point any of its content dirs into a private area.
+    if manifest.classification == "public":
+        for _field, _value in (
+            ("page_dir", manifest.page_dir),
+            ("data_dir", manifest.data_dir),
+            ("source_dir", manifest.source_dir),
+        ):
+            if is_private_path(root, root / _value):
+                raise ValueError(
+                    f"Public manifest {_field}={_value!r} points into a private area; "
+                    f"public packs must not read private content."
+                )
 
     # Enforce manifest.sources has no duplicates
     if len(manifest.sources) != len(set(manifest.sources)):
@@ -815,6 +932,13 @@ def build_index_from_dirs(
     idx = Index(alias_map=public_pack.alias_map)
 
     for page in public_pack.pages.values():
+        # Belt and braces: the public pack's page dir must never reach into a
+        # reserved private area (e.g. via a manifest page_dir pointing there).
+        if is_private_path(public_root, page.file_path):
+            raise ValueError(
+                f"Public pack page {page.id!r} resolves inside a private area: "
+                f"{page.file_path}. Public artifacts must not absorb private pages."
+            )
         idx.add_page(page)
 
     if private_root:
@@ -938,9 +1062,26 @@ def check_public_release(root: str | Path) -> tuple[bool, list[str]]:
     root = Path(root)
     wiki_dir = root / "wiki"
 
+    # Reserved private areas are NOT part of the public release surface.
+    # They are excluded from every scan below by path, so private pages,
+    # private JSON, and private binary sources can coexist in the same
+    # working tree without contaminating the public gate.
+    def _skip(p: Path) -> bool:
+        return is_private_path(root, p)
+
+    # A private area must never be the public pack's own content dir.
+    for _name in PRIVATE_AREA_NAMES:
+        if _name in ("wiki", "data", "queries", "sources", "references",
+                     "lib", "scripts", "tests"):  # pragma: no cover - guard
+            issues.append(
+                f"Misconfigured private area name collides with public dir: {_name}"
+            )
+
     # Only check wiki pages (not SKILL.md, AGENTS.md, README.md, references/, etc.)
     if wiki_dir.is_dir():
         for md_file in wiki_dir.rglob("*.md"):
+            if _skip(md_file):
+                continue
             try:
                 page = load_page(md_file)
                 if page.classification == "private":
@@ -955,6 +1096,8 @@ def check_public_release(root: str | Path) -> tuple[bool, list[str]]:
 
     # Check JSON files for private classification markers
     for json_file in root.rglob("*.json"):
+        if _skip(json_file):
+            continue
         try:
             content = json_file.read_text(encoding="utf-8")
             data = json.loads(content)
@@ -982,6 +1125,8 @@ def check_public_release(root: str | Path) -> tuple[bool, list[str]]:
                             ".zip", ".tar", ".gz", ".7z", ".rar"}
 
     for f in root.rglob("*"):
+        if _skip(f):
+            continue
         if f.is_symlink():
             issues.append(
                 f"Symlink in public release: {f.relative_to(root)}"
@@ -998,6 +1143,8 @@ def check_public_release(root: str | Path) -> tuple[bool, list[str]]:
     sensitive_names = {".env", "secrets", "credentials", ".secrets",
                        ".credentials", "private_key", "id_rsa", ".npmrc"}
     for f in root.rglob("*"):
+        if _skip(f):
+            continue
         if f.is_file() and f.name.lower() in sensitive_names:
             issues.append(
                 f"Sensitive file in public release: {f.relative_to(root)}"
@@ -1005,6 +1152,8 @@ def check_public_release(root: str | Path) -> tuple[bool, list[str]]:
 
     # .git artifacts (but .git dir itself is OK, and .gitignore is a standard file)
     for git_ref in root.rglob(".git*"):
+        if _skip(git_ref):
+            continue
         if git_ref.is_dir() and git_ref.name == ".git":
             continue
         if git_ref.is_file():

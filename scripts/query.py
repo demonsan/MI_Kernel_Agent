@@ -18,14 +18,21 @@ Options:
     --all                  Include ALL pages even with empty query
     --json                 Output as JSON
     --paths-only           Output only file paths
-    --include-private      Include private pack (requires --private-root
-                           or MI_KERNEL_KB_ROOT)
+    --include-private      Include private pack. Resolution order:
+                           --private-root > MI_KERNEL_KB_ROOT > in-repo
+                           knowledge-private/
     --private-root PATH    Path to private knowledge pack root
     --repo-root PATH       Path to the mi-kernel-wiki repo root
 
 Environment:
     MI_KERNEL_KB_ROOT      Path to private knowledge pack root.
                            Env alone DOES NOT load private; requires --include-private.
+
+Opt-in boundary:
+    The private pack now ships inside this repo at knowledge-private/, so it
+    is discoverable with no environment variable. Discovery is not access:
+    without --include-private the default scope stays public-only and zero
+    private pages are returned.
 """
 
 from __future__ import annotations
@@ -41,7 +48,9 @@ _SCRIPT_DIR = Path(__file__).resolve().parent
 _REPO_ROOT = _SCRIPT_DIR.parent
 sys.path.insert(0, str(_REPO_ROOT))
 
-from lib.wiki_core import build_index_from_dirs, Page, validate_roots
+from lib.wiki_core import (
+    build_index_from_dirs, Page, validate_roots, resolve_private_root,
+)
 
 
 def auto_repo_root() -> Path:
@@ -93,11 +102,14 @@ def main():
 
     private_root = None
     if args.include_private:
-        priv = args.private_root or os.environ.get("MI_KERNEL_KB_ROOT")
+        priv = resolve_private_root(
+            public_root, args.private_root, opted_in=True
+        )
         if not priv:
             print(
-                "Error: --include-private requires --private-root or "
-                "MI_KERNEL_KB_ROOT environment variable",
+                "Error: --include-private found no private pack: pass "
+                "--private-root, set MI_KERNEL_KB_ROOT, or place the pack in "
+                "the in-repo knowledge-private/ directory",
                 file=sys.stderr,
             )
             sys.exit(1)
@@ -114,12 +126,11 @@ def main():
                 file=sys.stderr,
             )
             sys.exit(1)
-        # Env alone must not load private
-        if os.environ.get("MI_KERNEL_KB_ROOT") and not args.include_private:
-            # Not an error; env is silently ignored without opt-in
-            pass
+        # Neither MI_KERNEL_KB_ROOT nor the in-repo knowledge-private/ pack
+        # can pull private content in without --include-private. Discovery is
+        # not opt-in; returning private pages is.
 
-    # Validate roots are disjoint
+    # Validate roots (containment + opt-in model)
     try:
         validate_roots(public_root, private_root)
     except ValueError as e:

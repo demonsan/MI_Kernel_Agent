@@ -14,6 +14,8 @@ Checks:
     - Manifest/pack integrity
     - Cross-checked requires >=2 distinct sources
     - measured requires performance_claims
+    - Analyzer rule packs (load-time invariants, including the D2 invariant:
+      a question's default_reason_id must not duplicate a verdict_rule reason)
 
 Usage:
     python scripts/validate.py [--repo-root PATH] [--include-private]
@@ -38,7 +40,7 @@ from lib.wiki_core import (
     load_page, load_pages_from_dir, load_manifest,
     check_public_release, safe_resolve, CLASSIFICATIONS,
     CONFIDENCE_VALUES, PAGE_TYPES, BINDING_STATUSES,
-    validate_roots, is_safe_id,
+    validate_roots, is_safe_id, is_private_path, resolve_private_root,
 )
 
 
@@ -183,6 +185,30 @@ def validate_corpus(
             except Exception as e:
                 errors.append(f"{label} pmc.json: {e}")
 
+    # Validate analyzer rule packs (rulepack.py load-time invariants,
+    # including the D2 default_reason_id/verdict_rule collision invariant)
+    try:
+        from lib.analyzer.model import RulePackInvalid
+        from lib.analyzer.rulepack import load_rulepack
+    except ImportError as e:
+        errors.append(f"analyzer import failed: {e}")
+    else:
+        pack_roots: list[tuple[str, Path]] = [
+            ("public", public_root / "data" / "analyzer_rules" / "demo"),
+        ]
+        if private_root is not None:
+            pack_roots.append(("private", private_root / "rules"))
+        for label, proot in pack_roots:
+            if not proot.is_dir():
+                errors.append(f"{label} rule pack not found: {proot}")
+                continue
+            try:
+                load_rulepack(proot)
+            except RulePackInvalid as e:
+                errors.append(f"{label} rule pack: {e}")
+            except Exception as e:
+                errors.append(f"{label} rule pack: unexpected failure: {e}")
+
     # Detect cross-pack duplicate IDs (already caught above, but be explicit)
     if private_root:
         pub_ids = {p.id for p in [pg for pg in all_pages.values()
@@ -194,6 +220,22 @@ def validate_corpus(
             errors.append(
                 f"Cross-pack ID collision: {cid!r} exists in both public and private packs"
             )
+
+    # Publication boundary: with no explicit private root, the validated
+    # corpus must contain ZERO private pages and must not have reached into
+    # a reserved private area.
+    if private_root is None:
+        for pid, page in all_pages.items():
+            if page.classification == "private":
+                errors.append(
+                    f"{page.file_path}: private page reached a default "
+                    f"(public-only) validation run"
+                )
+            elif is_private_path(public_root, page.file_path):
+                errors.append(
+                    f"{page.file_path}: page {pid!r} lies inside a private area "
+                    f"but was loaded by a public-only validation run"
+                )
 
     # Public release gate
     passed, gate_errors = check_public_release(public_root)
@@ -301,7 +343,7 @@ def main():
 
     private_root = None
     if args.include_private:
-        priv = args.private_root or os.environ.get("MI_KERNEL_KB_ROOT")
+        priv = resolve_private_root(public_root, args.private_root, opted_in=True)
         if priv:
             private_root = Path(priv)
     else:

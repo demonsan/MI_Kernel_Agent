@@ -888,7 +888,7 @@ class TestIDSafety(unittest.TestCase):
 
     def test_valid_ids(self):
         self.assertTrue(is_safe_id("demo-gpu-overview"))
-        self.assertTrue(is_safe_id("mi400-tdm-sync"))
+        self.assertTrue(is_safe_id("demo-tdm-sync"))
         self.assertTrue(is_safe_id("test_1"))
         self.assertTrue(is_safe_id("abc.123"))
 

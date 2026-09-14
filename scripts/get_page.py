@@ -35,6 +35,7 @@ sys.path.insert(0, str(_REPO_ROOT))
 from lib.wiki_core import (
     load_page, load_pages_from_dir, safe_resolve, Page,
     validate_roots, build_index_from_dirs, load_pack,
+    is_private_path, resolve_private_root,
 )
 
 
@@ -83,11 +84,12 @@ def main():
 
     private_root = None
     if args.include_private:
-        priv = args.private_root or os.environ.get("MI_KERNEL_KB_ROOT")
+        priv = resolve_private_root(public_root, args.private_root, opted_in=True)
         if not priv:
             print(
-                "Error: --include-private requires --private-root or "
-                "MI_KERNEL_KB_ROOT",
+                "Error: --include-private found no private pack: pass "
+                "--private-root, set MI_KERNEL_KB_ROOT, or place the pack in "
+                "the in-repo knowledge-private/ directory",
                 file=sys.stderr,
             )
             sys.exit(1)
@@ -115,10 +117,28 @@ def main():
         # --path must be a relative path within the public root
         # Absolute path rejected unless in valid root
         safe_path = safe_resolve(public_root, args.path)
+        # A path under the in-repo private area resolves INSIDE the public
+        # root, so containment alone would let it through. Gate it on the
+        # private-area predicate before the page is ever read.
+        if is_private_path(public_root, safe_path) and not args.include_private:
+            print(
+                "Error: page is in the private knowledge area but "
+                "--include-private not set. Use --include-private to access "
+                "private pages.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
         page = load_page(str(safe_path))
+        # Never return a private-classified page without opt-in, wherever it lives.
+        if page.classification == "private" and not args.include_private:
+            print(
+                "Error: page is classified private but --include-private not set.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
         # Verify the page is actually within a valid root
         page_path = Path(page.file_path)
-        is_private = False
+        is_private = is_private_path(public_root, page_path)
         try:
             page_path.relative_to(public_root)
         except ValueError:

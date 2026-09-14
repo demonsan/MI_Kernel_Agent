@@ -1,0 +1,1141 @@
+{
+  "questions": [
+    {
+      "question_id": "QD01_wave_occupancy_measured",
+      "question_text": "What was the measured unit residency of the demo kernel?",
+      "family": "residency-measured",
+      "scope": "kernel-window",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        {
+          "signal_id": "demo.sq.level_units",
+          "role": "numerator",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "counter-collection"
+        },
+        {
+          "signal_id": "demo.sq.integrator",
+          "role": "pairing-companion",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "counter-collection"
+        },
+        {
+          "signal_id": "demo.sq.units",
+          "role": "denominator",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "counter-collection"
+        }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": [
+        "P.PAIRED",
+        "P.NOSAT",
+        "P.SAMEPASS",
+        "P.UNIT.CONFIRMED",
+        "P.ZERO.CONTROLLED"
+      ],
+      "conversions": [
+        "C6"
+      ],
+      "guardrails": [
+        "occupancy_from_saturated_or_unpaired_level_counter",
+        "zero_treated_as_negative_without_positive_control",
+        "cross_group_ratio_as_same_pass",
+        "distribution_not_reported"
+      ],
+      "not_measurable_by": [
+        "power-telemetry"
+      ],
+      "measurable_by_instrument_note": null,
+      "subclaims": [
+        {
+          "subclaim_id": "QD01a_average_unit_life",
+          "text": "Average unit life via the level counter's own prescribed formula.",
+          "required_signals": [
+            {
+              "signal_id": "demo.sq.level_units",
+              "role": "numerator",
+              "necessity": "required",
+              "one_of_group": null,
+              "source_kind": "counter-collection"
+            },
+            {
+              "signal_id": "demo.sq.integrator",
+              "role": "pairing-companion",
+              "necessity": "required",
+              "one_of_group": null,
+              "source_kind": "counter-collection"
+            },
+            {
+              "signal_id": "demo.sq.units",
+              "role": "denominator",
+              "necessity": "required",
+              "one_of_group": null,
+              "source_kind": "counter-collection"
+            }
+          ],
+          "validity_conditions": [
+            "P.PAIRED",
+            "P.NOSAT",
+            "P.SAMEPASS"
+          ],
+          "conversions": [
+            "C6"
+          ]
+        }
+      ],
+      "verdict_rules": [
+        {
+          "when": "any_required_signal_absent",
+          "verdict": "not-collected",
+          "reason_id": "level_pair_not_collected",
+          "message": "The level counter, its integrator, or the unit-count divisor was not collected in this capture.",
+          "would_close_it": "Design one group containing the level counter, its integrator and the divisor."
+        },
+        {
+          "when": "guardrail_triggered:occupancy_from_saturated_or_unpaired_level_counter",
+          "verdict": "not-computable",
+          "reason_id": "level_counter_unpaired_or_saturated",
+          "message": "Unit occupancy is unmeasurable from this capture. No occupancy conclusion is drawn in either direction. That is a statement about the measurement, not about the hardware.",
+          "would_close_it": "Archive the profiler runtime configuration so slot adjacency can be verified; shorten the dispatch so the integrator stays below its ceiling."
+        },
+        {
+          "when": "guardrail_triggered:zero_treated_as_negative_without_positive_control",
+          "verdict": "not-computable",
+          "reason_id": "zero_without_positive_control",
+          "message": "A zero level reading has several distinct explanations and this capture cannot distinguish among them.",
+          "would_close_it": "Add a same-block, same-group event guaranteed to be non-zero."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [
+          "demo_wave_life"
+        ],
+        "mandatory_labels": [],
+        "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Design one group containing the level counter at slot N, its integrator at slot N+1, and the unit-count divisor, plus a same-block positive control.",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic question QD01_wave_occupancy_measured for engine tests"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "question_id": "QD02_static_residency_ceiling",
+      "question_text": "What is the static resource bound on demo residency?",
+      "family": "residency-static-bound",
+      "scope": "kernel-window",
+      "claim_category": "static-bound",
+      "required_signals": [],
+      "one_of_groups": [],
+      "validity_conditions": [
+        "P.SIZECONST.SOURCED"
+      ],
+      "conversions": [
+        "C9"
+      ],
+      "guardrails": [
+        "static_bound_presented_as_measured_occupancy"
+      ],
+      "not_measurable_by": [],
+      "measurable_by_instrument_note": "No counter value participates. This is computed from cited constants and dispatch-level fields.",
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "precondition_failed:P.SIZECONST.SOURCED",
+          "verdict": "not-computable",
+          "reason_id": "shape_constant_unsourced",
+          "message": "The per-unit capacity constant is not sourced from the rule pack with a cited provenance.",
+          "would_close_it": "Add the capacity constant to the rule pack with a cited provenance."
+        },
+        {
+          "when": "dispatch_launch_config_absent",
+          "verdict": "not-collected",
+          "reason_id": "launch_config_absent",
+          "message": "The dispatch launch configuration is absent, so the per-unit requirement cannot be computed.",
+          "would_close_it": "Capture the dispatch-level kernel configuration fields."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [
+          "demo_static_residency_bound"
+        ],
+        "mandatory_labels": [
+          "static-bound-not-measurement"
+        ],
+        "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Not applicable when answerable.",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic question QD02_static_residency_ceiling for engine tests"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "question_id": "QD03_matrix_fraction_mainloop",
+      "question_text": "What fraction of the steady loop feeds the demo matrix pipe?",
+      "family": "compute-continuity",
+      "scope": "mainloop-steady",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        {
+          "signal_id": "demo.att.instruction_timestamp",
+          "role": "window",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "instruction-trace"
+        },
+        {
+          "signal_id": "demo.att.latency",
+          "role": "numerator",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "instruction-trace"
+        },
+        {
+          "signal_id": "demo.att.stall",
+          "role": "numerator",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "instruction-trace"
+        },
+        {
+          "signal_id": "demo.att.hitcount",
+          "role": "denominator",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "instruction-trace"
+        }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": [
+        "P.UNIT.CONFIRMED",
+        "P.SAMERUN",
+        "P.WINDOW.SCOPED",
+        "P.WINDOW.MAINLOOP",
+        "P.ITER.KNOWN",
+        "P.CLOCK.DOMAIN"
+      ],
+      "conversions": [
+        "C4"
+      ],
+      "guardrails": [
+        "whole_kernel_denominator_substituted_for_mainloop",
+        "cross_run_division",
+        "distribution_not_reported"
+      ],
+      "not_measurable_by": [],
+      "measurable_by_instrument_note": null,
+      "subclaims": [
+        {
+          "subclaim_id": "QD03a_per_iteration_period",
+          "text": "The per-iteration period of the steady loop.",
+          "required_signals": [
+            {
+              "signal_id": "demo.att.instruction_timestamp",
+              "role": "window",
+              "necessity": "required",
+              "one_of_group": null,
+              "source_kind": "instruction-trace"
+            }
+          ],
+          "validity_conditions": [
+            "P.WINDOW.MAINLOOP",
+            "P.ITER.KNOWN"
+          ],
+          "conversions": [
+            "C4"
+          ]
+        }
+      ],
+      "verdict_rules": [
+        {
+          "when": "precondition_failed:P.WINDOW.MAINLOOP",
+          "verdict": "not-computable",
+          "reason_id": "mainloop_window_unestablished",
+          "message": "No mainloop-steady window meeting the contract exists in this capture.",
+          "would_close_it": "Locate the loop boundary from a trace and annotate the window with boundary evidence."
+        },
+        {
+          "when": "precondition_failed:P.ITER.KNOWN",
+          "verdict": "not-computable",
+          "reason_id": "iteration_count_absent",
+          "message": "The iteration count for the window is absent.",
+          "would_close_it": "Annotate the window with a caller-stated iteration count and its evidence."
+        },
+        {
+          "when": "any_required_signal_absent",
+          "verdict": "not-collected",
+          "reason_id": "trace_fields_absent",
+          "message": "The trace fields this question needs were not collected.",
+          "would_close_it": "Capture the instruction trace with timestamp, latency, stall and hitcount fields."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [
+          "demo_matrix_fraction_mainloop"
+        ],
+        "mandatory_labels": [
+          "trace-coverage-is-a-subset"
+        ],
+        "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Locate the loop boundary from a trace and annotate the window with boundary evidence and an iteration count.",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic question QD03_matrix_fraction_mainloop for engine tests"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "question_id": "QD04_matrix_fraction_whole_kernel",
+      "question_text": "What fraction of the whole demo kernel window feeds the matrix pipe?",
+      "family": "compute-continuity",
+      "scope": "kernel-window",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        {
+          "signal_id": "demo.sq.matrix_cycles",
+          "role": "numerator",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "counter-collection"
+        },
+        {
+          "signal_id": "demo.sq.cycles",
+          "role": "denominator",
+          "necessity": "one-of",
+          "one_of_group": "kernel_cycle_denominator",
+          "source_kind": "counter-collection"
+        },
+        {
+          "signal_id": "demo.sq.busy_cycles",
+          "role": "denominator",
+          "necessity": "one-of",
+          "one_of_group": "kernel_cycle_denominator",
+          "source_kind": "counter-collection"
+        }
+      ],
+      "one_of_groups": [
+        {
+          "group_name": "kernel_cycle_denominator",
+          "description": "Either a total-cycle or a busy-cycle counter of the same block in the same group."
+        }
+      ],
+      "validity_conditions": [
+        "P.UNIT.CONFIRMED",
+        "P.SAMEPASS",
+        "P.SAMEBLOCK",
+        "P.AGG.COMPATIBLE",
+        "P.CLOCK.DOMAIN",
+        "P.NOSAT",
+        "P.ZERO.CONTROLLED"
+      ],
+      "conversions": [
+        "C7"
+      ],
+      "guardrails": [
+        "cross_run_division",
+        "cross_group_ratio_as_same_pass",
+        "zero_treated_as_negative_without_positive_control",
+        "distribution_not_reported"
+      ],
+      "not_measurable_by": [],
+      "measurable_by_instrument_note": null,
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "one_of_group_unsatisfied:kernel_cycle_denominator",
+          "verdict": "not-collected",
+          "reason_id": "missing_denominator",
+          "message": "No same-block cycle-domain denominator was collected in this capture.",
+          "would_close_it": "Design one group containing the matrix cycle counter and a cycle or busy-cycle denominator."
+        },
+        {
+          "when": "guardrail_triggered:cross_group_ratio_as_same_pass",
+          "verdict": "not-computable",
+          "reason_id": "cross_group_ratio_as_same_pass",
+          "message": "The numerator and denominator live in different groups of the same run; the ratio is cross-pass and this question does not license the label.",
+          "would_close_it": "Collect both counters in one group."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [
+          "demo_matrix_fraction_whole_kernel"
+        ],
+        "mandatory_labels": [
+          "diluted-lower-bound"
+        ],
+        "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Collect a same-block cycle-domain denominator in the same group as the matrix cycle counter.",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic question QD04_matrix_fraction_whole_kernel for engine tests"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "question_id": "QD05_cost_per_matrix_instruction",
+      "question_text": "What is the cost per demo matrix instruction?",
+      "family": "instruction-mix",
+      "scope": "kernel-window",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        {
+          "signal_id": "demo.sq.matrix_cycles",
+          "role": "numerator",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "counter-collection"
+        },
+        {
+          "signal_id": "demo.sq.matrix_insts",
+          "role": "denominator",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "counter-collection"
+        }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": [
+        "P.UNIT.CONFIRMED",
+        "P.AGG.COMPATIBLE",
+        "P.ZERO.CONTROLLED"
+      ],
+      "conversions": [
+        "C5"
+      ],
+      "guardrails": [
+        "cost_per_instruction_called_percentage",
+        "cross_run_division",
+        "cross_group_ratio_as_same_pass",
+        "distribution_not_reported"
+      ],
+      "not_measurable_by": [],
+      "measurable_by_instrument_note": null,
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "guardrail_triggered:cost_per_instruction_called_percentage",
+          "verdict": "not-computable",
+          "reason_id": "cost_per_instruction_called_percentage",
+          "message": "A cycles-per-instruction quotient was requested as a percentage; it is a cost, not a share.",
+          "would_close_it": "Report the quotient in cycles per instruction."
+        },
+        {
+          "when": "guardrail_triggered:cross_group_ratio_as_same_pass",
+          "verdict": "partially-answerable",
+          "reason_id": "cross_group_ratio_as_same_pass",
+          "message": "The two counters live in different groups of the same run; the quotient is computable only as a labelled cross-pass figure.",
+          "would_close_it": "Collect both counters in one group for a same-pass cost."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [
+          "demo_matrix_cost_per_instruction"
+        ],
+        "mandatory_labels": [
+          "cost-not-percentage"
+        ],
+        "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Collect the matrix cycle counter and the matrix instruction counter in one group.",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic question QD05_cost_per_matrix_instruction for engine tests"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "question_id": "QD06_local_stall_magnitude",
+      "question_text": "How large is the recorded demo stall, and what fraction of block-busy is it?",
+      "family": "local-stall-magnitude",
+      "scope": "per-block-busy",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        {
+          "signal_id": "demo.tcp.stall_cycles",
+          "role": "numerator",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "counter-collection"
+        },
+        {
+          "signal_id": "demo.tcp.busy",
+          "role": "denominator",
+          "necessity": "optional",
+          "one_of_group": null,
+          "source_kind": "counter-collection"
+        }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": [
+        "P.UNIT.CONFIRMED",
+        "P.ZERO.CONTROLLED"
+      ],
+      "conversions": [
+        "C7"
+      ],
+      "guardrails": [
+        "zero_treated_as_negative_without_positive_control",
+        "stall_cycles_converted_to_wall_time",
+        "distribution_not_reported"
+      ],
+      "not_measurable_by": [],
+      "measurable_by_instrument_note": null,
+      "subclaims": [
+        {
+          "subclaim_id": "QD06a_raw_stall_cycles",
+          "text": "The recorded stall-cycle count in its native unit.",
+          "required_signals": [
+            {
+              "signal_id": "demo.tcp.stall_cycles",
+              "role": "numerator",
+              "necessity": "required",
+              "one_of_group": null,
+              "source_kind": "counter-collection"
+            }
+          ],
+          "validity_conditions": [
+            "P.UNIT.CONFIRMED",
+            "P.ZERO.CONTROLLED"
+          ],
+          "conversions": []
+        },
+        {
+          "subclaim_id": "QD06b_stall_fraction",
+          "text": "The stall fraction against a same-block, same-pass busy-cycle denominator.",
+          "required_signals": [
+            {
+              "signal_id": "demo.tcp.stall_cycles",
+              "role": "numerator",
+              "necessity": "required",
+              "one_of_group": null,
+              "source_kind": "counter-collection"
+            },
+            {
+              "signal_id": "demo.tcp.busy",
+              "role": "denominator",
+              "necessity": "required",
+              "one_of_group": null,
+              "source_kind": "counter-collection"
+            }
+          ],
+          "validity_conditions": [
+            "P.SAMEPASS",
+            "P.SAMEBLOCK",
+            "P.AGG.COMPATIBLE",
+            "P.UNIT.CONFIRMED"
+          ],
+          "conversions": [
+            "C7"
+          ]
+        }
+      ],
+      "verdict_rules": [
+        {
+          "when": "subclaim_supported:QD06a_raw_stall_cycles AND subclaim_unsupported:QD06b_stall_fraction",
+          "verdict": "partially-answerable",
+          "reason_id": "missing_denominator",
+          "message": "The raw stall-cycle count is supportable; the fraction is not, for want of a same-block same-pass busy-cycle denominator.",
+          "would_close_it": "Collect the busy-cycle denominator in the same group as the stall counter."
+        },
+        {
+          "when": "guardrail_triggered:zero_treated_as_negative_without_positive_control",
+          "verdict": "not-computable",
+          "reason_id": "zero_without_positive_control",
+          "message": "A zero stall reading has several distinct explanations and this capture cannot distinguish among them.",
+          "would_close_it": "Add a same-block, same-group event guaranteed to be non-zero."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [
+          "demo_stall_cycles_raw",
+          "demo_stall_fraction"
+        ],
+        "mandatory_labels": [
+          "native-unit-only"
+        ],
+        "max_strength": "DIRECTLY-OBSERVABLE"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Collect the busy-cycle denominator in the same group as the stall counter.",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic question QD06_local_stall_magnitude for engine tests"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "question_id": "QD07_stall_hideability",
+      "question_text": "Is the demo stall hideable or on the critical path?",
+      "family": "stall-hideability",
+      "scope": "per-wave",
+      "claim_category": "end-to-end-bottleneck",
+      "required_signals": [
+        {
+          "signal_id": "demo.att.stall",
+          "role": "numerator",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "instruction-trace"
+        },
+        {
+          "signal_id": "demo.att.instruction_timestamp",
+          "role": "window",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "instruction-trace"
+        }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": [
+        "P.SAMERUN",
+        "P.CLOCK.DOMAIN"
+      ],
+      "conversions": [],
+      "guardrails": [
+        "hideability_asserted_without_concurrency_evidence"
+      ],
+      "not_measurable_by": [],
+      "measurable_by_instrument_note": null,
+      "subclaims": [
+        {
+          "subclaim_id": "QD07a_pipe_gap",
+          "text": "Whether the pipe gap before the stalled execution was greater than zero.",
+          "required_signals": [
+            {
+              "signal_id": "demo.att.instruction_timestamp",
+              "role": "numerator",
+              "necessity": "required",
+              "one_of_group": null,
+              "source_kind": "instruction-trace"
+            }
+          ],
+          "validity_conditions": [
+            "P.SAMERUN",
+            "P.CLOCK.DOMAIN"
+          ],
+          "conversions": []
+        },
+        {
+          "subclaim_id": "QD07c_independence",
+          "text": "Whether the concurrent work is independent of the stalled operation's result.",
+          "required_signals": [],
+          "validity_conditions": [],
+          "conversions": []
+        }
+      ],
+      "verdict_rules": [
+        {
+          "when": "subclaim_unsupported:QD07c_independence",
+          "verdict": "unknown",
+          "reason_id": "hideability_unsupported",
+          "message": "Independence of concurrent work is not observable by any instrument in this pack; the verdict is unknown, not 'probably hidden' and not 'therefore critical'.",
+          "would_close_it": "Assert independence explicitly with evidence, or design an experiment that varies the stall in isolation."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [],
+        "mandatory_labels": [],
+        "max_strength": "CONSISTENT-WITH-MODEL"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Hideability requires concurrency and independence evidence; independence must be asserted by the caller or the rule pack.",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic question QD07_stall_hideability for engine tests"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "question_id": "QD08_memory_traffic_bytes",
+      "question_text": "How many logical request bytes did the demo cache level see?",
+      "family": "memory-traffic",
+      "scope": "kernel-window",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        {
+          "signal_id": "demo.gl1.req_a",
+          "role": "family-member",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "counter-collection"
+        },
+        {
+          "signal_id": "demo.gl1.req_b",
+          "role": "family-member",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "counter-collection"
+        }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": [
+        "P.UNIT.CONFIRMED",
+        "P.SAMEPASS",
+        "P.SAMEBLOCK",
+        "P.AGG.COMPATIBLE",
+        "P.PAIRSET.COMPLETE",
+        "P.SIZECONST.SOURCED",
+        "P.ZERO.CONTROLLED"
+      ],
+      "conversions": [
+        "C1"
+      ],
+      "guardrails": [
+        "incomplete_request_size_family",
+        "cross_hierarchy_byte_comparison",
+        "cross_group_ratio_as_same_pass",
+        "zero_treated_as_negative_without_positive_control",
+        "distribution_not_reported"
+      ],
+      "not_measurable_by": [],
+      "measurable_by_instrument_note": null,
+      "subclaims": [
+        {
+          "subclaim_id": "QD08a_request_counts",
+          "text": "The per-bucket request counts.",
+          "required_signals": [
+            {
+              "signal_id": "demo.gl1.req_a",
+              "role": "family-member",
+              "necessity": "required",
+              "one_of_group": null,
+              "source_kind": "counter-collection"
+            },
+            {
+              "signal_id": "demo.gl1.req_b",
+              "role": "family-member",
+              "necessity": "required",
+              "one_of_group": null,
+              "source_kind": "counter-collection"
+            }
+          ],
+          "validity_conditions": [
+            "P.UNIT.CONFIRMED",
+            "P.ZERO.CONTROLLED"
+          ],
+          "conversions": []
+        },
+        {
+          "subclaim_id": "QD08b_logical_bytes",
+          "text": "The logical byte figure over the complete family.",
+          "required_signals": [
+            {
+              "signal_id": "demo.gl1.req_a",
+              "role": "family-member",
+              "necessity": "required",
+              "one_of_group": null,
+              "source_kind": "counter-collection"
+            },
+            {
+              "signal_id": "demo.gl1.req_b",
+              "role": "family-member",
+              "necessity": "required",
+              "one_of_group": null,
+              "source_kind": "counter-collection"
+            }
+          ],
+          "validity_conditions": [
+            "P.PAIRSET.COMPLETE",
+            "P.SAMEPASS",
+            "P.SIZECONST.SOURCED"
+          ],
+          "conversions": [
+            "C1"
+          ]
+        }
+      ],
+      "verdict_rules": [
+        {
+          "when": "guardrail_triggered:incomplete_request_size_family",
+          "verdict": "not-collected",
+          "reason_id": "incomplete_request_size_family",
+          "message": "The request-size family is incomplete in this pass; summing the present members alone would silently assume the absent ones are zero.",
+          "would_close_it": "Design one group containing every member of the request-size family."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [
+          "demo_request_bytes"
+        ],
+        "mandatory_labels": [
+          "hierarchy-level-cache-request-side",
+          "total-traffic-not-useful-traffic"
+        ],
+        "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Design one group containing every member of the request-size family in a single pass.",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic question QD08_memory_traffic_bytes for engine tests"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "question_id": "QD09_cache_behaviour",
+      "question_text": "What was the demo cache hit/miss behaviour?",
+      "family": "cache-behaviour",
+      "scope": "per-block-busy",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        {
+          "signal_id": "demo.catalog.cache_family",
+          "role": "context",
+          "necessity": "optional",
+          "one_of_group": null,
+          "source_kind": "counter-collection"
+        }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": [
+        "P.UNIT.CONFIRMED",
+        "P.SAMEPASS",
+        "P.SAMEBLOCK",
+        "P.ZERO.CONTROLLED"
+      ],
+      "conversions": [
+        "C7"
+      ],
+      "guardrails": [],
+      "not_measurable_by": [
+        "instruction-trace",
+        "power-telemetry"
+      ],
+      "measurable_by_instrument_note": "The instruction trace cannot observe memory-subsystem state or cache contents.",
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "only_unbound_catalog_families_available",
+          "verdict": "not-collected",
+          "reason_id": "cache_hit_miss_family_unbound",
+          "message": "The only cache coverage family available is an unbound catalog family; no hit/miss claim is available from this capture. This is a statement about the capture and the pack's documentation, not about the hardware.",
+          "would_close_it": "Bind the coverage family to a tool-reported event name and selector with cited provenance."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [],
+        "mandatory_labels": [],
+        "max_strength": "CONSISTENT-WITH-MODEL"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Bind the cache coverage family to tool-reported events with selectors.",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic question QD09_cache_behaviour for engine tests"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "question_id": "QD10_frequency_limiter_census",
+      "question_text": "Which exported field limited demo frequency, and how often?",
+      "family": "limiter-census",
+      "scope": "telemetry-window",
+      "claim_category": "limiter-census",
+      "required_signals": [
+        {
+          "signal_id": "demo.telemetry.limiter_a",
+          "role": "numerator",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "power-telemetry"
+        },
+        {
+          "signal_id": "demo.telemetry.limiter_b",
+          "role": "numerator",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "power-telemetry"
+        },
+        {
+          "signal_id": "demo.telemetry.result",
+          "role": "context",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "power-telemetry"
+        }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": [
+        "P.WINDOW.SCOPED",
+        "P.SAMERUN",
+        "P.PAIRSET.COMPLETE"
+      ],
+      "conversions": [],
+      "guardrails": [
+        "limiter_field_set_incomplete",
+        "limiter_sole_reported_as_tied"
+      ],
+      "not_measurable_by": [],
+      "measurable_by_instrument_note": null,
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "guardrail_triggered:limiter_field_set_incomplete",
+          "verdict": "not-computable",
+          "reason_id": "limiter_field_set_incomplete",
+          "message": "The exported limiter field set is incomplete; an argmin over a partial set is invalid.",
+          "would_close_it": "Enumerate every exported limiter field by name."
+        },
+        {
+          "when": "window_no_overlap_with_analysis_window",
+          "verdict": "not-collected",
+          "reason_id": "limiter_window_absent",
+          "message": "No telemetry window overlapping the analysis window exists in this capture.",
+          "would_close_it": "Capture power telemetry over the analysis window."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [
+          "demo_limiter_census"
+        ],
+        "mandatory_labels": [
+          "window-scoped",
+          "field-set-scoped"
+        ],
+        "max_strength": "DIRECTLY-OBSERVABLE"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Not applicable when answerable.",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic question QD10_frequency_limiter_census for engine tests"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "question_id": "QD11_cycles_to_wall_time",
+      "question_text": "How much wall time did the demo cycles take?",
+      "family": "time-attribution",
+      "scope": "kernel-window",
+      "claim_category": "recorded-local-observation",
+      "required_signals": [
+        {
+          "signal_id": "demo.sq.cycles",
+          "role": "numerator",
+          "necessity": "required",
+          "one_of_group": null,
+          "source_kind": "counter-collection"
+        }
+      ],
+      "one_of_groups": [],
+      "validity_conditions": [
+        "P.CLOCK.VALIDATED",
+        "P.CLOCK.WINDOW",
+        "P.CLOCK.REGIME",
+        "P.CLOCK.DOMAIN",
+        "P.NOSAT"
+      ],
+      "conversions": [
+        "C2"
+      ],
+      "guardrails": [
+        "cycles_to_time_without_validated_clock",
+        "cross_run_division",
+        "stall_cycles_converted_to_wall_time"
+      ],
+      "not_measurable_by": [],
+      "measurable_by_instrument_note": null,
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "guardrail_triggered:cycles_to_time_without_validated_clock",
+          "verdict": "not-computable",
+          "reason_id": "cycles_to_time_without_validated_clock",
+          "message": "No validated frequency source covers the conversion window; a cycle count becomes time only through a clock the counter does not carry.",
+          "would_close_it": "Record a frequency measured in the same window and clock regime."
+        },
+        {
+          "when": "input_quantity_kind:cycles-stall",
+          "verdict": "not-computable",
+          "reason_id": "stall_cycles_to_wall_time",
+          "message": "A stall counter was offered for wall-time conversion; a local stall is not a wall-time loss.",
+          "would_close_it": null
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [],
+        "mandatory_labels": [],
+        "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "Record a frequency measured in the same window and clock regime, or a paired-samples correlation.",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic question QD11_cycles_to_wall_time for engine tests"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "question_id": "QD12_dominant_bottleneck",
+      "question_text": "What is the dominant bottleneck of the demo kernel?",
+      "family": "end-to-end-bottleneck",
+      "scope": "kernel-window",
+      "claim_category": "end-to-end-bottleneck",
+      "required_signals": [],
+      "one_of_groups": [],
+      "validity_conditions": [],
+      "conversions": [],
+      "guardrails": [
+        "covariation_not_enumerated"
+      ],
+      "not_measurable_by": [],
+      "measurable_by_instrument_note": null,
+      "subclaims": [
+        {
+          "subclaim_id": "QD12a_isolation",
+          "text": "One factor varies; everything else is held fixed.",
+          "required_signals": [],
+          "validity_conditions": [],
+          "conversions": []
+        },
+        {
+          "subclaim_id": "QD12b_accounting",
+          "text": "The observed delta is quantitatively explained by the mechanism.",
+          "required_signals": [],
+          "validity_conditions": [],
+          "conversions": []
+        }
+      ],
+      "verdict_rules": [
+        {
+          "when": "single_capture_no_controlled_variation",
+          "verdict": "not-computable",
+          "reason_id": "isolation_absent",
+          "message": "This is a single capture with no controlled variation; no bottleneck attribution is licensed.",
+          "would_close_it": "Run a controlled experiment set varying one factor at a time with an end-to-end metric."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [],
+        "mandatory_labels": [],
+        "max_strength": "CONSISTENT-WITH-MODEL"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "No single capture answers this; it requires a controlled experiment set.",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic question QD12_dominant_bottleneck for engine tests"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "question_id": "QD13_why_did_the_wave_not_issue",
+      "question_text": "Why did the demo wave not issue?",
+      "family": "issue-arbitration",
+      "scope": "per-wave",
+      "claim_category": "insufficient-evidence",
+      "required_signals": [],
+      "one_of_groups": [],
+      "validity_conditions": [],
+      "conversions": [],
+      "guardrails": [],
+      "not_measurable_by": [
+        "counter-collection",
+        "instruction-trace",
+        "power-telemetry"
+      ],
+      "measurable_by_instrument_note": "A stochastic per-wave issue sampler exists in the demo architecture records; its enable sequence, sampling-interval register, event name and selector are not in any source available to this pack.",
+      "subclaims": [],
+      "verdict_rules": [
+        {
+          "when": "always",
+          "verdict": "not-measurable-by-this-instrument",
+          "reason_id": "stochastic_sampler_unplannable",
+          "message": "No instrument available to this pack can observe per-wave issue arbitration; the instrument that could is named in the rule pack's notes.",
+          "would_close_it": "Obtain the stochastic issue sampler's enable sequence, sampling-interval register and event name."
+        }
+      ],
+      "on_answerable": {
+        "metric_ids": [],
+        "mandatory_labels": [],
+        "max_strength": "CONSISTENT-WITH-MODEL"
+      },
+      "default_verdict": "unknown",
+      "default_reason_id": "engine_cannot_evaluate_requirements",
+      "would_close_it": "A stochastic per-wave issue sampler would answer this; its enable sequence and event name are not in any source available to this pack.",
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic question QD13_why_did_the_wave_not_issue for engine tests"
+        }
+      ],
+      "notes": []
+    }
+  ]
+}

@@ -61,6 +61,26 @@ python scripts/get_page.py demo-pmc-basics --follow-sources
 python scripts/pmc_plan.py "L1 hit rate under TDM contention" --json
 ```
 
+### Analyze a capture (observability matrix first)
+
+```bash
+# what can this capture support? (no metrics computed)
+python scripts/capture_check.py --capture <capture-dir-or-json> --json
+
+# full analysis: verdicts, then only licensed metrics; refusals are results
+python scripts/analyze.py --capture <capture-dir-or-json> --json
+
+# with a private rule pack (explicit opt-in, like --include-private)
+python scripts/analyze.py --capture <dir> --rules /path/to/rules --json
+```
+
+The analyzer runs the observability matrix BEFORE any metric. A refused
+computation produces a structured refusal (what is observable, what is
+missing and of which kind, what would close it, explicit no-conclusion) —
+never a hedged estimate and never a silent omission. Default scope is the
+public demo rule pack (synthetic DEMO-IP); private rule packs require an
+explicit `--rules` path.
+
 ### Validate the corpus
 
 ```bash
@@ -128,6 +148,8 @@ The installer never copies private knowledge into aiter.
 | `scripts/query.py` | Natural-language search |
 | `scripts/get_page.py` | Retrieve page by ID or path |
 | `scripts/pmc_plan.py` | Conceptual PMC sampling plan |
+| `scripts/analyze.py` | Capture analysis: observability matrix first, refusal as a first-class result |
+| `scripts/capture_check.py` | Validate a capture; show what it can support |
 | `scripts/validate.py` | Validate corpus integrity |
 | `scripts/build_indices.py` | Build search indices |
 | `scripts/repo_status.py` | Report repo health |

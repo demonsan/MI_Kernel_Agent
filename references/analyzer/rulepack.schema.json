@@ -1,0 +1,411 @@
+{
+  "$schema_dialect": "jsonschema-ish/draft-subset-1",
+  "title": "Analyzer Rule Pack — signals, metrics, questions, guardrails",
+  "description": "Vendor-neutral shape of a rule pack. A rule pack is DATA loaded at runtime. The engine contains no device-specific constants, event names, selectors, block names, capacities or frequencies; every such value appears only here. Question records reuse observability.schema.json.",
+  "classification": "public",
+  "schema_version": 1,
+
+  "definitions": {
+
+    "provenance_entry": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "wiki-page",
+            "counter-definition-file",
+            "register-spec",
+            "vendor-doc",
+            "workbook",
+            "instruction-trace-measurement",
+            "derived-in-pack",
+            "unknown"
+          ]
+        },
+        "locator": { "type": "string" },
+        "detail": { "type": "string" }
+      },
+      "required": ["kind", "locator", "detail"],
+      "additionalProperties": false
+    },
+
+    "signal": {
+      "type": "object",
+      "properties": {
+        "signal_id": { "type": "string" },
+        "name_kind": {
+          "type": "string",
+          "enum": ["instrument-event-name", "catalog-id", "tool-column", "derived"]
+        },
+        "instrument_event_name": { "type": ["string", "null"] },
+        "catalog_id": { "type": ["string", "null"] },
+        "block": { "type": ["string", "null"] },
+        "source_kind": {
+          "type": "string",
+          "enum": ["counter-collection", "instruction-trace", "power-telemetry"]
+        },
+        "selector": { "type": ["integer", "null"] },
+        "select_register": { "type": ["string", "null"] },
+        "selector_provenance": {
+          "type": "string",
+          "enum": ["definition-file", "register-spec", "tool-output", "none", "unknown"]
+        },
+        "binding_status": {
+          "type": "string",
+          "enum": ["bound", "unbound", "partially-bound", "unknown"]
+        },
+        "executable_config_allowed": { "type": "boolean" },
+        "unit": { "type": "string" },
+        "unit_status": {
+          "type": "string",
+          "enum": ["confirmed-by-definition", "stated-by-tool", "inferred", "unknown"]
+        },
+        "quantity_kind": {
+          "type": "string",
+          "enum": [
+            "count",
+            "cycles-elapsed",
+            "cycles-issue-occupancy",
+            "cycles-pipe-busy",
+            "cycles-stall",
+            "level",
+            "integrator",
+            "bytes",
+            "time",
+            "frequency",
+            "state",
+            "unknown"
+          ]
+        },
+        "aggregation_default": {
+          "type": "string",
+          "enum": [
+            "none",
+            "sum-over-instances",
+            "max-over-instances",
+            "mean-over-instances",
+            "tool-defined",
+            "unknown"
+          ]
+        },
+        "aggregation_scope": {
+          "type": "string",
+          "enum": [
+            "per-instance",
+            "per-block",
+            "per-engine",
+            "per-device",
+            "per-wave",
+            "per-slot",
+            "per-instruction-address",
+            "per-sample",
+            "unknown"
+          ]
+        },
+        "instance_count": { "type": ["integer", "null"] },
+        "instance_count_status": {
+          "type": "string",
+          "enum": ["tool-reported", "rule-pack", "assumed", "unknown"]
+        },
+        "windowable": { "type": ["boolean", "null"] },
+        "requires_pairing": { "type": "boolean" },
+        "pairing_requirement": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "companion_signal_id": { "type": "string" },
+                "relation": {
+                  "type": "string",
+                  "enum": ["next-slot-integrator", "same-group-divisor", "family-member", "positive-control"]
+                },
+                "adjacency_required": { "type": "boolean" },
+                "mandatory": { "type": "boolean" },
+                "note": { "type": "string" }
+              },
+              "required": ["companion_signal_id", "relation", "adjacency_required", "mandatory", "note"],
+              "additionalProperties": false
+            },
+            { "type": "null" }
+          ]
+        },
+        "family_members": { "type": "array", "items": { "type": "string" } },
+        "do_not_sum_with": { "type": "array", "items": { "type": "string" } },
+        "do_not_confuse_with": { "type": "array", "items": { "type": "string" } },
+        "saturation_model": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ceiling_expression": { "type": "string" },
+                "ceiling_status": {
+                  "type": "string",
+                  "enum": ["source-stated", "consistent-with-model", "unknown"]
+                },
+                "on_saturation": {
+                  "type": "string",
+                  "enum": ["must-not-divide", "report-as-lower-bound", "unknown"]
+                }
+              },
+              "required": ["ceiling_expression", "ceiling_status", "on_saturation"],
+              "additionalProperties": false
+            },
+            { "type": "null" }
+          ]
+        },
+        "known_zero_explanations": { "type": "array", "items": { "type": "string" } },
+        "zero_requires_positive_control": { "type": "boolean" },
+        "determinism_tag": { "type": ["string", "null"] },
+        "determinism_tag_semantics": {
+          "type": "string",
+          "enum": ["defined-in-source", "unknown", "not-applicable"]
+        },
+        "constraint_tags": { "type": "array", "items": { "type": "string" } },
+        "constraint_tag_semantics": {
+          "type": "string",
+          "enum": ["defined-in-source", "unknown", "not-applicable"]
+        },
+        "semantics_status": {
+          "type": "string",
+          "enum": ["established", "partial", "unknown"]
+        },
+        "can_support": { "type": "array", "items": { "type": "string" } },
+        "cannot_support": { "type": "array", "items": { "type": "string" } },
+        "collection_constraints": { "type": "array", "items": { "type": "string" } },
+        "programming_verified": { "type": "boolean" },
+        "programming_verified_reason": { "type": "string" },
+        "disclosure_marking": { "type": ["string", "null"] },
+        "validation_status": {
+          "type": "string",
+          "enum": ["validated", "not-validated", "unknown"]
+        },
+        "wiki_ref": { "type": "string" },
+        "provenance": { "type": "array", "items": { "$ref": "#/definitions/provenance_entry" } }
+      },
+      "required": [
+        "signal_id",
+        "name_kind",
+        "source_kind",
+        "binding_status",
+        "executable_config_allowed",
+        "unit",
+        "unit_status",
+        "quantity_kind",
+        "aggregation_default",
+        "aggregation_scope",
+        "requires_pairing",
+        "zero_requires_positive_control",
+        "semantics_status",
+        "can_support",
+        "cannot_support",
+        "programming_verified",
+        "wiki_ref",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+
+    "metric": {
+      "type": "object",
+      "properties": {
+        "metric_id": { "type": "string" },
+        "title": { "type": "string" },
+        "level": {
+          "type": "string",
+          "enum": ["whole-kernel", "mainloop-steady", "per-tile", "per-wave", "per-block", "device", "not-applicable"]
+        },
+        "formula": { "type": "string" },
+        "output_unit": { "type": "string" },
+        "denominator_scope": {
+          "type": "string",
+          "enum": [
+            "kernel-window",
+            "mainloop-steady",
+            "per-iteration",
+            "per-wave",
+            "per-block-busy",
+            "telemetry-window",
+            "none"
+          ]
+        },
+        "denominator_signal_ids": { "type": "array", "items": { "type": "string" } },
+        "required_signals": { "type": "array", "items": { "type": "string" } },
+        "optional_signals": { "type": "array", "items": { "type": "string" } },
+        "conversions": { "type": "array", "items": { "type": "string" } },
+        "preconditions": { "type": "array", "items": { "type": "string" } },
+        "guardrails": { "type": "array", "items": { "type": "string" } },
+        "distribution_required": { "type": "boolean" },
+        "distribution_fields": { "type": "array", "items": { "type": "string" } },
+        "mandatory_labels": { "type": "array", "items": { "type": "string" } },
+        "max_strength": {
+          "type": "string",
+          "enum": [
+            "DIRECTLY-OBSERVABLE",
+            "DERIVED-WITH-STATED-ASSUMPTIONS",
+            "SPECIFICATION-CONFIRMED",
+            "CONSISTENT-WITH-MODEL",
+            "CAUSAL-HYPOTHESIS",
+            "UNSUPPORTED"
+          ]
+        },
+        "is_measurement": { "type": "boolean" },
+        "mandatory_sentence": { "type": ["string", "null"] },
+        "anti_patterns": { "type": "array", "items": { "type": "string" } },
+        "cannot_support": { "type": "array", "items": { "type": "string" } },
+        "on_precondition_failure": {
+          "type": "string",
+          "enum": ["not-computable", "not-collected", "unknown-semantics", "unknown"]
+        },
+        "computable_status": {
+          "type": "string",
+          "enum": ["computable", "computable-with-caveats", "not-computable-in-v0.1"]
+        },
+        "not_computable_reason": { "type": ["string", "null"] },
+        "wiki_ref": { "type": "string" },
+        "provenance": { "type": "array", "items": { "$ref": "#/definitions/provenance_entry" } }
+      },
+      "required": [
+        "metric_id",
+        "title",
+        "level",
+        "formula",
+        "output_unit",
+        "denominator_scope",
+        "required_signals",
+        "conversions",
+        "preconditions",
+        "guardrails",
+        "distribution_required",
+        "mandatory_labels",
+        "max_strength",
+        "is_measurement",
+        "on_precondition_failure",
+        "computable_status",
+        "wiki_ref",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+
+    "guardrail": {
+      "type": "object",
+      "properties": {
+        "guardrail_id": { "type": "string" },
+        "title": { "type": "string" },
+        "required_in_v01": { "type": "boolean" },
+        "applies_to": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["conversion", "metric", "question", "output", "config-emission"]
+          }
+        },
+        "trigger": {
+          "type": "object",
+          "properties": {
+            "predicate": { "type": "string" },
+            "inputs": { "type": "array", "items": { "type": "string" } },
+            "description": { "type": "string" }
+          },
+          "required": ["predicate", "inputs", "description"],
+          "additionalProperties": false
+        },
+        "action": {
+          "type": "string",
+          "enum": ["refuse", "refuse-unless-labelled", "force-label", "downgrade-strength"]
+        },
+        "verdict_on_trigger": {
+          "type": "string",
+          "enum": [
+            "not-computable",
+            "not-collected",
+            "not-measurable-by-this-instrument",
+            "unknown-semantics",
+            "unknown",
+            "partially-answerable"
+          ]
+        },
+        "required_label": { "type": ["string", "null"] },
+        "message": { "type": "string" },
+        "would_close_it": { "type": ["string", "null"] },
+        "exit_code_contribution": {
+          "type": "string",
+          "enum": ["refusal", "none"]
+        },
+        "wiki_ref": { "type": "string" },
+        "provenance": { "type": "array", "items": { "$ref": "#/definitions/provenance_entry" } }
+      },
+      "required": [
+        "guardrail_id",
+        "title",
+        "required_in_v01",
+        "applies_to",
+        "trigger",
+        "action",
+        "verdict_on_trigger",
+        "message",
+        "exit_code_contribution",
+        "wiki_ref",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+
+    "pack_manifest": {
+      "type": "object",
+      "properties": {
+        "rule_pack_id": { "type": "string" },
+        "rule_pack_version": { "type": "string" },
+        "classification": { "type": "string", "enum": ["public", "private"] },
+        "target_family": { "type": "string" },
+        "schema_version": { "type": "integer", "const": 1 },
+        "files": {
+          "type": "object",
+          "properties": {
+            "signals": { "type": "string" },
+            "metrics": { "type": "string" },
+            "questions": { "type": "string" },
+            "guardrails": { "type": "string" }
+          },
+          "required": ["signals", "metrics", "questions", "guardrails"],
+          "additionalProperties": false
+        },
+        "non_claims": { "type": "array", "items": { "type": "string" } },
+        "canonical_anchors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "value": { "type": "string" },
+              "unchanged_by_this_pack": { "type": "boolean" }
+            },
+            "required": ["name", "value", "unchanged_by_this_pack"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "rule_pack_id",
+        "rule_pack_version",
+        "classification",
+        "target_family",
+        "schema_version",
+        "files",
+        "non_claims"
+      ],
+      "additionalProperties": false
+    }
+  },
+
+  "type": "object",
+  "properties": {
+    "manifest": { "$ref": "#/definitions/pack_manifest" },
+    "signals": { "type": "array", "items": { "$ref": "#/definitions/signal" } },
+    "metrics": { "type": "array", "items": { "$ref": "#/definitions/metric" } },
+    "guardrails": { "type": "array", "items": { "$ref": "#/definitions/guardrail" } }
+  },
+  "required": ["manifest"],
+  "additionalProperties": false
+}

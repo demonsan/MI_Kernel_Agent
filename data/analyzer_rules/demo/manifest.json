@@ -1,0 +1,22 @@
+{
+  "manifest": {
+    "rule_pack_id": "demo-analyzer-rules",
+    "rule_pack_version": "0.1.0",
+    "classification": "public",
+    "target_family": "DEMO-IP synthetic target (no real hardware)",
+    "schema_version": 1,
+    "files": {
+      "signals": "signals.json",
+      "metrics": "metrics.json",
+      "questions": "questions.json",
+      "guardrails": "guardrails.json"
+    },
+    "non_claims": [
+      "DEMO-IP is synthetic. No entry in this pack describes real hardware.",
+      "No event name, selector, block name or capacity in this pack is real; all are synthetic demo values.",
+      "This pack creates no binding for any data/pmc.json catalog record.",
+      "Every entry carries a wiki_ref and provenance; an entry without both is a rule-pack validation error."
+    ],
+    "canonical_anchors": []
+  }
+}

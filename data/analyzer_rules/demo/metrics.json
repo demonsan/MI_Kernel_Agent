@@ -1,0 +1,603 @@
+{
+  "metrics": [
+    {
+      "metric_id": "demo_matrix_fraction_whole_kernel",
+      "title": "Demo whole-kernel matrix fraction",
+      "level": "whole-kernel",
+      "formula": "matrix_cycles / kernel_total_cycles",
+      "output_unit": "dimensionless",
+      "denominator_scope": "kernel-window",
+      "denominator_signal_ids": [
+        "demo.sq.cycles",
+        "demo.sq.busy_cycles"
+      ],
+      "required_signals": [
+        "demo.sq.matrix_cycles"
+      ],
+      "optional_signals": [],
+      "conversions": [
+        "C7"
+      ],
+      "preconditions": [
+        "P.UNIT.CONFIRMED",
+        "P.SAMEPASS",
+        "P.SAMEBLOCK",
+        "P.AGG.COMPATIBLE",
+        "P.CLOCK.DOMAIN",
+        "P.NOSAT",
+        "P.ZERO.CONTROLLED"
+      ],
+      "guardrails": [
+        "cross_run_division",
+        "cross_group_ratio_as_same_pass",
+        "zero_treated_as_negative_without_positive_control",
+        "distribution_not_reported"
+      ],
+      "distribution_required": true,
+      "distribution_fields": [
+        "n",
+        "min",
+        "max",
+        "median",
+        "p10",
+        "p90",
+        "cv"
+      ],
+      "mandatory_labels": [
+        "diluted-lower-bound"
+      ],
+      "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS",
+      "is_measurement": true,
+      "mandatory_sentence": "This denominator includes prologue, epilogue and non-loop work; it is not the mainloop fraction.",
+      "anti_patterns": [],
+      "cannot_support": [
+        "any real-hardware claim; DEMO-IP is synthetic"
+      ],
+      "on_precondition_failure": "not-computable",
+      "computable_status": "computable-with-caveats",
+      "not_computable_reason": null,
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic metric demo_matrix_fraction_whole_kernel for engine tests"
+        }
+      ]
+    },
+    {
+      "metric_id": "demo_matrix_fraction_mainloop",
+      "title": "Demo mainloop matrix fraction",
+      "level": "mainloop-steady",
+      "formula": "matrix_cycles_per_iteration / loop_cycles_per_iteration",
+      "output_unit": "dimensionless",
+      "denominator_scope": "per-iteration",
+      "denominator_signal_ids": [
+        "demo.att.hitcount"
+      ],
+      "required_signals": [
+        "demo.att.latency",
+        "demo.att.stall",
+        "demo.att.hitcount"
+      ],
+      "optional_signals": [],
+      "conversions": [
+        "C4"
+      ],
+      "preconditions": [
+        "P.UNIT.CONFIRMED",
+        "P.SAMERUN",
+        "P.WINDOW.SCOPED",
+        "P.WINDOW.MAINLOOP",
+        "P.ITER.KNOWN",
+        "P.NOSAT"
+      ],
+      "guardrails": [
+        "whole_kernel_denominator_substituted_for_mainloop",
+        "cross_run_division",
+        "distribution_not_reported"
+      ],
+      "distribution_required": true,
+      "distribution_fields": [
+        "n",
+        "min",
+        "max",
+        "median",
+        "p10",
+        "p90",
+        "cv"
+      ],
+      "mandatory_labels": [
+        "trace-coverage-is-a-subset"
+      ],
+      "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS",
+      "is_measurement": true,
+      "mandatory_sentence": null,
+      "anti_patterns": [],
+      "cannot_support": [
+        "any real-hardware claim; DEMO-IP is synthetic"
+      ],
+      "on_precondition_failure": "not-computable",
+      "computable_status": "computable-with-caveats",
+      "not_computable_reason": null,
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic metric demo_matrix_fraction_mainloop for engine tests"
+        }
+      ]
+    },
+    {
+      "metric_id": "demo_matrix_cost_per_instruction",
+      "title": "Demo cost per matrix instruction",
+      "level": "device",
+      "formula": "matrix_cycle_counter / matrix_instruction_counter",
+      "output_unit": "cycles_per_instruction",
+      "denominator_scope": "none",
+      "denominator_signal_ids": [
+        "demo.sq.matrix_insts"
+      ],
+      "required_signals": [
+        "demo.sq.matrix_cycles",
+        "demo.sq.matrix_insts"
+      ],
+      "optional_signals": [],
+      "conversions": [
+        "C5"
+      ],
+      "preconditions": [
+        "P.UNIT.CONFIRMED",
+        "P.AGG.COMPATIBLE",
+        "P.ZERO.CONTROLLED"
+      ],
+      "guardrails": [
+        "cost_per_instruction_called_percentage",
+        "cross_run_division",
+        "cross_group_ratio_as_same_pass",
+        "distribution_not_reported"
+      ],
+      "distribution_required": true,
+      "distribution_fields": [
+        "n",
+        "min",
+        "max",
+        "median",
+        "p10",
+        "p90",
+        "cv"
+      ],
+      "mandatory_labels": [
+        "cost-not-percentage"
+      ],
+      "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS",
+      "is_measurement": true,
+      "mandatory_sentence": "A cost in cycles per instruction; not a percentage, share or fraction of anything.",
+      "anti_patterns": [],
+      "cannot_support": [
+        "any real-hardware claim; DEMO-IP is synthetic"
+      ],
+      "on_precondition_failure": "not-computable",
+      "computable_status": "computable-with-caveats",
+      "not_computable_reason": null,
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic metric demo_matrix_cost_per_instruction for engine tests"
+        }
+      ]
+    },
+    {
+      "metric_id": "demo_stall_cycles_raw",
+      "title": "Demo recorded stall cycles in native unit",
+      "level": "per-block",
+      "formula": "raw counter value, reported as-is",
+      "output_unit": "cycles",
+      "denominator_scope": "none",
+      "denominator_signal_ids": [],
+      "required_signals": [
+        "demo.tcp.stall_cycles"
+      ],
+      "optional_signals": [],
+      "conversions": [],
+      "preconditions": [
+        "P.UNIT.CONFIRMED",
+        "P.ZERO.CONTROLLED"
+      ],
+      "guardrails": [
+        "zero_treated_as_negative_without_positive_control",
+        "stall_cycles_converted_to_wall_time",
+        "cost_per_instruction_called_percentage",
+        "distribution_not_reported"
+      ],
+      "distribution_required": true,
+      "distribution_fields": [
+        "n",
+        "min",
+        "max",
+        "median",
+        "p10",
+        "p90",
+        "cv"
+      ],
+      "mandatory_labels": [
+        "native-unit-only"
+      ],
+      "max_strength": "DIRECTLY-OBSERVABLE",
+      "is_measurement": true,
+      "mandatory_sentence": "Reported in its native unit (cycles) in the block that counted it. This is not wall-time loss and not a percentage of any other metric.",
+      "anti_patterns": [],
+      "cannot_support": [
+        "any real-hardware claim; DEMO-IP is synthetic"
+      ],
+      "on_precondition_failure": "not-computable",
+      "computable_status": "computable-with-caveats",
+      "not_computable_reason": null,
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic metric demo_stall_cycles_raw for engine tests"
+        }
+      ]
+    },
+    {
+      "metric_id": "demo_stall_fraction",
+      "title": "Demo stall fraction against same-block busy denominator",
+      "level": "per-block",
+      "formula": "stall_cycles / same_block_same_pass_busy_cycles",
+      "output_unit": "dimensionless",
+      "denominator_scope": "per-block-busy",
+      "denominator_signal_ids": [
+        "demo.tcp.busy"
+      ],
+      "required_signals": [
+        "demo.tcp.stall_cycles",
+        "demo.tcp.busy"
+      ],
+      "optional_signals": [],
+      "conversions": [
+        "C7"
+      ],
+      "preconditions": [
+        "P.UNIT.CONFIRMED",
+        "P.SAMEPASS",
+        "P.SAMEBLOCK",
+        "P.AGG.COMPATIBLE",
+        "P.CLOCK.DOMAIN",
+        "P.ZERO.CONTROLLED"
+      ],
+      "guardrails": [
+        "cross_run_division",
+        "cross_group_ratio_as_same_pass",
+        "zero_treated_as_negative_without_positive_control",
+        "distribution_not_reported"
+      ],
+      "distribution_required": true,
+      "distribution_fields": [
+        "n",
+        "min",
+        "max",
+        "median",
+        "p10",
+        "p90",
+        "cv"
+      ],
+      "mandatory_labels": [],
+      "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS",
+      "is_measurement": true,
+      "mandatory_sentence": null,
+      "anti_patterns": [],
+      "cannot_support": [
+        "any real-hardware claim; DEMO-IP is synthetic"
+      ],
+      "on_precondition_failure": "not-computable",
+      "computable_status": "computable-with-caveats",
+      "not_computable_reason": null,
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic metric demo_stall_fraction for engine tests"
+        }
+      ]
+    },
+    {
+      "metric_id": "demo_wave_life",
+      "title": "Demo average unit life via the level pair",
+      "level": "device",
+      "formula": "integrator_value / unit_count",
+      "output_unit": "cycles",
+      "denominator_scope": "none",
+      "denominator_signal_ids": [
+        "demo.sq.units"
+      ],
+      "required_signals": [
+        "demo.sq.level_units",
+        "demo.sq.integrator",
+        "demo.sq.units"
+      ],
+      "optional_signals": [],
+      "conversions": [
+        "C6"
+      ],
+      "preconditions": [
+        "P.PAIRED",
+        "P.NOSAT",
+        "P.SAMEPASS",
+        "P.UNIT.CONFIRMED",
+        "P.LEVEL.NOTLEVEL",
+        "P.ZERO.CONTROLLED"
+      ],
+      "guardrails": [
+        "occupancy_from_saturated_or_unpaired_level_counter",
+        "zero_treated_as_negative_without_positive_control",
+        "distribution_not_reported"
+      ],
+      "distribution_required": true,
+      "distribution_fields": [
+        "n",
+        "min",
+        "max",
+        "median",
+        "p10",
+        "p90",
+        "cv"
+      ],
+      "mandatory_labels": [],
+      "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS",
+      "is_measurement": true,
+      "mandatory_sentence": null,
+      "anti_patterns": [],
+      "cannot_support": [
+        "any real-hardware claim; DEMO-IP is synthetic"
+      ],
+      "on_precondition_failure": "not-computable",
+      "computable_status": "computable-with-caveats",
+      "not_computable_reason": null,
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic metric demo_wave_life for engine tests"
+        }
+      ]
+    },
+    {
+      "metric_id": "demo_request_bytes",
+      "title": "Demo logical request bytes from the family",
+      "level": "per-block",
+      "formula": "sum over the family of (requests * logical_size_bytes)",
+      "output_unit": "bytes",
+      "denominator_scope": "none",
+      "denominator_signal_ids": [],
+      "required_signals": [
+        "demo.gl1.req_a",
+        "demo.gl1.req_b"
+      ],
+      "optional_signals": [],
+      "conversions": [
+        "C1"
+      ],
+      "preconditions": [
+        "P.UNIT.CONFIRMED",
+        "P.SAMEPASS",
+        "P.SAMEBLOCK",
+        "P.AGG.COMPATIBLE",
+        "P.PAIRSET.COMPLETE",
+        "P.SIZECONST.SOURCED",
+        "P.ZERO.CONTROLLED"
+      ],
+      "guardrails": [
+        "incomplete_request_size_family",
+        "cross_hierarchy_byte_comparison",
+        "cross_group_ratio_as_same_pass",
+        "distribution_not_reported"
+      ],
+      "distribution_required": true,
+      "distribution_fields": [
+        "n",
+        "min",
+        "max",
+        "median",
+        "p10",
+        "p90",
+        "cv"
+      ],
+      "mandatory_labels": [
+        "hierarchy-level-cache-request-side",
+        "total-traffic-not-useful-traffic"
+      ],
+      "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS",
+      "is_measurement": true,
+      "mandatory_sentence": "These are logical request bytes at the counting cache level. They are not device memory traffic.",
+      "anti_patterns": [],
+      "cannot_support": [
+        "any real-hardware claim; DEMO-IP is synthetic"
+      ],
+      "on_precondition_failure": "not-computable",
+      "computable_status": "computable-with-caveats",
+      "not_computable_reason": null,
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic metric demo_request_bytes for engine tests"
+        }
+      ]
+    },
+    {
+      "metric_id": "demo_per_execution_base_duration",
+      "title": "Demo per-execution base duration",
+      "level": "per-wave",
+      "formula": "(latency - stall) / hitcount",
+      "output_unit": "cycles",
+      "denominator_scope": "none",
+      "denominator_signal_ids": [
+        "demo.att.hitcount"
+      ],
+      "required_signals": [
+        "demo.att.latency",
+        "demo.att.stall",
+        "demo.att.hitcount"
+      ],
+      "optional_signals": [],
+      "conversions": [],
+      "preconditions": [
+        "P.SAMERUN",
+        "P.UNIT.CONFIRMED",
+        "P.CLOCK.DOMAIN"
+      ],
+      "guardrails": [
+        "cross_run_division",
+        "distribution_not_reported"
+      ],
+      "distribution_required": true,
+      "distribution_fields": [
+        "n",
+        "min",
+        "max",
+        "median",
+        "p10",
+        "p90",
+        "cv"
+      ],
+      "mandatory_labels": [
+        "trace-coverage-is-a-subset"
+      ],
+      "max_strength": "DIRECTLY-OBSERVABLE",
+      "is_measurement": true,
+      "mandatory_sentence": "This is a repeat rate (issue occupancy), not a latency: a dependent consumer may wait far longer.",
+      "anti_patterns": [],
+      "cannot_support": [
+        "any real-hardware claim; DEMO-IP is synthetic"
+      ],
+      "on_precondition_failure": "not-computable",
+      "computable_status": "computable-with-caveats",
+      "not_computable_reason": null,
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic metric demo_per_execution_base_duration for engine tests"
+        }
+      ]
+    },
+    {
+      "metric_id": "demo_limiter_census",
+      "title": "Demo frequency limiter census",
+      "level": "device",
+      "formula": "per sample, min over the complete limiter field set (result column excluded); sole, tied, not-minimum counted separately",
+      "output_unit": "counts",
+      "denominator_scope": "telemetry-window",
+      "denominator_signal_ids": [],
+      "required_signals": [
+        "demo.telemetry.limiter_a",
+        "demo.telemetry.limiter_b",
+        "demo.telemetry.result"
+      ],
+      "optional_signals": [],
+      "conversions": [],
+      "preconditions": [
+        "P.WINDOW.SCOPED",
+        "P.SAMERUN",
+        "P.PAIRSET.COMPLETE"
+      ],
+      "guardrails": [
+        "limiter_field_set_incomplete",
+        "limiter_sole_reported_as_tied"
+      ],
+      "distribution_required": false,
+      "distribution_fields": [
+        "n",
+        "min",
+        "max",
+        "median",
+        "p10",
+        "p90",
+        "cv"
+      ],
+      "mandatory_labels": [
+        "window-scoped",
+        "field-set-scoped"
+      ],
+      "max_strength": "DIRECTLY-OBSERVABLE",
+      "is_measurement": true,
+      "mandatory_sentence": "Sole among the EXPORTED fields, in THIS window. Being at the minimum binds frequency; it does not rank causes of kernel time.",
+      "anti_patterns": [],
+      "cannot_support": [
+        "any real-hardware claim; DEMO-IP is synthetic"
+      ],
+      "on_precondition_failure": "not-computable",
+      "computable_status": "computable-with-caveats",
+      "not_computable_reason": null,
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic metric demo_limiter_census for engine tests"
+        }
+      ]
+    },
+    {
+      "metric_id": "demo_static_residency_bound",
+      "title": "Demo static residency bound (not a measurement)",
+      "level": "device",
+      "formula": "ceiling = floor(capacity / per_unit_requirement)",
+      "output_unit": "units",
+      "denominator_scope": "none",
+      "denominator_signal_ids": [],
+      "required_signals": [],
+      "optional_signals": [],
+      "conversions": [
+        "C9"
+      ],
+      "preconditions": [
+        "P.SIZECONST.SOURCED"
+      ],
+      "guardrails": [
+        "static_bound_presented_as_measured_occupancy"
+      ],
+      "distribution_required": false,
+      "distribution_fields": [
+        "n",
+        "min",
+        "max",
+        "median",
+        "p10",
+        "p90",
+        "cv"
+      ],
+      "mandatory_labels": [
+        "static-bound-not-measurement"
+      ],
+      "max_strength": "DERIVED-WITH-STATED-ASSUMPTIONS",
+      "is_measurement": false,
+      "mandatory_sentence": "This is a static resource bound, not a measured occupancy.",
+      "anti_patterns": [],
+      "cannot_support": [
+        "any real-hardware claim; DEMO-IP is synthetic"
+      ],
+      "on_precondition_failure": "not-computable",
+      "computable_status": "computable-with-caveats",
+      "not_computable_reason": null,
+      "wiki_ref": "demo-pmc-basics",
+      "provenance": [
+        {
+          "kind": "wiki-page",
+          "locator": "demo rule pack",
+          "detail": "synthetic metric demo_static_residency_bound for engine tests"
+        }
+      ]
+    }
+  ]
+}
