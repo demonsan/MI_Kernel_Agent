@@ -2,7 +2,7 @@
 
 > GPU 架构与 PMC 诊断知识框架 | v0.1  
 > 受 [mit-han-lab/KernelWiki](https://github.com/mit-han-lab/KernelWiki) 组织概念启发，独立原创实现  
-> 项目地址：[MI_Kernel_Agent](https://github.com/demonsan/MI_Kernel_Agent.git)
+> 仓库：内部专用，托管于 srdcws008（`~/git/mi-kernel-agent.git`）。已移除公开 GitHub 远端；工作树含内部知识，禁止推送至任何公开位置。
 
 ## 概述
 
@@ -64,7 +64,15 @@ mi-kernel-wiki/
 │   ├── primer.md         # 入门指南
 │   ├── examples.md       # 使用示例
 │   └── aiter-integration.md  # aiter 集成
-└── tests/                # 单元测试
+├── tests/                # 单元测试
+└── knowledge-private/    # 私有知识区（保留名，默认不返回、永不安装）
+    ├── wiki/             # 真实内部知识页面
+    ├── rules/            # 私有分析器规则包（需显式 --rules）
+    ├── data/             # 私有 manifest/pmc/索引
+    ├── queries/          # 私有查询索引
+    ├── sources/          # 私有来源
+    ├── README.md
+    └── quality_check.ps1
 ```
 
 ## 重要提示
@@ -75,14 +83,47 @@ mi-kernel-wiki/
 - **置信度 ≠ 基准测试证据**：`measured` 需要显式的 `env`/`dtype`/`shape`/`metric`/`value`/`source`
 - **代理技能，非算子插件**：不导入 aiter 或 torch，纯文件系统级集成
 
-## 私有知识包
+## 私有知识包（仓库内，需显式启用）
+
+本仓库为**内部专用**（internal-only）。私有知识已迁入仓库内的
+`knowledge-private/` 子目录，与公开 DEMO 数据共存于同一工作树：
+
+| | 位置 | 内容 |
+|---|---|---|
+| 公开 DEMO | `wiki/`、`data/`、`queries/` | 合成 DEMO-IP 数据，可安装到 aiter |
+| 私有知识 | `knowledge-private/` | 真实内部知识：`wiki/`、`rules/`、`data/`、`queries/`、`sources/` |
+
+共存之所以安全，是因为边界由**代码**保证，而非目录隔离：
+
+- `knowledge-private/` 是保留私有区（`lib/wiki_core.PRIVATE_AREA_NAMES`）
+- **默认作用域为 public-only**：不显式启用时返回零条私有页面
+- **启用必须显式**：wiki 类 CLI 用 `--include-private`；私有规则包用显式
+  `--rules PATH`
+- **可发现 ≠ 可访问**：仓库内私有包自动发现，因此无需设置环境变量；
+  但仅设置 `MI_KERNEL_KB_ROOT` 绝不会把私有内容带入结果
+- `scripts/install.py` 对私有区执行三重拒绝，永不复制到 aiter
 
 ```bash
-export MI_KERNEL_KB_ROOT=/path/to/MI_Kernel_Knowledge_Private
+# 默认：仅公开数据，零条私有页面
+python scripts/query.py "cache bandwidth" --json
+
+# 显式启用：使用仓库内私有包，无需环境变量
+python scripts/query.py "cache bandwidth" --include-private --json
+
+# 仍支持外部私有包
+export MI_KERNEL_KB_ROOT=/path/to/other/pack
 python scripts/query.py "..." --include-private
 ```
 
-安装器**永不**将私有知识复制到 aiter 中。
+私有根解析顺序：`--private-root PATH` → `MI_KERNEL_KB_ROOT` → 仓库内
+`knowledge-private/`（三者均需 `--include-private`）。
+
+**纳入版本控制**：`knowledge-private/{wiki,rules,data,queries,sources}`、
+`README.md`、`quality_check.ps1`。
+**永不提交**（见 `.gitignore`）：`tasks/` 及大体积采集/分析产物
+（`*.tar.gz`、`*.zip`、`*.rocpd`、`*.sqtt`、`*.log` 等）。
+
+**远端策略**：公开 GitHub origin 已移除。本仓库现含私有知识，请勿添加公开远端。
 
 ## 许可证
 

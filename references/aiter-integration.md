@@ -80,15 +80,25 @@ trigger description and workflow.
 
 ## Private Knowledge
 
-Private/internal knowledge is NEVER installed into aiter, even if
-`.gitignore`d. To use private knowledge alongside the public wiki:
+Private/internal knowledge is NEVER installed into aiter. It now lives
+inside this repo at `knowledge-private/`, which is a **reserved private
+area**: `install.py` denies it statically (against `RELEASE_ALLOWLIST` at
+import time), per allowlist entry during collection, and again when
+resolving source paths. Only the public demo surface is copied.
+
+To use private knowledge alongside the public wiki:
 
 ```bash
-export MI_KERNEL_KB_ROOT=/path/to/MI_Kernel_Knowledge_Private
+# in-repo pack — no environment variable required
+python scripts/query.py "..." --include-private
+
+# or point at a pack elsewhere
+export MI_KERNEL_KB_ROOT=/path/to/other/pack
 python scripts/query.py "..." --include-private
 ```
 
-The installer does not read, reference, or copy from `MI_KERNEL_KB_ROOT`.
+The installer does not read, reference, or copy from `MI_KERNEL_KB_ROOT`
+or from `knowledge-private/`.
 
 ## Existing aiter skills
 

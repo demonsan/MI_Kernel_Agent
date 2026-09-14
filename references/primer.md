@@ -28,11 +28,15 @@ existing skills or aiter operators.
 # Public-only search (default)
 python scripts/query.py "L1 cache bandwidth" --type hardware
 
-# Include private knowledge pack
+# Include private knowledge pack (in-repo knowledge-private/, auto-discovered)
 python scripts/query.py "TDM stalls" --ip DEMO-IP --include-private
-# Or via environment variable:
-# MI_KERNEL_KB_ROOT=/path/to/private python scripts/query.py "TDM stalls"
+
+# Point at a pack elsewhere (still requires the opt-in flag):
+# MI_KERNEL_KB_ROOT=/path/to/pack python scripts/query.py "TDM stalls" --include-private
 ```
+
+Setting `MI_KERNEL_KB_ROOT` without `--include-private` returns zero
+private pages — discovery is not access.
 
 ### Get a specific page
 
@@ -57,9 +61,12 @@ python scripts/pmc_plan.py "L1 hit rate under TDM contention"
 
 1. **Stdlib-only**: Python >=3.10, no PyPI dependencies. Frontmatter
    parsed via `json.loads` instead of PyYAML.
-2. **Public/private split**: Public repo contains only synthetic demo
-   data. Real internal knowledge lives in a separate private pack,
-   enabled via `--include-private` or `MI_KERNEL_KB_ROOT`.
+2. **Public/private boundary by opt-in, not by location**: This
+   internal-only repo holds the synthetic demo surface and the real
+   internal knowledge (`knowledge-private/`) side by side. Default scope
+   is public-only; private content is returned only on explicit opt-in
+   (`--include-private`, or an explicit `--rules PATH`) and is never
+   installed or published.
 3. **No hardware execution**: This is a knowledge retrieval system, not
    a profiling tool. `pmc_plan.py` returns conceptual sampling plans
    but refuses to emit executable rocprof configs from unbound counters.

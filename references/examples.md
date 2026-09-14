@@ -92,13 +92,18 @@ python scripts/install.py --aiter-root /tmp/mock-aiter --dry-run
 ## Example: Private pack with public fallback
 
 ```bash
-# Set up private knowledge
-export MI_KERNEL_KB_ROOT=/path/to/MI_Kernel_Knowledge_Private
+# Default: public-only, zero private pages
+python scripts/query.py "register pressure"
 
-# Query includes both public and private pages
+# Opt in: the in-repo knowledge-private/ pack is auto-discovered,
+# so no environment variable is needed
 python scripts/query.py "register pressure" --include-private
 
-# Private results are prominently labeled
+# Override the pack location if it lives elsewhere (opt-in still required)
+export MI_KERNEL_KB_ROOT=/path/to/other/pack
+python scripts/query.py "register pressure" --include-private
+
+# Private results are prominently labeled [PRIVATE] with source locators
 ```
 
 ## Example: Build indices

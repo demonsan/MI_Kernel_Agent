@@ -18,8 +18,10 @@ python scripts/query.py "<natural language query>" --json --limit 5
 ```
 
 This returns matching pages with metadata. Default scope is `public`
-only. Use `--include-private` (requires `MI_KERNEL_KB_ROOT`) to
-include private knowledge.
+only. Use `--include-private` to include private knowledge; it resolves
+the in-repo `knowledge-private/` pack automatically, so no environment
+variable is needed (`--private-root` / `MI_KERNEL_KB_ROOT` still
+override it).
 
 ### 2. Retrieve a page
 
@@ -134,15 +136,43 @@ All file access goes through `safe_resolve(root, relative)` which
 rejects path traversal and symlink escapes. When loading pages by
 path, the path must stay within the skill root.
 
-## Public vs. Private
+## Public vs. Private — single repo, opt-in boundary
 
-- **Public repo** (this directory): synthetic DEMO data only. Safe to
-  share, commit, and install anywhere.
-- **Private pack** (`MI_KERNEL_KB_ROOT`): real internal knowledge.
-  Never installed into aiter, never committed to the public repo.
+This repository is **internal-only**. Public demo knowledge and private
+internal knowledge live in the same working tree:
+
+- **Public demo surface** (`wiki/`, `data/`, `queries/`,
+  `data/analyzer_rules/demo/`): synthetic DEMO data only. This is the
+  only thing `install.py` will ever copy into aiter.
+- **Private area** (`knowledge-private/`): real internal knowledge —
+  `wiki/`, `rules/`, `data/`, `queries/`, `sources/`. Version-controlled
+  here, never installed, never published.
+
+The safeguard is **not** directory separation. It is:
+
+1. `knowledge-private/` is a reserved private area
+   (`lib/wiki_core.PRIVATE_AREA_NAMES`); `is_private_path()` is the one
+   predicate every publication path consults.
+2. **Default scope is public-only.** Without opt-in, `query.py`,
+   `get_page.py`, `validate.py`, `build_indices.py` and `repo_status.py`
+   return/emit zero private pages.
+3. **Opt-in is explicit**: `--include-private`, or an explicit
+   `--rules PATH` for a private analyzer rule pack.
+4. **Discovery ≠ access.** The in-repo pack is found automatically, so
+   `--include-private` needs no environment variable. Setting
+   `MI_KERNEL_KB_ROOT` alone never returns private content.
+5. `install.py` denies the private area statically and at runtime.
+
+Private root resolution when opted in: `--private-root` →
+`MI_KERNEL_KB_ROOT` → in-repo `knowledge-private/`.
 
 Private results are prominently marked `[PRIVATE]` in output and
 always include their source locators.
+
+**Remote policy: internal-only.** The public GitHub origin was removed.
+Do not add a public remote, and do not push this repo anywhere public —
+tracked files now contain private knowledge. `tasks/` and bulk
+capture/analysis artifacts are `.gitignore`d and must stay uncommitted.
 
 ## Commands reference
 

@@ -117,19 +117,70 @@ When a user asks about GPU architecture or PMC diagnostics:
 
 ## Public vs. Private Knowledge
 
-The public corpus contains only **synthetic DEMO data**. All
-DEMO-IP identifiers, capacities, PMC blocks, and event names are
-fabricated for demonstration.
+This repository is **internal-only**. It holds two bodies of knowledge
+side by side in a single working tree:
 
-Real internal knowledge lives in a **separate private pack**, enabled
-via:
+| | Location | Contents |
+|---|---|---|
+| Public demo | `wiki/`, `data/`, `queries/`, `data/analyzer_rules/demo/` | synthetic DEMO-IP data, safe to install into aiter |
+| Private knowledge | `knowledge-private/` | real internal knowledge: `wiki/`, `rules/`, `data/`, `queries/`, `sources/` |
+
+All DEMO-IP identifiers, capacities, PMC blocks, and event names in the
+public corpus are fabricated for demonstration.
+
+### The opt-in boundary
+
+Co-location is safe because the boundary is enforced in code, not by
+directory separation:
+
+- `knowledge-private/` is a **reserved private area**
+  (`lib/wiki_core.PRIVATE_AREA_NAMES`). Everything under it is private
+  content by path.
+- **Default scope is public-only.** `query.py`, `get_page.py`,
+  `validate.py`, `build_indices.py` and `repo_status.py` return and emit
+  zero private pages unless you opt in.
+- **Opt-in is explicit**: `--include-private` for the wiki CLIs, an
+  explicit `--rules PATH` for private analyzer rule packs. There is no
+  implicit mode.
+- **Discovery is not access.** The in-repo pack is auto-discovered, so
+  `--include-private` works with no environment variable set. Merely
+  setting `MI_KERNEL_KB_ROOT` never pulls private content into a result.
+- `scripts/install.py` **denies** the private area three times over
+  (static allowlist check, per-entry check, source-path check), so it can
+  never be copied into aiter.
 
 ```bash
-export MI_KERNEL_KB_ROOT=/path/to/MI_Kernel_Knowledge_Private
+# public-only (default) — zero private pages
+python scripts/query.py "cache bandwidth" --json
+
+# explicit opt-in — in-repo pack, no env var needed
+python scripts/query.py "cache bandwidth" --include-private --json
+
+# explicit opt-in against a pack elsewhere (still supported)
+export MI_KERNEL_KB_ROOT=/path/to/other/pack
 python scripts/query.py "..." --include-private
 ```
 
-The installer never copies private knowledge into aiter.
+Private results are marked `[PRIVATE]` and carry their source locators.
+
+### Private root resolution order
+
+`--private-root PATH` → `MI_KERNEL_KB_ROOT` → in-repo
+`knowledge-private/`. All three require `--include-private`.
+
+### What is and is not version-controlled
+
+Committed: `knowledge-private/{wiki,rules,data,queries,sources}`,
+`knowledge-private/README.md`, `knowledge-private/quality_check.ps1`.
+
+Never committed (see `.gitignore`): `tasks/` and bulk capture/analysis
+artifacts (`*.tar.gz`, `*.zip`, `*.rocpd`, `*.sqtt`, `*.log`, …).
+
+### Remote policy
+
+**Internal-only.** The public GitHub origin has been removed. Do not add a
+public remote to this repository; it now contains private knowledge in
+tracked files.
 
 ## Key Design Constraints
 
