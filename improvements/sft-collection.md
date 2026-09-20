@@ -137,7 +137,17 @@ Either way the offline pipeline is the consumer, so whichever runs must emit
 its JSONL schema rather than a convenient one.
 ## Status
 
-Not integrated. No collector teammate and no plugin exist, and nothing in an
-agent run is currently recorded for training. The dump tool that would have
-been the starting point is broken against the current harness in two ways
-recorded above.
+The capture action exists as a skill: [`skills/session-collect`](../skills/session-collect/SKILL.md),
+tested against a live roster. A dedicated collector teammate is optional and
+none is created by default — see the role contract in
+[`agent/roles/contracts.md`](../agent/roles/contracts.md).
+
+No plugin exists, nothing is wired to the offline pipeline, and no run is
+recorded for training. The dump tool that would have been the starting point
+is broken against the current harness in the two ways recorded above.
+
+Two defects surfaced by running the collector rather than by reasoning about
+it. Keying output files by role alone silently dropped one of two members
+sharing a name after a replacement. And a single stat comparison reported the
+collector's own running session as idle, so live detection now combines
+member status, self-identity, file growth, and decompression completeness.

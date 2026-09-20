@@ -111,6 +111,21 @@ teammate 名字**永久占用**：不可删除、不可复用。路由选错、�
 
 阶段二验证者**不继承**阶段一结论：原型证据可作为输入引用，但不替代框架层验收。详见 [two-phase.md](../loop/two-phase.md)。
 
+### 可选：Session Collector
+
+**默认不创建。** 抓取动作本身是 skill（`skills/session-collect`），任何角色按需加载即可；是否额外立一个专职成员，是每次运行的选择。
+
+| 情形 | 做法 |
+|---|---|
+| 短运行、checkpoint 稀疏 | 不创建。Lead 或 Planner 在 checkpoint 处直接调用 skill |
+| 长运行、并行度高、checkpoint 密集 | 创建一名 collector，避免每次抓取打断 Lead 的主线 |
+
+**创建的代价是一个永久 roster 槽位**——成员不可删除。这是唯一需要权衡的成本；抓取本身极廉价（调一次脚本）。
+
+该角色拥有：按 checkpoint 信号执行抓取、产出清单。**不得**：读取日志内容再转述（脚本写文件，它只报清单）、对轨迹做任何筛选或加工（那属于 offline 管线）、把活体抓取当作完整日志报告。
+
+信号只带 checkpoint id；消费方自己去读记录与日志。
+
 **Cross-backend Adversarial Reviewer**：新鲜上下文 + 证据包；声明真实的 provider/backend/model 身份；**必须使用与分析作者不同的、已批准的 backend/model**。
 
 > **不得以 fork 模式派发独立评审或验收判断。** fork 会继承作者的推理链与盲点，
