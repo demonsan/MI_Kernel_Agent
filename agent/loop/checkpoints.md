@@ -71,6 +71,15 @@ than to repeat.
 **`Attempted` and `Effect` stay paired.** An attempt without its effect is
 narration; an effect without its attempt cannot be acted on.
 
+## Signalling on a checkpoint
+
+Reaching a checkpoint is the natural boundary for anything that wants a
+consistent slice of the run — recording trajectories for training is the
+current candidate, described in
+[../../improvements/sft-collection.md](../../improvements/sft-collection.md).
+The signal carries the checkpoint id and nothing else; whatever consumes it
+reads the record and the logs itself rather than being handed their contents.
+
 ## Reading them
 
 A round that resumes reads the checkpoint list and the records before acting,

@@ -67,7 +67,77 @@ made, which is otherwise invisible in the trajectory and changes how a later
 reader should interpret it. Extending the schema is a decision for whoever
 owns the offline pipeline.
 
+
+## A collector teammate, instead of a plugin
+
+A dedicated teammate that dumps every member's session log when the Planner
+reaches a checkpoint, saving one file per role. Unlike the middleware, this
+needs nothing added to the harness, which is why it is the approach that can
+start today.
+
+### Verified, not assumed
+
+Session logs already persist per member, side by side, addressable by the id
+`list_agents` returns:
+
+```
+$DSH_HOME/sessions/<workspace-slug>/<session-uuid>/session.v3.jsonl.zstd
+```
+
+Checked on this machine: the workspace slug is derived from the workspace
+path, the per-session directory is the bare uuid, and a teammate created
+during an earlier session appears there beside the lead's own log.
+
+**The existing dump tool no longer runs against this harness.**
+`workflow/pr-review/tools/dump_subagent_log.py` requires `DSH_SESSION_JSONL` and exits
+without it. That variable is not exported by the current build and does not
+appear anywhere in its source; `DSH_SESSION_ID` and `DSH_HOME` are. The tool
+also opens `session.jsonl.zstd` while the current file is `session.v3.jsonl.zstd`.
+Both need fixing before that tool is reused or copied.
+
+### The collector must not be the pipe
+
+**The teammate triggers a script; it does not read and re-emit the log.** For
+training data, fidelity is the entire value — a trajectory paraphrased or
+truncated by an intermediate model is worse than no trajectory, because it
+looks usable. Routing megabytes of log through a model's context also costs
+per dump what a file copy costs once.
+
+So the role is: receive the checkpoint signal, call the dump script once,
+report the manifest it wrote. The model handles a signal and a summary; the
+bytes never enter its context.
+
+### What it captures, and what it does not
+
+**This is indexing, not rescue.** The logs persist whether or not anything
+dumps them. What the collector adds is role attribution, checkpoint
+boundaries, and a copy outside the harness's own storage. Stating that
+plainly matters, because a collector justified as preventing data loss will
+be trusted to have prevented data loss.
+
+**A running member's log is being appended to.** Reading a live
+zstd stream can fail or lose its tail. Either dump only settled members —
+`list_agents` reports status — or tolerate a truncated tail and record which
+dumps were taken live. Silently producing a short file is the failure mode
+to avoid.
+
+**One roster slot, permanently.** Members cannot be deleted, so a collector
+costs a slot for the life of the team. Acceptable for one; worth knowing
+before adding a second instrumentation role.
+
+### Relation to the middleware
+
+These are not competing designs for the same thing. The middleware records
+in-loop and needs harness support; the collector copies after the fact and
+needs none. For SFT data the collector is sufficient, because the persisted
+log is a superset of what the upstream buffer captures — it also carries the
+compaction events the upstream schema has no slot for.
+
+Either way the offline pipeline is the consumer, so whichever runs must emit
+its JSONL schema rather than a convenient one.
 ## Status
 
-Not integrated. No plugin exists in this repository or in the harness, and
-nothing in an agent run is currently recorded for training.
+Not integrated. No collector teammate and no plugin exist, and nothing in an
+agent run is currently recorded for training. The dump tool that would have
+been the starting point is broken against the current harness in two ways
+recorded above.
