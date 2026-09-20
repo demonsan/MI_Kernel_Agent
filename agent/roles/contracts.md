@@ -27,14 +27,30 @@
 | 角色 | 拥有 / 产出 | 不得做 |
 |---|---|---|
 | Orchestrator lead | 状态、DAG、优先级、run config、预算、gate 记录、任务包、决策、best-known 索引与综合 | 修改 kernel、代替独立职能认证、自签人类批准、依据聊天扩大范围 |
-| Planner | intent、语义 spec、workload 桶与分布、参考实现与验收建议；经 lead 合并提交用户问题 | 私自更改已验收的容差/参考、分派硬件工作、绕过 lead 改验收 |
+| Planner | intent、语义 spec、workload 桶与分布、参考实现与验收建议；**checkpoint 拆分与每个 checkpoint 的状态记录**；**向 lead 交付一条 goal 陈述**；经 lead 合并提交用户问题 | 私自更改已验收的容差/参考、分派硬件工作、绕过 lead 改验收、把状态记录写成叙述而不是已试方案与其效果 |
 | Kernel Architect & Performance Analyst | 数据流与设计、**参数化设计（可调轴、结构不变量、可行性约束、扩展包线）**、**tuning 过滤算法及其审计**、假设、roofline/envelope 假设、采集需求、分析与置信度 | 修改 kernel、把假设当既成事实、把解析排序当作测量结果、批准自己的正式报告 |
-| Kernel Implementation Owner（阶段一） | prototype kernel 代码与实现/构建清单；在 lead 批准的容量内分配互不重叠的 writer worktree；**拆解任务并以 subagent 并行实现/构建/自测** | 修改冻结验收/参考以通过、在源码变动中测量、认证自己的实现、允许重叠写入者、让 subagent 绕过调度自行上机、在 G5 前改 aiter |
+| Kernel Implementation Owner（阶段一） | prototype kernel 代码与实现/构建清单；在 lead 批准的容量内分配互不重叠的 writer worktree；**拆解任务并以 subagent 并行实现/构建/自测**；**自行完成编译与单测，通过正确性与功能测试后才移交 Measurement & Profiling** | 修改冻结验收/参考以通过、在源码变动中测量、认证自己的实现、允许重叠写入者、让 subagent 绕过调度自行上机、在 G5 前改 aiter |
 | aiter Integration Owner（阶段二，专职） | aiter 内的移植、支持面扩展（tile/模板实例/特化分支，按变更分级）、dispatch 启发式、tuning config、构建集成与 integration delta 记录 | 认证自己的集成、自述某改动属 Class A 而不出具证据、跳过已验收桶回归、静默改变已验收算法或语义、把未验证的 tuning config 当作可移植结论 |
-| Measurement & Profiling Owner | benchmark 协议、baseline 与测量记录、GPU/host 调度、租约与作业清单、原始证据保管；**两个阶段共用同一调度器**；**采集串行，解码/解析/统计以 subagent 并行** | 修改 kernel、编造 counter 绑定、默认全量采集、把 idle 探针或 JSON 账本当作锁、以并行为由放弃测量串行 |
+| Measurement & Profiling Owner | benchmark 协议、baseline 与测量记录、GPU/host 调度、租约与作业清单、原始证据保管；**两个阶段共用同一调度器**；**采集串行，解码/解析/统计以 subagent 并行**；**拒收未附实现方自测证据的候选** | 修改 kernel、编造 counter 绑定、默认全量采集、把 idle 探针或 JSON 账本当作锁、以并行为由放弃测量串行 |
 
 **只有实现角色家族**（阶段一的 Kernel Implementation Owner 与阶段二的 aiter Integration Owner）可以编辑 kernel。被委派的 writer worker 拥有互不重叠的实验 worktree/revision，每个 worktree/revision 同时恰好一个写入者——**不是全局一个写入者**。所有权转移需显式释放、记录继任者，并在测量前建立新的冻结 revision。
 
+### 实现到测量的移交闸门
+
+**实现方先证明「能跑且算对」，测量方才回答「有多快」。** 一个连编译或单测都没过的候选占用的是串行 GPU 窗口——这是全流程最稀缺的资源，而它本可以在 CPU 上被发现。
+
+Implementation Owner 在移交前必须自行完成，并把结果附在 `records/experiments/<id>/implementation.md` 中：
+
+1. **编译通过**，记录工具链版本与完整构建命令；编译告警若被忽略，说明理由。
+2. **单元测试通过**，覆盖本次改动触及的代码路径。
+3. **正确性对拍通过**：对冻结的参考实现，在已声明的容差内，覆盖目标 shape 与**尾部/边界**情况。
+4. **功能测试通过**：kernel 在其声明支持面内可被正常调用并返回正确结果。
+
+移交包里给出：候选 revision 与 code object 哈希、上述四项的实际命令与输出位置、已知未覆盖项、以及**建议测量什么**（而不是替测量方下结论）。
+
+Measurement Owner **拒收**缺少上述证据的候选，并把拒收记为一次移交失败而非一次测量失败——这个区别决定了改进循环该改实现还是改测量。
+
+两条边界不变：**自测不是验收**。实现方的开发测试不替代 Independent Verifier 的独立验收，也不得覆盖或削弱冻结的参考与容差。**在源码变动中不得测量**：自测通过后冻结 revision，再进入测量。
 两个实现负责人**分属不同阶段、不同仓库**：阶段一在 prototype playground，阶段二在 aiter。G5 之前 aiter 不得被修改；阶段二发现原型需实质改动时回流阶段一开新实验，不得就地改写已验收算法。
 
 其他角色通过任务包提交变更请求。Verifier 可以拥有独立的 acceptance 测试套件，这不等于 kernel 编辑权。Implementation Owner 可拥有非验收性质的开发测试，但不能覆盖 verifier 测试或冻结的参考/容差。
