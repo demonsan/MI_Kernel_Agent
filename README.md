@@ -1,1 +1,96 @@
-# MI_Kernel_Agent
+# MI Kernel Agent
+
+> **Public subset.** The hardware knowledge base, the collection skills, and
+> the internal workflow documents are not published here — they carry internal
+> material and live in a separate internal repository. What remains is the
+> agent's own design: its loop, roles, policies, method, and evaluation.
+
+An agent that improves GPU kernels, and whose own knowledge, skills, and
+workflows improve from the evidence its runs produce.
+
+The second half is the harder one, and it is the reason this repository
+exists. A kernel agent that only optimizes kernels plateaus at whatever its
+authors knew when they wrote it. One that also revises what it knows —
+under the same evidence discipline it applies to performance claims — does
+not.
+
+## The two loops
+
+| | Task loop | Improvement loop |
+|---|---|---|
+| Changes | A kernel | The agent |
+| Driven by | A kernel objective | Evidence a run produced |
+| Succeeds when | The kernel is faster and still correct | The agent handles a case it previously failed |
+| Defined in | [`agent/`](agent/README.md) | [`improvements/`](improvements/README.md) |
+| Judged by | Phase gates, independent verification | [`evaluation/`](evaluation/README.md) |
+
+The improvement loop is not automatic and is not meant to be. A change to
+the agent is admitted the same way a kernel change is: by evidence, against
+a frozen baseline, reviewed by something that did not author it.
+
+## What already closes the loop
+
+Two mechanisms exist and work today, which is why the framing is a
+reorganization rather than a proposal:
+
+- **Knowledge corrections.** `skills/kernel-wiki/wiki/mi400/mi400-corrections-ledger.md`
+  records facts the knowledge base got wrong, who found them, and how they
+  resolved. Review results re-enter the knowledge the agent runs on.
+- **Workflow provenance.** `workflow/pr-review/` runs a real loop with cost
+  accounting, provenance, validated-against records, and a standing list of
+  its own known limitations.
+
+What is missing is everything in the reserved directories below: the agent's
+own definition, its evaluation, and an admission record for changes to
+itself.
+
+## Layout
+
+```
+├── agent/                 ← the agent: loop, roles, policies, method
+├── evaluation/            ← is the agent getting better?    [cases only]
+├── improvements/          ← changes to the agent, and what was admitted [reserved]
+├── evidence/              ← run and capture records                    [reserved]
+├── skills/                ← capabilities
+│   ├── kernel-wiki/       ← knowledge: architecture, counters, methodology
+│   ├── mi450-pmc-collect/ ← counter collection
+│   ├── mi450-att-collect/ ← instruction trace
+│   ├── mi450-pm-capture/  ← telemetry capture
+│   ├── mi450-clock-control/ ← clock and voltage control
+│   ├── mi355-profiling/   ← profiling methodology, gfx950 (public source)
+│   ├── session-collect/   ← copy member session logs per role
+│   ├── heliosr-config/
+│   ├── heliosr-1p4g-config/
+│   └── heliosp-perf-apply/
+├── workflow/              ← multi-step automations
+│   └── pr-review/         ← review loop with cost and provenance tracking
+├── docs/                  ← architecture, the improvement loop, analysis constraints, design notes
+├── prompts/               ← starter prompts
+├── AGENTS.md              ← repository invariants and entry points
+└── CLAUDE.md              ← pointer to AGENTS.md
+```
+
+Reserved directories carry a README stating their contract and nothing else.
+They exist so the shape is visible before the content is.
+
+## Where to start
+
+| You want to | Read |
+|---|---|
+| Understand the design | [docs/architecture.md](docs/architecture.md) |
+| Change the agent | [docs/rsi-loop.md](docs/rsi-loop.md) |
+| Analyze a capture | `docs/agent-flow.md` — internal, not published |
+| Run a multi-role kernel effort | [agent/](agent/README.md) |
+| Query hardware knowledge | `skills/kernel-wiki/` — internal, not published |
+| Decide how to measure a kernel | [skills/mi355-profiling/SKILL.md](skills/mi355-profiling/SKILL.md) |
+
+## Boundaries
+
+Skills and prompts are advisory. Write permissions, GPU exclusivity, budget
+caps, and approval checks are only real when a scheduler, an OS lock, a
+hook, or CI enforces them. Where such a control is missing, reduce autonomy
+or block the affected step.
+
+Prototype acceptance, integration, and publication are three separately
+authorized boundaries. A command existing in a skill does not mean the
+operation is approved.
