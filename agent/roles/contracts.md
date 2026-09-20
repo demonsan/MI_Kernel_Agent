@@ -160,7 +160,7 @@ teammate 名字**永久占用**：不可删除、不可复用。路由选错、�
 | `records/baseline.md` | Measurement Owner | 参考 revision、正确性证据、协议与环境、实测分布、失效判据 |
 | `records/best-known.md` | Lead | 每桶最佳有效候选与决策、held-out 复测证据；绝非 noisy 最小值 |
 | `records/negative-results.md` | Lead | 失败或中性假设、无效测量、已知原因与不确定性、复用警告与不可变证据链接 |
-| `records/resources.md` | Measurement Owner | 调度权威、资源 ID、租约账本指针、所有权/心跳/过期策略、在跑作业清单；**明确不是锁** |
+| `records/resources.md` | Measurement Owner | 设备清单（资源 ID、SKU、驱动/工具链）；gate 配置（`REQUIRE_IDLE_GPU` 是否启用，以及 `GPU_GATE_TRIES`、`GPU_GATE_INTERVAL`、`GPU_GATE_PROBE_TIMEOUT`、`ROCM_SMI` 的**在用值**，偏离 skill 默认时记明理由）；在跑作业清单与监控日志指针（如 `pids_<tag>.log`）；**gate 是时点检查，明确不是锁** |
 | `records/integration-brief.md` | Lead（阶段一产出，阶段二输入） | 已验收 prototype 哈希、冻结语义与容差、**已覆盖与明确未覆盖**的 shape/dtype 范围、kernel 级分桶性能与协议、算法不变量与风险、环境依赖 |
 | `records/integration.md` | aiter Integration Owner | aiter 分支与基线、移植与扩展变更、相对原型的 delta 与理由、dispatch 启发式说明 |
 | `records/tuning/<config-id>.md` | aiter Integration Owner | tuning config 内容与生成环境（SKU、编译器、runtime、workload 分布）、生成方法、有效性范围与失效条件 |

@@ -123,6 +123,7 @@
 | 示例 tile 名 | `tile-0`、`tile-1`、`tile-2` | 曾使用 `T0`/`T1`/`T2`，与证据档位正面冲突 |
 | 长程状态 | goal 只含 objective 与轮次；已试方案与效果在 `evidence/runs/<run-id>/checkpoints/` | 把状态写进 objective，或依赖未被压缩的对话叙述 |
 | 移交闸门 | 编译、单测、正确性对拍、功能测试四项通过后才移交测量 | 以「先测一下看看」跳过自测 |
+| gate 参数 | `REQUIRE_IDLE_GPU`、`GPU_GATE_TRIES`、`GPU_GATE_INTERVAL`、`GPU_GATE_PROBE_TIMEOUT`、`ROCM_SMI` | 改名或臆造参数；文档与 skill 不同名 |
 | 上机前提 | idle gate 三态：`0` 可执行、`1` 占用中、`3` 探测失败（先修探测，既不等也不放行） | 把 exit 3 读成忙或空闲；以「有资格」为由免检 |
 | 两类上机 | 正确性执行（通过/失败、可并发）与测量（数字、独占、全程监控占用） | 把正确性运行的耗时当测量；测量只查一次不监控 |
 | 文件位置 | 循环 `agent/loop/`、角色 `agent/roles/`、约束 `agent/policies/`、判据 `agent/method/`、案例 `evaluation/cases/`、启动 prompt `prompts/` | 曾整包位于 `docs/kernel-team-v2-draft/`；引用旧路径即为未随拆解更新 |
@@ -131,6 +132,7 @@
 
 - 「每 worktree 单写入者」与「每文件单所有者」不被误读为「全局单写入者」；实现与 verifier 的 GPU 测试有上机资格但不绕过调度。
 - 产物路径与 `agent/roles/contracts.md` 一致；批准绑定 revision 与内容哈希；自哈希存放在外部记录以避免递归。
+- `records/resources.md` 记的是设备清单、gate 在用配置与监控日志指针，不是租约账本；参数名与采集 skill 一致，偏离默认值处记有理由（skill 默认：tries 20、interval 60 s、probe timeout 30 s）。
 - 成员替换语义一致：名额与名字随替换移交、进行中任务自动转移、已完成任务保留原 owner、租约不随成员移交；替换独立职能按 `agent/roles/contracts.md` §3 处理而非视作同一身份。
 - 内部/公开与已批准 provider 边界在所有示例中成立；不把内部硬件常量或原始 capture 内容复制进示例。
 - 现有 knowledge/profiling skills 保持为依赖，不复制命令；安装路径改写显式说明；`agent/` 下的定义是设计，不是生效指令。
