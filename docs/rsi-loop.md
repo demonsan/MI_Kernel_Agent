@@ -24,6 +24,7 @@ not automatic.
 | Workflow | `workflow/` | A run produced a wrong or unreviewable result | Replaying the recorded case |
 | Policy | `agent/policies/` | A stopping rule fired too late, or not at all | Cases in `evaluation/cases/` |
 | Analysis constraint | `docs/agent-flow.md` | An unsupported conclusion survived review | The case that produced it, added to `evaluation/cases/` |
+| Model weights | outside this repository | Recorded run trajectories | The offline pipeline's quality gate and verification — see [../improvements/sft-collection.md](../improvements/sft-collection.md) |
 
 ## What does not change this way
 
