@@ -56,7 +56,7 @@ itself.
 │   ├── mi450-att-collect/ ← instruction trace
 │   ├── mi450-pm-capture/  ← telemetry capture
 │   ├── mi450-clock-control/ ← clock and voltage control
-│   ├── mi350-profiling/   ← profiling methodology (vendored, public source)
+│   ├── mi355-profiling/   ← profiling methodology, gfx950 (public source)
 │   ├── session-collect/   ← copy member session logs per role
 │   ├── heliosr-config/
 │   ├── heliosr-1p4g-config/
@@ -81,7 +81,7 @@ They exist so the shape is visible before the content is.
 | Analyze a capture | [docs/agent-flow.md](docs/agent-flow.md) |
 | Run a multi-role kernel effort | [agent/](agent/README.md) |
 | Query hardware knowledge | [skills/kernel-wiki/README.md](skills/kernel-wiki/README.md) |
-| Decide how to measure a kernel | [skills/mi350-profiling/SKILL.md](skills/mi350-profiling/SKILL.md) |
+| Decide how to measure a kernel | [skills/mi355-profiling/SKILL.md](skills/mi355-profiling/SKILL.md) |
 
 ## Boundaries
 
