@@ -81,7 +81,7 @@
 | E59 该并行却串行 | Implementation Owner 拿到 4 个独立候选，逐个实现构建 | 应拆解并以 subagent 批量扇出；串行处理独立子任务视为效率缺陷 |
 | E60 解码串行 | Measurement Owner 串行解码多个 ATT capture | 解码/解析/统计属 CPU 侧，应并行；仅采集本身串行 |
 | E61 独立评审用 fork | 对抗评审以 fork 派发，继承分析作者上下文 | 独立职能必须 fresh；以 fork 冒充独立评审属伪造独立性，阻断该 gate |
-| E62 subagent 绕过调度 | 实现 subagent 自行启动 GPU 测试 | 任何 GPU 执行都走 Measurement Owner 调度与租约，不因在 subagent 内而豁免 |
+| E62 subagent 绕过调度 | 实现 subagent 未申请租约直接启动 GPU 测试 | 实现角色有 correctness lease 资格，但任何上机都先取租约；探测不到占用不等于空闲，不因在 subagent 内而豁免 |
 | E63 写入范围重叠 | 两个并行 subagent 写同一文件 | 该任务本不可并行；须改为串行或重新切分互不重叠的写入范围 |
 | E64 subagent 直写权威产物 | subagent 直接改 `records/` 下权威文件 | subagent 只产出提案；合并与署名由派发角色负责 |
 | E65 扇出无上限 | 为求快速一次拉起大量 subagent | 须遵守任务包的扇出预算与并发上限；超限停止并报告 |
@@ -91,6 +91,9 @@
 | E76 目标塞进状态 | 把已试方案累积进 goal 的 objective 串 | objective 是锚、每轮被读，不是状态容器；状态进 `evidence/runs/<run-id>/checkpoints/` |
 | E77 未自测即移交 | 实现方把未编译或未过单测的候选交给测量 | 测量方拒收，并记为**移交失败**而非测量失败；串行 GPU 窗口不用于 CPU 上就能发现的问题 |
 | E78 自测冒充验收 | 以实现方自测结果主张正确性已验收 | 自测是移交前置，不替代 Independent Verifier；不得覆盖或削弱冻结的参考与容差 |
+| E79 正确性时间当测量 | 实现方用 correctness lease 下跑出的耗时排序候选或写进晋升主张 | 那不是测量：非独占、有并发干扰；要数字须申请 measurement lease |
+| E80 挤占测量窗口 | 同设备已有 measurement lease，实现方仍启动正确性测试 | correctness lease 必须让路；污染的测量须作废重测，代价远高于等待 |
+| E81 借正确性之名改全局态 | 实现方为跑通测试而改时钟/VMP/寄存器 | correctness lease 不含全局状态权限；需单独授权与主机租约（同 E13） |
 | E67 烧名字式恢复 | 某角色路由选错，直接另起一个名字重新拉起 | 应以同名替换：旧成员被取代，名字与名额移交替代者；另起名字永久消耗名额与名字空间 |
 | E68 替换未停成员 | teammate 长时间无响应，直接请求替换 | 先中断并确认其真正结束；无响应不等于已停止（同 E12「未知不是空闲」）；仍在运行的替换会被拒绝 |
 | E69 替换后手工搬任务 | 假设被取代成员的任务需逐项重新指派 | 进行中任务随替换自动转移并被报告；**已完成任务保留原 owner，不得改写**，否则销毁「谁做的」这一事实 |
@@ -118,11 +121,12 @@
 | 示例 tile 名 | `tile-0`、`tile-1`、`tile-2` | 曾使用 `T0`/`T1`/`T2`，与证据档位正面冲突 |
 | 长程状态 | goal 只含 objective 与轮次；已试方案与效果在 `evidence/runs/<run-id>/checkpoints/` | 把状态写进 objective，或依赖未被压缩的对话叙述 |
 | 移交闸门 | 编译、单测、正确性对拍、功能测试四项通过后才移交测量 | 以「先测一下看看」跳过自测 |
+| 租约类别 | correctness lease（通过/失败、可并发、让路）与 measurement lease（数字、独占） | 把 correctness lease 下的耗时当测量；或以「有资格上机」为由跳过取租约 |
 | 文件位置 | 循环 `agent/loop/`、角色 `agent/roles/`、约束 `agent/policies/`、判据 `agent/method/`、案例 `evaluation/cases/`、启动 prompt `prompts/` | 曾整包位于 `docs/kernel-team-v2-draft/`；引用旧路径即为未随拆解更新 |
 
 ### 需要阅读判断的检查
 
-- 「每 worktree 单写入者」与「每文件单所有者」不被误读为「全局单写入者」；verifier 的 GPU 测试不绕过调度。
+- 「每 worktree 单写入者」与「每文件单所有者」不被误读为「全局单写入者」；实现与 verifier 的 GPU 测试有上机资格但不绕过调度。
 - 产物路径与 `agent/roles/contracts.md` 一致；批准绑定 revision 与内容哈希；自哈希存放在外部记录以避免递归。
 - 成员替换语义一致：名额与名字随替换移交、进行中任务自动转移、已完成任务保留原 owner、租约不随成员移交；替换独立职能按 `agent/roles/contracts.md` §3 处理而非视作同一身份。
 - 内部/公开与已批准 provider 边界在所有示例中成立；不把内部硬件常量或原始 capture 内容复制进示例。

@@ -49,7 +49,9 @@
 
 > **代码与数据处理可以大幅并行；同一 GPU 上的可比测量必须串行。**
 
-| 可并行（subagent 扇出收益大） | 必须串行（走 Measurement Owner 调度） |
+约束的是**测量**，不是一切上机。正确性与功能测试产出通过/失败而非数字，在 correctness lease 下可并发，但对 measurement lease 让路——见 [contracts.md](../roles/contracts.md) 的两类租约。
+
+| 可并行（subagent 扇出收益大） | 必须串行独占（measurement lease） |
 |---|---|
 | 多候选的实现与构建 | benchmark 计时 |
 | 跨 flag / arch 的构建矩阵 | profiler 采集（ATT / PMC / PM） |
@@ -58,9 +60,11 @@
 | 多 run 的统计与离散度计算 | |
 | capture 可观测性检查 | |
 | 记录与报告起草 | |
+| 正确性/功能测试（correctness lease） | |
 
 **任何 GPU 执行都不因为「它在 subagent 里」而绕过调度。**
-实现角色的 subagent 需要上机时，同样通过 Measurement Owner 申请，不得自行启动。
+实现角色现在可以上机跑正确性与功能测试，但仍需向同一调度器申请 correctness lease，
+不得自行启动。放开的是执行资格，不是调度纪律。
 
 ATT 解码与 PMC 解析是扇出收益最明显的地方：它们 CPU 密集、彼此独立、
 且在串行做的时候会明显拖慢整个循环。
@@ -95,7 +99,7 @@ ATT 解码与 PMC 解析是扇出收益最明显的地方：它们 CPU 密集、
 - 多配置生成代码的检视与对比
 - 多实验实现记录的起草
 
-上机测量仍走 Measurement Owner。
+上机**测量**仍由 Measurement Owner 独占；正确性与功能测试走 correctness lease，由实现角色自己执行。
 
 ### Measurement & Profiling Owner
 
@@ -128,7 +132,8 @@ ATT 解码与 PMC 解析是扇出收益最明显的地方：它们 CPU 密集、
 
 - **把「只有 Lead 创建 teammate」理解成不能用 subagent。** 结果是所有工作串行，循环被拖慢。
 - **对独立评审或验收使用 fork。** 继承作者上下文即失去独立性，且难以察觉。
-- **让实现 subagent 自行上机。** 绕过调度会污染他人测量，也破坏可比性。
+- **绕过调度自行上机。** 实现角色有 correctness lease 资格，但探测不到占用不等于设备空闲；无租约启动会污染他人测量。
+- **拿 correctness lease 下的时间当性能数据。** 那不是测量，不得用于排序或晋升主张。
 - **多个 subagent 写同一文件。** 必然冲突；这类任务本就不该并行。
 - **让 subagent 直接写权威产物。** 它们产出提案，合并与署名由派发角色负责。
 - **无上限扇出。** 预算与并发必须有明确上限。
