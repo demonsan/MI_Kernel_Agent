@@ -142,7 +142,7 @@ G5 批准时，阶段一向阶段二交付 **integration brief**，至少包含�
 
 无论哪个阶段：
 
-- 同一 GPU 上的可比测量由 Measurement & Profiling Owner 统一串行调度，**两个阶段的测试 worker 共用同一调度器与租约**；正确性与功能测试走 correctness lease，可并发但对 measurement lease 让路
+- 同一 GPU 上的可比测量由 Measurement & Profiling Owner 统一串行调度，**两个阶段的测试 worker 共用同一 gate 与监控口径**；正确性与功能测试过 idle gate 后可执行
 - 实现者不认证自己；正式性能分析需要跨 backend 反驳评审
 - 所有性能主张标明代码、二进制、workload、环境、协议与证据
 - 预算、停止条件与人类批准门同样适用于阶段二

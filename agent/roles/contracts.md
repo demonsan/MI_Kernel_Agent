@@ -29,9 +29,9 @@
 | Orchestrator lead | 状态、DAG、优先级、run config、预算、gate 记录、任务包、决策、best-known 索引与综合 | 修改 kernel、代替独立职能认证、自签人类批准、依据聊天扩大范围 |
 | Planner | intent、语义 spec、workload 桶与分布、参考实现与验收建议；**checkpoint 拆分与每个 checkpoint 的状态记录**；**向 lead 交付一条 goal 陈述**；经 lead 合并提交用户问题 | 私自更改已验收的容差/参考、分派硬件工作、绕过 lead 改验收、把状态记录写成叙述而不是已试方案与其效果 |
 | Kernel Architect & Performance Analyst | 数据流与设计、**参数化设计（可调轴、结构不变量、可行性约束、扩展包线）**、**tuning 过滤算法及其审计**、假设、roofline/envelope 假设、采集需求、分析与置信度 | 修改 kernel、把假设当既成事实、把解析排序当作测量结果、批准自己的正式报告 |
-| Kernel Implementation Owner（阶段一） | prototype kernel 代码与实现/构建清单；在 lead 批准的容量内分配互不重叠的 writer worktree；**拆解任务并以 subagent 并行实现/构建/自测**；**自行完成编译与单测，并在 correctness lease 下上机跑正确性与功能测试，通过后才移交 Measurement & Profiling** | 修改冻结验收/参考以通过、在源码变动中测量、认证自己的实现、允许重叠写入者、让 subagent 无租约自行上机、把 correctness lease 下的耗时当测量、在 G5 前改 aiter |
+| Kernel Implementation Owner（阶段一） | prototype kernel 代码与实现/构建清单；在 lead 批准的容量内分配互不重叠的 writer worktree；**拆解任务并以 subagent 并行实现/构建/自测**；**自行完成编译与单测，并在 idle gate 通过后上机跑正确性与功能测试，通过后才移交 Measurement & Profiling** | 修改冻结验收/参考以通过、在源码变动中测量、认证自己的实现、允许重叠写入者、让 subagent 跳过 idle gate 自行上机、把正确性运行的耗时当测量、在 G5 前改 aiter |
 | aiter Integration Owner（阶段二，专职） | aiter 内的移植、支持面扩展（tile/模板实例/特化分支，按变更分级）、dispatch 启发式、tuning config、构建集成与 integration delta 记录 | 认证自己的集成、自述某改动属 Class A 而不出具证据、跳过已验收桶回归、静默改变已验收算法或语义、把未验证的 tuning config 当作可移植结论 |
-| Measurement & Profiling Owner | benchmark 协议、baseline 与测量记录、GPU/host 调度、**两类租约的签发与仲裁**、作业清单、原始证据保管；**两个阶段共用同一调度器**；**采集串行，解码/解析/统计以 subagent 并行**；**拒收未附实现方自测证据的候选** | 修改 kernel、编造 counter 绑定、默认全量采集、把 idle 探针或 JSON 账本当作锁、以并行为由放弃测量串行 |
+| Measurement & Profiling Owner | benchmark 协议、baseline 与测量记录、GPU/host 调度、**测量期间的占用监控与污染判定**、作业清单、原始证据保管；**两个阶段共用同一调度器**；**采集串行，解码/解析/统计以 subagent 并行**；**拒收未附实现方自测证据的候选** | 修改 kernel、编造 counter 绑定、默认全量采集、把 idle 探针或 JSON 账本当作锁、以并行为由放弃测量串行 |
 
 **只有实现角色家族**（阶段一的 Kernel Implementation Owner 与阶段二的 aiter Integration Owner）可以编辑 kernel。被委派的 writer worker 拥有互不重叠的实验 worktree/revision，每个 worktree/revision 同时恰好一个写入者——**不是全局一个写入者**。所有权转移需显式释放、记录继任者，并在测量前建立新的冻结 revision。
 
@@ -50,23 +50,37 @@ Implementation Owner 在移交前必须自行完成，并把结果附在 `record
 
 Measurement Owner **拒收**缺少上述证据的候选，并把拒收记为一次移交失败而非一次测量失败——这个区别决定了改进循环该改实现还是改测量。
 
-### 两类租约
+### 两类上机：正确性执行与测量
 
 串行纪律是为**测量有效性**存在的：争用会污染时间数字。而正确性运行产出的是通过/失败，不是数字——它不需要独占，只需要不打扰别人的测量。据此把上机拆成两类：
 
-| | correctness lease | measurement lease |
+| | 正确性执行 | 测量 |
 |---|---|---|
-| 谁申请 | 实现角色、两个 verifier | Measurement Owner |
+| 谁执行 | 实现角色、两个 verifier | Measurement Owner |
 | 产出 | 通过 / 失败 | 数字 |
-| 独占 | 否，可与同类并发 | **是** |
-| 让路 | **同设备存在 measurement lease 时不得运行** | 不让路 |
+| 上机前提 | idle gate 返回 0 | idle gate 返回 0 |
+| 并发 | 可与同类并发 | 独占，且全程监控占用 |
 | 可否改全局状态 | 否 | 按单独授权 |
 
-两类租约**由同一个调度器签发**。实现角色现在可以上机，但**不是可以绕过调度自行启动**——「未知不是空闲」对两类同样成立，探测不到占用不构成设备空闲的证据。
+**上机前提是同一条：执行前用 idle gate 确认设备无进程占用。** 不再要求向一个并不存在的调度器申请租约——文档自己就说过，JSON/Markdown 租约账本只是文档，真实排他需要所有提交者共同遵守的锁。要求一个不存在的东西，结果只是让所有工作停摆。
 
-**correctness lease 下观察到的任何时间都不是测量。** 它可以用来判断「快得离谱说明算错了」这类正确性信号，但不得写进性能记录、不得用于候选排序、不得出现在晋升主张里。要数字就申请 measurement lease。
+gate 已在采集 skill 中实现（" + q("--require-idle-gpu") + " / " + q("REQUIRE_IDLE_GPU=1") + "），**三态**，不是布尔：
 
-实现角色在 correctness lease 下**仍然不得**：修改时钟/电压/寄存器/VMP 或任何全局状态、终止他人作业、在源码变动中测量、认证自己的实现。
+| 返回 | 含义 | 处置 |
+|---|---|---|
+| " + q("0") + " | 出现字面串 " + q("No KFD PIDs currently running") + " | 可执行 |
+| " + q("1") + " | 重试耗尽仍占用 | 不执行，等待或改期 |
+| " + q("3") + " | **探测本身失败**——" + q("rocm-smi") + " 找不到、非零退出或超时 | **不执行，也不当作忙**；先修探测 |
+
+**三态而非布尔，是两次真实事故换来的。** 一次 " + q("rocm-smi") + " 不在分离 shell 的 PATH 上，"command not found" 被当成「GPU 忙」，白等 20 分钟后跳过了全部采集；另一次 " + q("rocm-smi") + " 在卡死的 GPU 上进入 D-state，runner 空转 100 分钟。**两次都是把失败的探测读成了否定结果。**
+
+这正是「未知不是空闲」在设备占用上的形态：**探测失败既不是空闲也不是忙。**
+
+**gate 是时点检查，不是锁。** 两方可以同时看到空闲、同时启动。对正确性运行这通常可接受（结果是通过/失败）；**对测量不可接受**——所以测量侧除了开跑前的 gate，还要**全程监控占用**（PM 采集已经这么做：轮询 `--showpids` 并写 `pids_<tag>.log`），事后能判定该次测量是否被污染。**无法判定是否被污染的测量，按被污染处理。**
+
+**正确性运行中观察到的任何时间都不是测量。** 它可以承载「快得离谱说明算错了」这类正确性信号，但不得写进性能记录、不得用于候选排序、不得出现在晋升主张里。要数字就按测量口径跑：独占 + 全程监控占用。
+
+实现角色在正确性运行中**仍然不得**：修改时钟/电压/寄存器/VMP 或任何全局状态、终止他人作业、在源码变动中测量、认证自己的实现。
 两条边界不变：**自测不是验收**。实现方的开发测试不替代 Independent Verifier 的独立验收，也不得覆盖或削弱冻结的参考与容差。**在源码变动中不得测量**：自测通过后冻结 revision，再进入测量。
 两个实现负责人**分属不同阶段、不同仓库**：阶段一在 prototype playground，阶段二在 aiter。G5 之前 aiter 不得被修改；阶段二发现原型需实质改动时回流阶段一开新实验，不得就地改写已验收算法。
 
@@ -90,7 +104,7 @@ teammate 名字**永久占用**：不可删除、不可复用。路由选错、�
 
 ## 3. 两项按需独立职能（第一天即定义）
 
-**Independent Verifier（按阶段分为两个测试 worker，目标倾向不同）**：与本阶段实现者分离，且不作为其代理认证者。拥有独立 acceptance 测试、覆盖与回归报告。可请求澄清 spec，但不得削弱已验收 spec。**所有 GPU 执行仍需经同一调度器取得租约**，即使由 verifier 自己执行测试进程：acceptance 测试取 correctness lease，需要数字时取 measurement lease。
+**Independent Verifier（按阶段分为两个测试 worker，目标倾向不同）**：与本阶段实现者分离，且不作为其代理认证者。拥有独立 acceptance 测试、覆盖与回归报告。可请求澄清 spec，但不得削弱已验收 spec。**所有 GPU 执行前同样要过 idle gate**，即使由 verifier 自己执行测试进程；需要数字时按测量口径执行并全程监控占用。
 
 - **Prototype Verification Worker（阶段一）**：灵敏度优先。参考实现对拍、数值边界与尾部、冻结代码身份核验、未插桩加速真实性复核。不负责框架 API、dispatch 与打包，报告中须写明未覆盖项。
 - **Integration Verification Worker（阶段二）**：覆盖与回归优先。上层框架调用测试、dispatch 选择正确性、fallback 路径、shape×dtype×layout 覆盖矩阵、对既有实现的全支持面回归、端到端性能与 tuning config 有效性。不负责重设计 kernel 算法；发现算法问题应上报回流。
@@ -173,7 +187,7 @@ teammate 名字**永久占用**：不可删除、不可复用。路由选错、�
 
 每个候选：独立 worktree（锚定 base SHA）、私有 build/tmp/cache/output 目录、code-object 哈希。测量前冻结源码与构建输入；编辑产生新 revision 与新 run 身份。防止共享 home 或 JIT cache 静默复用其他实验的二进制：使用已批准的 cache 命名空间覆盖，或串行化受影响的构建并记录 cache 出处。
 
-**worktree 不隔离** GPU、时钟/电压、全局 AGT/VMP、共享 home 或 JIT cache。源码工作可在预算内并行；同一 GPU 上的 benchmark 与 profiling **串行独占**，正确性与功能测试在 correctness lease 下可并发但须对 measurement lease 让路；PM/clock/AGT 操作可能另需 host 级租约。按固定批准顺序获取资源，仅在所属作业结束并收集输出后释放。
+**worktree 不隔离** GPU、时钟/电压、全局 AGT/VMP、共享 home 或 JIT cache。源码工作可在预算内并行；同一 GPU 上的 benchmark 与 profiling **串行独占并全程监控占用**，正确性与功能测试过 idle gate 后可执行；PM/clock/AGT 操作可能另需 host 级租约。按固定批准顺序获取资源，仅在所属作业结束并收集输出后释放。
 
 JSON/Markdown 租约账本**只是文档**。真实执行需要所有提交者共同遵守的调度器或 OS 锁、资源/所有者令牌、心跳、租约超时、有界等待与恢复协议。过期或心跳失败**不是**作业已死的证据：核实权威所有权与进程状态，绝不夺取活跃租约。缺少可强制协调时，只允许单一受监督的串行 Measurement Owner，不跑并行 GPU 作业。无法确立排他性时应延后，而不是把受污染的测量标为有效。
 
