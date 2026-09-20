@@ -74,11 +74,11 @@ narration; an effect without its attempt cannot be acted on.
 ## Signalling on a checkpoint
 
 Reaching a checkpoint is the natural boundary for anything that wants a
-consistent slice of the run — recording trajectories for training is the
-current candidate, described in
-[../../improvements/sft-collection.md](../../improvements/sft-collection.md).
-The signal carries the checkpoint id and nothing else; whatever consumes it
-reads the record and the logs itself rather than being handed their contents.
+consistent slice of the run. Preserving the members' session logs is the one
+consumer that exists today — see
+[`skills/session-collect`](../../skills/session-collect/SKILL.md). The signal
+carries the checkpoint id and nothing else; whatever consumes it reads the
+record and the logs itself rather than being handed their contents.
 
 ## Reading them
 

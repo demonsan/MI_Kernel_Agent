@@ -110,6 +110,6 @@ rather than assuming which one a member belongs to.
 What it adds is role attribution, a checkpoint boundary, and a copy outside
 the harness store.
 
-It performs no filtering, no golden-path extraction, and no quality gating.
-Those belong to the offline pipeline — see
-[improvements/sft-collection.md](../../improvements/sft-collection.md).
+It performs no filtering, no extraction, and no quality gating, and it is not
+built against any particular consumer. The output is the event log as it was
+written, split by role; whatever later reads it decides what to keep.
