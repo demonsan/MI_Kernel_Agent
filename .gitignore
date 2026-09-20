@@ -62,3 +62,6 @@ venv/
 # NOTE: This is an internal-only repository. All skill assets including
 # binaries (att-decode, librocprof-trace-decoder.so, vendor tarballs)
 # are committed. The public GitHub origin has been removed.
+
+# Collected session logs are bulk evidence: record them, do not commit them.
+logs/session-collect/

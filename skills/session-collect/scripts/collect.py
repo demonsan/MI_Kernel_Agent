@@ -55,6 +55,16 @@ def sessions_root() -> Path:
     return root
 
 
+def workspace_slug(workspace: Path) -> str:
+    """The session store groups sessions by a slug derived from the workspace path."""
+    return "--" + str(workspace.resolve()).replace(":", "").replace("\\", "-").replace("/", "-").strip("-") + "--"
+
+
+def default_out(workspace: Path, label: str) -> Path:
+    """Collections land in the workspace's own log tree, beside the run they describe."""
+    return workspace / "logs" / "session-collect" / (label or time.strftime("%Y%m%dT%H%M%S"))
+
+
 def find_session(root: Path, session_id: str) -> Path | None:
     """Sessions are grouped by workspace slug, so scan slugs for the id."""
     sid = session_id.removeprefix("session-")
@@ -127,7 +137,8 @@ def read_events(path: Path, decompress) -> tuple[list[dict], dict]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", help="output directory")
+    ap.add_argument("--out", help="output directory (default: <workspace>/logs/session-collect/<checkpoint>)")
+    ap.add_argument("--workspace", help="workspace root (default: current directory)")
     ap.add_argument("--member", action="append", default=[], metavar="ROLE=SESSION_ID")
     ap.add_argument("--members-json", help="JSON list with name/id fields (list_agents output)")
     ap.add_argument("--checkpoint", default="", help="checkpoint id recorded in the manifest")
@@ -147,8 +158,7 @@ def main() -> int:
                     print(f"{d.name}  {f.stat().st_size:>12}  {f.name}  [{slug.name}]")
         return 0
 
-    if not args.out:
-        ap.error("--out is required unless --list")
+    workspace = Path(args.workspace) if args.workspace else Path.cwd()
 
     members: list[tuple[str, str, str]] = []
     for spec in args.member:
@@ -163,13 +173,15 @@ def main() -> int:
     if not members:
         ap.error("no members given")
 
-    out = Path(args.out)
+    out = Path(args.out) if args.out else default_out(workspace, args.checkpoint)
     out.mkdir(parents=True, exist_ok=True)
     manifest = {
         "collected_at": time.time(),
         "checkpoint": args.checkpoint,
         "zstd_backend": backend,
         "sessions_root": str(root),
+        "workspace": str(workspace.resolve()),
+        "members_requested": len(members),
         "members": [],
     }
 
@@ -223,9 +235,35 @@ def main() -> int:
         entry["live_reasons"] = reasons
         manifest["members"].append(entry)
 
+    # A collector handed a partial roster produces a complete-looking result, so
+    # look for sessions it should plausibly have named. A workspace accumulates
+    # every session ever run in it, and nothing on disk distinguishes last
+    # month's from this run's — but a member of this run must have been written
+    # during it, so the oldest collected log is a usable floor. This narrows the
+    # check to a reviewable number; it does not make it authoritative. The
+    # authoritative check is that the caller passed the whole roster.
+    collected = {e["session_id"].removeprefix("session-")[:8] for e in manifest["members"]}
+    floor = min((e.get("mtime", 0) for e in manifest["members"] if e.get("mtime")), default=0)
+    slug_dir = root / workspace_slug(workspace)
+    others = []
+    if slug_dir.is_dir() and floor:
+        for d in sorted(slug_dir.iterdir()):
+            if not d.is_dir() or d.name.removeprefix("session-")[:8] in collected:
+                continue
+            f2 = log_file(d)
+            if f2 and f2.stat().st_mtime >= floor:
+                others.append(d.name)
+    manifest["uncollected_since_oldest_collected"] = others[:50]
+    manifest["uncollected_count"] = len(others)
+    manifest["uncollected_note"] = (
+        "sessions in this workspace written since the oldest collected log; "
+        "heuristic, not a roster check"
+    )
+
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), "utf-8")
     print(json.dumps({
         "out": str(out),
+        "uncollected_since_oldest_collected": manifest["uncollected_count"],
         "members": [
             {k: e.get(k) for k in ("role", "output", "status", "events", "live_capture", "live_reasons")}
             for e in manifest["members"]

@@ -33,22 +33,32 @@ you report the manifest it printed. Megabytes of log never enter a context.
 python scripts/collect.py --list
 
 # Collect the current roster (list_agents output saved as JSON)
-python scripts/collect.py --out <dir> --members-json members.json --checkpoint <id>
+python scripts/collect.py --members-json members.json --checkpoint <id>
 
 # Or name members explicitly
-python scripts/collect.py --out <dir> --member lead=<session-id> --member planner=<session-id>
+python scripts/collect.py --member lead=<session-id> --member planner=<session-id>
 ```
 
-`members.json` is what `list_agents` returns. Pass it through unchanged:
-the `status` field feeds live-capture detection.
+**Pass the complete roster, every time.** `members.json` is what
+`list_agents` returns; hand it over unchanged. Do not filter to the members
+that look relevant, and do not drop one because it is inactive or was
+replaced — a superseded teammate did work, and its log is the only record of
+it. The `status` field also feeds live-capture detection.
 
 ## Output
 
+Collections land in the workspace's own log tree, beside the run they
+describe:
+
 ```
-<dir>/
+<workspace>/logs/session-collect/<checkpoint>/
   manifest.json
   <role>/<session-prefix>.jsonl
 ```
+
+`--workspace` overrides the root (default: current directory); `--out`
+overrides the whole path. **Collected logs are bulk evidence — do not commit
+them.**
 
 **One directory per role, one file per session.** A replaced teammate keeps
 its predecessor's name, so a file keyed by role alone drops one of the two
@@ -64,6 +74,15 @@ one — not by reasoning about it.
 | `live_reasons` | Which signals fired: `member-running`, `collector-own-session`, `file-grew`, `partial-decompress` |
 | `decompress` | `complete`, or how many bytes were salvaged from a truncated frame |
 | `unparsable_lines` | Lines that failed to parse, usually a partial tail |
+| `members_requested` | How many members were named — compare against the roster |
+| `uncollected_count` | Other sessions in this workspace written since the oldest collected log |
+
+`uncollected_count` is a hint, not a roster check. A workspace accumulates
+every session ever run in it and nothing on disk separates last month's from
+this run's, so the count is bounded by the oldest collected log and will
+include unrelated children such as ephemeral subagents. **The only real
+completeness check is that the caller passed the whole roster** — a nonzero
+count is worth a glance, a zero count proves nothing.
 
 **A live capture is not invalid — it is incomplete, and says so.** The
 collector's own session is always live: it is writing the run that collects
