@@ -1,0 +1,23 @@
+# DeepSeek Harness integration — SFT data collection
+#
+# This patch configures the harness to automatically run SFT extraction
+# after each agent session ends. Place this file at the repository root
+# and pass it to the harness with: dsh --patch cordis.patch.yml
+#
+# The hook runs the offline extraction pipeline against the session's
+# trajectory, writing results to evidence/sft-runs/.
+#
+# Prerequisites:
+#   - Python with sft_collector importable (PYTHONPATH includes training/)
+#   - evidence/sft-runs/ directory exists
+#
+# For OPUS verification, set --workspace-dir and remove --skip-verify.
+
+hooks:
+  post-session:
+    command: >-
+      python -m sft_collector offline
+      --trajectory-dir ${DSH_SESSION_LOG_DIR:-.dsh/sessions}
+      --run-dir ./evidence/sft-runs/${DSH_RUN_ID:-auto-$(date +%s)}
+      --preset dual-model
+      --skip-verify

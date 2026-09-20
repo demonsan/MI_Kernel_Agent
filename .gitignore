@@ -65,3 +65,8 @@ venv/
 
 # Collected session logs are bulk evidence: record them, do not commit them.
 logs/session-collect/
+
+# SFT extraction intermediate results — bulk evidence, do not commit.
+evidence/sft-runs/*/sft_collected/
+evidence/sft-runs/*/sft-collect-status.txt
+training/datasets/
