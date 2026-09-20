@@ -1,10 +1,10 @@
 # 阶段二改 kernel 的灰色地带：变更分级 — DRAFT
 
-> INTERNAL-ONLY。供 [two-phase-workflow.md](two-phase-workflow.md) 引用。
-> 角色权限见 [team-contracts.md](team-contracts.md)；测量口径见 [performance-method.md](performance-method.md)。
+> INTERNAL-ONLY。供 [two-phase.md](../loop/two-phase.md) 引用。
+> 角色权限见 [contracts.md](../roles/contracts.md)；测量口径见 [performance.md](../method/performance.md)。
 
 > **前提**：本文件处理的是灰色地带的**判据**。减少灰色地带本身的办法是在阶段一
-> 做好参数化设计——见 [parameterization-and-tuning.md](parameterization-and-tuning.md)。
+> 做好参数化设计——见 [parameterization.md](../method/parameterization.md)。
 > 设计到位时，阶段二的扩展应绝大多数落在 Class A；**频繁出现 Class B 是设计缺口的信号**，
 > 应作为发现回流，而不是当作常态。
 

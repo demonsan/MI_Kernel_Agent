@@ -1,175 +1,64 @@
-# AGENTS.md — kernel-wiki for Coding Agents
+# AGENTS.md — repository invariants
 
-## What kernel-wiki is
+Entry point for coding agents working in this repository. Keep it short:
+long procedures belong in skills and `docs/`; only invariants that always
+hold belong here.
 
-A KernelWiki-inspired knowledge organization framework specialized for
-AMD GPU architecture, PMC (Performance Monitoring Counter) diagnostics,
-and TDM (Tensor Data Mover) kernel analysis.
+`CLAUDE.md` points at this file. They previously diverged while one claimed
+to be an identical copy of the other, so there is now one source.
 
-It is a **local filesystem skill**, not a service or webapp.
-Everything runs through Python stdlib scripts from the skill root.
+## What this repository is
 
-**This repository is INTERNAL-ONLY.** The public GitHub origin has been
-removed. All content is internal knowledge. Do not add a public remote.
+An agent that improves GPU kernels and revises itself from the evidence its
+runs produce. `skills/kernel-wiki` is one component — the knowledge one —
+not the subject. See [README](README.md) and
+[docs/architecture.md](docs/architecture.md).
 
-## How to use this skill
+## Invariants
 
-### 1. Search for knowledge
+- **Internal-only.** Do not publish repository content, captures, binaries,
+  or derived confidential material. Do not add a public remote. A code
+  playground URL is not publication authority.
+- **Evidence carries its scope.** Every performance claim names its code,
+  binary, workload, environment, measurement protocol, and supporting
+  evidence. A claim without them is not a claim.
+- **Check a capture before computing from it.** Missing data and
+  uncomputable metrics stay explicit. Missing is not zero, and
+  "defined but not collected" is a distinct third state.
+- **No fabrication.** `event_name: null` means unknown. An unbound counter
+  stays unbound. Do not invent a selector or an encoding.
+- **Refusal is a result.** Report what is missing, why, and what would close
+  the gap, rather than producing a hedged estimate.
+- **Implementation does not certify itself.** Acceptance evidence comes from
+  something that did not author the change.
+- **A worktree is not a machine.** Separate checkouts do not separate GPUs,
+  clocks, global device state, or shared caches. Comparable measurements on
+  one device serialize. Unknown is not idle.
+- **Do not disturb other tenants.** Do not terminate others' jobs, change
+  clocks, voltage, registers, or global profiling state, install, reboot, or
+  push without authorization. A command existing in a skill is not approval
+  to run it.
+- **Check wrappers for side effects** — automatic cleanup, installation,
+  register writes, persistent clock changes — before reuse.
+- **Bulk evidence stays out of Git.** Record hash, location, retention, and
+  backup owner in `evidence/`; keep the artifact in private storage.
 
-```bash
-python scripts/query.py "<natural language query>" --json --limit 5
-```
+## Changing the agent
 
-Filter by architecture:
-```bash
-python scripts/query.py "cache bandwidth" --arch mi400 --json
-```
+A change to the agent's knowledge, skills, workflows, or policies follows
+[the improvement loop](docs/rsi-loop.md): motivating evidence, a proposal, an
+evaluation against a frozen baseline, then admission. Discussion of a change
+is not admission of it.
 
-The `--arch` filter scopes to pages under `wiki/<arch>/` (e.g. `mi400`,
-`common` for arch-neutral methodology). Omit `--arch` to see everything.
+## Entry points
 
-### 2. Retrieve a page
+| Task | Start at |
+|---|---|
+| Design and layering | [docs/architecture.md](docs/architecture.md) |
+| Changing the agent | [docs/rsi-loop.md](docs/rsi-loop.md) |
+| Capture analysis constraints | [docs/agent-flow.md](docs/agent-flow.md) |
+| Multi-role kernel work | [agent/](agent/README.md) |
+| Hardware knowledge | [skills/kernel-wiki/README.md](skills/kernel-wiki/README.md) |
 
-```bash
-python scripts/get_page.py <page-id> --json
-```
-
-### 3. Plan PMC sampling
-
-```bash
-python scripts/pmc_plan.py "<diagnostic hypothesis>" --json
-```
-
-**Always check `refused_configs`** — if `true`, unbound counters were
-requested and no rocprof config can be emitted.
-
-### 4. Analyze a capture
-
-```bash
-python scripts/capture_check.py --capture <capture-dir-or-json> [--json]
-python scripts/analyze.py --capture <capture-dir-or-json> [--rules PATH] [--json]
-```
-
-The analyzer runs the observability matrix BEFORE any metric.
-Exit codes: 0 ok, 1 usage, 2 internal, 3 capture invalid, 4 rule pack
-invalid, 5 --strict guardrail, 6 --emit-config refused.
-
-### 5. Validate before answering
-
-Confidence levels:
-- `source-reported` → from vendor document or spec
-- `cross-checked` → confirmed by multiple sources
-- `inferred` → derived from indirect evidence
-- `experimental` → observed in controlled experiment
-- `measured` → benchmarked with specific env/dtype/shape/metric
-
-### 6. No fabrication
-
-- If `event_name: null` or `binding_status: unbound`, do NOT invent an event name.
-- If `selector: null`, do not guess the encoding.
-
-## Repository layout (kda-style)
-
-```
-├── CLAUDE.md              ← repo-facing agent instructions (kda entry point)
-├── AGENTS.md              ← identical copy for tooling compatibility
-├── README.md, LICENSE, .gitignore
-├── docs/                  ← workflow documentation
-│   └── agent-flow.md
-├── prompts/               ← starter prompt templates
-├── skills/
-│   ├── kernel-wiki/       ← THE knowledge skill
-│   │   ├── SKILL.md
-│   │   ├── lib/           (wiki_core.py, analyzer/)
-│   │   ├── scripts/       (query.py, get_page.py, pmc_plan.py, ...)
-│   │   ├── wiki/mi400/    ← MI400-family architecture pages
-│   │   ├── wiki/common/   ← arch-neutral methodology pages
-│   │   ├── data/          (manifest.json, pmc.json)
-│   │   ├── queries/       (by-ip.md, by-symptom.md, ...)
-│   │   ├── rules/         (analyzer rule pack)
-│   │   ├── references/    (schema.md, analyzer contracts)
-│   │   └── tests/
-│   ├── mi450-pmc-collect/ ← PMC counter collection
-│   ├── mi450-att-collect/ ← ATT/SQTT instruction trace
-│   ├── mi450-clock-control/ ← Clock/voltage control via AGT
-│   └── mi450-pm-capture/  ← PM telemetry capture
-```
-
-## Arch partition
-
-Wiki pages live under `wiki/<arch>/`:
-- `wiki/mi400/` — MI400-family (MI450/MI430, gfx1250, CDNA4) pages
-- `wiki/common/` — genuinely arch-neutral methodology
-
-Every page carries an `arch` frontmatter field matching its directory.
-Use `--arch mi400` or `--arch common` with `query.py`.
-
-## Page types
-
-| Type | What it covers |
-|------|---------------|
-| `hardware` | GPU IP blocks, microarchitecture, memory hierarchy |
-| `instruction` | ISA instructions, encodings, throughput, latency |
-| `counter` | PMC descriptions, block budgets, binding status |
-| `pattern` | Kernel optimization patterns, memory access strategies |
-| `technique` | Profiling, debugging, performance analysis |
-| `integration` | Framework integration guides |
-| `source` | Source document metadata |
-
-## Frontmatter format
-
-JSON between `---` fences:
-
-```markdown
----
-{
-  "id": "page-id",
-  "title": "Page Title",
-  "type": "hardware",
-  "classification": "internal",
-  "confidence": "source-reported",
-  "arch": "mi400",
-  "tags": ["tag1", "tag2"],
-  "ip_blocks": ["IP-NAME"],
-  "sources": ["source-id"],
-  "related": ["other-page-id"]
-}
----
-```
-
-## Path safety
-
-All file access through `safe_resolve(root, relative)` — rejects traversal
-and symlink escapes.
-
-## Installation
-
-Install as a kda-style skill:
-```bash
-python scripts/install.py --target ~/.claude/skills/kernel-wiki --dry-run
-python scripts/install.py --target ~/.claude/skills/kernel-wiki
-```
-
-The installer copies ALL skill files (internal-only knowledge) and writes
-a receipt for safe uninstall. It refuses paths that look like public
-locations.
-
-## Remote policy
-
-**Internal-only.** Do not add a public remote. Do not push anywhere public.
-This repository contains internal knowledge. `tasks/` and bulk capture
-artifacts are `.gitignore`d.
-
-## Commands reference
-
-| Script | Quick Usage |
-|--------|------------|
-| `query.py` | `python scripts/query.py "keywords" --arch mi400 --json` |
-| `get_page.py` | `python scripts/get_page.py PAGE_ID --follow-sources` |
-| `pmc_plan.py` | `python scripts/pmc_plan.py "objective" --json` |
-| `analyze.py` | `python scripts/analyze.py --capture PATH --rules PATH --json` |
-| `capture_check.py` | `python scripts/capture_check.py --capture PATH --json` |
-| `validate.py` | `python scripts/validate.py` |
-| `build_indices.py` | `python scripts/build_indices.py` |
-| `repo_status.py` | `python scripts/repo_status.py --json` |
-| `install.py` | `python scripts/install.py --target ~/.claude/skills/kernel-wiki --dry-run` |
+**These invariants also need to reach the actual task workspace.** An agent
+started from a separate checkout does not read this file.

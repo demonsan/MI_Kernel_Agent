@@ -1,6 +1,6 @@
 # 性能建模与证据标准 — DRAFT
 
-> INTERNAL-ONLY。供 [SKILL.draft.md](../SKILL.draft.md) 按需加载。本文件不重复内部硬件常量，也不给出具体命令语法——以固定版本的 skill 与实际脚本 help 为准。
+> INTERNAL-ONLY。供 [task-loop.md](../loop/task-loop.md) 按需加载。本文件不重复内部硬件常量，也不给出具体命令语法——以固定版本的 skill 与实际脚本 help 为准。
 
 ## 1. 先定义「接近 roofline」
 

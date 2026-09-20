@@ -1,7 +1,7 @@
 # 两阶段工作流与两个独立测试 Worker — DRAFT
 
-> INTERNAL-ONLY。供 [SKILL.draft.md](../SKILL.draft.md) 按需加载。
-> 角色权限与产物所有权见 [team-contracts.md](team-contracts.md)；测量方法见 [performance-method.md](performance-method.md)。
+> INTERNAL-ONLY。供 [task-loop.md](./task-loop.md) 按需加载。
+> 角色权限与产物所有权见 [contracts.md](../roles/contracts.md)；测量方法见 [performance.md](../method/performance.md)。
 
 ## 1. 为什么要拆成两个阶段
 
@@ -25,7 +25,7 @@
 **关键设计交付物**：阶段一不只产出一个「跑得快的 kernel」，还必须产出**参数化设计**——
 可支持的 tile 范围、哪些流水行为由模板参数调节、哪些是结构不变量、
 以及 tuning 搜索空间的剪枝算法。目的是让阶段二的扩展工作**天生落在 Class A**。
-规范见 [parameterization-and-tuning.md](parameterization-and-tuning.md)。
+规范见 [parameterization.md](../method/parameterization.md)。
 
 **测试 worker：Prototype Verification Worker**
 
@@ -59,7 +59,7 @@
 
 - 属于实现角色家族，可编辑 kernel；但**不能认证自己的集成**
 - 为扩展 shape 支持而修改 kernel（增加 tile、模板参数、特化分支）属于预期内的工作，
-  但必须按 [kernel-change-classes.md](kernel-change-classes.md) 分级处理
+  但必须按 [change-classes.md](../policies/change-classes.md) 分级处理
 - 发现原型本身需要实质性改动（Class C）时，不得静默修改：回到阶段一开新实验，或请求对新 revision 的 G5 批准
 
 **测试 worker：Integration Verification Worker**
@@ -94,7 +94,7 @@
 **例外：灰色地带需要两者同时介入。** 当阶段二为扩展 shape 而新增结构性分支（Class B）时，
 该代码同时具有「新算法代码」与「框架扩展」两重属性：由 Prototype Verification Worker
 负责新分支的数值正确性，Integration Verification Worker 负责覆盖矩阵与全支持面回归。
-分级规则见 [kernel-change-classes.md](kernel-change-classes.md)。
+分级规则见 [change-classes.md](../policies/change-classes.md)。
 
 ## 5. 阶段交接产物
 
@@ -134,7 +134,7 @@ G5 批准时，阶段一向阶段二交付 **integration brief**，至少包含�
 - 改动实测影响了已验收桶的数值输出或性能（无论作者意图）
 
 共享路径上的**小缺陷修复**走快速通道：重新验证全部已验收桶 + 对 G5 批准追加修订记录，
-不需要完整的新优化循环。判据与快速通道细则见 [kernel-change-classes.md](kernel-change-classes.md)。
+不需要完整的新优化循环。判据与快速通道细则见 [change-classes.md](../policies/change-classes.md)。
 
 回流不是失败，是有价值的信息。记录为 incident 或新 intent，并说明它使哪些既有证据失效。
 

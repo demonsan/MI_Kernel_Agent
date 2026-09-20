@@ -111,12 +111,13 @@
 | 证据档位 | T1 / T2 / T3（code object 比对结果） | 勿与变更等级或 tile 名混用 |
 | 参数集 | `P0`（已验收定义域）、`P1`（扩展后定义域） | 曾在工作示例中误写为 `T0` |
 | 示例 tile 名 | `tile-0`、`tile-1`、`tile-2` | 曾使用 `T0`/`T1`/`T2`，与证据档位正面冲突 |
+| 文件位置 | 循环 `agent/loop/`、角色 `agent/roles/`、约束 `agent/policies/`、判据 `agent/method/`、案例 `evaluation/cases/`、启动 prompt `prompts/` | 曾整包位于 `docs/kernel-team-v2-draft/`；引用旧路径即为未随拆解更新 |
 
 ### 需要阅读判断的检查
 
 - 「每 worktree 单写入者」与「每文件单所有者」不被误读为「全局单写入者」；verifier 的 GPU 测试不绕过调度。
-- 产物路径与 team-contracts 一致；批准绑定 revision 与内容哈希；自哈希存放在外部记录以避免递归。
-- 成员替换语义一致：名额与名字随替换移交、进行中任务自动转移、已完成任务保留原 owner、租约不随成员移交；替换独立职能按 §3 处理而非视作同一身份。
+- 产物路径与 `agent/roles/contracts.md` 一致；批准绑定 revision 与内容哈希；自哈希存放在外部记录以避免递归。
+- 成员替换语义一致：名额与名字随替换移交、进行中任务自动转移、已完成任务保留原 owner、租约不随成员移交；替换独立职能按 `agent/roles/contracts.md` §3 处理而非视作同一身份。
 - 内部/公开与已批准 provider 边界在所有示例中成立；不把内部硬件常量或原始 capture 内容复制进示例。
-- 现有 knowledge/profiling skills 保持为依赖，不复制命令；安装路径改写显式说明；草案文件不是生效指令。
+- 现有 knowledge/profiling skills 保持为依赖，不复制命令；安装路径改写显式说明；`agent/` 下的定义是设计，不是生效指令。
 - Markdown 链接在打包后仍可解析。**实际做过的检查与未执行的评估分开报告**，不得把本清单称为已执行的测试套件。

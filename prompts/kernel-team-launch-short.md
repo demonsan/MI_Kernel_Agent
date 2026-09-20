@@ -1,6 +1,6 @@
 # 简短启动 Prompt（安装 skill 后使用）
 
-> INTERNAL-ONLY 草案。前提：orchestration skill 与 references 已安装并可被加载。若尚未安装，使用 [launch-prompt.md](launch-prompt.md)。
+> INTERNAL-ONLY 草案。前提：orchestration skill 与 references 已安装并可被加载。若尚未安装，使用 [kernel-team-launch.md](./kernel-team-launch.md)。
 
 流程、角色、阶段门、证据标准由 skill 承载。本 prompt 提供本次任务输入，以及唯一必须在 prompt 层固定的边界：首答只做 intake。
 

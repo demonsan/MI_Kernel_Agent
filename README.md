@@ -1,104 +1,92 @@
-# kernel-wiki
+# MI Kernel Agent
 
-> GPU Architecture & PMC Diagnostics Knowledge Framework | v0.2
-> Layout: NVlabs/kda workflow-repository shape
->
-> **INTERNAL-ONLY.** Working tree contains internal MI400-family knowledge.
+> **INTERNAL-ONLY.** Working tree contains internal MI300, MI350 and MI400-family knowledge.
 > Do not push anywhere public.
 > (Internal remote at `srdcws008:git/mi-kernel-agent.git`)
 
-## Overview
+An agent that improves GPU kernels, and whose own knowledge, skills, and
+workflows improve from the evidence its runs produce.
 
-kernel-wiki is a knowledge organization framework for GPU architecture
-and PMC (Performance Monitoring Counter) diagnostics. It is a **kda-style
-workflow repository**: the knowledge skill links into `~/.claude/skills/`,
-and implementation work (profiling, analysis, captures) happens in a
-separate task workspace. Profiling skills (PMC, ATT, PM, clock control)
-are used directly from this repository — they contain bash scripts and
-binaries that run on the target MI450/gfx1250 machine.
+The second half is the harder one, and it is the reason this repository
+exists. A kernel agent that only optimizes kernels plateaus at whatever its
+authors knew when they wrote it. One that also revises what it knows —
+under the same evidence discipline it applies to performance claims — does
+not.
 
-### Features
+## The two loops
 
-- **Progressive Retrieval**: `query.py` → `get_page.py` → `pmc_plan.py`
-- **Evidence Grading**: source-reported, cross-checked, inferred, experimental, measured
-- **Refusal over Fabrication**: Unbound counters explicitly marked `unbound`
-- **Arch Partition**: Pages under `wiki/mi400/` and `wiki/common/` with `--arch` filter
-- **Stdlib-only Python**: Python >=3.10, zero PyPI dependencies
+| | Task loop | Improvement loop |
+|---|---|---|
+| Changes | A kernel | The agent |
+| Driven by | A kernel objective | Evidence a run produced |
+| Succeeds when | The kernel is faster and still correct | The agent handles a case it previously failed |
+| Defined in | [`agent/`](agent/README.md) | [`improvements/`](improvements/README.md) |
+| Judged by | Phase gates, independent verification | [`evaluation/`](evaluation/README.md) |
 
-## Quick Start
+The improvement loop is not automatic and is not meant to be. A change to
+the agent is admitted the same way a kernel change is: by evidence, against
+a frozen baseline, reviewed by something that did not author it.
 
-```bash
-# Search
-python scripts/query.py "L1 cache bandwidth" --json
+## What already closes the loop
 
-# Scoped by architecture
-python scripts/query.py "divergence" --arch mi400 --json
+Two mechanisms exist and work today, which is why the framing is a
+reorganization rather than a proposal:
 
-# View a page
-python scripts/get_page.py mi400-pmc-records
+- **Knowledge corrections.** `skills/kernel-wiki/wiki/mi400/mi400-corrections-ledger.md`
+  records facts the knowledge base got wrong, who found them, and how they
+  resolved. Review results re-enter the knowledge the agent runs on.
+- **Workflow provenance.** `workflow/pr-review/` runs a real loop with cost
+  accounting, provenance, validated-against records, and a standing list of
+  its own known limitations.
 
-# PMC diagnostic planning
-python scripts/pmc_plan.py "L1 hit rate analysis" --json
+What is missing is everything in the reserved directories below: the agent's
+own definition, its evaluation, and an admission record for changes to
+itself.
 
-# Validate corpus
-python scripts/validate.py
+## Layout
 
-# Install as kda skill
-python scripts/install.py --target ~/.claude/skills/kernel-wiki --dry-run
+```
+├── agent/                 ← the agent: loop, roles, policies, method
+├── evaluation/            ← is the agent getting better?    [cases only]
+├── improvements/          ← changes to the agent, and what was admitted [reserved]
+├── evidence/              ← run and capture records                    [reserved]
+├── skills/                ← capabilities
+│   ├── kernel-wiki/       ← knowledge: architecture, counters, methodology
+│   ├── mi450-pmc-collect/ ← counter collection
+│   ├── mi450-att-collect/ ← instruction trace
+│   ├── mi450-pm-capture/  ← telemetry capture
+│   ├── mi450-clock-control/ ← clock and voltage control
+│   ├── heliosr-config/
+│   ├── heliosr-1p4g-config/
+│   └── heliosp-perf-apply/
+├── workflow/              ← multi-step automations
+│   └── pr-review/         ← review loop with cost and provenance tracking
+├── docs/                  ← architecture, the improvement loop, analysis constraints, design notes
+├── prompts/               ← starter prompts
+├── AGENTS.md              ← repository invariants and entry points
+└── CLAUDE.md              ← pointer to AGENTS.md
 ```
 
-## Repository Layout (kda-style)
+Reserved directories carry a README stating their contract and nothing else.
+They exist so the shape is visible before the content is.
 
-```
-├── AGENTS.md, CLAUDE.md   ← agent instructions
-├── README.md, LICENSE
-├── docs/                  ← workflow docs
-├── prompts/               ← starter prompt templates
-├── skills/
-│   ├── kernel-wiki/       ← THE knowledge skill (47 pages)
-│   │   ├── SKILL.md
-│   │   ├── lib/           (wiki_core.py, analyzer/)
-│   │   ├── scripts/       (query.py, get_page.py, ...)
-│   │   ├── wiki/mi400/    ← MI400-family pages (46)
-│   │   ├── wiki/common/   ← arch-neutral methodology (1)
-│   │   ├── data/          (manifest.json, pmc.json)
-│   │   ├── queries/       (by-ip.md, by-symptom.md, ...)
-│   │   ├── rules/         (analyzer rule pack)
-│   │   ├── references/    (schema.md, analyzer contracts)
-│   │   └── tests/
-│   ├── mi450-pmc-collect/ ← PMC counter collection
-│   ├── mi450-att-collect/ ← ATT/SQTT instruction trace
-│   ├── mi450-clock-control/ ← Clock/voltage control via AGT
-│   └── mi450-pm-capture/  ← PM telemetry capture
-```
+## Where to start
 
-## Arch Partition
+| You want to | Read |
+|---|---|
+| Understand the design | [docs/architecture.md](docs/architecture.md) |
+| Change the agent | [docs/rsi-loop.md](docs/rsi-loop.md) |
+| Analyze a capture | [docs/agent-flow.md](docs/agent-flow.md) |
+| Run a multi-role kernel effort | [agent/](agent/README.md) |
+| Query hardware knowledge | [skills/kernel-wiki/README.md](skills/kernel-wiki/README.md) |
 
-| Directory | Content | Pages |
-|-----------|---------|-------|
-| `skills/kernel-wiki/wiki/mi400/` | MI450/MI430, gfx1250, CDNA4 | 46 |
-| `skills/kernel-wiki/wiki/common/` | Arch-neutral methodology | 1 |
+## Boundaries
 
-The one common page is `matrix-efficiency-metrics` — matrix computation
-efficiency methodology with no arch-specific constants, selectors, or
-block names. All other pages carry MI400-specific hardware details.
+Skills and prompts are advisory. Write permissions, GPU exclusivity, budget
+caps, and approval checks are only real when a scheduler, an OS lock, a
+hook, or CI enforces them. Where such a control is missing, reduce autonomy
+or block the affected step.
 
-Use `--arch mi400` or `--arch common` with `query.py`. Future arches
-(MI500, etc.) get sibling `wiki/<arch>/` directories.
-
-## Important Caveats
-
-- **Coverage family ≠ rocprof event**: Documentation counters may not bind to rocprof events
-- **`event_name: null` means unknown**: Do not fabricate event names
-- **Confidence ≠ benchmark evidence**: `measured` requires explicit benchmark fields
-- **Agent skill, not operator plugin**: Filesystem-level integration only
-
-## Remote Policy
-
-**Internal-only.** `srdcws008:git/mi-kernel-agent.git`.
-Do not add a public remote. Do not push anywhere public.
-This repository contains internal MI400-family knowledge.
-
-## License
-
-MIT License. See [LICENSE](LICENSE).
+Prototype acceptance, integration, and publication are three separately
+authorized boundaries. A command existing in a skill does not mean the
+operation is approved.

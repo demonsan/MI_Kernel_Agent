@@ -1,7 +1,7 @@
 # 角色内并行：任务拆解与 subagent 使用 — DRAFT
 
-> INTERNAL-ONLY。角色权限见 [team-contracts.md](team-contracts.md)；
-> 资源调度约束见同文件第 6 节；阶段划分见 [two-phase-workflow.md](two-phase-workflow.md)。
+> INTERNAL-ONLY。角色权限见 [contracts.md](../roles/contracts.md)；
+> 资源调度约束见同文件第 6 节；阶段划分见 [two-phase.md](../loop/two-phase.md)。
 
 ## 1. 两个层级，不要混淆
 

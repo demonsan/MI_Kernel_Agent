@@ -1,10 +1,10 @@
 # 角色、产物与阶段门契约 — DRAFT
 
 > INTERNAL-ONLY。这是拟议契约，不是 scheduler、锁、agent 定义、已安装 skill 或授权。
-> 上层流程见 [SKILL.draft.md](../SKILL.draft.md)；方法学见 [performance-method.md](performance-method.md)；
-> 两阶段划分与两个测试 worker 见 [two-phase-workflow.md](two-phase-workflow.md)；
-> 阶段二修改 kernel 的分级规则见 [kernel-change-classes.md](kernel-change-classes.md)；
-> 角色内任务拆解与 subagent 并行见 [parallel-execution.md](parallel-execution.md)。
+> 上层流程见 [task-loop.md](../loop/task-loop.md)；方法学见 [performance.md](../method/performance.md)；
+> 两阶段划分与两个测试 worker 见 [two-phase.md](../loop/two-phase.md)；
+> 阶段二修改 kernel 的分级规则见 [change-classes.md](../policies/change-classes.md)；
+> 角色内任务拆解与 subagent 并行见 [parallelism.md](../policies/parallelism.md)。
 > 下列路径是未来的逻辑产物，本包未创建它们。
 
 ## 1. 权威与运行时映射
@@ -62,7 +62,7 @@ teammate 名字**永久占用**：不可删除、不可复用。路由选错、�
 - **Prototype Verification Worker（阶段一）**：灵敏度优先。参考实现对拍、数值边界与尾部、冻结代码身份核验、未插桩加速真实性复核。不负责框架 API、dispatch 与打包，报告中须写明未覆盖项。
 - **Integration Verification Worker（阶段二）**：覆盖与回归优先。上层框架调用测试、dispatch 选择正确性、fallback 路径、shape×dtype×layout 覆盖矩阵、对既有实现的全支持面回归、端到端性能与 tuning config 有效性。不负责重设计 kernel 算法；发现算法问题应上报回流。
 
-阶段二验证者**不继承**阶段一结论：原型证据可作为输入引用，但不替代框架层验收。详见 [two-phase-workflow.md](two-phase-workflow.md)。
+阶段二验证者**不继承**阶段一结论：原型证据可作为输入引用，但不替代框架层验收。详见 [two-phase.md](../loop/two-phase.md)。
 
 **Cross-backend Adversarial Reviewer**：新鲜上下文 + 证据包；声明真实的 provider/backend/model 身份；**必须使用与分析作者不同的、已批准的 backend/model**。
 

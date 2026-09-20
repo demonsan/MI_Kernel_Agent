@@ -12,12 +12,12 @@ description: Orchestrate a multi-role AMD GPU kernel development and optimizatio
 
 Detail lives in references, loaded on demand:
 
-- [Roles, artifacts, and gates](references/team-contracts.md)
-- [Two-phase workflow and the two verification workers](references/two-phase-workflow.md)
-- [Change classes for kernel edits during integration](references/kernel-change-classes.md)
-- [Parameterization design and tuning-space pruning](references/parameterization-and-tuning.md)
-- [Task decomposition and parallel subagent use](references/parallel-execution.md)
-- [Performance modeling and evidence standards](references/performance-method.md)
+- [Roles, artifacts, and gates](../roles/contracts.md)
+- [Two-phase workflow and the two verification workers](./two-phase.md)
+- [Change classes for kernel edits during integration](../policies/change-classes.md)
+- [Parameterization design and tuning-space pruning](../method/parameterization.md)
+- [Task decomposition and parallel subagent use](../policies/parallelism.md)
+- [Performance modeling and evidence standards](../method/performance.md)
 
 ## When to use
 
@@ -157,7 +157,7 @@ G6/G7.
 
 The two phases have different implementation owners and different
 verification workers with deliberately different biases. See
-[two-phase-workflow.md](references/two-phase-workflow.md).
+[two-phase.md](./two-phase.md).
 
 ## 4. Roles
 
@@ -194,7 +194,7 @@ A teammate on a wrong route is replaced under its own name rather than
 abandoned for a new one. Stop it and confirm it settled first; its
 in-progress tasks follow the name, finished work keeps its author, and
 leases and worktree ownership do not move. Replacing an independent function
-mid-gate is a silent substitution — see [member replacement](references/team-contracts.md).
+mid-gate is a silent substitution — see [member replacement](../roles/contracts.md).
 
 ### Every role decomposes its own work
 
@@ -222,12 +222,12 @@ into the authoritative artifact with attribution. Cap fan-out, track job
 ids, start independent work in one batch, and collect every relevant result
 before concluding.
 
-See [parallel execution](references/parallel-execution.md).
+See [parallel execution](../policies/parallelism.md).
 
 `eta` is a reserved, undefined extension slot. Do not guess its meaning or
 instantiate it.
 
-See [team contracts](references/team-contracts.md) for ownership tables,
+See [team contracts](../roles/contracts.md) for ownership tables,
 task-packet fields, and artifact layout.
 
 ## 5. Baseline and isolation
@@ -312,7 +312,7 @@ extend budget by relabeling retries or spawning more workers. Track jobs,
 avoid duplicating running work, collect terminal outputs, and release
 resources only after owned jobs settle.
 
-See [performance method](references/performance-method.md) for roofline
+See [performance method](../method/performance.md) for roofline
 definitions, measurement protocol, and the diagnostic evidence rules.
 
 ## 7. Phase 1 exit: promotion

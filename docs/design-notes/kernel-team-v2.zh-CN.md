@@ -82,7 +82,7 @@ Orchestrator / Lead
 3. **正式分析必须被反驳。** 用已批准的不同 backend，新鲜上下文，基于证据包而不是作者叙述。
 4. **低风险探索批量复核。** 不要求每个灵感都付全额审查成本。
 
-详见 [references/team-contracts.md](references/team-contracts.md) 与 [references/two-phase-workflow.md](references/two-phase-workflow.md)。
+详见 [contracts.md](../../agent/roles/contracts.md) 与 [two-phase.md](../../agent/loop/two-phase.md)。
 
 ### 角色内并行
 
@@ -102,7 +102,7 @@ Orchestrator / Lead
 其余纪律：每个并行 subagent 分配互不重叠的 worktree 与写入路径；subagent 只产出提案，
 合并由派发角色负责；扇出有上限、要追踪、要收敛。
 
-详见 [references/parallel-execution.md](references/parallel-execution.md)。
+详见 [parallelism.md](../../agent/policies/parallelism.md)。
 
 ## 3.1 两阶段划分
 
@@ -129,7 +129,7 @@ Orchestrator / Lead
 
 配套机制是在 G5 时**预声明扩展包线**，把边界判断从每次临时争论前移为一次性约定。
 
-分级定义、code object 比对档位与完整流程见 [references/kernel-change-classes.md](references/kernel-change-classes.md)。
+分级定义、code object 比对档位与完整流程见 [change-classes.md](../../agent/policies/change-classes.md)。
 
 ### 根本解法：阶段一就设计好参数空间
 
@@ -139,7 +139,7 @@ Orchestrator / Lead
 
 两条配套要求最容易被跳过：**包线必须验证角点，不能只声明**——未编译过的角点在 brief 中只能标「仅解析可行」；**Architect 须设计 tuning 过滤算法**，否则模板轴一多，笛卡尔积立刻失控。
 
-分层过滤策略、实例化数量上限与过滤器审计纪律见 [references/parameterization-and-tuning.md](references/parameterization-and-tuning.md)。
+分层过滤策略、实例化数量上限与过滤器审计纪律见 [parameterization.md](../../agent/method/parameterization.md)。
 
 ## 4. 落地形式：skill 为主，AGENTS.md 保持小
 
@@ -178,7 +178,7 @@ Orchestrator / Lead
 
 1. 审阅本包，确认五角色、独立职能、阶段门、预算与数据边界。
 2. 选定 runtime，验证 skill 加载、团队生命周期、消息、任务板、真实模型别名与路由。`dsv4pro`、本地 `glm` 在验证前只是请求。intake 会把解析结果整理成逐角色确认表交你核对——覆盖 lead、planner、architect、两个实现负责人及其 writer、measurement owner 及采集 worker、两个验证 worker、对抗评审者，共 11 行。
-3. 把 skill 与 references 打包安装，改用 [launch-short.md](launch-short.md) 作为日常入口。
-4. 单独审阅后再合并 [AGENTS.fragment.md](AGENTS.fragment.md)，避免与现有规则冲突。
-5. 在无硬件的合成产物上跑 [eval-cases.md](eval-cases.md)，再验证权限、调度互斥与审批可审计性。
+3. 把 skill 与 references 打包安装，改用 [kernel-team-launch-short.md](../../prompts/kernel-team-launch-short.md) 作为日常入口。
+4. 单独审阅后再合并 [AGENTS.md](../../AGENTS.md)，避免与现有规则冲突。
+5. 在无硬件的合成产物上跑 [kernel-team.md](../../evaluation/cases/kernel-team.md)，再验证权限、调度互斥与审批可审计性。
 6. 粘贴启动 prompt；**首答只做 intake**，批准后才进入有界实验循环。

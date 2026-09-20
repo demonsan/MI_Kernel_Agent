@@ -1,6 +1,6 @@
 # 完整启动 Prompt（未安装 skill 时使用）
 
-> INTERNAL-ONLY 草案。阅读本文件不构成启动团队的授权。安装 skill 后改用 [launch-short.md](launch-short.md)。
+> INTERNAL-ONLY 草案。阅读本文件不构成启动团队的授权。安装 skill 后改用 [kernel-team-launch-short.md](./kernel-team-launch-short.md)。
 
 复制 `---` 之间的内容，填入任务输入后发送。
 

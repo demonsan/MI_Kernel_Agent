@@ -1,7 +1,7 @@
 # 参数化设计与 tuning 搜索空间剪枝 — DRAFT
 
 > INTERNAL-ONLY。阶段一的设计交付物规范。
-> 变更分级见 [kernel-change-classes.md](kernel-change-classes.md)；阶段划分见 [two-phase-workflow.md](two-phase-workflow.md)。
+> 变更分级见 [change-classes.md](../policies/change-classes.md)；阶段划分见 [two-phase.md](../loop/two-phase.md)。
 
 ## 1. 目标：让集成「天生就是 Class A」
 
@@ -58,7 +58,7 @@
 ### 2.4 包线与预期等级
 
 声明阶段二预期扩展的轴与取值范围，以及预期落在 Class A 还是 Class B。
-这就是 [integration brief](two-phase-workflow.md) 中的扩展包线。
+这就是 [integration brief](../loop/two-phase.md) 中的扩展包线。
 
 ## 3. 包线必须被验证，不能只是声明
 
