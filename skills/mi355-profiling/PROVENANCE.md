@@ -8,7 +8,7 @@
 | Commit date | 2026-08-26 |
 | Repository visibility | public |
 | License | Apache-2.0 |
-| Vendored | 10 documents, verbatim |
+| Vendored | 10 documents, verbatim, as `references/` |
 
 ## What was changed
 
@@ -24,6 +24,16 @@ Content is unmodified. Two mechanical edits were applied:
 `README.md` is stored as `references/index.md` so it does not shadow this
 skill's own entry point. Links between vendored documents remain relative
 and resolve locally.
+
+## How the skill relates to the references
+
+`SKILL.md` is written for MI355X; the references are the evidence under it.
+Every hardware figure in the skill cites the reference it came from, and none
+was restated from memory — peaks and bandwidths cannot be verified here, and
+paraphrasing an unverifiable number launders its provenance.
+
+The references stay verbatim so the skill can be re-derived, and so a reader
+who distrusts a claim can reach the source without leaving the repository.
 
 ## Why this skill may be published
 
