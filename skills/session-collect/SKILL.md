@@ -32,18 +32,30 @@ you report the manifest it printed. Megabytes of log never enter a context.
 # What sessions exist
 python scripts/collect.py --list
 
-# Collect the current roster (list_agents output saved as JSON)
-python scripts/collect.py --members-json members.json --checkpoint <id>
+# Collect the whole team — no roster input needed
+python scripts/collect.py --checkpoint <id>
 
-# Or name members explicitly
-python scripts/collect.py --member lead=<session-id> --member planner=<session-id>
+# From outside DSH, name the Lead
+python scripts/collect.py --lead <lead-session-id> --checkpoint <id>
+
+# Only specific members (skips team discovery)
+python scripts/collect.py --member planner=<session-id> --member lead=<session-id>
 ```
 
-**Pass the complete roster, every time.** `members.json` is what
-`list_agents` returns; hand it over unchanged. Do not filter to the members
-that look relevant, and do not drop one because it is inactive or was
-replaced — a superseded teammate did work, and its log is the only record of
-it. The `status` field also feeds live-capture detection.
+**The default collects the whole team, and that is the mode to use.** The
+script finds the Team Lead by following each session's `parentSession` link
+up from `DSH_SESSION_ID`, so it works the same whether the Lead or a
+dedicated collector teammate runs it. It then reads the roster from the
+Lead's own log — the `team/member` events record every member ever admitted,
+with its session id, route, and supersession. Replaced teammates are included:
+a superseded teammate did work, and its log is the only record of it.
+
+**Do not build the roster from `list_agents`.** From 0.1.7 it no longer returns
+session ids, so its output cannot locate a log. An earlier version of this
+skill took `list_agents` output as input and would now collect nobody.
+
+`--member` exists for collecting a subset on purpose. It skips discovery, so
+the manifest adds a completeness hint that team mode does not need.
 
 ## Output
 
@@ -69,20 +81,29 @@ one — not by reasoning about it.
 
 | Field | Means |
 |---|---|
+| `mode` | `team` (roster from the Lead's records) or `explicit` (`--member`) |
+| `lead` | The Lead session the roster was read from |
+| `members_collected` | Members whose logs were written |
 | `events` | Events written |
-| `live_capture` | The log was being appended while it was read |
-| `live_reasons` | Which signals fired: `member-running`, `collector-own-session`, `file-grew`, `partial-decompress` |
+| `log_version` | Format version of the file read — the newest present |
+| `superseded_by` | Set on a replaced teammate: the session that took its name |
+| `live_capture` | The log may still have been growing when it was read |
+| `live_reasons` | Which signals fired: `collector-own-session`, `written-recently`, `file-grew`, `partial-decompress` |
 | `decompress` | `complete`, or how many bytes were salvaged from a truncated frame |
 | `unparsable_lines` | Lines that failed to parse, usually a partial tail |
-| `members_requested` | How many members were named — compare against the roster |
-| `uncollected_count` | Other sessions in this workspace written since the oldest collected log |
+| `uncollected_count` | Explicit mode only: other sessions in this workspace written since the oldest collected log |
 
-`uncollected_count` is a hint, not a roster check. A workspace accumulates
-every session ever run in it and nothing on disk separates last month's from
-this run's, so the count is bounded by the oldest collected log and will
-include unrelated children such as ephemeral subagents. **The only real
-completeness check is that the caller passed the whole roster** — a nonzero
-count is worth a glance, a zero count proves nothing.
+`uncollected_count` appears only when members were named by hand. In team
+mode the roster is the Team's own record and is authoritative; a time-window
+guess there reported 111 "uncollected" sessions against a complete six-member
+roster, because one member was old enough to widen the window. It is a hint
+for explicit mode, not a completeness check.
+
+**Each session is read at its newest log format.** A session migrated to a
+newer format keeps its older file beside the new one — `session.v3.jsonl.zstd`
+next to `session.v4.jsonl.zstd`. Reading a fixed file name returns the
+pre-migration snapshot with no error. The manifest records which version was
+read; older sessions legitimately have only v3.
 
 **A live capture is not invalid — it is incomplete, and says so.** The
 collector's own session is always live: it is writing the run that collects
@@ -92,7 +113,8 @@ the member settles if completeness matters.
 Detection combines signals deliberately. A single stat comparison misses a
 member that simply did not write during the microseconds the file was read —
 observed while testing this skill, where the collector's own running session
-reported itself idle.
+reported itself idle. `written-recently` (modified within two minutes) stands
+in for member status, which the Team's durable records do not carry.
 
 ## Requirements
 

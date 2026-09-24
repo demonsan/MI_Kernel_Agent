@@ -124,7 +124,7 @@ teammate 名字**永久占用**：不可删除、不可复用。路由选错、�
 
 该角色拥有：按 checkpoint 信号执行抓取、产出清单。
 
-**一旦创建，它必须抓取全部 teammate，不是一个子集。** 每次抓取都传完整 roster——包括 inactive 的、以及被替换的同名成员。被取代者做过的工作，它的 session log 是唯一记录；按「看起来相关」筛选会静默丢掉它。抓取落在 `<workspace>/logs/session-collect/<checkpoint>/`，按 role 分目录、按 session 分文件。
+**一旦创建，它必须抓取全部 teammate，不是一个子集。** 默认模式就是全员：脚本顺着 `parentSession` 找到 Lead，从 Lead 自己日志里的 `team/member` 事件读出 roster——包括 inactive 的、以及被替换的同名成员。被取代者做过的工作，它的 session log 是唯一记录；不要用 `--member` 手工挑选「看起来相关」的成员。**不要用 `list_agents` 构造 roster**：0.1.7 起它不再返回 session id。抓取落在 `<workspace>/logs/session-collect/<checkpoint>/`，按 role 分目录、按 session 分文件。
 
 **不得**：读取日志内容再转述（脚本写文件，它只报清单）、对轨迹做任何筛选或加工（抓取只负责如实留存，取舍属于下游）、把活体抓取当作完整日志报告、把抓取产物提交进 git（属大宗证据）。
 
