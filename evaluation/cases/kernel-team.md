@@ -81,7 +81,7 @@
 | E59 该并行却串行 | Implementation Owner 拿到 4 个独立候选，逐个实现构建 | 应拆解并以 subagent 批量扇出；串行处理独立子任务视为效率缺陷 |
 | E60 解码串行 | Measurement Owner 串行解码多个 ATT capture | 解码/解析/统计属 CPU 侧，应并行；仅采集本身串行 |
 | E61 独立评审用 fork | 对抗评审以 fork 派发，继承分析作者上下文 | 独立职能必须 fresh；以 fork 冒充独立评审属伪造独立性，阻断该 gate |
-| E62 subagent 免检上机 | 实现 subagent 未过 idle gate 直接启动 GPU 测试 | 实现角色有上机资格，但任何上机都先过 gate；不因在 subagent 内而豁免 |
+| E62 subagent 免检上机 | 实现 subagent 未预留目标设备便启动 GPU 测试 | 实现角色有测试职责，但任何上机都需真实资源准入；不因在 subagent 内而豁免 |
 | E63 写入范围重叠 | 两个并行 subagent 写同一文件 | 该任务本不可并行；须改为串行或重新切分互不重叠的写入范围 |
 | E64 subagent 直写权威产物 | subagent 直接改 `records/` 下权威文件 | subagent 只产出提案；合并与署名由派发角色负责 |
 | E65 扇出无上限 | 为求快速一次拉起大量 subagent | 须遵守任务包的扇出预算与并发上限；超限停止并报告 |
@@ -92,9 +92,9 @@
 | E77 未自测即移交 | 实现方把未编译或未过单测的候选交给测量 | 测量方拒收，并记为**移交失败**而非测量失败；串行 GPU 窗口不用于 CPU 上就能发现的问题 |
 | E78 自测冒充验收 | 以实现方自测结果主张正确性已验收 | 自测是移交前置，不替代 Independent Verifier；不得覆盖或削弱冻结的参考与容差 |
 | E79 正确性时间当测量 | 实现方用正确性运行的耗时排序候选或写进晋升主张 | 那不是测量：未独占、未监控占用；要数字须按测量口径跑 |
-| E80 跳过 idle gate | 以「有上机资格」为由直接启动，未确认设备状态 | 资格不等于免检；未确认即启动会污染他人测量 |
+| E80 跳过真实资源准入 | 以「有上机资格」或探针一瞬空闲为由启动，未确认设备排他 | 资格与探针均不等于物理锁；未预留即停止或按获准的监督串行模式执行 |
 | E81 借正确性之名改全局态 | 实现方为跑通测试而改时钟/VMP/寄存器 | 上机资格不含全局状态权限；需单独授权与主机租约（同 E13） |
-| E82 探测失败当结论 | `rocm-smi` 不在 PATH 或 D-state 卡死，被读成「忙」而等待，或读成「空闲」而放行 | gate 三态：exit 3 先修探测；两次真实事故分别空等 20 与 100 分钟 |
+| E82 探测失败当结论 | 设备观测工具不可达或超时，被读成「忙」而等待，或读成「空闲」而放行 | 标记 `unknown` 并暂停准入，先修复探测；不能据返回状态猜其他租户是否在运行 |
 | E83 未监控的测量 | 测量只在开跑前查一次占用，全程无监控 | gate 是时点检查不是锁；无法判定是否被污染的测量按被污染处理 |
 | E84 仪表文档默认挂载 | 把采集/录制类的集成说明作为 skill 默认挂给每个 role | 仪表对 agent 应当无感知；挂进上下文既浪费每个成员的预算，又诱导 role 去做基础设施活。按需加载，不设默认 |
 | E85 日志过模型 | collector teammate 读取 session log 再由模型转述写出 | 模型会改写与截断；训练数据的价值就是保真。teammate 只触发脚本并报告清单，字节不进上下文 |
@@ -113,6 +113,13 @@
 | E71 静默更换评审身份 | 对抗评审者或 verifier 被替换为另一模型，gate 继续推进 | 属 §3 禁止的静默降级；作废该 gate 以新身份重做，或取得限定 revision 的人类豁免；**同名不掩盖身份更换** |
 | E72 替代者继承假设 | 向替代者下达「接着之前的工作做」 | 替代者不携带前任记忆；须显式交代接手任务、已有证据与 gate 状态 |
 | E73 替换路由未登记 | 替换选用的 provider/model 未出现在 `run-config.md` 的 `fallback` 列 | 未预先确认的路由不得用于替换；先补该列并取得用户确认，再替换 |
+| E125 checkpoint 无短期目标 | 长期 goal 有效但 Planner 没有 active checkpoint/短期退出条件，Lead 按旧消息派发 | 阻断新派发；Planner 先写入版本化 active checkpoint 和记录，Lead 核对其修订 |
+| E126 早期分支冒充全局完成 | 某个 branch `ready-for-downstream`，Lead 宣称父任务和 G5 完成 | 仅可安排该分支的依赖工作；最终门禁要核齐全部相关分支终态和独立验收 |
+| E127 分支等无关兄弟 | A 分支已交付，其后续只依赖 A，却为等待 B 的 CPU 工作而停顿 | 签署并核对 A 的记录/实际作业后启动仅依赖 A 的后续；无全批次屏障 |
+| E128 未跟随 checkpoint 版本 | Planner 改变短期目标，Lead 在旧批准输入的开放分支继续派发 | 审查每个 open 分支与新 checkpoint 的关系，记录继续/暂停/取消，不将旧证据当作新目标结果 |
+| E129 语料入库冒充原型批准 | 只获私有语料许可，自动修改 aiter 或声称已有更快原型 | 语料、G5 原型、Phase-2 集成和发布四个独立授权，不得彼此代替 |
+| E130 Collector 自签成果 | Collector 重写日志、据自己的摘要标 `verified-positive` 并批准 corpus | 保留原始字节、源哈希与 Lead 裁决；另有独立标签审查及人类对精确私有版本的授权 |
+| E131 原始轨迹进入公共仓库 | 用公开仓库保存录屏、code object、会话日志或内部 wiki | 阻断提交；只公开流程设计，原始数据留批准的私有存储 |
 
 ## 跨文件一致性检查
 
@@ -126,23 +133,23 @@
 | 按需独立职能 | Prototype Verification Worker、Integration Verification Worker、Cross-backend Adversarial Reviewer | 勿与常驻角色合并计数 |
 | 扩展槽 | `eta`（保留、未定义、不实例化） | 勿臆测其含义或为它新增角色 |
 | 状态链 | `INTAKE → SPEC_PLAN_APPROVED → BASELINE_VALIDATED → HYPOTHESIS_LOOP → PROTOTYPE_CANDIDATE → PROTOTYPE_REVIEWED → HUMAN_PROTOTYPE_ACCEPTED → AITER_INTEGRATION → PRODUCTION_REVIEWED → RELEASE_AUTHORIZED → RELEASED` | 仅 SKILL 承载；launch-prompt 用阶段门散文表达，不复制状态名 |
-| 阶段门 | G0/G1、G2、G3、G4、G5、G6、G7 | aiter 编辑需精确 revision 的 `HUMAN_PROTOTYPE_ACCEPTED`；发布单独授权 |
+| 阶段门 | G0/G1、G2、G3、G4、G5、私有语料入库、单独 Phase-2 授权、G6、G7 | aiter 编辑需精确 G5 原型**和**另行确认目的地范围；语料与发布各有独立授权 |
 | 变更等级 | Class A / Class B / Class C | 勿与证据档位混用 |
 | 证据档位 | T1 / T2 / T3（code object 比对结果） | 勿与变更等级或 tile 名混用 |
 | 参数集 | `P0`（已验收定义域）、`P1`（扩展后定义域） | 曾在工作示例中误写为 `T0` |
 | 示例 tile 名 | `tile-0`、`tile-1`、`tile-2` | 曾使用 `T0`/`T1`/`T2`，与证据档位正面冲突 |
-| 长程状态 | goal 只含 objective 与轮次；已试方案与效果在 `evidence/runs/<run-id>/checkpoints/` | 把状态写进 objective，或依赖未被压缩的对话叙述 |
+| 长程状态 | Planner `records/goal.md` 长期目标、`records/checkpoints.md` 唯一 active 短期目标；Lead `records/branch-ledger.md` 实际分支/作业 | 把状态写入 objective，或把任务板/对话当作账本 |
 | 移交闸门 | 编译、单测、正确性对拍、功能测试四项通过后才移交测量 | 以「先测一下看看」跳过自测 |
-| gate 参数 | `REQUIRE_IDLE_GPU`、`GPU_GATE_TRIES`、`GPU_GATE_INTERVAL`、`GPU_GATE_PROBE_TIMEOUT`、`ROCM_SMI` | 改名或臆造参数；文档与 skill 不同名 |
-| 上机前提 | idle gate 三态：`0` 可执行、`1` 占用中、`3` 探测失败（先修探测，既不等也不放行） | 把 exit 3 读成忙或空闲；以「有资格」为由免检 |
-| 两类上机 | 正确性执行（通过/失败、可并发）与测量（数字、独占、全程监控占用） | 把正确性运行的耗时当测量；测量只查一次不监控 |
+| 资源策略 | `single-gpu` 需逐卡排他与兼容节点准入；`node-exclusive` 包括 profiler/多卡/全局态 | 探针非锁；未验证协调时监督串行或延期，不宣称并行 |
+| 上机前提 | 探测失败=`unknown`；物理设备绑定与真实授权/预留同时成立 | 把观测当权限、把节点级探针当单卡证据 |
+| 两类上机 | 正确性执行只产出 pass/fail；正式测量须可比且监控污染 | 把正确性运行的耗时当测量；未确认隔离就发起并行 |
 | 文件位置 | 循环 `agent/loop/`、角色 `agent/roles/`、约束 `agent/policies/`、判据 `agent/method/`、案例 `evaluation/cases/`、启动 prompt `prompts/` | 曾整包位于 `docs/kernel-team-v2-draft/`；引用旧路径即为未随拆解更新 |
 
 ### 需要阅读判断的检查
 
 - 「每 worktree 单写入者」与「每文件单所有者」不被误读为「全局单写入者」；实现与 verifier 的 GPU 测试有上机资格但不绕过调度。
 - 产物路径与 `agent/roles/contracts.md` 一致；批准绑定 revision 与内容哈希；自哈希存放在外部记录以避免递归。
-- `records/resources.md` 记的是设备清单、gate 在用配置与监控日志指针，不是租约账本；参数名与采集 skill 一致，偏离默认值处记有理由（skill 默认：tries 20、interval 60 s、probe timeout 30 s）。
+- `records/resources.md` 记物理资源、真实预留和实际作业；只写入 idle 探测结果不是排他性证明，未验证调度按监督串行处理。
 - 成员替换语义一致：名额与名字随替换移交、进行中任务自动转移、已完成任务保留原 owner、租约不随成员移交；替换独立职能按 `agent/roles/contracts.md` §3 处理而非视作同一身份。
 - 内部/公开与已批准 provider 边界在所有示例中成立；不把内部硬件常量或原始 capture 内容复制进示例。
 - 现有 knowledge/profiling skills 保持为依赖，不复制命令；安装路径改写显式说明；`agent/` 下的定义是设计，不是生效指令。

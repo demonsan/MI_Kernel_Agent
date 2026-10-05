@@ -21,8 +21,11 @@ described in [docs/rsi-loop.md](../docs/rsi-loop.md).
 
 ## Status
 
-Design, not runtime. Nothing here creates agents, jobs, leases, hooks, or
-approvals. Adapt it for a target runtime before installing.
+Design, not runtime. The [Planner checkpoint](loop/checkpoints.md),
+[Lead branch ledger](loop/branches.md) and [private corpus](loop/corpus.md)
+contracts are documented, **not installed**. Nothing here creates agents,
+jobs, leases, hooks, or approvals. Adapt it for a target runtime before
+installing; internal wiki sources and real run evidence are not published.
 
 Related paths: launch prompts in [`prompts/`](../prompts/), evaluation cases
 in [`evaluation/cases/`](../evaluation/cases/).

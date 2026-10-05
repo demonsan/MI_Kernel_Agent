@@ -18,15 +18,17 @@ not.
 
 | | Task loop | Improvement loop |
 |---|---|---|
-| Changes | A kernel | The agent |
-| Driven by | A kernel objective | Evidence a run produced |
-| Succeeds when | The kernel is faster and still correct | The agent handles a case it previously failed |
+| Changes | A kernel and, when selected, a separately admitted private kernel-generation corpus | The agent |
+| Driven by | An approved prototype and/or corpus objective | Evidence a run produced |
+| Succeeds when | Each selected Phase-1 deliverable passes its own review/admission; optional production integration needs separate authorization | The agent handles a case it previously failed |
 | Defined in | [`agent/`](agent/README.md) | [`improvements/`](improvements/README.md) |
 | Judged by | Phase gates, independent verification | [`evaluation/`](evaluation/README.md) |
 
 The improvement loop is not automatic and is not meant to be. A change to
 the agent is admitted the same way a kernel change is: by evidence, against
-a frozen baseline, reviewed by something that did not author it.
+a frozen baseline, reviewed by something that did not author it. Private
+corpus admission is not an agent capability update or permission to publish
+its samples; the public copy contains the **flow contract only**.
 
 ## What already closes the loop
 

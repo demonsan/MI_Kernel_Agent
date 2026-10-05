@@ -31,28 +31,39 @@ failing, and raising the cap re-arms the same goal. The objective string has
 no length limit — but it is the anchor, edited rarely and read every round.
 Do not accumulate state in it.
 
-## The Planner owns the decomposition
+## Planner owns the goal and checkpoint state
 
-Before the loop starts, the Planner produces:
+Before task work starts, the Planner writes versioned, private task records:
 
-**One goal statement for the Lead.** A single sentence naming the finish
-condition in terms that can be checked, not pursued: a bucket target met with
-correctness evidence, not "make the kernel faster". This is what the Lead
-passes to the goal, and it is what every round will see.
+- `records/goal.md`: one checkable **long-term finish condition**, bound to
+  the approved spec and human decision. Only the Lead sets the runtime goal
+  from it. Substantially changing the outcome, scope or acceptance needs new
+  approval; the goal is not a history of attempts.
+- `records/checkpoints.md`: ordered checkable checkpoints and statuses,
+  **exactly one active checkpoint** while work remains (or a terminal reason),
+  its one-sentence **short-term goal** and exit criterion, and the active
+  record's path/revision/hash. State how that short-term goal advances the
+  approved long-term goal. It may point to the stable path of the Lead's
+  branch ledger for discovery but does not copy live jobs or their states.
 
-**A checkpoint list.** Each checkpoint is a state the run can be in that is
-independently meaningful — a baseline established, a hypothesis falsified, a
-candidate passing correctness — not a task someone performs. A checkpoint
-that cannot be true or false is a step, not a checkpoint.
-
-Checkpoints are ordered but not a schedule. The loop may reach them out of
-order, skip one that a finding made irrelevant, or add one; each of those is
-recorded as a revision to the list with its reason.
+A checkpoint is a meaningful state — baseline established, hypothesis
+falsified or candidate passing correctness — not a vague activity. The
+Planner creates its active record before the first task packet, with unknown
+outcomes explicitly marked `not yet attempted`. At every transition or
+result that changes the next decision, it versions the relevant checkpoint
+record and index. Reordering, skipping or adding checkpoints requires a
+reason and evidence, not a silent change to the approved long-term goal.
+The Lead may explicitly perform the Planner function during intake before a
+Planner exists, recording that authorship; it cannot self-issue human
+approval. Afterwards neither role silently edits the other's artifacts.
 
 ## The record
 
-One record per checkpoint, written when the checkpoint is reached, at
-`evidence/runs/<run-id>/checkpoints/<checkpoint-id>.md`.
+One versioned record per checkpoint, created **on activation** and updated
+as evidence arrives, at `evidence/runs/<run-id>/checkpoints/<checkpoint-id>.md`.
+These are example paths for a private task root, not files to publish in this
+repository. Each update points to actual artifact revisions rather than to
+conversation summaries.
 
 | Field | Holds |
 |---|---|
@@ -73,12 +84,12 @@ narration; an effect without its attempt cannot be acted on.
 
 ## Signalling on a checkpoint
 
-Reaching a checkpoint is the natural boundary for anything that wants a
-consistent slice of the run. Preserving the members' session logs is the one
-consumer that exists today — see
-[`skills/session-collect`](../../skills/session-collect/SKILL.md). The signal
-carries the checkpoint id and nothing else; whatever consumes it reads the
-record and the logs itself rather than being handed their contents.
+Reaching a checkpoint is a natural boundary for a consistent slice of the
+run. If an approved private corpus is selected, a Collector may invoke an
+**internal, separately installed** lossless session-log skill; its raw output
+never enters this public repository. The signal carries the checkpoint ID,
+not the logs. A consumer reads the approved record and original logs itself
+rather than receiving a model-generated synopsis; see [corpus](./corpus.md).
 
 ## Reading them
 

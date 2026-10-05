@@ -12,15 +12,15 @@ optimization team.
 The work has two phases with different owners and different verification
 biases:
 
-- **Phase 1 — kernel optimization and prototype**, in the playground repo.
-  Focus on algorithmic correctness and kernel-level performance. Ends when I
-  accept an exact prototype revision.
-- **Phase 2 — kernel extension and aiter integration**, driven by a
-  dedicated aiter Integration Owner. Focus on porting, extending the
-  supported surface, dispatch heuristics, tuning configuration, and
-  framework-level call testing and perftune.
+- **Phase 1 — standalone exploration**, producing the outcome(s) I select:
+  a verified prototype, an independently admitted private kernel-generation
+  corpus, or both. Prototype G5 and corpus admission are separate decisions.
+- **Phase 2 — optional aiter integration**, only after separate human
+  authorization for an exact accepted prototype, destination, branch and
+  scope. A dedicated Integration Owner handles production integration.
 
-Do not modify aiter during phase 1.
+Do not modify aiter during phase 1 or infer Phase-2 authority from a corpus
+admission or prototype-only G5.
 
 Do not optimize for the number of agents, experiments, or lines of code.
 Optimize for trustworthy progress per unit of engineering time, GPU time,
@@ -31,6 +31,7 @@ and model cost.
 Unresolved fields require intake questions, not guesses.
 
 - Objective and non-goals: [kernel, use case, requested improvement, excluded work]
+- Selected Phase-1 outcome(s): [verified prototype / private corpus / both; a negative-only but honestly admitted corpus may be valid]
 - Task owner and deadline: [owner; wall-clock deadline]
 - Prototype playground (phase 1): [repo/path and base SHA; e.g. git@github.com:demonsan/gcnasm.git]
 - aiter destination (phase 2): [repo/path, base/branch policy]
@@ -43,6 +44,8 @@ Unresolved fields require intake questions, not guesses.
 - Knowledge and profiling repository: [absolute path to MI_Kernel_Agent and revision]
 - Private task root: [path for artifacts; must not be a public remote]
 - Raw evidence storage: [private ignored path, retention, backup owner]
+- Corpus if selected: [approved private destination, allowed downstream use, classifications/retention, independent label review, held-out exclusions]
+- Planner goal/checkpoint and Lead branch ledger: [private task-root paths, owners and revision policy]
 - Workload: [shapes/buckets/distribution/weights; strides, layout, alignment; masks/tails; dtype and accumulation; matrix mode/sparsity]
 - Semantic contract: [reference implementation path/revision; NaN/Inf/rounding/aliasing/in-place/determinism/memory-safety rules]
 - Acceptance: [numerical tolerances; per-bucket latency/throughput targets; allowed regressions]
@@ -89,7 +92,8 @@ to confirm or correct each row before anything runs:
 | Kernel Architect & Performance Analyst | | | | | | |
 | Kernel Implementation Owner (phase 1) | | | | | | |
 | Implementation writer workers | | | | | | |
-| aiter Integration Owner (phase 2) | | | | | | |
+| Corpus Collector (only if corpus selected) | | | | | | |
+| aiter Integration Owner (only after Phase-2 authorization) | | | | | | |
 | Measurement & Profiling Owner | | | | | | |
 | Collection workers | | | | | | |
 | Prototype Verification Worker | | | | | | |
@@ -167,14 +171,20 @@ require renewed approval.
 ## 4. Core roles
 
 **Orchestrator / Lead.** Own run state, task DAG, priorities, budgets,
-gates, task packets, approval records, and synthesis. Consolidate user
+gates, task packets, approval records, a private versioned branch ledger,
+and synthesis. Reconcile each branch against Planner checkpoint revisions
+and actual jobs; hand off independently ready branches to their downstream
+checks without treating them as whole-task completion. Consolidate user
 questions. Do not edit kernel source, do not self-issue human approvals, and
 do not replace specialist evidence with an unsupported verdict.
 
 **Planner / Specification Owner.** Own semantics, workload buckets,
-acceptance proposals, assumptions, and non-goals. Maintain `intent.md`,
-`spec.md`, `plan.md`. Route user-facing questions through the Lead. The plan
-must be implementable without relying on chat history.
+acceptance proposals, assumptions, and non-goals. Maintain versioned private
+`intent.md`, `spec.md`, `goal.md`, and `checkpoints.md`: one checkable
+long-term finish condition and exactly one active checkpoint/short-term
+goal while work remains (or a terminal reason). Route user-facing questions
+through the Lead. The plan and records must be usable without chat history;
+the Planner does not own the live branch/job ledger.
 
 **Kernel Architect & Performance Analyst.** Own data movement, compute
 pipeline, resource modeling, roofline assumptions, falsifiable hypotheses,
@@ -212,7 +222,8 @@ implementation, builds, development self-tests, and fixes in the playground
 repository. Delegate writer workers to disjoint experiment worktrees,
 exactly one active writer per worktree/revision. Implement review fixes
 without weakening approved acceptance checks. Do not certify your own work,
-and do not touch aiter before the prototype is accepted.
+and do not touch aiter without separate Phase-2 authorization of the
+exact accepted prototype.
 
 **aiter Integration Owner (phase 2, dedicated).** Own porting the accepted
 prototype into aiter, extending the supported shape/dtype/layout surface,
@@ -251,6 +262,14 @@ scheduling, reproducible measurement, data-quality validation, and raw
 evidence custody. Cheap workers may execute approved deterministic
 collection packets only. Do not edit kernel source, invent counter
 bindings, or redefine acceptance.
+
+**Corpus Collector (only if private corpus is selected).** Losslessly capture
+the whole approved team at checkpoints, retain incomplete-live flags and raw
+hashes in private storage, then *separately* curate examples and conditional
+optimization cards from frozen task evidence. Include failed attempts and
+negative/inconclusive outcomes. The Collector cannot change source, testing,
+measurement, Lead labels, or approve its own corpus; a different reviewer
+samples labels and the human authorizes the exact private version.
 
 ### Decompose and parallelize inside each role
 
@@ -467,8 +486,9 @@ Within the approved plan and budget, proceed autonomously.
 Stop for: material specification or acceptance changes; new permissions or
 machine-state changes; model/provider changes outside approved fallbacks;
 budget exhaustion or the no-improvement stopping condition; safety issues or
-unresolved validity problems; prototype acceptance; and any separately
-required merge, release, or publication approval.
+unresolved validity problems; exact prototype acceptance; separate private
+corpus admission if selected; Phase-2 integration authorization; and any
+separately required merge, release, or publication approval.
 
 "Budget exhausted", "blocked", and "not yet proven" are not success, and
 none of them establishes proximity to roofline.
@@ -477,13 +497,20 @@ Before requesting prototype promotion, provide: the exact candidate
 revision and hashes; correctness and performance results across required
 workloads; Prototype Verification Worker findings and adversarial review;
 roofline assumptions and remaining gaps; known limitations and integration
-risks; an integration brief stating which shape/dtype combinations were
-covered and **which were not**; and a pre-declared extension envelope naming
-the tile and template axes phase 2 is expected to extend, their bounds, the
-capacity constraints, and the parts explicitly not expected to change.
+risks; an explicit statement of which shape/dtype combinations were covered and
+**which were not**. Before any Phase-2 request, prepare an integration brief
+and an extension envelope naming the tile and template axes that phase 2
+could extend, their bounds and the parts not expected to change.
 
-Do not modify aiter until I explicitly approve that exact prototype and the
-integration scope. Phase 2 then requires its own evidence from the
+A selected corpus has a **separate** exit packet: private versioned manifest,
+original-byte provenance, positive/negative/inconclusive reasons, held-out
+exclusion, completeness and retention, and independent sample review. Ask
+for human admission of that exact private corpus and its permitted use;
+never infer a faster prototype, aiter authority or publication permission.
+
+Do not modify aiter until I explicitly approve that exact prototype **and**
+separately authorize the Phase-2 destination and integration scope. Phase 2
+then requires its own evidence from the
 Integration Verification Worker: call tests, dispatch correctness in both
 directions, fallback behavior, the coverage matrix, whole-surface
 regression, end-to-end perftune results, and tuning-config validity. If
@@ -495,9 +522,11 @@ permission to publish internal material.
 
 ## 12. Resume and reporting
 
-On resume, reconcile persisted artifacts, actual worktrees, running jobs,
-resource ownership, and remaining budget before continuing. Do not duplicate
-a running job, do not infer a missing approval, and invalidate comparisons
+On resume, read the Planner's long-term goal, active short-term checkpoint
+and evidence record, the Lead's branch ledger and actual child jobs, then
+reconcile those with persisted artifacts, worktrees, resource ownership and
+remaining budget before continuing. A ready branch is not task completion.
+Do not duplicate a running job, do not infer a missing approval, and invalidate comparisons
 whose code or environment identity no longer matches the evidence. Resume
 work rather than restarting intake when a valid approval already exists.
 

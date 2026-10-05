@@ -14,26 +14,34 @@ Detail lives in references, loaded on demand:
 
 - [Roles, artifacts, and gates](../roles/contracts.md)
 - [Two-phase workflow and the two verification workers](./two-phase.md)
+- [Standalone Phase-1 corpus and Collector responsibilities](./corpus.md)
+- [Planner checkpoints and long-/short-term goals](./checkpoints.md)
+- [Lead branch ledger and incremental handoffs](./branches.md)
 - [Change classes for kernel edits during integration](../policies/change-classes.md)
 - [Parameterization design and tuning-space pruning](../method/parameterization.md)
 - [Task decomposition and parallel subagent use](../policies/parallelism.md)
+- [Per-GPU and node-exclusive scheduling policy (not an installed lock)](../policies/gpu-scheduling.md)
 - [Performance modeling and evidence standards](../method/performance.md)
 
 ## When to use
 
 A kernel project spanning semantics, design, implementation, reproducible
-measurement, independent review, and optional production integration.
+measurement and independent review; Phase 1 may produce a verified prototype,
+a separately admitted private corpus, or both. Production integration is
+optional and separately authorized. A corpus-only run need not create an
+accepted prototype or modify aiter.
 
 Planning, prompt design, or discussion of this skill does **not** authorize
 starting a team or running GPU work.
 
 ## Dependencies
 
-Reuse, do not duplicate: `kernel-wiki` (hardware semantics, capture checks,
-evidence rules), `mi450-att-collect`, `mi450-pmc-collect`, and — only when
-separately authorized — `mi450-pm-capture` and `mi450-clock-control`. Treat
-`docs/agent-flow.md` as evidence constraints, not as permission to run every
-collector.
+Reuse approved **private** architecture-knowledge, observability and
+collection skills rather than copying their hardware content into this
+public design. Pin versions and permissions before use. Collection, clock
+or global-state tools require separate task authorization. The internal
+capture-analysis rules constrain conclusions; they are not permission to
+run a collector.
 
 Pin the skill and script revisions in the run config. Read the current skill
 and the actual script help before execution; older prompt examples have
@@ -106,12 +114,20 @@ Rules:
 any row is a configuration change: state what it invalidates.
 
 **Approval G0/G1.** Approve the validated run config — including the
-confirmed model/backend table — together with the spec and plan when the
-inputs suffice; use separate rounds only when validation must precede
-specification. Bind the approval to exact revisions and hashes. Only then
-may the Lead instantiate roles and prepare resources.
+confirmed model/backend table and selected Phase-1 deliverables — together
+with the spec, Planner's checkable long-term goal, active checkpoint and
+plan when the inputs suffice. A corpus outcome additionally needs its private
+destination, permitted downstream use, retention/backup and held-out split.
+Use separate rounds only when validation must precede specification. Bind
+the approval to exact revisions and hashes. Only then may the Lead
+instantiate roles and prepare resources.
 
 ## 2. States and gates
+
+The following sequence is the **prototype→optional-integration route**, not
+a compulsory path for a corpus-only task. A corpus-only Phase 1 ends after
+its separate admission decision; Phase 2 still requires a newly authorized,
+exact G5 prototype.
 
 `INTAKE → SPEC_PLAN_APPROVED → BASELINE_VALIDATED → HYPOTHESIS_LOOP →
 PROTOTYPE_CANDIDATE → PROTOTYPE_REVIEWED → HUMAN_PROTOTYPE_ACCEPTED →
@@ -119,11 +135,12 @@ AITER_INTEGRATION → PRODUCTION_REVIEWED → RELEASE_AUTHORIZED → RELEASED`
 
 | Gate | Requires | Authority |
 |---|---|---|
-| G0/G1 | **Per-role model/backend table confirmed row by row**; validated capabilities; explicit budgets, classification, permissions; `intent.md`, `spec.md`, `plan.md`; frozen reference and tolerances | Human, bound to exact revisions |
+| G0/G1 | **Per-role model/backend table confirmed row by row**; validated capabilities; explicit budgets, classification and permissions; selected prototype/corpus outcomes and independent admission rules; Planner `intent.md`, `spec.md`, `goal.md`, `checkpoints.md`, Lead `plan.md`; frozen reference and tolerances | Human, bound to exact revisions |
 | G2 | Independent baseline correctness; pinned environment; reproducible unprofiled timing | Verifier + Measurement Owner; Lead records |
 | G3 | Frozen implementation; full correctness; valid unprofiled gains; held-out winner rerun | Lead nominates — not human acceptance |
 | G4 | Prototype Verification Worker correctness report, independent measurement provenance, adversarial review of formal claims; gaps explicit | Independent functions; Lead records |
-| G5 | Human sees exact source/build/spec/evidence revisions, plus `integration-brief.md`, and approves the prototype and the integration scope | Explicit human approval only — **phase 1 exit** |
+| G5 | Human sees exact source/build/spec/evidence revisions and approves a verified prototype; `integration-brief.md` is required before *Phase-2 authorization*, not as a prerequisite for corpus-only Phase 1 | Explicit human prototype approval, independent of corpus admission |
+| Private corpus admission | Immutable manifest, provenance, labelled negative/inconclusive cases, classification and retention, held-out exclusions and an independent label sample | Separate human decision on the exact private corpus revision and downstream use; not G5 or Phase-2 authorization |
 | G6 | Integration Verification Worker evidence: call tests, dispatch correctness, fallback, coverage matrix, whole-surface regression, end-to-end perftune results, tuning-config validity range; plus reviewed performance analysis | Independent functions — never implementation self-certification |
 | G7 | Exact integration revision, destination, branch, disclosure and merge/push scope | Separate human authorization |
 
@@ -141,13 +158,15 @@ silently converts to a pass.
 
 ## 3. Two phases
 
-**Phase 1 — Kernel optimization and prototype.** In the playground repo.
-Focus: algorithmic correctness and kernel-level performance against the
-reference and the roofline. Phase 1 also owns the **parameterization
-design** — the supportable tile range, which pipeline behaviors are
-template-adjustable, which are structural invariants, and the tuning
-search-space pruning algorithm — so that phase-2 extension lands in Class A
-by construction. Ends at G5.
+**Phase 1 — Standalone kernel exploration.** In an approved playground or
+private task workspace. Focus: frozen semantics and controlled experiments.
+Selected outcomes can be a verified prototype (requiring G5), a private
+kernel-generation corpus (requiring separate admission), or both; neither
+alone grants Phase-2 permission. If a prototype is selected, Phase 1 also
+owns the **parameterization design** — supportable tile ranges, adjustable
+versus structural pipeline properties, and a tuning filter — so a possible
+later framework extension can be evaluated against the accepted implementation.
+A corpus-only run need not design production integration.
 
 **Phase 2 — Kernel extension and aiter integration.** In aiter, driven by a
 **dedicated aiter Integration Owner**, not the prototype writer. Focus:
@@ -162,8 +181,11 @@ verification workers with deliberately different biases. See
 ## 4. Roles
 
 Permanent logical roles: Orchestrator lead, Planner, Kernel Architect &
-Performance Analyst, Kernel Implementation Owner (phase 1), aiter
-Integration Owner (phase 2), Measurement & Profiling Owner.
+Performance Analyst, Kernel Implementation Owner (phase 1), and Measurement &
+Profiling Owner. A **Corpus Collector** is assigned if a private corpus is a
+selected deliverable. A dedicated aiter Integration Owner is added only after
+a separately approved Phase-2 integration; it is not inferred from corpus
+admission.
 
 On-demand independent functions, defined from day one:
 
@@ -187,8 +209,8 @@ narrow waiver or defer the gate — never fabricate diversity.
 
 Only the implementation role family edits kernels. Delegated writers own
 disjoint experiment worktrees, exactly one active writer per
-worktree/revision — not one writer globally. **aiter is not modified before
-G5.**
+worktree/revision — not one writer globally. **aiter is not modified without
+separate Phase-2 authorization** bound to an accepted prototype.
 
 A teammate on a wrong route is replaced under its own name rather than
 abandoned for a new one. Stop it and confirm it settled first; its
@@ -220,7 +242,11 @@ scheduler. Assign each parallel subagent a disjoint worktree and write
 scope; subagents produce proposals, and the dispatching role merges them
 into the authoritative artifact with attribution. Cap fan-out, track job
 ids, start independent work in one batch, and collect every relevant result
-before concluding.
+before a **cross-branch conclusion**. A teammate may hand off a settled
+branch immediately, so its dependent checks can start without waiting for
+unrelated sibling branches. The Lead reconciles the signed branch record
+with live jobs and the Planner's checkpoint before authorizing downstream
+work; it records that handoff in the [branch ledger](./branches.md).
 
 See [parallel execution](../policies/parallelism.md).
 
@@ -315,17 +341,27 @@ resources only after owned jobs settle.
 See [performance method](../method/performance.md) for roofline
 definitions, measurement protocol, and the diagnostic evidence rules.
 
-## 7. Phase 1 exit: promotion
+## 7. Independent Phase-1 exits
 
-Build a prototype packet linking the frozen spec, source/build/code-object
+[Corpus admission](./corpus.md) and prototype acceptance are separate
+decisions on different evidence. If only a private corpus was selected,
+Phase 1 may finish on an independently sampled, human-admitted collection
+of honestly labelled positive, negative or inconclusive attempts — even
+without a faster kernel. That result is not a performance success or
+permission to integrate. If both outcomes were selected, both need their
+own approvals or the human must revise scope.
+
+For a selected prototype, build a prototype packet linking the frozen spec, source/build/code-object
 hashes, Prototype Verification Worker correctness evidence, unprofiled
 measurement with held-out winner reruns, reviewed analysis, remaining risks,
 and budget consumed. Attach `integration-brief.md` stating explicitly which
 shape/dtype combinations were covered and **which were not**.
 
 G4 review is not human acceptance; request G5 approval of the **exact**
-prototype and the integration scope. No aiter edits before
-`HUMAN_PROTOTYPE_ACCEPTED`.
+prototype. Before any aiter work, separately request Phase-2 authorization
+for the exact G5 revision, destination, branch and integration scope. No
+accepted prototype means no Phase-2 integration; a corpus admission cannot
+substitute for it.
 
 ## 8. Phase 2: extension, integration, perftune
 
@@ -360,8 +396,8 @@ register-pressure and occupancy coupling from added template parameters is
 caught. Re-run accepted-bucket correctness and performance regardless of
 class.
 
-At G5 the integration brief carries the parameterization design and the
-validated extension envelope — which tile and template axes may move, within
+Before separate Phase-2 authorization, the integration brief carries the
+parameterization design and validated extension envelope — which tile and template axes may move, within
 which bounds, which parts are structural invariants, and the validation tier
 of each range. Extensions inside the validated envelope are pre-authorized;
 extensions outside it need explicit approval even when they look like "just
@@ -410,11 +446,13 @@ intent, not silently into an approved historical artifact.
 
 ## 9. Resume and reporting
 
-On resume, read the versioned intent, spec, plan, config, approvals,
-experiment manifest, best-known index, task packets, and live job and
-resource state. Verify hashes and environment freshness, reconcile task
-board against artifacts, and collect or explicitly cancel outstanding owned
-work. Do not duplicate jobs and do not infer an approval. **Resume rather
+On resume, read the Planner's long-term goal, active short-term checkpoint
+index and evidence record, the Lead's [branch ledger](./branches.md),
+versioned intent, spec, plan, config, approvals, experiment manifest,
+best-known index, task packets, and **actual** live job and resource state.
+Verify hashes and environment freshness; reconcile task-board hints with
+artifacts, and collect or explicitly cancel outstanding owned work. Neither
+a compacted chat summary nor a task-board status alone is authoritative. Do not duplicate jobs and do not infer an approval. **Resume rather
 than restarting intake when a valid approval already exists.** A stale
 baseline returns to validation. Identify which phase the run is in, and
 whether a valid G5 approval binds the exact prototype currently in aiter.

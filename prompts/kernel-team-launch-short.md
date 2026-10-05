@@ -13,6 +13,7 @@ intake, gates, hypothesis loop, and stopping rules.
 ## Task
 
 - Objective: [kernel and requested improvement]
+- Phase-1 outcome(s): [verified prototype / separately admitted private corpus / both]
 - Non-goals: [excluded work]
 - Deadline: [wall-clock]
 
@@ -28,6 +29,8 @@ intake, gates, hypothesis loop, and stopping rules.
 - Knowledge/profiling repo: [path, revision]
 - Private task root: [path]
 - Raw evidence storage: [private path, retention, backup owner]
+- Corpus if selected: [private destination, approved downstream use, independent label sample, held-out exclusions, retention and backup owner]
+- Planner goal/checkpoints and Lead branch ledger: [approved task-root paths and version policy; no runtime enforcement implied]
 
 ## Semantics and acceptance
 
@@ -48,8 +51,9 @@ intake, gates, hypothesis loop, and stopping rules.
 
 - Runtime adapter: [...]
 - Requested model aliases per role: [lead / planner / architect / phase-1
-  implementation + writers / phase-2 integration owner / measurement owner +
-  collection workers / prototype verifier / integration verifier / reviewer]
+  implementation + writers / corpus collector if selected / phase-2 integration
+  owner only if later authorized / measurement owner + collection workers /
+  prototype verifier / integration verifier / reviewer]
 - Approved providers and data classes: [...]
 - Approved different backend/model for adversarial review: [...]
 - Permitted operations: [read-only preflight / build / test / collection;
@@ -64,6 +68,8 @@ intake, gates, hypothesis loop, and stopping rules.
 ## Mode
 
 Start in intake: no teammates, clone, build, kernel runs, or profiling until
-I approve the run configuration and the spec/plan.
+I approve the run configuration, selected outcomes, the Planner goal/checkpoint
+and the spec/plan. A later corpus admission and any Phase-2 integration are
+separate approvals; a branch handoff is not overall completion.
 
 ---
