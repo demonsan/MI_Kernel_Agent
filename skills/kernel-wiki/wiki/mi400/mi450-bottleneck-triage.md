@@ -59,7 +59,7 @@
 
 # MI450 瓶颈分诊（gfx1250）：分层 PMC 采集、pass 目录与瓶颈索引
 
-> 不为每个 kernel 采全部 4863 个计数器。先 T0 + T1 分诊，再按瓶颈选 T2 组，PMC 解释不了的用 T3（ATT）。计数器名与表达式为 source-reported（gfx1250 `config.yaml`）；判定规则为 **inferred**；**运行时绑定未验证**（NOT VERIFIED. No MI450 PMC run backs this map. Counter definitions exist in the bundled config, but resolution by rocprofv3, pass grouping, instance/normalisation semantics, units and magnitudes are all unconfirmed. Validate with the stage-0 runbook before quoting any number.）。
+> 不为每个 kernel 采全部 4863 个计数器。先 T0 + T1 分诊，再按瓶颈选 T2 组，PMC 解释不了的用 T3（ATT）。计数器名与表达式为 source-reported（gfx1250 `config.yaml`）；判定规则为 **inferred**；**运行时验证是限定子集，不是整体认证**（PARTIALLY MEASURED: selected named raw events and explicit frozen passes were collected on MI450B0/gfx1250/wave32/HIP7.16 in accepted E8/E12/E13; original246 targets245collected/179response/66scoped-zero/MSG1blocked. See wiki/mi400/mi450-pmc-measured-validation.md and stage0_pmc_atlas/design/PMCAB/PMC_VALIDATION_STATUS.md. General units/physicalinstance/selector-registercoordinates and this entire generatedmap/formulapasses are not certified.）。见 [measured validation](mi450-pmc-measured-validation.md)。
 
 ## 分层
 
@@ -85,14 +85,14 @@ _这些阈值**没有在 MI450 上标定过**：没有“高/低”的具体数�
 
 | 怀疑 | 补采 pass | 判据 |
 |---|---|---|
-| compute-bound | `compute-dtype` | wmma_flop_mix 是否落在期望精度（A0 上 P16 常数减半） |
+| compute-bound | `compute-dtype` | wmma_flop_mix 是否落在期望精度（E13B0指定shapeweight已测；A0weight不可仅据半速推减半） |
 | compute-bound（非矩阵指令稀释） | `compute-mix` | wmma_per_valu 低 ⇒ 非矩阵指令占住了发射 |
 | lds-conflict | `pipe-issue` | issue_stall_lds 高 |
 | tdm-async | `tdm-async` | 期望走 TDM/async 但 tdm_dma_wavefronts 与 async_load_bytes 均为 0 |
 | multicast-cluster | `multicast-stall` | multicast_downgrade > 0 或 multicast 字节远低于 unicast |
 | translation-tlb | `xlat` | utcl0_hit / utcl1_hit 低且 utcl0_thrash > 0 |
 | scalar-ifetch | `scalar` | icache_hit 偏低且 ifetch_lat 高 |
-| register-pressure | `occ-limit` | ra_vgpr_full 高 ⇒ 是 VGPR 而非 LDS/barrier 卡住了 workgroup 驻留 |
+| register-pressure | `occ-limit` | ra_vgpr_full高仅VGPRalloc局部压力候选；不能因此排除LDS/barrier并存 |
 
 _**T1 分诊只采 14 个计数器**，装不下全部 12 个瓶颈的判据（例如 `wmma_flop_mix` 单独就要 SQ 的 6 个槽位，而 SQ 预算是 8 且 triage-1 已占 10）。上表这 7 条原本写成分诊规则，但它们引用的指标**没有任何一个分诊组在采** ⇒ 从分诊捕获里永远不会触发，读起来却像“已排除”。现在每条明确写出**要补采哪一组**：T1 只负责挑方向，补采一组再判定。_
 
@@ -334,7 +334,7 @@ _**T1 分诊只采 14 个计数器**，装不下全部 12 个瓶颈的判据（�
 - `cu_is_overloaded`：⚠**“CU”在两类来源里是两个尺寸**：(a) MI300 惯例与本仓库拓扑表的 `34 physical / 32 enabled` 行里，CU = **WGP**（4 SIMD）；(b) **MI400 SPG** §3.4.10 `SIMD_ID[0] = "CU within WGP"` 里，CU = **SIMD pair = 半个 WGP**，每 WGP 2 个 CU。两者各自成立，不可互换。**SPG 那个位域是字面正确的**：`SIMD_ID[0]` 选 WGP 内的 CU，`SIMD_ID[1]` 选 CU 内的 SIMD（2×2=4）。但**“有独立 CU”不等于“有独立 cache scope”**：两个 CU 各拥一条 VMEM/LDS pipe（Perfmon P7：SIMD0+1→TXA0、SIMD2+3→TXA1，**pipe 边界即 CU 边界**），但它们汇入同一个 GL0 与同一块 LDS。
 - `hierarchy`：SIMD → CU(2 SIMD) → WGP(2 CU = 4 SIMD) → SA(8 WGP) → SE(2 SA = 16 WGP) → XCD(2 SE = 32 WGP) → AID(4 XCD = 128 WGP) → socket(2 AID = **256 WGP**)。⇒ 每 socket 256 WGP / 512 CU / 1024 SIMD。实例归一化按哪一级，取决于计数器挂在哪一层。
 - `simd_per_wgp`：4 × SIMD32（来源：mi400-soc-topology / Perfmon P5）。
-- `vmem_lds_pipe`：每个 WGP 有 **2 条 pipe**；gfx1250 上 LDS 指令属于 VMEM 指令，所谓“两条 VMEM pipe”与“两条 LDS pipe”是同一对。Perfmon P7（IMAGE-VERIFIED）：`SIMD0+SIMD1 → TXA0`、`SIMD2+SIMD3 → TXA1`，各自一个 CL Coalesce 与 LFIFO(640)，之后汇入同一个 Tag Lookup / Cache RAM(64KB) / LDS RAM(320KB)。SPI 按轮转派发 wave（wave0→SIMD0, wave1→SIMD2, wave2→SIMD1, wave3→SIMD3, …）⇒ **`waveid & 1` 即 pipe 选择位**；`waveid` 可用 opus 的 `waveid_in_workgroup()`（`s_bfe_u32 ttmp8, 0x50019` = ttmp8[29:25]）取得。**direct-copy 额度为每 pipe 64 req**（该 pipe 上的 2 个 SIMD 分享），超出走 GL0。此额度与 SPG §4.10.8 的 TDM 在飞限制（3/wave、6/SIMD，issue→XACK）是**两套独立配额**。
+- `vmem_lds_pipe`：EachWGP shares GL0/LDS over two ports. PerfmonoverviewP7 SIMDlabels and spec§2.7.1.2Row0(SIMD0+2)/Row1(SIMD1+3) use numbering that must not be silently equated to HW_ID1 or workgroupwaveordinal. No universal waveid&1→profilercounterROW binding; useactualendpointwitness. Direct-copy64requests/pipe is source-reported, distinct from TDM3/wave6/SIMDissue→XACK quota, not empiricallycertified byMAX_INFLIGHT0.
 - `lds_gl0_per_wgp`：LDS 与 WGP cache 合计 384 KB/WGP，按 64 KB 粒度在两者间划分（LDS 0–320 KB，WGP$ ≥64 KB；来源：mi400-soc-topology）。
 - `vgpr_per_simd`：**1024 是两个不同的量，数值相同**（SPG §3.3.2.1/§3.3.2.3，printed 32–34）：(a) **每 SIMD 的物理池** = 1024 VGPR（SPI 从 64 blocks 分配，1024-VGPR 芯片上每 block = 8 个 wave32 VGPR）；(b) **单个 wave 的可寻址上限** = 1024（经 `S_SET_VGPR_MSB` + VGPR-indexing，取代 MI300 的 ACCUM_OFFSET）。⇒ **一个 wave 用满 1024 就独占该 SIMD**；驻留 wave 数由池 1024 ÷ 每 wave 分配量决定。**MI450 不支持 Dynamic VGPR**（SPG §1.1.1.1 printed 3，DEGFXMI400-6784）⇒ 同一 workgroup 内所有 wave 的 VGPR 分配量**相同**；`ra_vgpr_full` 反映的是这个统一分配量导致的池耗尽，不存在“部分 wave 少分一点以挤进更多 wave”的可能。
 - `xcd_count`：pmc_run.sh 的 XCD_COUNT 默认 8；与分区模式相关，采集前用 rocminfo 确认。
@@ -347,9 +347,9 @@ kernel-trace 字段：`Start_Timestamp`, `End_Timestamp`, `Grid_Size`, `Workgrou
 - VMP registers must be armed or whole blocks (TX_* among them) read exactly 0 with no error.
 - ROCPROFILER_METRICS_PATH must point at the directory holding the bundled config.yaml, or rocprofv3 exits 0 and writes nothing.
 - LD_LIBRARY_PATH must include the ROCm SDK libs, or the profiler library never loads.
-- Counter replay runs each group in isolation: power pressure never accumulates and DPM does not throttle. Do not draw bandwidth or clock conclusions from PMC; use mi450-pm-capture.
-- _LEVEL counters are occupancy (accumulated every cycle), not counts. Their quotient with the matching request count is a mean latency.
-- Counters accumulate over the dispatch: divide by Runtime_us before comparing configurations.
+- Counterreplays change temporal/power pressure; record their own clock/workload state. Do not assume DPM never throttles; use separately authorized unprofiled timing/PM capture for sustained bandwidth/clock conclusions.
+- Raw SQ _LEVEL fields require a validated integration route (e.g. accumulate HIGH_RES); do not equate rawlevels to accumulatedwavecycles. GL1/GLARB/EA fields explicitly defined cycles-inflight should not be double-integrated. Samewindow/matchedrequestpopulation/nonzerodenominator required; no universal ns/cachetier claim.
+- Report rawcounts first. Normalize only after validating the metric unit, actualdispatchwindow, knownwork and denominator; dividebytesbyRuntime only for a validatedrate, not every counter indiscriminately.
 - Multi-process workloads must use -g; the one-shot replay deadlocks in waitpid().
 
 ## 注意
@@ -357,16 +357,16 @@ kernel-trace 字段：`Start_Timestamp`, `End_Timestamp`, `Grid_Size`, `Workgrou
 0. **先确认 stepping**：读 sysfs 的 `capability` bit 25:22 得 ASIC revision，`0` 即 A0。A0 编译用 `--offload-arch=gfx1250-strict`，B0 用 `--offload-arch=gfx1250`。注意 `rocminfo` 只有在 `HSA_DISABLE_GFX12_STRICT=0` 时才显示 `-strict` 后缀，默认可能在 A0 上报 `gfx1250`——不要只看 rocminfo。A0 与 B0 的 PMC 数据不可跨 stepping 比较（见 mi450-isa-a0-errata）。
 1. 先跑 `counters/sanity_pmc.txt` 验证管线：VMP 已 arm、config.yaml 路径正确、CSV 真的有行。
 2. 多进程 workload 必须用 `-g`；一次性形式会在 waitpid() 死锁，严重时需要重启主机。
-3. 所有计数器是整个 dispatch 的累计值：比较不同配置前先除以 Runtime_us。
-4. `_LEVEL` 是占用不是计数；与对应请求数相除才是平均延迟。
+3. Rawcounts保持原样；仅在单位、完整window与knownwork分母验证后做相应归一化，不把所有字段机械除以Runtime。
+4. RawSQ_LEVEL不是自动积分量；先证accumulate/slotroute。GL1/EA已描述cyclesinflight者不double-integrate；LEVEL/request只在samewindow/matchingpopulation/有效分母下作限定比较。
 5. PMC 只解释机制；是否变快以冻结基线的计时 A/B + 正确性校验为准。
 6. 功耗/降频在 counter replay 下测不到，另用 `mi450-pm-capture`。
-7. 本表所有结论为 `unvalidated`：上机后请把验证结果写回 data 文件再重新渲染。
+7. 本generatedmap公式默认unvalidated；部分raw事件/WMMA权重/单wave积分已在独立readiness页测量，不批量升级所有formula/real-kernel优化。
 8. 上机步骤、每条公式的验证方法与 A/B 协议见 `references/mi450-pmc-passes/VALIDATION_RUNBOOK.md`。
 
 ## 指标验证状态
 
-本表**全部**为 `unvalidated`：公式取自 gfx1250 `config.yaml` 的厂商定义或由其组合而成，但尚未在 MI450 上采集过。“证据”列给出该公式的来源位置。上机后应把结论改写为 `formula-ok` / `formula-wrong` / `untestable-here`。
+本表派生指标默认 `unvalidated`；这不再表示所有底层事件从未采集。E8/E12/E13 的原始事件响应、指定 WMMA 权重与单 wave LEVEL 积分已有独立证据，详见 measured-validation 页面（ID: mi450-pmc-measured-validation；各入口页已链接）。未完整复采本表具体公式/窗口时，不批量升级 `formula-ok`。
 
 | 指标 | 结论 | round-2（旧公式） | 证据 |
 |---|---|---|---|

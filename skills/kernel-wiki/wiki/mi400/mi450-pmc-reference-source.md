@@ -47,28 +47,28 @@
 
 - **counter_names**：source-reported: every counter and derived-metric name below was resolved against skills/mi450-pmc-collect/counters/config.yaml (rocprofiler-sdk format, 5768 entries, architecture gfx1250) at build time. Block, event number and expression are copied from that file. A name absent from it is a build error, so this table contains no invented bindings.
 - **metric_formulas**：source=gfx1250-config:<name> means the formula is the vendor expression verbatim. source=inferred means THIS map composed the formula from counters that exist; the combination is not vendor-defined. Every metric carries verdict=unvalidated.
-- **runtime_binding**：NOT VERIFIED. No MI450 PMC run backs this map. Counter definitions exist in the bundled config, but resolution by rocprofv3, pass grouping, instance/normalisation semantics, units and magnitudes are all unconfirmed. Validate with the stage-0 runbook before quoting any number.
+- **runtime_binding**：PARTIALLY MEASURED: selected named raw events and explicit frozen passes were collected on MI450B0/gfx1250/wave32/HIP7.16 in accepted E8/E12/E13; original246 targets245collected/179response/66scoped-zero/MSG1blocked. See wiki/mi400/mi450-pmc-measured-validation.md and stage0_pmc_atlas/design/PMCAB/PMC_VALIDATION_STATUS.md. General units/physicalinstance/selector-registercoordinates and this entire generatedmap/formulapasses are not certified.
 - **pass_grouping**：NOT VERIFIED. Groups here are authored for readability and size, not from a measured per-block slot budget. rocprofv3 re-splits them; the real replay count is what `pmc_run.sh -g` reports.
 - **collection_caveats**：
   - VMP registers must be armed or whole blocks (TX_* among them) read exactly 0 with no error.
   - ROCPROFILER_METRICS_PATH must point at the directory holding the bundled config.yaml, or rocprofv3 exits 0 and writes nothing.
   - LD_LIBRARY_PATH must include the ROCm SDK libs, or the profiler library never loads.
-  - Counter replay runs each group in isolation: power pressure never accumulates and DPM does not throttle. Do not draw bandwidth or clock conclusions from PMC; use mi450-pm-capture.
-  - _LEVEL counters are occupancy (accumulated every cycle), not counts. Their quotient with the matching request count is a mean latency.
-  - Counters accumulate over the dispatch: divide by Runtime_us before comparing configurations.
+  - Counterreplays change temporal/power pressure; record their own clock/workload state. Do not assume DPM never throttles; use separately authorized unprofiled timing/PM capture for sustained bandwidth/clock conclusions.
+  - Raw SQ _LEVEL fields require a validated integration route (e.g. accumulate HIGH_RES); do not equate rawlevels to accumulatedwavecycles. GL1/GLARB/EA fields explicitly defined cycles-inflight should not be double-integrated. Samewindow/matchedrequestpopulation/nonzerodenominator required; no universal ns/cachetier claim.
+  - Report rawcounts first. Normalize only after validating the metric unit, actualdispatchwindow, knownwork and denominator; dividebytesbyRuntime only for a validatedrate, not every counter indiscriminately.
   - Multi-process workloads must use -g; the one-shot replay deadlocks in waitpid().
 
 ## 造 case 的可行性分级
 
 下一步要用配对 kernel（base vs 改动版）验证“代码改动确实移动了它应该移动的 PMC”。能不能读出结果，取决于三件事：
 
-1. **分母是否可靠** —— 实测：`BUSY_CYCLES` = 251.55 × kernel周期（每 WGP 一实例，空闲 WGP 也计数）⇒ per-SIMD 分子除以它 ≈ 真实占比/256，且随占用漂移；`WAVE_CYCLES` 是真正的 wave·cycle 分母（三次独立验证）；`VMW_BUSY` 是整个 TCP，LDS 比值会被无关 VMEM 流量稀释。
+1. **分母是否匹配当前事件/窗口** —— 历史 `BUSY_CYCLES ≈ 251.55 × kernel周期 + intercept` 只是指定 workload 的经验拟合，不证明 256 个物理实例或通用 /256 利用率。`WAVE_CYCLES` 为 wave·cycle 定义及部分范围的实测量，但不能自动替代所有 pipe/clock-domain 分母；`VMW_BUSY` 是整个 TCP，LDS 比值会被无关 VMEM 流量稀释。
 2. **有没有干净的杠杆** —— 一个只动该机制的代码改动。
 3. **有没有阴性对照** —— 一个“如果杠杆是专一的就必须不变”的量。没有它，无法区分“手段生效”和“整体变慢”。
 
 > T1 = 主指标里有绝对量或可靠分母，且杠杆与阴性对照都明确 ⇒ 现在就能造 case；T2 = 杠杆明确但分母需先替换/标定；T3 = 分母全未验证，需先做标定实验。
 
-> **效应量门槛**：噪声底实测 CV —— 指令计数 0.000%、`WAVE_CYCLES` 1.79%、`BUSY_CYCLES` 2.45%、kernel 时长 3.26% ⇒ **周期类指标的 A/B 差值需 > 5%（约 2σ）才可读**；指令计数类可单次比较。
+> **效应量边界**：历史 CV 属于原 workload/窗口，不是通用 5% 或 2σ 准入阈值。使用同 host/epoch/pass/shape 的独立 n3 range/SD 与 own A/A；AAmax 是描述性量，不是 CI 或不同剂量/时长的 ambient bound。指令数是否稳定也应核匹配样本，不因某旧组 CV=0 而省略重复。
 
 ### T1 — 可直接造 case（5 个）
 
@@ -86,7 +86,7 @@
 - **杠杆**：改 WMMA 数据类型（FP16 / FP8 / FP4）或 M/N/K 形状
 - **阴性对照**：`SQ_PERF_SEL_WAVES` 必须不变
 - **已实测的底层计数器**：`SQ_PERF_SEL_BUSY_CYCLES`, `SQ_PERF_SEL_INSTS_VALU`
-- 🔴 **先解决**：主指标 `wmma_pipe_util` / `valu_core_util` 的分母是 `BUSY_CYCLES`（=256×墙钟）⇒ 读数 ≈ 真实占用/256 且随占用漂移。**造 case 前先把分母换成 `WAVE_CYCLES` 或 `kernel周期 × 活跃WGP数`**，否则 A/B 差值不可解释。
+- 🔴 **先解决**：BUSY/WAVE denominator必须与nativeunit/window匹配；旧256经验拟合非physicalinstance证书，也不自动改分母。具体readiness见测量页。
 
 #### `memory-bound` — 带宽/访存受限（Memory Bound）
 
@@ -123,7 +123,7 @@
 - **杠杆**：在依赖链中插入无关指令改变 ILP；或改 `s_waitcnt` 位置（手写 asm）
 - **阴性对照**：`SQ_PERF_SEL_INSTS_VALU` 必须不变 —— 只改顺序不改指令数
 - **已实测的底层计数器**：`SQ_PERF_SEL_BUSY_CYCLES`, `SQ_PERF_SEL_WAVE_CYCLES`
-- 🔴 **先解决**：四个主指标里 `wave_wait_cnt` / `wave_wait_any` / `wave_ready` 的分母是 `WAVE_CYCLES`（已三次验证）**可直接用**；但第四个 `issue_stall_all` 的分母是 `BUSY_CYCLES`（=256×墙钟）**被稀释**，不要与前三个并列解读。
+- 🔴 **先解决**：BUSY/WAVE denominator必须与nativeunit/window匹配；旧256经验拟合非physicalinstance证书，也不自动改分母。具体readiness见测量页。
 
 #### `tdm-async` — TDM / 异步搬运未生效或反压（TDM & Async Copy）
 
@@ -190,7 +190,7 @@
 
 - **杠杆**：改 LDS 用量 / VGPR 数（`__launch_bounds__`），卡住每 WGP 能驻留的 workgroup 数
 - **阴性对照**：总 `SQ_PERF_SEL_INSTS_VALU` 必须不变 —— 占用变化不改变总工作量
-- 🔴 **先解决**：`wgp_util` 分母稀释；`active_wgps` / `wave_occupancy` / `res_no_alloc` 三个分母**全部未验证**。先用已知占用的 kernel 标定 `active_wgps`（它应等于 min(nwg, 256)）。
+- 🔴 **先解决**：BUSY/WAVE denominator必须与nativeunit/window匹配；旧256经验拟合非physicalinstance证书，也不自动改分母。具体readiness见测量页。
 
 #### `register-pressure` — 寄存器压力 / spill（Register Pressure）
 
@@ -247,11 +247,11 @@
 | 2 | `ra_lds_full` | LDS 满导致的分配失败率 | ⚠**单位不统一**：分母 SPI_PERF_BUSY 是 clocks，但本指标分子是**累计 CU 数**（厂商原文 "**Sum of CU** where LDS can't take csn wave"）。CU数/clocks **不是百分比**，每周期可加到多个 CU。只可用于同指标的 A/B 相对比较，**不可与 ra_vgpr_full / ra_barrier_full（clocks 基）比大小，也不可相加或取最大**。 CSN = configured pipe，默认 pipe0 ⇒ 本值只反映 pipe0；跨 pipe 的计数不可互除。采集前需固定 pipe/queue/dispatch 过滤窗口。 |
 | 2**主** | `ra_vgpr_full` | VGPR 满导致的分配失败率 | ⚠**单位不统一**：分母 SPI_PERF_BUSY 是 clocks，本指标分子也是 clocks（厂商原文 "Number of clocks where ... can't take csn wave"），量纲成立，可读作占比。 CSN = configured pipe，默认 pipe0 ⇒ 本值只反映 pipe0；跨 pipe 的计数不可互除。采集前需固定 pipe/queue/dispatch 过滤窗口。 |
 | 2 | `spi_util` | SPI 忙比例（相对 GUI_ACTIVE） | **本指标在 GRBM 预算=1 下无法单次 replay 采全**：需要 GRBM_PERF_SEL_SPI_BUSY 与 GRBM_PERF_SEL_GUI_ACTIVE 两个 GRBM 计数器。跨 replay 取比值，分子分母来自不同次运行，只在 kernel 行为稳定可复现时才有意义；波动大的 workload 不要用它下结论。 |
-| 2 | `wave_life` | wave 平均存活周期 | 分母 `SQ_PERF_SEL_WAVE_CYCLES` 是 **wave·cycle（wave 数 × 周期）**，不是单纯的周期数 —— 厂商原文 *"Incremented by **number of living (valid) waves each cycle**"*，**已实测确认**（2026-09-30，gfx1250 A0）：waves/WG = 1/2/4 时 `WAVE_CYCLES / (waves × kernel_ns)` = **2.395 / 2.383 / 2.409**（三点一致，≈ shader clock GHz），而其自身比值为 1 : 1.962 : 4.117，随 wave 数线性增长。⇒ 分子若是“周期数”口径，比值不是“时间占比”而是“平均每周期有多少 wave 在等”。**只有分子同为 wave·cycle 口径时，才能读作时间占比。** 分母 `SQ_PERF_SEL_WAVES` 带 `emulated`+`global` 标记，与分子的 `C1` 域不同，商的绝对值需上机校准。 |
-| 2**主** | `wave_ready` | 就绪待发射的 wave 占在飞 wave 的比例 | 分母 `SQ_PERF_SEL_WAVE_CYCLES` 是 **wave·cycle（wave 数 × 周期）**，不是单纯的周期数 —— 厂商原文 *"Incremented by **number of living (valid) waves each cycle**"*，**已实测确认**（2026-09-30，gfx1250 A0）：waves/WG = 1/2/4 时 `WAVE_CYCLES / (waves × kernel_ns)` = **2.395 / 2.383 / 2.409**（三点一致，≈ shader clock GHz），而其自身比值为 1 : 1.962 : 4.117，随 wave 数线性增长。⇒ 分子若是“周期数”口径，比值不是“时间占比”而是“平均每周期有多少 wave 在等”。**只有分子同为 wave·cycle 口径时，才能读作时间占比。** 厂商另注：*"This READY counter will be equal to the sum of: WAIT_INST_* (arb stall) + INST_* (issuing)"* ⇒ **ready 包含了“就绪但被仲裁挡住”**，不等于“可以立刻发射”。 |
-| 2**主** | `wave_wait_cnt` | 等 waitcnt 的 wave 占在飞 wave 的比例 | 分母 `SQ_PERF_SEL_WAVE_CYCLES` 是 **wave·cycle（wave 数 × 周期）**，不是单纯的周期数 —— 厂商原文 *"Incremented by **number of living (valid) waves each cycle**"*，**已实测确认**（2026-09-30，gfx1250 A0）：waves/WG = 1/2/4 时 `WAVE_CYCLES / (waves × kernel_ns)` = **2.395 / 2.383 / 2.409**（三点一致，≈ shader clock GHz），而其自身比值为 1 : 1.962 : 4.117，随 wave 数线性增长。⇒ 分子若是“周期数”口径，比值不是“时间占比”而是“平均每周期有多少 wave 在等”。**只有分子同为 wave·cycle 口径时，才能读作时间占比。** 厂商标 `{C1}`/`{C2}`（config 中共出现 163 次），**含义未在任何随附文档中说明**；已查：config.yaml 全文、Perfmon 全 28 页、SPG 全文，均无图例。疑为计数器组/时钟域分组，**上机前不要假定同组可直接相除**。 |
+| 2 | `wave_life` | wave 平均存活周期 | `SQ_PERF_SEL_WAVE_CYCLES` 的定义为 **wave·cycle（wave 数 × 周期）**，不是单纯的周期数 —— 厂商原文 *"Incremented by **number of living (valid) waves each cycle**"*，**已实测确认**（2026-09-30，gfx1250 A0）：waves/WG = 1/2/4 时 `WAVE_CYCLES / (waves × kernel_ns)` = **2.395 / 2.383 / 2.409**（三点一致，≈ shader clock GHz），而其自身比值为 1 : 1.962 : 4.117，随 wave 数线性增长。⇒ 分子若是“周期数”口径，比值不是“时间占比”而是“平均每周期有多少 wave 在等”。**只有分子同为 wave·cycle 口径时，才能读作时间占比。** 分母 `SQ_PERF_SEL_WAVES` 带 `emulated`+`global` 标记，与分子的 `C1` 域不同，商的绝对值需上机校准。 |
+| 2**主** | `wave_ready` | 就绪待发射的 wave 占在飞 wave 的比例 | `SQ_PERF_SEL_WAVE_CYCLES` 定义为 **wave·cycle（wave 数 × 周期）**，不是单纯的周期数 —— 厂商原文 *"Incremented by **number of living (valid) waves each cycle**"*，**已实测确认**（2026-09-30，gfx1250 A0）：waves/WG = 1/2/4 时 `WAVE_CYCLES / (waves × kernel_ns)` = **2.395 / 2.383 / 2.409**（三点一致，≈ shader clock GHz），而其自身比值为 1 : 1.962 : 4.117，随 wave 数线性增长。⇒ 分子若是“周期数”口径，比值不是“时间占比”而是“平均每周期有多少 wave 在等”。**只有分子同为 wave·cycle 口径时，才能读作时间占比。** 厂商另注：*"This READY counter will be equal to the sum of: WAIT_INST_* (arb stall) + INST_* (issuing)"* ⇒ **ready 包含了“就绪但被仲裁挡住”**，不等于“可以立刻发射”。 |
+| 2**主** | `wave_wait_cnt` | 等 waitcnt 的 wave 占在飞 wave 的比例 | `SQ_PERF_SEL_WAVE_CYCLES` 的定义为 **wave·cycle（wave 数 × 周期）**，不是单纯的周期数 —— 厂商原文 *"Incremented by **number of living (valid) waves each cycle**"*，**已实测确认**（2026-09-30，gfx1250 A0）：waves/WG = 1/2/4 时 `WAVE_CYCLES / (waves × kernel_ns)` = **2.395 / 2.383 / 2.409**（三点一致，≈ shader clock GHz），而其自身比值为 1 : 1.962 : 4.117，随 wave 数线性增长。⇒ 分子若是“周期数”口径，比值不是“时间占比”而是“平均每周期有多少 wave 在等”。**只有分子同为 wave·cycle 口径时，才能读作时间占比。** 厂商标 `{C1}`/`{C2}`（config 中共出现 163 次），**含义未在任何随附文档中说明**；已查：config.yaml 全文、Perfmon 全 28 页、SPG 全文，均无图例。疑为计数器组/时钟域分组，**上机前不要假定同组可直接相除**。 |
 | 2**主** | `wgp_util` | WGP 忙比例（SE 内任一 SQ 报忙） | 厂商原文：*"Clock cycles while **any SQs in SE** reporting busy"* ⇒ **SE 内只要有一个 SQ 忙就计入**，不反映 SE 内部的空闲分布。与 active_wgps 配合看：active 高而 util 低 = wave 驻留但没在执行。 厂商标 `{nondeterministic}`：同一 kernel 重复采集不保证一致，A/B 比较需多次取分布而非单次取值。 |
-| 1**主** | `async_inflight_max` | async direct-copy 因撞在飞上限而降级的次数 | ⚠**名字会误导——它不是“最大在飞数”，而是“因撞上限而降级”的事件计数**。厂商原文：*"Async request cycle supported direct copy but was **handled as indirect due to hitting the direct inflight limit**"* ⇒ 每次直拷被迫降级就 +1。**值为 0 表示没撞到上限（好事），不是“没有在飞请求”**；按“最大在飞数”解读会把好结果读成坏结果。 |
+| 1**主** | `async_inflight_max` | async direct-copy 因撞在飞上限而降级的次数 | 名称不是最大在飞数；source描述为supported-directcycle因inflightlimit转indirect的记录。0仅是该有效窗口未记录此事件，不证明directpath有效/无请求/好事/改写无效。D138ASYNC实际copy指令/fullpayloadCK成立，DIRECT_REQUEST/MAX_INFLIGHT仍0；需ISA+targetset+对应predicate佐证。 |
 | 1 | `async_load_share` | async load 指令占比 | 分子分母均带 `emulated`（硬件近似）：比值的**绝对量级不可信**，只用于同 kernel 的 A/B 相对比较。 |
 | 1 | `cluster_req_lat` | GL0→GL1 cluster 请求延迟 | ⚠**分子未被采集窗口裁剪**（厂商标 `Not windowed` / `unwindowed`），分母通常是窗口内的计数 ⇒ 二者统计区间不一致，短 kernel 或多 dispatch 场景下比值可能明显失真。 |
 | 1 | `cpc_busy_workgroups` | CPC 微引擎在忙的工作组数 | ⚠**单位不是工作组数**：分子 `CPC_PERF_SEL_ME1_DC0_SPI_BUSY` 厂商原文仅为 *"CPC **Me1 Processor Busy**"*，分母为 *"CPC Busy"* ⇒ 商是**忙比例**（ratio），派生指标名里的 Workgroups 无厂商依据。本表沿用厂商名，但**不要按工作组数解读**。 |
@@ -261,7 +261,7 @@
 | 1 | `exec_skip_share` | EXEC 全 0 被跳过的 VALU 占比 | ⚠**分母已把分子排除在外**：厂商对 `SQ_PERF_SEL_INSTS_VALU` 的原文是 *"Number of VALU instructions issued **excluding skipped instructions**"* ⇒ 本比值是 skipped/(未 skipped)，**不是 skipped 占全部 VALU 的比例**。要得到后者需用 skipped/(skipped + 未 skipped)。分子分母都带 `{emulated}` / `{C1}` 标记，同 pass 采集前需确认二者统计域一致。 |
 | 1 | `fp64_pipe_util` | FP64 管线占用 | MI450/XCD-ML 的 FP64 repeat rate 为 32（独立）/37（相关），远慢于 MI430；该管线占用高 + 总吞吐低是 MI450 上的预期表现，不一定是可优化项（见 mi400-instruction-throughput）。 【A0】SPG 第 5 章（性能）整章数据均为 B0；A0 上的速率/延迟未验证（见 mi450-isa-a0-errata）。 |
 | 1 | `gl0_capacity_stall` | GL0 容量停顿率 | 派生指标名沿用 TCP 前缀，底层是 TX_PERF_SEL_VMW_*（WGP 级 GL0）。 |
-| 1 | `gl0_gl1_rd_bw` | GL0→GL1 读字节 | 是字节总量不是 GB/s：要除以 kernel_ns 才是带宽。低到底噪(~2e3)说明走了直通 LDS 路径而没经 WGP cache。 |
+| 1 | `gl0_gl1_rd_bw` | GL0→GL1 读字节 | 这是source定义请求字节候选，不是GB/s。低值仅与绕GL0候选路径相容，不能从旧~2e3floor独证directcopy；ownscopeAA/完整payload/ISA/targetmapping需核。 |
 | 1 | `gl0_gl1_req_stall` | GL0→GL1 请求停顿 | 厂商原文：*"TCP has request to send to GL1 but it is **out of credits**"* ⇒ 是 **credit 耗尽**（GL1 侧吃不下），不是 TCP 自身慢。⚠ 与 `gl1_back_pressure` **共用同一个原始计数器** `VMW_GL1_VMW_BACK_PRESSURE`，两者并非独立证据，不要当作互相印证。 ⚠**分母不是 LDS 的忙周期**。`TX_PERF_SEL_VMW_VMW_BUSY` 厂商原文：*"Total number of cycles where the **TCP** has work in its pipeline, including cycles when blocked"* ⇒ 它是**整个 TCP（含 VMEM 路径）**的忙周期。LDS 静默而 VMEM 繁忙时，分母被抬高、比值被系统性**低估**。⇒ 该比值只能在**同一 kernel 的 A/B 之间**比较，不能当作绝对占比读。 |
 | 1 | `gl0_lfifo_stall` | GL0 latency-FIFO 停顿率 | P7 图显示每条 pipe 各有一个 LFIFO(640)；该指标反映其满溢。 |
 | 1 | `gl1_back_pressure` | GL1 请求被反压的周期 | config 描述比 P20 更具体：*"TCP has request to send to GL1 **but it is out of credits**"* ⇒ 是 **credit 耗尽**，不是 GL1 处理慢。⚠ 与 `gl0_gl1_req_stall` **共用同一个原始计数器**，两者不是独立证据。 厂商标 `Not windowed` / `Not windowable`：**该计数器不受采集窗口限制**，与带窗口的计数器相除前必须确认二者统计区间一致，否则比值无意义。 |
@@ -275,14 +275,15 @@
 | 1 | `gl2a_c0_req_stall` | GL2A→GL2C channel 请求停顿率（4 个物理 channel） | 共 4 个物理 channel（GL2C0..3）各有一个同构指标，**四者应一起看**：channel 间差异即 GL2 侧的负载不均衡。⚠ 采集约束（算术结论，非未知）：四者共享同一个 `GL2A_PERF_SEL_BUSY` 分母，去重后需 5 槽而 GL2A 预算为 4 ⇒ **一次 replay 采不全**，本表拆为 `mem-gl2-chan-a`（ch0–2）与 `mem-gl2-chan-b`（ch3）两组。 |
 | 1 | `glarb_util` | GLARBC 忙比例 | config 里另有 `GLARBUtil`（读 GRBM_PERF_SEL_GLARB_BUSY + GUI_ACTIVE）；因 GRBM 预算=1 无法单次采全，故此处选用 GLARBC 侧的同名概念。 |
 | 1 | `glarbc_rd_bw` | GLARB 读请求字节 | ⚠**厂商 description 有误，以计数器名为准**：`GLARBC_PERF_SEL_REQ_READ_32B` 与 `..._64B` 的描述**逐字相同且都写 128B**（*"Count of read requests for 128B of data"*）——两个不同尺寸的计数器不可能都是 128B，是复制粘贴错误。**本表按名字取 32B / 64B 权重**（与 GL1C 同族 `REQ_READ_32B/64B` 的写法一致）。 |
-| 1**主** | `hbm_rd_bytes` | GL2→EA DRAM 读字节 | 字节总量，除以 kernel_ns 得带宽。是 GL2→EA 的请求侧，不是 DRAM 控制器计数。 |
+| 1**主** | `hbm_rd_bytes` | GL2→EA DRAM 读字节 | 字节总量，除以 kernel_ns 得带宽。是 GL2→EA 的请求侧，不是 DRAM 控制器计数。 Vendor×32 expression保留为request-sidebyte-model；G2主readDRAM×32/logical1.192..1.198，RWread0.785..0.815、write/RW约1.4374..1.4378。不能升为绝对HBMbytes/GBs或sourcepayload相等，先校packetpopulation/cache/writeback/reducer与window。 |
+| 1**主** | `hbm_wr_bytes` | GL2→EA DRAM 写字节 |  Vendor×32 expression保留为request-sidebyte-model；G2主readDRAM×32/logical1.192..1.198，RWread0.785..0.815、write/RW约1.4374..1.4378。不能升为绝对HBMbytes/GBs或sourcepayload相等，先校packetpopulation/cache/writeback/reducer与window。 |
 | 1**主** | `icache_hit` | 指令 cache 命中率 | ⚠ 两个计数器都带 `per-Bank`：SQC 有多个 bank，**比值是 bank 级的**。若 rocprofv3 按 bank 求和则命中率成立；若只取单 bank，代表性取决于 bank 间是否均衡——**上机前确认聚合方式**。厂商另注分母为 *"**post-bank-serialization**"*（已被 bank 串行化展开）⇒ 它不是原始请求数，bank 冲突会同时抬高分子分母。 |
 | 1**主** | `ifetch_lat` | 取指延迟 | ⚠**分子未被采集窗口裁剪**（厂商标 `Not windowed` / `unwindowed`），分母通常是窗口内的计数 ⇒ 二者统计区间不一致，短 kernel 或多 dispatch 场景下比值可能明显失真。 |
-| 1**主** | `issue_stall_all` | 发射仲裁失败率（有 wave 想发但无人胜出） | 厂商原文：*"Cycles where **any wave wants to issue** an instruction, but **no instruction won arbitration**"* ⇒ 计的是**仲裁失败**，不含“没有 wave 想发”的空闲周期。⇒ 它高说明竞争激烈，**不能**读作“管线闲置”。 ⚠**分母是“256 × 墙钟”，不是“本 SIMD 忙了多久”——已实测定量**（2026-10-01，gfx1250 **B0**，VMP 已 arm，d07-2）。 ① 固定每 wave 工作量、只改 waves/WG=1/2/4：`INSTS_VALU` 精确 **1 : 2.000 : 4.000**（地面真值 4096/wave，实测比 1.0015），而 `BUSY_CYCLES` 仅 **1 : 1.002 : 1.007**。 ② 固定 waves/WG、改 workgroup 数 1→256：`BUSY_CYCLES` 仅 **1 : 1.02**。 ⇒ 它对“占了多少硬件”**完全不敏感**。 ③ 改时长（iters 1k/4k/16k，占用不变）后用增量法解出：**`BUSY_CYCLES` = 251.55 × kernel周期 + 3.58e6**（三点拟合误差 ±0.09%）。**251.55 ≈ 256 = 每 socket 的 active WGP 数**（差 1.7%，来自各 WGP 启停不同步）。 ⇒ **每 WGP 一个实例、已跨全部 256 个 WGP 求和，且空闲 WGP 同样在计数**。厂商 description 写的是 *"Clock cycles while any SQs in **SE** reporting busy"*，但量级对不上 SE（16 个）也对不上 SIMD（1024 个）——**按字面读 “SE” 会错 16 倍**。 **后果**：per-SIMD 的分子 ÷ 本计数器 ≈ 真实占比 / 256，是被严重稀释的量，**不能读作“停顿占比”**。要真占比，分母用 `WAVE_CYCLES`（wave·cycle，已三次独立验证）或 `kernel周期 × 活跃 WGP 数`。 |
+| 1**主** | `issue_stall_all` | 发射仲裁失败率（有 wave 想发但无人胜出） | 厂商原文：*"Cycles where **any wave wants to issue** an instruction, but **no instruction won arbitration**"* ⇒ 计的是**仲裁失败**，不含“没有 wave 想发”的空闲周期。⇒ 它高说明竞争激烈，**不能**读作“管线闲置”。  D165：历史251.55×kernelcycle+intercept拟合只属该旧workload/配置，不能由近256推physicalinstances/空闲WGP计数或通用/256utilization。BUSYdenominator域/instance/clock未普遍认证；WAVE_CYCLES也不自动替所有pipe分母。 |
 | 1 | `issue_stall_salu` | SALU 发射停顿率 | ⚠**计的是“仲裁输了”，不是“管线忙不过来”**。厂商原文：*"one or more wave **wants to issue** ... but **fails to win arbitration**"* ⇒ 高值说明**发射端口竞争**，可能来自其它类型指令抢占；它**不**表示该功能单元饱和。要判断单元饱和请看对应的 util 指标。 |
 | 1 | `issue_stall_tdm` | TDM 发射停顿率 | ⚠**计的是“仲裁输了”，不是“管线忙不过来”**。厂商原文：*"one or more wave **wants to issue** ... but **fails to win arbitration**"* ⇒ 高值说明**发射端口竞争**，可能来自其它类型指令抢占；它**不**表示该功能单元饱和。要判断单元饱和请看对应的 util 指标。 |
 | 1 | `issue_stall_vmem` | VMEM 发射停顿率 | ⚠**计的是“仲裁输了”，不是“管线忙不过来”**。厂商原文：*"one or more wave **wants to issue** ... but **fails to win arbitration**"* ⇒ 高值说明**发射端口竞争**，可能来自其它类型指令抢占；它**不**表示该功能单元饱和。要判断单元饱和请看对应的 util 指标。 |
-| 1**主** | `lds_access_lat` | LDS 访问延迟 | ⚠ 分子 `{level}` 是**在飞指令数逐周期累加**，分母是**指令条数** ⇒ 商为“平均在飞延迟”。该式成立的前提是**窗口内进出平衡**；若 kernel 结束时仍有在飞指令，尾部会被截断、延迟被低估。 |
+| 1**主** | `lds_access_lat` | LDS 访问延迟 | Raw SQ_INST_LEVEL_LDS定义level而非自动逐cycle积分；需validatedaccumulate/slotroute后再与matchinginstructions samewindow比。当前vendorrawratio未经该integration认证，不能直接平均latency；进出边界/normalization亦需验证。GL1/EA已cyclesinflight字段勿doubleintegrate。 |
 | 1 | `lds_addr_conflict` | LDS read-after-write 冒险停顿率 | ⚠**名字会误导**：底层 `TX_PERF_SEL_VMW_LDS_ADDR_CONFLICT` 的语义是 **read-after-write hazard**，不是“地址冲突”。Perfmon P19（IMAGE-VERIFIED，event 195）原文：*"# of cycles LDS is stalled by **read-after-write hazard** situations"*。⇒ 它与 bank conflict 是**两种不同机制**：bank 冲突来自同周期撞 bank（`bank = ADDR[7:2]`），RAW 冒险来自写后立刻读同一地址。**加 padding / swizzle 能降 bank 冲突，但降不了 RAW 冒险**；后者要靠调整读写顺序或插入间隔。 |
 | 1 | `lds_atomic_return` | LDS 带返回的 atomic 周期数 | config 标 {per-simd, emulated}：per-simd 意味着实例归一化与其它 LDS 计数器不同。 |
 | 1**主** | `lds_bank_conflict` | LDS bank 冲突停顿率 | 【A0】A0 额外要求双地址 LDS 指令按 payload 大小对齐（LLVM feature `needs-aligned-2addr-lds`，仅 gfx1250-strict 有）：按 B0 目标编译的 binary 在 A0 上可能产生不合法的 LDS 访问。 |
@@ -303,7 +304,7 @@
 | 1 | `lds_util_atomic` | LDS atomic 利用率 | ⚠**分母不是 LDS 的忙周期**。`TX_PERF_SEL_VMW_VMW_BUSY` 厂商原文：*"Total number of cycles where the **TCP** has work in its pipeline, including cycles when blocked"* ⇒ 它是**整个 TCP（含 VMEM 路径）**的忙周期。LDS 静默而 VMEM 繁忙时，分母被抬高、比值被系统性**低估**。⇒ 该比值只能在**同一 kernel 的 A/B 之间**比较，不能当作绝对占比读。 |
 | 1 | `lds_util_load` | LDS 读利用率 | ⚠**分母不是 LDS 的忙周期**。`TX_PERF_SEL_VMW_VMW_BUSY` 厂商原文：*"Total number of cycles where the **TCP** has work in its pipeline, including cycles when blocked"* ⇒ 它是**整个 TCP（含 VMEM 路径）**的忙周期。LDS 静默而 VMEM 繁忙时，分母被抬高、比值被系统性**低估**。⇒ 该比值只能在**同一 kernel 的 A/B 之间**比较，不能当作绝对占比读。 |
 | 1 | `lds_util_store` | LDS 写利用率 | ⚠**分母不是 LDS 的忙周期**。`TX_PERF_SEL_VMW_VMW_BUSY` 厂商原文：*"Total number of cycles where the **TCP** has work in its pipeline, including cycles when blocked"* ⇒ 它是**整个 TCP（含 VMEM 路径）**的忙周期。LDS 静默而 VMEM 繁忙时，分母被抬高、比值被系统性**低估**。⇒ 该比值只能在**同一 kernel 的 A/B 之间**比较，不能当作绝对占比读。 |
-| 1**主** | `multicast_downgrade` | multicast→unicast 降级率 | 降级说明 multicast 没吃到：要么 cluster 没组成，要么 workgroup_mask 用法不对。注意 §4.10：workgroup_mask≠0 在非 cluster 场景下在 MI450/MI430 上会挂或损坏数据。 |
+| 1**主** | `multicast_downgrade` | multicast→unicast 降级率 | Sourcecounterrecords a multicast→unicastdowngradeclass, notuniquecluster/maskdiagnosis. Otherresources/route/populationsnotexcluded. KeepSPGcorrectnessrequirement: nonzeroTDMmaskrequiresvalidcompleteclusterparticipants; neverunsafeoutclusterpositiveprobe. |
 | 1 | `multicast_load_share` | multicast load 指令占比 | 分子分母均带 `emulated`（硬件近似）：比值的**绝对量级不可信**，只用于同 kernel 的 A/B 相对比较。 |
 | 1**主** | `multicast_rd_bytes` | GL1 multicast 读字节 | 底层 `GL1C_REQ_MULTICAST_128B/256B` 是**请求数**，Perfmon P22（IMAGE-VERIFIED）原文 *"# of multicast requests with **logical size** 128B"*；派生指标乘以 128/256 得字节。“logical size” 指请求声明的大小，不保证实际搬运了这么多字节。 |
 | 1 | `multicast_tracker_depletion` | multicast tracker 耗尽停顿 | ⚠**分母是“有请求挂起”，不是“在做有效工作”**。厂商对 `*_PERF_SEL_BUSY` 的原文是 *"Number of cycles **with a request pending**"* ⇒ 请求卡在队列里也算 busy。该比值**只能读作“挂起期内的占比”**，不能读作硬件利用率；单元空转时分母不增长，比值反而显得健康。 |
@@ -329,11 +330,11 @@
 | 1 | `utcl2_util` | UTCL2 忙比例 | 同 spi_util：需要 GRBM_PERF_SEL_UTCL2_BUSY 与 GRBM_PERF_SEL_GUI_ACTIVE 两个 GRBM 计数器，**GRBM 预算=1 ⇒ 无法单次 replay 采全**，只能跨 replay 取比值。 |
 | 1**主** | `valu_core_util` | VALU 主管线占用 | 【A0 计数器 BUG，Tier A】SPG §1.1.4 第 2 条：A0 上 SQ_PERF_SEL_INST_CYCLES_VALU_SIDE 对 VOPD/VOPD3 不计数，而记入 core-macc（B0 状态原文未述，不可假定已修）。core 侧因此**偏高**。 |
 | 1 | `valu_side_util` | VALU 副管线占用 | 【A0 计数器 BUG，Tier A】SPG §1.1.4 第 2 条：A0 上 SQ_PERF_SEL_INST_CYCLES_VALU_SIDE 对 VOPD/VOPD3 不计数，而记入 core-macc（B0 状态原文未述，不可假定已修）。side 侧因此**偏低**。A0 上 core/side 的拆分比例不可信。 |
-| 1 | `vmem_arb_full` | VMEM 仲裁 FIFO 满比例 | 厂商原文：*"instruction arbiter was stalled **trying to issue a VMEM op** but the vmem-arbiter input fifo was full"* ⇒ 只在**确实有 VMEM 要发**时才计数，不含“没有 VMEM 可发”的周期。 ⚠**分母是“256 × 墙钟”，不是“本 SIMD 忙了多久”——已实测定量**（2026-10-01，gfx1250 **B0**，VMP 已 arm，d07-2）。 ① 固定每 wave 工作量、只改 waves/WG=1/2/4：`INSTS_VALU` 精确 **1 : 2.000 : 4.000**（地面真值 4096/wave，实测比 1.0015），而 `BUSY_CYCLES` 仅 **1 : 1.002 : 1.007**。 ② 固定 waves/WG、改 workgroup 数 1→256：`BUSY_CYCLES` 仅 **1 : 1.02**。 ⇒ 它对“占了多少硬件”**完全不敏感**。 ③ 改时长（iters 1k/4k/16k，占用不变）后用增量法解出：**`BUSY_CYCLES` = 251.55 × kernel周期 + 3.58e6**（三点拟合误差 ±0.09%）。**251.55 ≈ 256 = 每 socket 的 active WGP 数**（差 1.7%，来自各 WGP 启停不同步）。 ⇒ **每 WGP 一个实例、已跨全部 256 个 WGP 求和，且空闲 WGP 同样在计数**。厂商 description 写的是 *"Clock cycles while any SQs in **SE** reporting busy"*，但量级对不上 SE（16 个）也对不上 SIMD（1024 个）——**按字面读 “SE” 会错 16 倍**。 **后果**：per-SIMD 的分子 ÷ 本计数器 ≈ 真实占比 / 256，是被严重稀释的量，**不能读作“停顿占比”**。要真占比，分母用 `WAVE_CYCLES`（wave·cycle，已三次独立验证）或 `kernel周期 × 活跃 WGP 数`。 |
+| 1 | `vmem_arb_full` | VMEM 仲裁 FIFO 满比例 | 厂商原文：*"instruction arbiter was stalled **trying to issue a VMEM op** but the vmem-arbiter input fifo was full"* ⇒ 只在**确实有 VMEM 要发**时才计数，不含“没有 VMEM 可发”的周期。  D165：历史251.55×kernelcycle+intercept拟合只属该旧workload/配置，不能由近256推physicalinstances/空闲WGP计数或通用/256utilization。BUSYdenominator域/instance/clock未普遍认证；WAVE_CYCLES也不自动替所有pipe分母。 |
 | 1 | `wave_commit_latency` | wave 从 ra_alloc 到 wavedone 的平均周期 | level/count 型商：是**平均值**不是分布，掩盖长尾。CSN 前缀同样受 CSN=configured pipe（默认 pipe0）限制。 |
 | 1 | `wave_dispatch_rate` | wave 派发率 | ⚠ 分母 `SPI_PERF_BUSY` 是 *"Number of clocks **SPI** is busy"*，**不是 kernel 全程周期** ⇒ SPI 空闲期不计入，比值会系统性偏高。kernel 越是启动受限，这个偏差越大。 |
-| 1**主** | `wave_wait_any` | 任意等待中的 wave 占在飞 wave 的比例 | 分母 `SQ_PERF_SEL_WAVE_CYCLES` 是 **wave·cycle（wave 数 × 周期）**，不是单纯的周期数 —— 厂商原文 *"Incremented by **number of living (valid) waves each cycle**"*，**已实测确认**（2026-09-30，gfx1250 A0）：waves/WG = 1/2/4 时 `WAVE_CYCLES / (waves × kernel_ns)` = **2.395 / 2.383 / 2.409**（三点一致，≈ shader clock GHz），而其自身比值为 1 : 1.962 : 4.117，随 wave 数线性增长。⇒ 分子若是“周期数”口径，比值不是“时间占比”而是“平均每周期有多少 wave 在等”。**只有分子同为 wave·cycle 口径时，才能读作时间占比。** |
-| 1**主** | `wmma_flop_mix` | WMMA FLOP 的数据类型构成 | ⚠**这些不是 FLOP 数，是 issue-cycle 数**。Perfmon P16（IMAGE-VERIFIED）逐行原文：*"only report **1 per issue cycle**"*，每种精度对应一个固定的 Ops/SIMD32 常数：FP32→128、FP64→64、FP16/BF16→2048、FP8→4096、I8→4096、FP6→8192、FP4→8192、I4→8192、F6F4→4096。**要得到真正的 FLOP 必须乘以该常数**；直接相加或比大小都是错的。*"sparse will report **2** per issue cycle"*（FP6/FP4 目前无 sparse）。**归属规则**（P16 原文）：FP8 = 最大输入数据类型为 FP8 时计入（另一输入可为 FP4/FP6/FP8）；F6F4 = 输入仅为 F6 和 F4（不含 F8）时计入，**只要有一个 F8 就计入 FLOP_FP8**；FP4 = **两个源都是 FP4** 时才计入。【A0】**P16 的 Ops/SIMD32 常数在 A0 上要减半**（F8/F4 半速）。即 A0 的 FLOP = 计数 × 常数 ÷ 2。用 B0 的常数算 A0 会高估一倍。【A0】A0 没有 WMMA…_F4 指令（LLVM: B0 才有 wmma-f4-insts），该计数器预期恒为 0；读到 0 不代表精度没落地，而是硬件没有这条指令。 |
+| 1**主** | `wave_wait_any` | 任意等待中的 wave 占在飞 wave 的比例 | `SQ_PERF_SEL_WAVE_CYCLES` 的定义为 **wave·cycle（wave 数 × 周期）**，不是单纯的周期数 —— 厂商原文 *"Incremented by **number of living (valid) waves each cycle**"*，**已实测确认**（2026-09-30，gfx1250 A0）：waves/WG = 1/2/4 时 `WAVE_CYCLES / (waves × kernel_ns)` = **2.395 / 2.383 / 2.409**（三点一致，≈ shader clock GHz），而其自身比值为 1 : 1.962 : 4.117，随 wave 数线性增长。⇒ 分子若是“周期数”口径，比值不是“时间占比”而是“平均每周期有多少 wave 在等”。**只有分子同为 wave·cycle 口径时，才能读作时间占比。** |
+| 1**主** | `wmma_flop_mix` | WMMA FLOP 的数据类型构成 | 这些rawtyped字段按sourceissue-cycle权重而非直接FLOP；不同dtype不能直接sum/compareraw。保持sourceP16权重/precision/sparse规则为source-reported；FP64/I4/I8/FP4/FP6/mixed/scaled未在当前wrapper实验验证。 D165/E13：native16x16K/wave32/FP32acc/R16,64,256，FP32×128、FP16/BF16×2048、FP8×4096逐sample精确等2MNK×Nops；vec32=Nops/control0。只此shape/hostepoch。A0半速是throughput事实，不能仅据此把FLOPweight减半；A0计数另需校准。 |
 | 1**主** | `wmma_per_valu` | WMMA 指令占 VALU 比例 | ⚠ 分子分母**计数单位不同**：分子 `INSTS_VEC32_VALU_WMMA` 厂商原文 *"Number of valu WMMA instructions issued **per vec32**"*（按 vec32 计），分母 `INSTS_VALU` 是指令条数且 *"**excluding skipped instructions**"*。⇒ 本比值**不是“WMMA 占全部 VALU 指令的比例”**；发散严重时分母缩小、比值虚高。只做同 kernel 的 A/B，不要跨 kernel 比大小。 |
 | 1**主** | `wmma_pipe_util` | WMMA/XDL 管线占用 | SQ_PERF_SEL_INST_CYCLES_VALU_WMMA 计的是周期不是指令数（见 mi400-event-wmma-cycles）。 【A0】SPG 第 5 章（性能）整章数据均为 B0；A0 上的速率/延迟未验证（见 mi450-isa-a0-errata）。 |
 | 0 | `gl0_gl1_rd_lat` | GL0→GL1 读延迟 | ⚠**分子未被采集窗口裁剪**（厂商标 `Not windowed` / `unwindowed`），分母通常是窗口内的计数 ⇒ 二者统计区间不一致，短 kernel 或多 dispatch 场景下比值可能明显失真。 |
@@ -348,14 +349,14 @@
 | 0 | `lds_atomic_bytes` | LDS atomic 字节 | ⚠ 厂商注明 *"(**actual read/write memory BW may be different**)"* ⇒ 这是 atomic 的**数据量**，不等于 LDS 实际读写带宽（atomic 是读-改-写）。**不可与 load/store 字节相加**当作总流量。 厂商注明 *"**Does not count inactive lanes**"* ⇒ 字节数已按实际活跃 lane 计，**不能**再乘 wave 宽度换算；发散严重的 kernel 这里会自然偏低，那是真实搬运量。 |
 | 0 | `wgp_gl0_req_bus_util` | WGP→GL0 请求总线利用率 | ⚠**分子不是总线忙周期，是“发送地址与数据所需的周期”**：厂商原文 *"Number of cycles needed to **send addr and data** for TEX (buffer, image) instructions"*，且带 `emulated`。⇒ 当作总线利用率会**高估**——它只含发送占用，不含总线空闲等待；且 TEX 仅覆盖 buffer/image 指令，不含 flat/global。 |
 
-共 110 条。未列出的指标表示**尚未标注语义限定**——这不代表它们没有陷阱，只代表还没人核过。
+共 111 条。未列出的指标表示**尚未标注语义限定**——这不代表它们没有陷阱，只代表还没人核过。
 
 ## 已确定的事实
 
 - gfx1250 **没有** `TCC_*` / `TA_*` / `TD_*` / `TCX_*` / `TCA_*` 计数器：那是 gfx9 命名。层级为 GL0(WGP) → GL1 → GLARB → GL2 → EA。少数派生指标名仍以 `TCP` 开头（如 `TCPLookupHitRate`），但其底层是 `TX_PERF_SEL_VMW_*`。
 - 随技能分发的 `config.yaml` 有 5768 条全部 gfx1250 定义（2304 条原始事件 + 3464 条派生指标），远多于 ROCm 内置的 232 条 gfx1250 条目；`rocprofv3-avail` 只会列内置集合，与实际可采集集合不一致是预期现象。
 - 派生指标可以直接出现在 `pmc:` 行中（`sanity_pmc.txt` 即混用原始与派生名）。
-- **每 block 的 perfmon 计数器预算来自 MI400 Perfmon P11（IMAGE-VERIFIED）**，已确认适用于 MI450：CPC 2 / SPI 6 / SQG 8 / SQ 8 / GL0-UTCL0 8 / GL1A 4 / GL1C 4 / GLARBA 4 / GLARBC 4 / GL2A 4 / GL2C 4 / EA 2 / UTCL1 4。**GRBM 不在该表内，预算未知**。
+- **SpecTable1给CPC2/SPI6/SQG8/SQ8/TCPshared8/GL1A-C-GLARBA-C-GL2A-C各4/EA2（64-bitperfmon）**；Table1没有UTCL1/GRBM行。当前map预算UTCL1=4/GRBM=1保留为旧工具规划假设，不能冒称该表source确认；E13用SQ≤6保守非改写spec8。
 - **计数器名里的 `ROW0/ROW1` 指两条 pipe（LDS0/LDS1），不是 SPG §4.7.1 的 6 个 segment**：全部 5768 个计数器里只出现 ROW0/ROW1，没有 ROW2–5。按 SPG 的 row=segment 去读这些计数器会导致归因全错。
 - **LDS 指令在 gfx1250 上属于 VMEM 指令**（Perfmon P7：VMEM req 与 LDS req 在 SIMD 出口即并入同一 Arb）：两条 “VMEM pipe” 与两条 “LDS pipe” 是同一对。
 - **`LDS_ADDR_CONFLICT` 不是“地址冲突”，是 read-after-write hazard**（Perfmon P19 event 195，IMAGE-VERIFIED：*"stalled by **read-after-write hazard** situations"*）。它与 bank conflict 机制不同：bank 冲突来自同周期撞 bank（`bank = ADDR[7:2]`），RAW 冒险来自写后立刻读同一地址。**padding / swizzle 能降前者，降不了后者。**
@@ -364,24 +365,24 @@
 - **非对齐代价可直接观测**（Perfmon P18 events 71–74）：`*_UNALIGNED_CYCLES` 计 aligner 额外周期，可用来检验“TDM dim0 取 256/128 倍数”这类对齐建议是否真的有收益。
 - **`SQ_VALU_WMMA_FLOP_*` 不是 FLOP 数，是 issue-cycle 数**（Perfmon P16，IMAGE-VERIFIED）：*"only report 1 per issue cycle"*，每种精度对应固定的 Ops/SIMD32 常数（FP32→128、FP64→64、FP16/BF16→2048、FP8→4096、I8→4096、FP6→8192、FP4→8192、I4→8192、F6F4→4096）；sparse 时报 2。**必须乘常数才是 FLOP**，且不同精度的原始值不可直接相加或比大小。
 - **WMMA FLOP 的精度归属有明确规则**（P16）：FP8 = 最大输入类型为 FP8 即计入；F6F4 = 输入仅 F6/F4（**含任一 F8 则计入 FP8**）；FP4 = **两源都是 FP4** 才计入。
-- **`RM_MEM` 与 `RM_NODE` 是两回事**（Perfmon P26，IMAGE-VERIFIED）：`RM_MEM` = *"Remote Memory ... (**Same Node**)"*，`RM_NODE` = *"**Remote Node** Bandwidth"*。P26 同时确认所有 GL2-EA 带宽指标均为 `计数 × 32` 字节。
+- **RM_MEM（same-node remote memory）与RM_NODE（remote node）保留源定义**。P26×32是vendorrequest-sidebyte-model，不是本实测对物理HBMbytes的通用认证：G2 read/RW的DRAM×32/logical系数不同，write约1.4375×，见measuredvalidation。
 - **GL1C multicast/unicast 计的是请求数**（Perfmon P22，IMAGE-VERIFIED）：*"# of multicast requests with **logical size** 128B"* —— 派生指标乘 128/256 得字节，但 “logical size” 是请求声明值，不等于实际搬运字节。
 - **multicast 未吃满有三种不同原因**（P22 events 44–50）：downgrade（降级为 unicast）、**early-exit**、**4 个 tracker 各自的 timeout**。只看 downgrade 会漏掉后两种。
 - **预取是否发出可直接观测**（Perfmon P20 events 180/181）：`REQ_CU_PREFETCH`（CU scope）与 `REQ_L2_PREFETCH`（GL2 scope）分开计数 ⇒ “Prefetch more data” 这类建议可被证伪。
 - **VMP arm 是采集的硬前置，未 arm 时整块计数器静默读 0**（2026-09-30 实测，gfx1250 A0）：`SQ_PERF_SEL_INSTS_VALU` / `INST_CYCLES_VALU` / `WAVE_CYCLES` / `SQG_PERF_SEL_CYCLES` 全部为 **0**，而 `SQ_PERF_SEL_WAVES`、`SQ_PERF_SEL_BUSY_CYCLES`、`GRBM_PERF_SEL_GUI_ACTIVE` 仍有值 —— **0 看起来像合法测量值，没有任何报错**。arm 方式（无 umr 时）：以 root 写 debugfs `/sys/kernel/debug/dri/<pci>/amdgpu_regs`，8 个 XCD 各写 `0x400` 到 `0x3B120 + xcd*0x40000`。⚠ **arm 与否还会改变 `BUSY_CYCLES` 的读数本身**（同一 w=4 配置：arm 前 1,100,897，arm 后 2,961,827，2.7×）⇒ **arm 前后的数据不可混用**。
 - **`gfx1250-strict` 在 ROCm 20260810 / clang 23.0.0git 上不存在**（实测：`unsupported HIP gpu architecture`；`--print-supported-cpus` 只列 gfx1250 / gfx1251 / gfx12-5-generic，`offload-arch` 报 `gfx1250`）。LLVM 上游源码有 `FeatureGFX1250_STRICT`，但**该发行版未暴露该 target**。当前以 `--offload-arch=gfx1250` 构建；工具链切换后再改回 `-strict`。⇒ **编译器可能未施加 A0 的规避**，反汇编门禁（`check_gfx1250_errata.py`）因此更重要，不是更次要。
-- **rocprofv3 连续调用会卡死**（实测）：单次 100% 成功，连跑 3 次以上全部超时（exit 137）。必须**每次调用前 `pkill -9 -f rocprofv3`**，且用 `timeout -s KILL`——普通 `timeout` 发 SIGTERM，它卡在 `waitpid()` 不响应。加 `sleep` 无效。
-- **`TX_PERF_SEL_*`（block TCP）每 WGP 一个实例，已跨两条 pipe 聚合**（本仓库确认）。带 `_ROW0/_ROW1` 后缀的是分 pipe 变体；无后缀者为合计，不要再乘 2。
+- **历史 rocprofv3 waitpid 连续调用失败保持原记录/工具版本范围**；E12/E13已在严格owned-session/PIDtoken+starttime120/300s边界下完成数千串行case。禁止按进程名广义pkill或foreigncleanup；新timeout/hang/MES立即STOP_ALL，授权ownedboundedcleanup+POST，不能以重试抹失败。
+- **TX每个selector的ROW/聚合域按完整definition核对**：LFIFO_STALL无suffix却spec定义Row0；LDS_BANK_CONFLICTbase定义LDS0+LDS1。不能一概“无suffix总和”，也不能盲乘2。Physicalinstance与counterrecordreducer需另外验证。
 - **config 里的 `emulated` 标记 = 硬件近似值**（本仓库确认），不是“由其它计数器组合推出”⇒ 它与同组其它计数器可独立计数，不存在同 pass 互斥问题。
 - **`ATOMIC_RETURN` 的 `per-simd` 标记**：PMC 只能抓一个 SIMD，故该值已是聚合结果（本仓库确认，建议上机复核）。
 - **LDS 分配粒度为 2 KB**，以 SPG 为准（§3.3.4 *"LDS space is allocated in blocks of **2048 bytes**"*；§1.1.1.1 printed 3 亦载 *"LDS is now allocated by SPI in blocks of **2048** bytes rather than 1024"*）。Perfmon P10 与 SPG §3.4.10 `LDS_ALLOC` 的 1 KB 是 Navi4 旧值，不采用。
 - **SPI 有 4 条硬件 pipe（CS0–CS3），每 pipe × 8 queue = 32 硬件队列**（本仓库确认；Perfmon P27 面板写 *"Per-queue wave occupancy (**32**)"*，与之一致）。`CSN` 的 N 即 configured pipe，默认 pipe0。
 - **`GLARBA` = Arbiter 侧，`GLARBC` = Client 侧**（本仓库确认）。两者预算各 4。
 - **`GL2A_GL2C{0..3}` 是 4 个物理 channel**（本仓库确认），不是“每个 GL2A 下挂 4 个”。
-- **`LDS_BANKCONF_ATOMIC_CNT` 的 description 写 `LDS1+LDS1` 是笔误**：同族 9 个计数器里 8 个写 `LDS0+LDS1` / `LDSO_0+LDSO_1`，仅此一条例外；且 SPG 全文无 atomic 只走单侧 LDS 的描述（§3.3.4 明确 *"MI400 operates only in WGP-mode (LDS space is shared by all 4 SIMDs)"*）。按 `LDS0+LDS1` 理解。
+- **LDS_BANKCONF_ATOMIC_CNT的LDS1+LDS1与同族LDS0+LDS1源描述冲突保留**；对勘提示笔误候选，但不是已验证双侧atomic分工/聚合。不可据此把未校准counter用作总atomiccycles。
 - **SPG 未描述 LDS atomic 的单侧分工**（`LDS_BANKCONF_ATOMIC_CNT` 的 `LDS1+LDS1` 为笔误）。已查：SPG 全文（LDS0/LDS1/two LDS/LDS pipe/atomic 邻近匹配，33 处命中逐条读）、config.yaml 同族 9 条 description（8 条写 LDS0+LDS1 或 LDSO_0+LDSO_1）、SPG §3.3.4（*"MI400 operates only in WGP-mode (LDS space is shared by all 4 SIMDs)"*）。
 - **`MULTICAST_EARLY_EXIT` 与“请求迟到”是两个不同事件**，不是方向相反的同一件事：`EARLY_EXIT` 是 SPG 描述的 **TDM early exit**；“迟到”指请求**未在 multicast 窗口期内到达**、晚于窗口需 retry，对应 `REQ_MULTICAST_TIMEOUT{0..3}`（4 个 tracker 各一）。两者可同时非零。
-- **P27 的 “WG/Cluster/GOG commit latency” 可由 SPI level 计数器得到**：`SPI_PERF_CSN_WAVE_IN_FLIGHT`（厂商原文 *"waves in flight **from ra_alloc to wavedone**"*）÷ `SPI_PERF_CSN_WAVE` = 平均提交到完成周期。不是能力缺口。
+- **SPI_CSN_WAVE_IN_FLIGHT/CSN_WAVE**是source定义的ra_alloc→wavedone候选wave-life量，不自动等WG/cluster/GOGcommit阶段延迟；samewindow/normalization/placementunits未在本scope认证。
 - **P15 的 “Wave Divergence” 有直接计数器**：`SP_PERF_SEL_VALU_EXEC_MASK_CHANGE`。它比 `INSTS_VALU_EXEC_SKIPPED` 更直接——后者只在 EXEC **全 0** 时才计数，部分发散只有前者能看到。厂商描述还指出 EXEC 变化会**使 wave 的 source-cache 失效**。
 - **分 channel / 分 queue 采不全是预算算术，不是未知**：`GL2A_GL2C{0..3}ReqStallRate` 四者共享同一个 `GL2A_PERF_SEL_BUSY` 分母，去重后需 5 槽 > GL2A 预算 4 ⇒ 必须拆两组（本表已拆）。`SPI_PERF_CSQ_P{0..3}_Q{0..7}_OCCUPANCY` 共 32 个而 SPI 预算 6 ⇒ 一次最多 6 个，本表取 pipe0 的 Q0–Q5；要看其它 pipe/queue 需另行 replay。
 - **`data/pmc.json`（spec 侧）与本表（工具链侧）已建立行级映射**：见 `data/mi450_spec_to_toolchain.json`（由 `scripts/build_spec_mapping.py` 生成）。74 条 spec 计数器中 61 条已映射（41 confident / 13 likely / 7 tentative），13 条无单一对应物。**映射是人工判断，逐条可被推翻**，每条附 confidence 与 Perfmon 页依据。
@@ -399,9 +400,9 @@
 - MI450 上没有等价于 GEAK gfx950 的实测优化卡片集合：所有“候选手段”均为假设。
 - **A0 的随机采样是否可信**：B0 *"hopefully fixes criticial bugs in stochastic performance sampling"*（SPG §1.1.2）⇒ A0 的 stochastic / PC sampling 本身可能有 BUG，T3 手段在 A0 上存疑。
 - 本表其余指标在 A0 与 B0 上语义是否一致：除已列出的 `INST_CYCLES_VALU_SIDE` 外未逐个核对。
-- **P11 预算的两处 block 名映射是推断**：P11 `GL0/UTCL0` → config 的 `TCP`、P11 `EA` → `GCEA_SE`。若映射错误，相关组的预算校验结果随之失效。
-- **`GRBM` 的预算未知**（不在 P11 表内），目前 `occ-spi` 与 `xlat` 各用到 2 个 GRBM 原始计数器，未校验。
+- **规划block名映射GL0/LDS→configTCP、EA→GCEA_SE需保留版本来源**；选定E13raw组已有效采集，不能据此普遍认证所有实例/slot预算。Table1未列UTCL1/GRBM。
+- **GRBM/UTCL1当前map数字是planningassumption，不是Table1verifiedbudget**；未按它们成功采集而认证，具体selector/slot窗口应逐组验证。已查：D93Table1图核与currentmapblockbudget，不增新编程。
 - **spec↔工具链映射中 6 条为 `tentative`**：均为“spec 侧粗、工具链侧细”或“跨 block 借用”，依据是架构对应关系而非实测，需上机核对。已查：config.yaml 全 5768 条（按 block 前缀与概念词双向检索）、Perfmon P13/P14 能力矩阵、相关 IP 的事件页（P15/P17/P20–P27）。这 6 条是“工具链侧不提供该粒度”，不是“没找到”。
-- **P7 的 `SIMD0..3` 与 `HW_ID1.SIMD_ID` 的值不等同**（本仓库确认）⇒ **不能靠读 `HW_ID1` 反推 pipe**。pipe 判定只能用 `waveid & 1`（SPI 轮转派发：wave0→SIMD0, wave1→SIMD2, wave2→SIMD1, wave3→SIMD3, …；P7 显示 SIMD0+SIMD1→TXA0、SIMD2+SIMD3→TXA1）。
+- **DiagramSIMDlabels / HW_ID1.SIMD_ID / WGwaveidordinal / PMCROW必须分开**；spec§2.7.1.2Row0SIMD0+2/Row1SIMD1+3与旧P7编号不能直接等同。D126R7记录actualendpointmapping，仅特定build/placement；无通用waveidparity→pipe证明。
 - **`SQ_PERF_SEL_BUSY_CYCLES` 随占用漂移的成因未定**（口径问题本身已由 2026-09-30 实测关闭：既非 per-SQ 求和、也非严格 SE 级常量，1/2/4 waves 下为 1 : 1.046 : 1.160）。**那 16% 从何而来仍未知** —— 可能是 SQ 内部按活跃 SIMD 计的部分项，也可能是取指/仲裁的额外开销。需要 waves/WG=3 与跨 WGP（nwg 扫描）的点才能分离。
 - **`ATOMIC_RETURN` 是否真的已聚合**：按“PMC 只能抓一个 SIMD”推断为已聚合，建议上机复核。

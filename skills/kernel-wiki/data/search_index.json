@@ -2997,6 +2997,36 @@
       "file_path": "wiki/mi400/mi450-isa-a0-errata.md"
     },
     {
+      "id": "mi450-pmc-measured-validation",
+      "title": "MI450 PMC measured validation: scope, exact WMMA weights and remaining gaps",
+      "type": "counter",
+      "classification": "private",
+      "confidence": "measured",
+      "tags": [
+        "pmc",
+        "measured",
+        "validation",
+        "gfx1250",
+        "wmma",
+        "ea-bytes",
+        "latency",
+        "level",
+        "scoped-zero",
+        "no-corpus"
+      ],
+      "ip_blocks": [
+        "SQ",
+        "TCP",
+        "GL1A",
+        "GL1C",
+        "GLARBA",
+        "GLARBC",
+        "GL2C"
+      ],
+      "arch": "mi400",
+      "file_path": "wiki/mi400/mi450-pmc-measured-validation.md"
+    },
+    {
       "id": "mi450-pmc-reference",
       "title": "MI450 PMC 参考：gfx1250 计数器定义、采集技能与瓶颈映射来源",
       "type": "source",

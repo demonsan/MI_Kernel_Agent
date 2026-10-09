@@ -176,9 +176,10 @@ PROFILES: dict[str, dict] = {
             "> **证据状态**：计数器名与表达式为 **source-reported**，逐个核对自本仓库随 `mi450-pmc-collect` 技能分发的 "
             "gfx1250 计数器定义（`skills/mi450-pmc-collect/counters/config.yaml`，5768 条全部 gfx1250）；"
             "凡该文件中不存在的名字一律不写入本表。瓶颈→指标的映射是分析结论（**inferred**）。"
-            "**本表尚未在 MI450 上跑过**：每个指标的 stage-0 结论均为 `unvalidated`，pass 分组、单位、量级、"
-            "实例归一化全部未验证。下方“候选手段”是机制假设，不是实测结论，**不得当作已验证的优化建议引用**。"
-            "采集前必须先做 `mi450-pmc-collect` 的 VMP armed / config.yaml / CSV 三项前置检查，否则计数器静默读 0。",
+            "**D165 更新（2026-10-08）**：选定原始事件及专用测试组已有 MI450 E8/E12/E13 实测，"
+            "见 [measured validation](mi450-pmc-measured-validation.md)。该页只认证明示 code/shape/host/epoch 的关系；"
+            "本表派生公式、实例/单位与真实 kernel 优化没有整体认证，`unvalidated` 仍按指标保留。"
+            "候选手段不是已验证优化建议。采集需当前授权的 VMP/config/完整目标列检查；rc=0 或一个 CSV 不能证明目标采到。",
         "collect_intro":
             "每行一个 `pmc:` 组，交给 `mi450-pmc-collect/scripts/pmc_run.sh -c <文件>` 使用。"
             "**分组未经验证**：rocprofv3 会按硬件槽位再行拆分，实际 replay 次数以 `-g` 模式的日志为准。",
@@ -197,7 +198,7 @@ PROFILES: dict[str, dict] = {
         "triage_banner":
             "> 不为每个 kernel 采全部 4863 个计数器。先 T0 + T1 分诊，再按瓶颈选 T2 组，PMC 解释不了的用 T3（ATT）。"
             "计数器名与表达式为 source-reported（gfx1250 `config.yaml`）；判定规则为 **inferred**；"
-            "**运行时绑定未验证**（{runtime_binding}）。",
+            "**运行时验证是限定子集，不是整体认证**（{runtime_binding}）。见 [measured validation](mi450-pmc-measured-validation.md)。",
         "triage_t3": "| T3 | `mi450-att-collect`（指令级 trace）；PC sampling | 重 |",
         "pass_dir_heading": "## Pass 目录（gfx1250）",
         "same_pass_note":
@@ -223,8 +224,10 @@ PROFILES: dict[str, dict] = {
             "所有计数器均来自 gfx1250 `config.yaml`；“结论”列一律为 `config-defined`（定义存在，未上机验证）。",
         "verdict_heading": "## 指标验证状态",
         "verdict_intro":
-            "本表**全部**为 `unvalidated`：公式取自 gfx1250 `config.yaml` 的厂商定义或由其组合而成，但尚未在 MI450 上采集过。"
-            "“证据”列给出该公式的来源位置。上机后应把结论改写为 `formula-ok` / `formula-wrong` / `untestable-here`。",
+            "本表派生指标默认 `unvalidated`；这不再表示所有底层事件从未采集。"
+            "E8/E12/E13 的原始事件响应、指定 WMMA 权重与单 wave LEVEL 积分已有独立证据，"
+            "详见 measured-validation 页面（ID: mi450-pmc-measured-validation；各入口页已链接）。"
+            "未完整复采本表具体公式/窗口时，不批量升级 `formula-ok`。",
         "verdict_table_head": ["| 指标 | 结论 | 来源类型 | 证据 |", "|---|---|---|---|"],
         "closed_heading": "## 已确定的事实",
         "open_heading": "## 未闭合的问题（上机前必须知道）",
@@ -473,6 +476,8 @@ def _src_label(src: str) -> str:
 
 def _verdict_cell(m: dict) -> str:
     v = METRIC_VERDICTS.get(m.get("verdict"), "—")
+    if P["gfx"] == "gfx1250" and m.get("verdict") == "unvalidated":
+        v = "⏳ 本公式/完整窗口未认证（底层事件可有独立实测）"
     if m.get("verdict_r2") and m["verdict_r2"] != m.get("verdict"):
         v += f"（round-2：{m['verdict_r2']}，已修正）"
     return v
@@ -679,17 +684,17 @@ def render_case_design(data: dict) -> list[str]:
     L = ["", "## 造 case 的可行性分级", "",
          "下一步要用配对 kernel（base vs 改动版）验证"
          "“代码改动确实移动了它应该移动的 PMC”。能不能读出结果，取决于三件事：", "",
-         "1. **分母是否可靠** —— 实测：`BUSY_CYCLES` = 251.55 × kernel周期（每 WGP 一实例，"
-         "空闲 WGP 也计数）⇒ per-SIMD 分子除以它 ≈ 真实占比/256，且随占用漂移；"
-         "`WAVE_CYCLES` 是真正的 wave·cycle 分母（三次独立验证）；"
+         "1. **分母是否匹配当前事件/窗口** —— 历史 `BUSY_CYCLES ≈ 251.55 × kernel周期 + intercept` "
+         "只是指定 workload 的经验拟合，不证明 256 个物理实例或通用 /256 利用率。"
+         "`WAVE_CYCLES` 为 wave·cycle 定义及部分范围的实测量，但不能自动替代所有 pipe/clock-domain 分母；"
          "`VMW_BUSY` 是整个 TCP，LDS 比值会被无关 VMEM 流量稀释。",
          "2. **有没有干净的杠杆** —— 一个只动该机制的代码改动。",
          "3. **有没有阴性对照** —— 一个“如果杠杆是专一的就必须不变”的量。"
          "没有它，无法区分“手段生效”和“整体变慢”。", "",
          f"> {cd['tier_rule']}", "",
-         "> **效应量门槛**：噪声底实测 CV —— 指令计数 0.000%、`WAVE_CYCLES` 1.79%、"
-         "`BUSY_CYCLES` 2.45%、kernel 时长 3.26% ⇒ "
-         "**周期类指标的 A/B 差值需 > 5%（约 2σ）才可读**；指令计数类可单次比较。", ""]
+         "> **效应量边界**：历史 CV 属于原 workload/窗口，不是通用 5% 或 2σ 准入阈值。"
+         "使用同 host/epoch/pass/shape 的独立 n3 range/SD 与 own A/A；AAmax 是描述性量，不是 CI "
+         "或不同剂量/时长的 ambient bound。指令数是否稳定也应核匹配样本，不因某旧组 CV=0 而省略重复。", ""]
     order = {"T1": 0, "T2": 1, "T3": 2}
     for tier in ("T1", "T2", "T3"):
         grp = [g for g in cd["groups"] if g["tier"] == tier]

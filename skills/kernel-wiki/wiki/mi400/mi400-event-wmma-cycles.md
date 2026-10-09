@@ -184,8 +184,11 @@ different disclosure levels**. Any value derived from both inherits the
   file distinguishes it from `deterministic`, so **this event must not be
   described as a deterministic hardware cycle count.** No source available to
   this pack defines the tag further; it is recorded, not interpreted.
-- **Instances are summed** by typical collection paths before the value reaches
-  the CSV, as with all SQ counters.
+- **Record the actual reducer and capture scope.** A CSV aggregate or a vendor `reduce(...,max)`/`sum` expression does not certify that every SQ event always has the same physical instance domain. E13 validates particular WMMA work-count relations; physical instance-to-SIMD/WGP binding remains open. See [measured validation](mi450-pmc-measured-validation.md).
+
+## D165 / E13 work-count update (2026-10-08)
+
+For native16×16×K/wave32/FP32acc/4chains/1024waves/R16,64,256 on d07-2/MI450B0/HIP7.16, typed FLOP raw×128(FP32), ×2048(FP16/BF16), ×4096(FP8) exactly equalled known2MNK×Nwmma in every primary sample/pass; vec32WMMA equalledNwmma and matched no-WMMA controls returned0. These are **work-count relations**, not a measured repeat-rate or consumer latency. The old independent ATT8-cycle BF16 execution record below is retained with its original build/SIMD/clock scope, not replaced by a PMC ratio. Full code/SO/CO and evidence hashes: [measured validation](mi450-pmc-measured-validation.md).
 
 ## 6. WMMA repeat rate on gfx1250 — 8 cycles
 

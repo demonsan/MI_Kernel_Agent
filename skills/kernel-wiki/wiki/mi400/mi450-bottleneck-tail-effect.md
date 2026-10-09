@@ -44,7 +44,7 @@
 
 # MI450 瓶颈：尾部效应（Tail Effect / 波次量化） — 看哪些 PMC（gfx1250）
 
-> **证据状态**：计数器名与表达式为 **source-reported**，逐个核对自本仓库随 `mi450-pmc-collect` 技能分发的 gfx1250 计数器定义（`skills/mi450-pmc-collect/counters/config.yaml`，5768 条全部 gfx1250）；凡该文件中不存在的名字一律不写入本表。瓶颈→指标的映射是分析结论（**inferred**）。**本表尚未在 MI450 上跑过**：每个指标的 stage-0 结论均为 `unvalidated`，pass 分组、单位、量级、实例归一化全部未验证。下方“候选手段”是机制假设，不是实测结论，**不得当作已验证的优化建议引用**。采集前必须先做 `mi450-pmc-collect` 的 VMP armed / config.yaml / CSV 三项前置检查，否则计数器静默读 0。
+> **证据状态**：计数器名与表达式为 **source-reported**，逐个核对自本仓库随 `mi450-pmc-collect` 技能分发的 gfx1250 计数器定义（`skills/mi450-pmc-collect/counters/config.yaml`，5768 条全部 gfx1250）；凡该文件中不存在的名字一律不写入本表。瓶颈→指标的映射是分析结论（**inferred**）。**D165 更新（2026-10-08）**：选定原始事件及专用测试组已有 MI450 E8/E12/E13 实测，见 [measured validation](mi450-pmc-measured-validation.md)。该页只认证明示 code/shape/host/epoch 的关系；本表派生公式、实例/单位与真实 kernel 优化没有整体认证，`unvalidated` 仍按指标保留。候选手段不是已验证优化建议。采集需当前授权的 VMP/config/完整目标列检查；rc=0 或一个 CSV 不能证明目标采到。
 
 查询：`python scripts/bottleneck_pmc.py --arch mi450 tail-effect --json` · 采集清单：`python scripts/bottleneck_pmc.py --arch mi450 --emit-pmc tail-effect` · 分诊入口：[triage](mi450-bottleneck-triage.md)
 
@@ -58,16 +58,16 @@
 
 | 指标 | 公式 | 单位 | 同一组 | 验证状态 | 来源 |
 |---|---|---|---|---|---|
-| `grid_wgs` Workgroups dispatched | `Grid_Size / Workgroup_Size` | workgroups | — | ⏳ unvalidated（未上机） | rocprofv3-kernel-trace |
-| `active_wgps` 平均有驻留 wave 的 WGP 数 | `reduce(SQG_PERF_SEL_LEVEL_WGP_ACTIVE,sum)/reduce(SQG_PERF_SEL_CYCLES,max)`<br>⚠ ⚠**“活跃”≠“在干活”**。厂商原文：*"the number of WGPS in the SE which have **at least one valid wave, regardless of whether that wave is doing anything or not**"* ⇒ 这是 **occupancy 口径**（有没有驻留 wave），不是利用率口径（有没有在执行）。一个全员 stall 的 WGP 照样算活跃。要看“在干活”请用 wgp_util。 厂商标 `{nondeterministic}`：同一 kernel 重复采集不保证一致，A/B 比较需多次取分布而非单次取值。 | WGPs | 是 | ⏳ unvalidated（未上机） | gfx1250-config:ActiveWGPs |
-| `wgp_util` WGP 忙比例（SE 内任一 SQ 报忙） | `reduce(SQG_PERF_SEL_BUSY_CYCLES,max)/reduce(SQG_PERF_SEL_CYCLES,max)`<br>⚠ 厂商原文：*"Clock cycles while **any SQs in SE** reporting busy"* ⇒ **SE 内只要有一个 SQ 忙就计入**，不反映 SE 内部的空闲分布。与 active_wgps 配合看：active 高而 util 低 = wave 驻留但没在执行。 厂商标 `{nondeterministic}`：同一 kernel 重复采集不保证一致，A/B 比较需多次取分布而非单次取值。 | ratio | 是 | ⏳ unvalidated（未上机） | gfx1250-config:WGPUtil |
+| `grid_wgs` Workgroups dispatched | `Grid_Size / Workgroup_Size` | workgroups | — | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | rocprofv3-kernel-trace |
+| `active_wgps` 平均有驻留 wave 的 WGP 数 | `reduce(SQG_PERF_SEL_LEVEL_WGP_ACTIVE,sum)/reduce(SQG_PERF_SEL_CYCLES,max)`<br>⚠ ⚠**“活跃”≠“在干活”**。厂商原文：*"the number of WGPS in the SE which have **at least one valid wave, regardless of whether that wave is doing anything or not**"* ⇒ 这是 **occupancy 口径**（有没有驻留 wave），不是利用率口径（有没有在执行）。一个全员 stall 的 WGP 照样算活跃。要看“在干活”请用 wgp_util。 厂商标 `{nondeterministic}`：同一 kernel 重复采集不保证一致，A/B 比较需多次取分布而非单次取值。 | WGPs | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:ActiveWGPs |
+| `wgp_util` WGP 忙比例（SE 内任一 SQ 报忙） | `reduce(SQG_PERF_SEL_BUSY_CYCLES,max)/reduce(SQG_PERF_SEL_CYCLES,max)`<br>⚠ 厂商原文：*"Clock cycles while **any SQs in SE** reporting busy"* ⇒ **SE 内只要有一个 SQ 忙就计入**，不反映 SE 内部的空闲分布。与 active_wgps 配合看：active 高而 util 低 = wave 驻留但没在执行。 厂商标 `{nondeterministic}`：同一 kernel 重复采集不保证一致，A/B 比较需多次取分布而非单次取值。 | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:WGPUtil |
 
 ## 辅助 / 机制确认指标
 
 | 指标 | 公式 | 单位 | 同一组 | 验证状态 | 来源 |
 |---|---|---|---|---|---|
-| `wave_occupancy` 每 SE 在飞 wave（SPI 视角） | `reduce(SPI_PERF_ALL_WAVE_IN_FLIGHT,sum)/reduce(SPI_PERF_BUSY,sum)`<br>⚠ 分母是 `SPI_PERF_BUSY`（*"Number of clocks **SPI** is busy"*），**不是 kernel 全程周期** ⇒ SPI 空闲期不计入，值会系统性偏高。与 SQ 侧的 wave 口径（living waves）**不是同一分母**，两者不可互相校验。 | waves | 是 | ⏳ unvalidated（未上机） | gfx1250-config:SPIWaveOccupancyPerSE |
-| `wave_life` wave 平均存活周期 | `reduce(SQ_PERF_SEL_WAVE_CYCLES,max)/reduce(SQ_PERF_SEL_WAVES,max)`<br>⚠ 分母 `SQ_PERF_SEL_WAVE_CYCLES` 是 **wave·cycle（wave 数 × 周期）**，不是单纯的周期数 —— 厂商原文 *"Incremented by **number of living (valid) waves each cycle**"*，**已实测确认**（2026-09-30，gfx1250 A0）：waves/WG = 1/2/4 时 `WAVE_CYCLES / (waves × kernel_ns)` = **2.395 / 2.383 / 2.409**（三点一致，≈ shader clock GHz），而其自身比值为 1 : 1.962 : 4.117，随 wave 数线性增长。⇒ 分子若是“周期数”口径，比值不是“时间占比”而是“平均每周期有多少 wave 在等”。**只有分子同为 wave·cycle 口径时，才能读作时间占比。** 分母 `SQ_PERF_SEL_WAVES` 带 `emulated`+`global` 标记，与分子的 `C1` 域不同，商的绝对值需上机校准。 | cycles | 是 | ⏳ unvalidated（未上机） | gfx1250-config:SQWaveLife |
+| `wave_occupancy` 每 SE 在飞 wave（SPI 视角） | `reduce(SPI_PERF_ALL_WAVE_IN_FLIGHT,sum)/reduce(SPI_PERF_BUSY,sum)`<br>⚠ 分母是 `SPI_PERF_BUSY`（*"Number of clocks **SPI** is busy"*），**不是 kernel 全程周期** ⇒ SPI 空闲期不计入，值会系统性偏高。与 SQ 侧的 wave 口径（living waves）**不是同一分母**，两者不可互相校验。 | waves | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:SPIWaveOccupancyPerSE |
+| `wave_life` wave 平均存活周期 | `reduce(SQ_PERF_SEL_WAVE_CYCLES,max)/reduce(SQ_PERF_SEL_WAVES,max)`<br>⚠ `SQ_PERF_SEL_WAVE_CYCLES` 的定义为 **wave·cycle（wave 数 × 周期）**，不是单纯的周期数 —— 厂商原文 *"Incremented by **number of living (valid) waves each cycle**"*，**已实测确认**（2026-09-30，gfx1250 A0）：waves/WG = 1/2/4 时 `WAVE_CYCLES / (waves × kernel_ns)` = **2.395 / 2.383 / 2.409**（三点一致，≈ shader clock GHz），而其自身比值为 1 : 1.962 : 4.117，随 wave 数线性增长。⇒ 分子若是“周期数”口径，比值不是“时间占比”而是“平均每周期有多少 wave 在等”。**只有分子同为 wave·cycle 口径时，才能读作时间占比。** 分母 `SQ_PERF_SEL_WAVES` 带 `emulated`+`global` 标记，与分子的 `C1` 域不同，商的绝对值需上机校准。 | cycles | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:SQWaveLife |
 
 ## 判定
 

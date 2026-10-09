@@ -42,7 +42,7 @@
 
 # MI450 瓶颈：标量路径 / 取指受限（Scalar & Instruction Fetch） — 看哪些 PMC（gfx1250）
 
-> **证据状态**：计数器名与表达式为 **source-reported**，逐个核对自本仓库随 `mi450-pmc-collect` 技能分发的 gfx1250 计数器定义（`skills/mi450-pmc-collect/counters/config.yaml`，5768 条全部 gfx1250）；凡该文件中不存在的名字一律不写入本表。瓶颈→指标的映射是分析结论（**inferred**）。**本表尚未在 MI450 上跑过**：每个指标的 stage-0 结论均为 `unvalidated`，pass 分组、单位、量级、实例归一化全部未验证。下方“候选手段”是机制假设，不是实测结论，**不得当作已验证的优化建议引用**。采集前必须先做 `mi450-pmc-collect` 的 VMP armed / config.yaml / CSV 三项前置检查，否则计数器静默读 0。
+> **证据状态**：计数器名与表达式为 **source-reported**，逐个核对自本仓库随 `mi450-pmc-collect` 技能分发的 gfx1250 计数器定义（`skills/mi450-pmc-collect/counters/config.yaml`，5768 条全部 gfx1250）；凡该文件中不存在的名字一律不写入本表。瓶颈→指标的映射是分析结论（**inferred**）。**D165 更新（2026-10-08）**：选定原始事件及专用测试组已有 MI450 E8/E12/E13 实测，见 [measured validation](mi450-pmc-measured-validation.md)。该页只认证明示 code/shape/host/epoch 的关系；本表派生公式、实例/单位与真实 kernel 优化没有整体认证，`unvalidated` 仍按指标保留。候选手段不是已验证优化建议。采集需当前授权的 VMP/config/完整目标列检查；rc=0 或一个 CSV 不能证明目标采到。
 
 查询：`python scripts/bottleneck_pmc.py --arch mi450 scalar-ifetch --json` · 采集清单：`python scripts/bottleneck_pmc.py --arch mi450 --emit-pmc scalar-ifetch` · 分诊入口：[triage](mi450-bottleneck-triage.md)
 
@@ -56,22 +56,22 @@
 
 | 指标 | 公式 | 单位 | 同一组 | 验证状态 | 来源 |
 |---|---|---|---|---|---|
-| `icache_hit` 指令 cache 命中率 | `reduce(SQC_PERF_SEL_ICACHE_HITS,sum)/reduce(SQC_PERF_SEL_ICACHE_REQ,sum)`<br>⚠ ⚠ 两个计数器都带 `per-Bank`：SQC 有多个 bank，**比值是 bank 级的**。若 rocprofv3 按 bank 求和则命中率成立；若只取单 bank，代表性取决于 bank 间是否均衡——**上机前确认聚合方式**。厂商另注分母为 *"**post-bank-serialization**"*（已被 bank 串行化展开）⇒ 它不是原始请求数，bank 冲突会同时抬高分子分母。 | ratio | 是 | ⏳ unvalidated（未上机） | gfx1250-config:SQCIcacheHitRate |
-| `ifetch_lat` 取指延迟 | `reduce(SQ_PERF_SEL_IFETCH_LEVEL,sum)/reduce(SQ_PERF_SEL_IFETCH_REQS,sum)`<br>⚠ ⚠**分子未被采集窗口裁剪**（厂商标 `Not windowed` / `unwindowed`），分母通常是窗口内的计数 ⇒ 二者统计区间不一致，短 kernel 或多 dispatch 场景下比值可能明显失真。 | cycles | 是 | ⏳ unvalidated（未上机） | gfx1250-config:InstrFetchLatency |
+| `icache_hit` 指令 cache 命中率 | `reduce(SQC_PERF_SEL_ICACHE_HITS,sum)/reduce(SQC_PERF_SEL_ICACHE_REQ,sum)`<br>⚠ ⚠ 两个计数器都带 `per-Bank`：SQC 有多个 bank，**比值是 bank 级的**。若 rocprofv3 按 bank 求和则命中率成立；若只取单 bank，代表性取决于 bank 间是否均衡——**上机前确认聚合方式**。厂商另注分母为 *"**post-bank-serialization**"*（已被 bank 串行化展开）⇒ 它不是原始请求数，bank 冲突会同时抬高分子分母。 | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:SQCIcacheHitRate |
+| `ifetch_lat` 取指延迟 | `reduce(SQ_PERF_SEL_IFETCH_LEVEL,sum)/reduce(SQ_PERF_SEL_IFETCH_REQS,sum)`<br>⚠ ⚠**分子未被采集窗口裁剪**（厂商标 `Not windowed` / `unwindowed`），分母通常是窗口内的计数 ⇒ 二者统计区间不一致，短 kernel 或多 dispatch 场景下比值可能明显失真。 | cycles | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:InstrFetchLatency |
 
 ## 辅助 / 机制确认指标
 
 | 指标 | 公式 | 单位 | 同一组 | 验证状态 | 来源 |
 |---|---|---|---|---|---|
-| `dcache_hit` 标量 data cache 命中率 | `reduce(SQC_PERF_SEL_DCACHE_HITS,sum)/reduce(SQC_PERF_SEL_DCACHE_REQ,sum)`<br>⚠ ⚠ 两个计数器都带 `per-Bank`：SQC 有多个 bank，**比值是 bank 级的**。若 rocprofv3 按 bank 求和则命中率成立；若只取单 bank，代表性取决于 bank 间是否均衡——**上机前确认聚合方式**。厂商另注分母为 *"**post-bank-serialization**"*（已被 bank 串行化展开）⇒ 它不是原始请求数，bank 冲突会同时抬高分子分母。 | ratio | 是 | ⏳ unvalidated（未上机） | gfx1250-config:SQCDcacheHitRate |
-| `smem_lat` SMEM 延迟 | `reduce(SQ_PERF_SEL_INST_LEVEL_SMEM,sum)/reduce(SQ_PERF_SEL_INSTS_SMEM_NORM,sum)`<br>⚠ 分子分母**必须成对使用**：厂商注明 `INSTS_SMEM_NORM` 是 *"normalized to match smem_level ... They both increment by **1, 2 or 4**, depending on the SMEM instruction"* ⇒ **不可换成普通的 `INSTS_SMEM`**，否则分子分母的计数步长不同。厂商另注该延迟 *"Falls slightly short of total request latency"*（部分取指被拆成两个请求）。 ⚠**分子未被采集窗口裁剪**（厂商标 `Not windowed` / `unwindowed`），分母通常是窗口内的计数 ⇒ 二者统计区间不一致，短 kernel 或多 dispatch 场景下比值可能明显失真。 | cycles | 是 | ⏳ unvalidated（未上机） | gfx1250-config:SmemLatency |
-| `issue_stall_smem` SMEM 发射停顿率 | `reduce(SQ_PERF_SEL_INST_ISSUE_SMEM_STALL,max)/reduce(SQ_PERF_SEL_BUSY_CYCLES,max)`<br>⚠ ⚠ 与其它 issue_stall_* **机制不同**：厂商原文是 *"arbiter wanted to issue SMEM but couldn't because **DCACHE input fifo was full**"* ⇒ 这是**下游 FIFO 满**（反压），不是仲裁竞争。同一族指标里只有这一条是反压语义，**不可与其它 issue_stall_* 相提并论**。 | ratio | 是 | ⏳ unvalidated（未上机） | gfx1250-config:SMEMIssueStallRate |
-| `issue_stall_salu` SALU 发射停顿率 | `reduce(SQ_PERF_SEL_INST_ISSUE_SALU_STALL,max)/reduce(SQ_PERF_SEL_BUSY_CYCLES,max)`<br>⚠ ⚠**计的是“仲裁输了”，不是“管线忙不过来”**。厂商原文：*"one or more wave **wants to issue** ... but **fails to win arbitration**"* ⇒ 高值说明**发射端口竞争**，可能来自其它类型指令抢占；它**不**表示该功能单元饱和。要判断单元饱和请看对应的 util 指标。 | ratio | 是 | ⏳ unvalidated（未上机） | gfx1250-config:SALUIssueStallRate |
+| `dcache_hit` 标量 data cache 命中率 | `reduce(SQC_PERF_SEL_DCACHE_HITS,sum)/reduce(SQC_PERF_SEL_DCACHE_REQ,sum)`<br>⚠ ⚠ 两个计数器都带 `per-Bank`：SQC 有多个 bank，**比值是 bank 级的**。若 rocprofv3 按 bank 求和则命中率成立；若只取单 bank，代表性取决于 bank 间是否均衡——**上机前确认聚合方式**。厂商另注分母为 *"**post-bank-serialization**"*（已被 bank 串行化展开）⇒ 它不是原始请求数，bank 冲突会同时抬高分子分母。 | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:SQCDcacheHitRate |
+| `smem_lat` SMEM 延迟 | `reduce(SQ_PERF_SEL_INST_LEVEL_SMEM,sum)/reduce(SQ_PERF_SEL_INSTS_SMEM_NORM,sum)`<br>⚠ 分子分母**必须成对使用**：厂商注明 `INSTS_SMEM_NORM` 是 *"normalized to match smem_level ... They both increment by **1, 2 or 4**, depending on the SMEM instruction"* ⇒ **不可换成普通的 `INSTS_SMEM`**，否则分子分母的计数步长不同。厂商另注该延迟 *"Falls slightly short of total request latency"*（部分取指被拆成两个请求）。 ⚠**分子未被采集窗口裁剪**（厂商标 `Not windowed` / `unwindowed`），分母通常是窗口内的计数 ⇒ 二者统计区间不一致，短 kernel 或多 dispatch 场景下比值可能明显失真。 | cycles | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:SmemLatency |
+| `issue_stall_smem` SMEM 发射停顿率 | `reduce(SQ_PERF_SEL_INST_ISSUE_SMEM_STALL,max)/reduce(SQ_PERF_SEL_BUSY_CYCLES,max)`<br>⚠ ⚠ 与其它 issue_stall_* **机制不同**：厂商原文是 *"arbiter wanted to issue SMEM but couldn't because **DCACHE input fifo was full**"* ⇒ 这是**下游 FIFO 满**（反压），不是仲裁竞争。同一族指标里只有这一条是反压语义，**不可与其它 issue_stall_* 相提并论**。 | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:SMEMIssueStallRate |
+| `issue_stall_salu` SALU 发射停顿率 | `reduce(SQ_PERF_SEL_INST_ISSUE_SALU_STALL,max)/reduce(SQ_PERF_SEL_BUSY_CYCLES,max)`<br>⚠ ⚠**计的是“仲裁输了”，不是“管线忙不过来”**。厂商原文：*"one or more wave **wants to issue** ... but **fails to win arbitration**"* ⇒ 高值说明**发射端口竞争**，可能来自其它类型指令抢占；它**不**表示该功能单元饱和。要判断单元饱和请看对应的 util 指标。 | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:SALUIssueStallRate |
 
 ## 判定
 
 - **支持该瓶颈**：icache_hit 偏低且 ifetch_lat 高，同时 wave_wait_any 中包含明显的取指等待。
-- **否定 / 转向**：icache_hit 接近 1 → 取指不是问题。
+- **否定 / 转向**：高hitratio不能单独排除ifetch/arb/localstall；同windowWAIT_IFETCH/requeststall/codefootprint与owncontrol仍需检查。
 - **PMC 看不到的**：PMC 不给出是哪段代码导致 icache 抖动。需要结合反汇编体积与 ATT。
 
 ## 采集

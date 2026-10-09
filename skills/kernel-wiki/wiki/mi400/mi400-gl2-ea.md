@@ -142,7 +142,7 @@ NPS mode ties channel selection to hash bits:
 > establish. Every row is now a **candidate interpretation requiring additional evidence**.
 > Naming a dominant bottleneck requires **isolation + accounting + ruled-out alternatives** —
 > all three — per `mi400-attribution-rules` §4. Note also that **all 74 catalog records
-> remain unbound**, so none of these observables is available as a programmed selector today.
+> remain unbound** in the conceptual catalog; that does not make named config events unavailable. A selected hardware-event subset has scoped runtime validation in [measured validation](mi450-pmc-measured-validation.md), without a blanket unit/instance/selector-register certificate.
 
 | Observation | Candidate interpretation | Additional evidence required |
 |---|---|---|
@@ -156,6 +156,10 @@ NPS mode ties channel selection to hash bits:
 **Standing rules**: a stall counter is a **Recorded Local Stall** in its **native unit**; two
 counters from **different profiling passes** were never observed together; and "not X" is
 never established by "Y is high".
+
+## D165 / E13 byte and latency models
+
+[Measured validation](mi450-pmc-measured-validation.md) tested accurate source-work read/write/RW footprints64MiB–2GiB and same-instruction hot controls. EA_WRREQ roughly logicalwrite/128 is an empirical coalesced-scope relation, not a universal bus/HBM packet size. Weighted read buckets were about1.198×logicalbytes; DRAM×32/logical varied by operation (readonlyread1.192–1.198, RWread0.785–0.815, write/RWwrite~1.4375). Canonical vendor expressions are retained as request-side byte models, **not validated absolute physical HBM accounting**. EA_WRREQ_64B is absent from the searched canonical definitions; instance variant `_64` is not a64B size bucket. LEVEL/request is a same-window population-specific diagnostic, not certified absolute ns or cache-tier residency.
 
 ## Uncertainty
 

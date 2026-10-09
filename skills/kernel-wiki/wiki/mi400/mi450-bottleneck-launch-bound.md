@@ -44,7 +44,7 @@
 
 # MI450 瓶颈：启动/调度受限（Launch Bound） — 看哪些 PMC（gfx1250）
 
-> **证据状态**：计数器名与表达式为 **source-reported**，逐个核对自本仓库随 `mi450-pmc-collect` 技能分发的 gfx1250 计数器定义（`skills/mi450-pmc-collect/counters/config.yaml`，5768 条全部 gfx1250）；凡该文件中不存在的名字一律不写入本表。瓶颈→指标的映射是分析结论（**inferred**）。**本表尚未在 MI450 上跑过**：每个指标的 stage-0 结论均为 `unvalidated`，pass 分组、单位、量级、实例归一化全部未验证。下方“候选手段”是机制假设，不是实测结论，**不得当作已验证的优化建议引用**。采集前必须先做 `mi450-pmc-collect` 的 VMP armed / config.yaml / CSV 三项前置检查，否则计数器静默读 0。
+> **证据状态**：计数器名与表达式为 **source-reported**，逐个核对自本仓库随 `mi450-pmc-collect` 技能分发的 gfx1250 计数器定义（`skills/mi450-pmc-collect/counters/config.yaml`，5768 条全部 gfx1250）；凡该文件中不存在的名字一律不写入本表。瓶颈→指标的映射是分析结论（**inferred**）。**D165 更新（2026-10-08）**：选定原始事件及专用测试组已有 MI450 E8/E12/E13 实测，见 [measured validation](mi450-pmc-measured-validation.md)。该页只认证明示 code/shape/host/epoch 的关系；本表派生公式、实例/单位与真实 kernel 优化没有整体认证，`unvalidated` 仍按指标保留。候选手段不是已验证优化建议。采集需当前授权的 VMP/config/完整目标列检查；rc=0 或一个 CSV 不能证明目标采到。
 
 查询：`python scripts/bottleneck_pmc.py --arch mi450 launch-bound --json` · 采集清单：`python scripts/bottleneck_pmc.py --arch mi450 --emit-pmc launch-bound` · 分诊入口：[triage](mi450-bottleneck-triage.md)
 
@@ -58,21 +58,21 @@ kernel 本身极短，时间被启动、派发、同步开销主导，采 PMC �
 
 | 指标 | 公式 | 单位 | 同一组 | 验证状态 | 来源 |
 |---|---|---|---|---|---|
-| `kernel_ns` Kernel time | `End_Timestamp - Start_Timestamp` | ns | — | ⏳ unvalidated（未上机） | rocprofv3-kernel-trace |
-| `grid_wgs` Workgroups dispatched | `Grid_Size / Workgroup_Size` | workgroups | — | ⏳ unvalidated（未上机） | rocprofv3-kernel-trace |
+| `kernel_ns` Kernel time | `End_Timestamp - Start_Timestamp` | ns | — | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | rocprofv3-kernel-trace |
+| `grid_wgs` Workgroups dispatched | `Grid_Size / Workgroup_Size` | workgroups | — | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | rocprofv3-kernel-trace |
 
 ## 辅助 / 机制确认指标
 
 | 指标 | 公式 | 单位 | 同一组 | 验证状态 | 来源 |
 |---|---|---|---|---|---|
-| `wave_dispatch_rate` wave 派发率 | `reduce(SPI_PERF_ALL_WAVE,sum)/reduce(SPI_PERF_BUSY,max)`<br>⚠ ⚠ 分母 `SPI_PERF_BUSY` 是 *"Number of clocks **SPI** is busy"*，**不是 kernel 全程周期** ⇒ SPI 空闲期不计入，比值会系统性偏高。kernel 越是启动受限，这个偏差越大。 | waves/cycle | 是 | ⏳ unvalidated（未上机） | gfx1250-config:SPIWaveDispatchRate |
-| `spi_util` SPI 忙比例（相对 GUI_ACTIVE） | `reduce(GRBM_PERF_SEL_SPI_BUSY,max)/reduce(GRBM_PERF_SEL_GUI_ACTIVE,max)`<br>⚠ **本指标在 GRBM 预算=1 下无法单次 replay 采全**：需要 GRBM_PERF_SEL_SPI_BUSY 与 GRBM_PERF_SEL_GUI_ACTIVE 两个 GRBM 计数器。跨 replay 取比值，分子分母来自不同次运行，只在 kernel 行为稳定可复现时才有意义；波动大的 workload 不要用它下结论。 | ratio | — | ⏳ unvalidated（未上机） | gfx1250-config:SPIUtil |
-| `cpc_util` CPC 忙比例 | `reduce(CPC_PERF_SEL_CPC_STAT_BUSY,max)/reduce(CPC_PERF_SEL_ALWAYS_COUNT,max)` | ratio | 是 | ⏳ unvalidated（未上机） | gfx1250-config:CPCUtilization |
-| `spi_thread_dispatch_rate` SPI 线程派发率 | `reduce(SPI_PERF_ALL_WAVE_ITEMS,sum)/reduce(SPI_PERF_BUSY,max)`<br>⚠ ⚠ 分母 `SPI_PERF_BUSY` 是 *"Number of clocks **SPI** is busy"*，**不是 kernel 全程周期** ⇒ SPI 空闲期不计入，比值会系统性偏高。kernel 越是启动受限，这个偏差越大。 | threads/cycle | 是 | ⏳ unvalidated（未上机） | gfx1250-config:SPIThreadDispatchRate |
-| `cpc_prealloc_stall` SPI→CPC 预分配请求停顿率 | `reduce(SPI_PERF_RA_PRE_ALLOC_STALL,max)/reduce(SPI_PERF_BUSY,max)`<br>⚠ ⚠ 分母 `SPI_PERF_BUSY` 是 *"Number of clocks **SPI** is busy"*，**不是 kernel 全程周期** ⇒ SPI 空闲期不计入，比值会系统性偏高。kernel 越是启动受限，这个偏差越大。 | ratio | 是 | ⏳ unvalidated（未上机） | gfx1250-config:SPI_CPCPreAllocReqStallRate |
-| `cpc_busy_workgroups` CPC 微引擎在忙的工作组数 | `reduce(CPC_PERF_SEL_ME1_DC0_SPI_BUSY,max)/reduce(CPC_PERF_SEL_CPC_STAT_BUSY,max)`<br>⚠ ⚠**单位不是工作组数**：分子 `CPC_PERF_SEL_ME1_DC0_SPI_BUSY` 厂商原文仅为 *"CPC **Me1 Processor Busy**"*，分母为 *"CPC Busy"* ⇒ 商是**忙比例**（ratio），派生指标名里的 Workgroups 无厂商依据。本表沿用厂商名，但**不要按工作组数解读**。 | workgroups | 是 | ⏳ unvalidated（未上机） | gfx1250-config:CPCMicroEngineBusyWorkgroups |
-| `wave_commit_latency` wave 从 ra_alloc 到 wavedone 的平均周期 | `SPI_PERF_CSN_WAVE_IN_FLIGHT / SPI_PERF_CSN_WAVE`<br>⚠ level/count 型商：是**平均值**不是分布，掩盖长尾。CSN 前缀同样受 CSN=configured pipe（默认 pipe0）限制。 | cycles | 是 | ⏳ unvalidated（未上机） | inferred |
-| `gog_rewind` GOG 分配回滚次数 | `SPI_PERF_RA_GOG_REWIND` | count | 是 | ⏳ unvalidated（未上机） | gfx1250-config |
+| `wave_dispatch_rate` wave 派发率 | `reduce(SPI_PERF_ALL_WAVE,sum)/reduce(SPI_PERF_BUSY,max)`<br>⚠ ⚠ 分母 `SPI_PERF_BUSY` 是 *"Number of clocks **SPI** is busy"*，**不是 kernel 全程周期** ⇒ SPI 空闲期不计入，比值会系统性偏高。kernel 越是启动受限，这个偏差越大。 | waves/cycle | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:SPIWaveDispatchRate |
+| `spi_util` SPI 忙比例（相对 GUI_ACTIVE） | `reduce(GRBM_PERF_SEL_SPI_BUSY,max)/reduce(GRBM_PERF_SEL_GUI_ACTIVE,max)`<br>⚠ **本指标在 GRBM 预算=1 下无法单次 replay 采全**：需要 GRBM_PERF_SEL_SPI_BUSY 与 GRBM_PERF_SEL_GUI_ACTIVE 两个 GRBM 计数器。跨 replay 取比值，分子分母来自不同次运行，只在 kernel 行为稳定可复现时才有意义；波动大的 workload 不要用它下结论。 | ratio | — | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:SPIUtil |
+| `cpc_util` CPC 忙比例 | `reduce(CPC_PERF_SEL_CPC_STAT_BUSY,max)/reduce(CPC_PERF_SEL_ALWAYS_COUNT,max)` | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:CPCUtilization |
+| `spi_thread_dispatch_rate` SPI 线程派发率 | `reduce(SPI_PERF_ALL_WAVE_ITEMS,sum)/reduce(SPI_PERF_BUSY,max)`<br>⚠ ⚠ 分母 `SPI_PERF_BUSY` 是 *"Number of clocks **SPI** is busy"*，**不是 kernel 全程周期** ⇒ SPI 空闲期不计入，比值会系统性偏高。kernel 越是启动受限，这个偏差越大。 | threads/cycle | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:SPIThreadDispatchRate |
+| `cpc_prealloc_stall` SPI→CPC 预分配请求停顿率 | `reduce(SPI_PERF_RA_PRE_ALLOC_STALL,max)/reduce(SPI_PERF_BUSY,max)`<br>⚠ ⚠ 分母 `SPI_PERF_BUSY` 是 *"Number of clocks **SPI** is busy"*，**不是 kernel 全程周期** ⇒ SPI 空闲期不计入，比值会系统性偏高。kernel 越是启动受限，这个偏差越大。 | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:SPI_CPCPreAllocReqStallRate |
+| `cpc_busy_workgroups` CPC 微引擎在忙的工作组数 | `reduce(CPC_PERF_SEL_ME1_DC0_SPI_BUSY,max)/reduce(CPC_PERF_SEL_CPC_STAT_BUSY,max)`<br>⚠ ⚠**单位不是工作组数**：分子 `CPC_PERF_SEL_ME1_DC0_SPI_BUSY` 厂商原文仅为 *"CPC **Me1 Processor Busy**"*，分母为 *"CPC Busy"* ⇒ 商是**忙比例**（ratio），派生指标名里的 Workgroups 无厂商依据。本表沿用厂商名，但**不要按工作组数解读**。 | workgroups | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:CPCMicroEngineBusyWorkgroups |
+| `wave_commit_latency` wave 从 ra_alloc 到 wavedone 的平均周期 | `SPI_PERF_CSN_WAVE_IN_FLIGHT / SPI_PERF_CSN_WAVE`<br>⚠ level/count 型商：是**平均值**不是分布，掩盖长尾。CSN 前缀同样受 CSN=configured pipe（默认 pipe0）限制。 | cycles | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | inferred |
+| `gog_rewind` GOG 分配回滚次数 | `SPI_PERF_RA_GOG_REWIND` | count | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config |
 
 ## 判定
 

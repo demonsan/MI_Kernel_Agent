@@ -126,6 +126,7 @@
     "mi450-bottleneck-scalar-ifetch",
     "mi450-bottleneck-triage",
     "mi450-pmc-reference",
+    "mi450-pmc-measured-validation",
     "mi450-isa-a0-errata"
   ],
   "sources": [

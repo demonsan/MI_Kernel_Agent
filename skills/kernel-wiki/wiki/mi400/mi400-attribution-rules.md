@@ -336,9 +336,11 @@ These four rules apply to any claim, whatever category it falls into.
 ### 6.1 POSITIVE CONTROL RULE
 
 > **A counter reading 0 is a valid negative result ONLY IF another counter in
-> the same block, same group, same pass reads non-zero — proving the counter
-> block was armed and collecting. Without a positive control, 0 could mean the
-> event did not occur OR the counter was not programmed correctly.**
+> the same block, same group, same pass reads non-zero — **corroborating** that
+> the block is collecting. This is necessary evidence, not proof of the target
+> selector, unit, instance binding or full target set. Current instrument state,
+> actual configuration and target columns must also be checked. Without them,
+> 0 can mean an untriggered event or an invalid collection.**
 
 Practical consequence: when a group is designed to test for the *absence* of an
 event, deliberately include at least one event in the same block that is

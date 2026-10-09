@@ -59,6 +59,10 @@ budget**, all `binding_status: unbound`, `event_name = null`.
 see §4. `data/pmc.json` SHA-256 is unchanged:
 `1EFD3E69FDD621BA43A08DBA84B1FDE179713EFA30F18BA248316773EE651601`.
 
+## D165 scoped measurement update
+
+[Measured validation](mi450-pmc-measured-validation.md) links admitted safe Opus cluster experiments with actual full participant/payload and current host/epoch/config evidence. Logical multicast/unicast request fields respond to declared dose/mask/region patterns; e.g. D132 primary dose1/4/16 request counts tracked1/4/16, while D153 full/pair-mask request populations differed without a recorded downgrade. These measured responses do not certify physical byte transport, consumer amplification, unique selector wiring or every tracker mechanism; old raw-zero/timeout anomalies remain scoped historical records. No unsafe non-cluster mask test was used.
+
 ## 1. Identity
 
 | Field | `..._REQ_MULTICAST_256B` | `..._REQ_UNICAST_128B` |

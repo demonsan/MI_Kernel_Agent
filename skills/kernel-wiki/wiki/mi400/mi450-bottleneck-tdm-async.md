@@ -44,7 +44,7 @@
 
 # MI450 瓶颈：TDM / 异步搬运未生效或反压（TDM & Async Copy） — 看哪些 PMC（gfx1250）
 
-> **证据状态**：计数器名与表达式为 **source-reported**，逐个核对自本仓库随 `mi450-pmc-collect` 技能分发的 gfx1250 计数器定义（`skills/mi450-pmc-collect/counters/config.yaml`，5768 条全部 gfx1250）；凡该文件中不存在的名字一律不写入本表。瓶颈→指标的映射是分析结论（**inferred**）。**本表尚未在 MI450 上跑过**：每个指标的 stage-0 结论均为 `unvalidated`，pass 分组、单位、量级、实例归一化全部未验证。下方“候选手段”是机制假设，不是实测结论，**不得当作已验证的优化建议引用**。采集前必须先做 `mi450-pmc-collect` 的 VMP armed / config.yaml / CSV 三项前置检查，否则计数器静默读 0。
+> **证据状态**：计数器名与表达式为 **source-reported**，逐个核对自本仓库随 `mi450-pmc-collect` 技能分发的 gfx1250 计数器定义（`skills/mi450-pmc-collect/counters/config.yaml`，5768 条全部 gfx1250）；凡该文件中不存在的名字一律不写入本表。瓶颈→指标的映射是分析结论（**inferred**）。**D165 更新（2026-10-08）**：选定原始事件及专用测试组已有 MI450 E8/E12/E13 实测，见 [measured validation](mi450-pmc-measured-validation.md)。该页只认证明示 code/shape/host/epoch 的关系；本表派生公式、实例/单位与真实 kernel 优化没有整体认证，`unvalidated` 仍按指标保留。候选手段不是已验证优化建议。采集需当前授权的 VMP/config/完整目标列检查；rc=0 或一个 CSV 不能证明目标采到。
 
 查询：`python scripts/bottleneck_pmc.py --arch mi450 tdm-async --json` · 采集清单：`python scripts/bottleneck_pmc.py --arch mi450 --emit-pmc tdm-async` · 分诊入口：[triage](mi450-bottleneck-triage.md)
 
@@ -58,31 +58,31 @@
 
 | 指标 | 公式 | 单位 | 同一组 | 验证状态 | 来源 |
 |---|---|---|---|---|---|
-| `tdm_dma_wavefronts` TDM DMA wavefront 数 | `TX_PERF_SEL_VCA_TENSOR_DMA_WAVEFRONT` | wavefronts | 是 | ⏳ unvalidated（未上机） | gfx1250-config |
-| `tdm_load_bytes` TDM load 字节 | `TX_PERF_SEL_VCA_TDM_LOAD_BANDWIDTH_BYTES` | bytes | 是 | ⏳ unvalidated（未上机） | gfx1250-config |
-| `async_load_bytes` async load 字节 | `TX_PERF_SEL_VCA_ASYNC_LOAD_BANDWIDTH_BYTES` | bytes | 是 | ⏳ unvalidated（未上机） | gfx1250-config |
-| `async_inflight_max` async direct-copy 因撞在飞上限而降级的次数 | `TX_PERF_SEL_VCA_ASYNC_DIRECT_MAX_INFLIGHT`<br>⚠ ⚠**名字会误导——它不是“最大在飞数”，而是“因撞上限而降级”的事件计数**。厂商原文：*"Async request cycle supported direct copy but was **handled as indirect due to hitting the direct inflight limit**"* ⇒ 每次直拷被迫降级就 +1。**值为 0 表示没撞到上限（好事），不是“没有在飞请求”**；按“最大在飞数”解读会把好结果读成坏结果。 | events | 是 | ⏳ unvalidated（未上机） | gfx1250-config |
+| `tdm_dma_wavefronts` TDM DMA wavefront 数 | `TX_PERF_SEL_VCA_TENSOR_DMA_WAVEFRONT` | wavefronts | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config |
+| `tdm_load_bytes` TDM load 字节 | `TX_PERF_SEL_VCA_TDM_LOAD_BANDWIDTH_BYTES` | bytes | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config |
+| `async_load_bytes` async load 字节 | `TX_PERF_SEL_VCA_ASYNC_LOAD_BANDWIDTH_BYTES` | bytes | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config |
+| `async_inflight_max` async direct-copy 因撞在飞上限而降级的次数 | `TX_PERF_SEL_VCA_ASYNC_DIRECT_MAX_INFLIGHT`<br>⚠ 名称不是最大在飞数；source描述为supported-directcycle因inflightlimit转indirect的记录。0仅是该有效窗口未记录此事件，不证明directpath有效/无请求/好事/改写无效。D138ASYNC实际copy指令/fullpayloadCK成立，DIRECT_REQUEST/MAX_INFLIGHT仍0；需ISA+targetset+对应predicate佐证。 | events | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config |
 
 ## 辅助 / 机制确认指标
 
 | 指标 | 公式 | 单位 | 同一组 | 验证状态 | 来源 |
 |---|---|---|---|---|---|
-| `tdm_retry_rate` TDM DMA 请求重试比例 | `TX_PERF_SEL_VCA_TENSOR_RETRY_DMA_REQUEST / TX_PERF_SEL_VCA_TENSOR_ASYNC_LOAD_DMA_REQUEST`<br>⚠ ⚠**分子分母都是 cycle count，不是请求数**：厂商原文分别为 *"Tensor DMA retry request **cycle count**"* 与 *"Tensor DMA async load to LDS request **cycle count**"* ⇒ 商是“重试周期占请求周期的比例”，**不等于“多少比例的请求被重试”**；一次长重试与多次短重试在此不可区分。 | ratio | 是 | ⏳ unvalidated（未上机） | inferred |
-| `tdm_inst_share` TDM 指令占比 | `SQ_PERF_SEL_INSTS_TDM / SQ_PERF_SEL_INSTS_ALL`<br>⚠ 分子分母均带 `emulated`（硬件近似）：比值的**绝对量级不可信**，只用于同 kernel 的 A/B 相对比较。 | ratio | 是 | ⏳ unvalidated（未上机） | inferred |
-| `async_load_share` async load 指令占比 | `SQ_PERF_SEL_INSTS_ASYNC_LOAD / SQ_PERF_SEL_INSTS_ALL`<br>⚠ 分子分母均带 `emulated`（硬件近似）：比值的**绝对量级不可信**，只用于同 kernel 的 A/B 相对比较。 | ratio | 是 | ⏳ unvalidated（未上机） | inferred |
-| `issue_stall_tdm` TDM 发射停顿率 | `reduce(SQ_PERF_SEL_INST_ISSUE_TDM_STALL,max)/reduce(SQ_PERF_SEL_BUSY_CYCLES,max)`<br>⚠ ⚠**计的是“仲裁输了”，不是“管线忙不过来”**。厂商原文：*"one or more wave **wants to issue** ... but **fails to win arbitration**"* ⇒ 高值说明**发射端口竞争**，可能来自其它类型指令抢占；它**不**表示该功能单元饱和。要判断单元饱和请看对应的 util 指标。 | ratio | 是 | ⏳ unvalidated（未上机） | gfx1250-config:TDMIssueStallRate |
-| `gl0_gl1_rd_bw` GL0→GL1 读字节 | `reduce(TX_PERF_SEL_VMW_GL1_REQ_READ_64B,sum)*64 + reduce(TX_PERF_SEL_VMW_GL1_REQ_READ_128B,sum)*128`<br>⚠ 是字节总量不是 GB/s：要除以 kernel_ns 才是带宽。低到底噪(~2e3)说明走了直通 LDS 路径而没经 WGP cache。 | bytes | 是 | ⏳ unvalidated（未上机） | gfx1250-config:GL0_GL1ReadBandwidth |
-| `tdm_store_bytes` TDM store 字节 | `TX_PERF_SEL_VCA_TDM_STORE_BANDWIDTH_BYTES` | bytes | 是 | ⏳ unvalidated（未上机） | gfx1250-config |
-| `async_store_bytes` async store 字节 | `TX_PERF_SEL_VCA_ASYNC_STORE_BANDWIDTH_BYTES` | bytes | 是 | ⏳ unvalidated（未上机） | gfx1250-config |
-| `unaligned_cycles_lds` LDS 流量的非对齐 aligner 周期（QWORD 模式） | `TX_PERF_SEL_VCA_LDS_DOUBLEDWORD_UNALIGNED_CYCLES` | cycles | 是 | ⏳ unvalidated（未上机） | gfx1250-config |
-| `unaligned_cycles_flat` Flat 流量的非对齐 aligner 周期（QWORD 模式） | `TX_PERF_SEL_VCA_FLAT_DOUBLEDWORD_UNALIGNED_CYCLES` | cycles | 是 | ⏳ unvalidated（未上机） | gfx1250-config |
-| `lds_stall_by_gl1_read` GL1 读回写 LDS 挤占低优先级流量 | `TX_PERF_SEL_VMW_RAM_STALL_FOR_GL1_READ_LDS` | cycles | 是 | ⏳ unvalidated（未上机） | gfx1250-config |
-| `lds_stall_by_gl1_write` GL1 写回写 LDS 挤占低优先级流量 | `TX_PERF_SEL_VMW_RAM_STALL_FOR_GL1_WRITE_LDS` | cycles | 是 | ⏳ unvalidated（未上机） | gfx1250-config |
+| `tdm_retry_rate` TDM DMA 请求重试比例 | `TX_PERF_SEL_VCA_TENSOR_RETRY_DMA_REQUEST / TX_PERF_SEL_VCA_TENSOR_ASYNC_LOAD_DMA_REQUEST`<br>⚠ ⚠**分子分母都是 cycle count，不是请求数**：厂商原文分别为 *"Tensor DMA retry request **cycle count**"* 与 *"Tensor DMA async load to LDS request **cycle count**"* ⇒ 商是“重试周期占请求周期的比例”，**不等于“多少比例的请求被重试”**；一次长重试与多次短重试在此不可区分。 | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | inferred |
+| `tdm_inst_share` TDM 指令占比 | `SQ_PERF_SEL_INSTS_TDM / SQ_PERF_SEL_INSTS_ALL`<br>⚠ 分子分母均带 `emulated`（硬件近似）：比值的**绝对量级不可信**，只用于同 kernel 的 A/B 相对比较。 | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | inferred |
+| `async_load_share` async load 指令占比 | `SQ_PERF_SEL_INSTS_ASYNC_LOAD / SQ_PERF_SEL_INSTS_ALL`<br>⚠ 分子分母均带 `emulated`（硬件近似）：比值的**绝对量级不可信**，只用于同 kernel 的 A/B 相对比较。 | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | inferred |
+| `issue_stall_tdm` TDM 发射停顿率 | `reduce(SQ_PERF_SEL_INST_ISSUE_TDM_STALL,max)/reduce(SQ_PERF_SEL_BUSY_CYCLES,max)`<br>⚠ ⚠**计的是“仲裁输了”，不是“管线忙不过来”**。厂商原文：*"one or more wave **wants to issue** ... but **fails to win arbitration**"* ⇒ 高值说明**发射端口竞争**，可能来自其它类型指令抢占；它**不**表示该功能单元饱和。要判断单元饱和请看对应的 util 指标。 | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:TDMIssueStallRate |
+| `gl0_gl1_rd_bw` GL0→GL1 读字节 | `reduce(TX_PERF_SEL_VMW_GL1_REQ_READ_64B,sum)*64 + reduce(TX_PERF_SEL_VMW_GL1_REQ_READ_128B,sum)*128`<br>⚠ 这是source定义请求字节候选，不是GB/s。低值仅与绕GL0候选路径相容，不能从旧~2e3floor独证directcopy；ownscopeAA/完整payload/ISA/targetmapping需核。 | bytes | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:GL0_GL1ReadBandwidth |
+| `tdm_store_bytes` TDM store 字节 | `TX_PERF_SEL_VCA_TDM_STORE_BANDWIDTH_BYTES` | bytes | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config |
+| `async_store_bytes` async store 字节 | `TX_PERF_SEL_VCA_ASYNC_STORE_BANDWIDTH_BYTES` | bytes | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config |
+| `unaligned_cycles_lds` LDS 流量的非对齐 aligner 周期（QWORD 模式） | `TX_PERF_SEL_VCA_LDS_DOUBLEDWORD_UNALIGNED_CYCLES` | cycles | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config |
+| `unaligned_cycles_flat` Flat 流量的非对齐 aligner 周期（QWORD 模式） | `TX_PERF_SEL_VCA_FLAT_DOUBLEDWORD_UNALIGNED_CYCLES` | cycles | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config |
+| `lds_stall_by_gl1_read` GL1 读回写 LDS 挤占低优先级流量 | `TX_PERF_SEL_VMW_RAM_STALL_FOR_GL1_READ_LDS` | cycles | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config |
+| `lds_stall_by_gl1_write` GL1 写回写 LDS 挤占低优先级流量 | `TX_PERF_SEL_VMW_RAM_STALL_FOR_GL1_WRITE_LDS` | cycles | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config |
 
 ## 判定
 
 - **支持该瓶颈**：改写后 tdm_dma_wavefronts / async_load_bytes 从 0 变为非零，且 gl0_gl1_rd_bw 相应下降。
-- **否定 / 转向**：这些计数器仍然是 0 → 改写没有生效，先解决“路径没走上”，不要继续调参数。
+- **否定 / 转向**：这些字段为0只是不被该observable确认，不能独证改写未生效。先查actualISA/fullcopyCK/targetset/SDKpredicate；保留directMAX0与asyncpayload成立的实测范围。
 - **PMC 看不到的**：PMC 看不到 TDM 描述符的正确性，也看不到同步是否安全。**MI450/MI430 没有实现非 cluster 场景下 workgroup_mask≠0 的降级逻辑，误用会挂或损坏数据**——这是正确性问题，不是性能问题，PMC 不会替你发现。
 
 ## 采集
@@ -107,7 +107,7 @@ _gfx1250 的 TDM 有独立的发射停顿计数器(TDMIssueStallRate)与 DMA 请
 | 候选手段 | 机制假设 | 验证方式（PMC 应如何变化） |
 |---|---|---|
 | 确认 TDM/async 路径真的被走上 | 写法不对时会静默退回普通 load。 | tdm_dma_wavefronts 或 async_load_bytes 由 0 变非零——这是前置条件，先过这关。 |
-| 加深预取深度让搬运与计算重叠 | 在飞请求越多，越能掩盖延迟。 | async_inflight_max 上升，wave_wait_cnt 下降。 |
+| 加深预取深度让搬运与计算重叠 | 在飞请求越多，越能掩盖延迟。 | 不要追求limit-demotion计数上升；其0或非0仅作本predicate诊断，实际overlap/timing另核，wave_wait_cnt 下降。 |
 | 若 tdm_retry_rate 高则降低并发搬运量 | 后端反压时继续加压只会更慢。 | tdm_retry_rate 下降且 kernel_ns 下降。 |
 | 让 TDM 的 dim0 对齐到 256/128 倍数 | 非对齐请求要经 aligner 额外处理（Perfmon P18 events 71–74）；对齐后每 pipe 的 64 req direct-copy 额度也更容易吃满，减少溢出到 GL0。 | unaligned_cycles_lds / _flat 下降；gl0_load_bytes 下降而 tdm_load_bytes 不变。**若 unaligned_cycles 本来就接近 0，这条建议对该 kernel 无效**——先测再改。 |
 | 错开 TDM 回写与 shader 的 LDS 访问 | GL1 回写 LDS 是高优先级，会挤掉 shader 自身的 LDS 读（P19 event 205 的输出仲裁同理）。 | lds_stall_by_gl1_read / _write 下降。 |

@@ -196,6 +196,10 @@ mis-programmed. **This is unresolved** and is a live reason not to act on a
 timeout count without corroboration. See `mi400-event-gl1c-multicast-unicast`
 §7.
 
+## D165 measured scope update
+
+[Measured validation](mi450-pmc-measured-validation.md) records named GL1C/GL1A request, return and stall responses in full-correctness, safe cluster fixtures. Multicast-request counts are logical route observations, not physical HBM bytes, consumer amplification or proof that no bottleneck remains. EARLY_EXIT/TRACKER_DEPLETS/DOWNGRADE remained scoped-zero in the declared N1/16/64 experiments; this does not prove capability absence or excuse unsafe masks. PA-based source hash examples above are not software VA→physical-channel pinning certificates. GLARBA arbitration/inflight fields and GLARBC request-size byte models must retain their distinct block attribution.
+
 ## Cross-links
 - TDM multicast: see `mi400-tdm-programming`
 - GLARB: see `mi400-glarb`

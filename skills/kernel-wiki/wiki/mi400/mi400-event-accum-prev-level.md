@@ -46,7 +46,7 @@
 # Events: `SQ_PERF_SEL_ACCUM_PREV` and `SQ_PERF_SEL_LEVEL_WAVES`
 
 These two events are documented together because **`LEVEL_WAVES` is not usable
-without `ACCUM_PREV`**, and because the most common misreading in this pack's
+without a validated integration route** (the source's adjacent `ACCUM_PREV` route, or a separately tested SDK `accumulate` route), and because the most common misreading in this pack's
 history involved exactly this pair.
 
 ## 0. Catalog ID vs hardware event name
@@ -291,7 +291,7 @@ independently.
 |---|---|
 | The rows read exactly `(2^32 - 1) * instance_count` | **DIRECTLY-OBSERVABLE** |
 | The assumed instance count | **CONSISTENT-WITH-MODEL** — needs independent corroboration (e.g. a CU count field, or a wave counter matching the grid's wave count); "SQ has exactly one instance per CU" remains an assumption |
-| Per-instance register width = 32 bits | **CONSISTENT-WITH-MODEL** — **no register spec, no counter-definition field and no architectural constant in any available source states the PMC counter width** |
+| Observed 32-bit ceiling vs physical register width | **CONSISTENT-WITH-MODEL**, not a physical-width certificate. D93's image-checked MI400 perfmon spec Table 1 lists **64-bit normal perfmon** registers separately from 16/32-bit SPM. A repeated 32-bit-valued maximum can arise from a mode, read path, software clamp or aggregation; the observed value does not prove normal PMC hardware is 32 bits. |
 | Clamp rather than wrap | **CONSISTENT-WITH-MODEL**, strongly favoured; several independent rows landing on exactly the maximum is strong against wrap-around, which would leave differing residues |
 
 **Alternatives a saturated value alone cannot exclude**: twice the instance count
@@ -338,11 +338,15 @@ was graded an over-reach and corrected — see `mi400-corrections-ledger`.
 7. **Saturation elsewhere in the capture is not evidence about this pair.**
    Saturation is slot-local; see §7.2.
 
+## D165 / E13 measured update (2026-10-08)
+
+The new [measured validation](mi450-pmc-measured-validation.md) records separate, admitted windows on d07-2/MI450B0/gfx1250/wave32/HIP7.16. RAW22 collected both LEVEL_WAVES and ACCUM_PREV as 0 while WAVES/WAVE_CYCLES were positive. The first APPEND attempt had 19 missing target columns, **NOT_ADMITTED, not numeric zero**: this SDK did not read APPEND. A NEW combined config directory (unchanged canonical base + one unique derived block), new diagnostic executor and a new GO produced the actual derived target in all19PMC samples. `reduce(accumulate(LEVEL_WAVES,HIGH_RES),sum)` equalled **same-window WAVE_CYCLES +1**, with WAVES=1, at H64/512/4096. This validates the single-wave integration diagnostic only, not general multiwave occupancy, all instance coordinates or direct proof of physical slot adjacency. Historical saturation/refusal observations above remain scoped to their original capture.
+
 ## 10. Runtime status
 
 | Property | Value |
 |---|---|
-| `programming-verified` | **false** — no rocprofv3 `config.yaml` has been archived alongside a capture of these events; **slot adjacency is therefore unverified**, which is a specific and material gap for this pair; VMP arming unverified |
+| `programming-verified` | Historical physical-slot flag remains **false**: archived configuration alone does not prove actual adjacent selectors. E13 now has SHA-bound configuration/GO/PREPOST and raw VMP receipts; RAW LEVEL/ACCUM still returned 0. DERIVED2's distinct SDK integration route was measured as described below, without claiming every physical slot or instance binding. |
 | `observed-in-capture` | **true**, both events |
 | `data/pmc.json` binding | **none created** |
 

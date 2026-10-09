@@ -43,7 +43,7 @@
 
 # MI450 瓶颈：地址翻译受限（TLB / Translation Bound） — 看哪些 PMC（gfx1250）
 
-> **证据状态**：计数器名与表达式为 **source-reported**，逐个核对自本仓库随 `mi450-pmc-collect` 技能分发的 gfx1250 计数器定义（`skills/mi450-pmc-collect/counters/config.yaml`，5768 条全部 gfx1250）；凡该文件中不存在的名字一律不写入本表。瓶颈→指标的映射是分析结论（**inferred**）。**本表尚未在 MI450 上跑过**：每个指标的 stage-0 结论均为 `unvalidated`，pass 分组、单位、量级、实例归一化全部未验证。下方“候选手段”是机制假设，不是实测结论，**不得当作已验证的优化建议引用**。采集前必须先做 `mi450-pmc-collect` 的 VMP armed / config.yaml / CSV 三项前置检查，否则计数器静默读 0。
+> **证据状态**：计数器名与表达式为 **source-reported**，逐个核对自本仓库随 `mi450-pmc-collect` 技能分发的 gfx1250 计数器定义（`skills/mi450-pmc-collect/counters/config.yaml`，5768 条全部 gfx1250）；凡该文件中不存在的名字一律不写入本表。瓶颈→指标的映射是分析结论（**inferred**）。**D165 更新（2026-10-08）**：选定原始事件及专用测试组已有 MI450 E8/E12/E13 实测，见 [measured validation](mi450-pmc-measured-validation.md)。该页只认证明示 code/shape/host/epoch 的关系；本表派生公式、实例/单位与真实 kernel 优化没有整体认证，`unvalidated` 仍按指标保留。候选手段不是已验证优化建议。采集需当前授权的 VMP/config/完整目标列检查；rc=0 或一个 CSV 不能证明目标采到。
 
 查询：`python scripts/bottleneck_pmc.py --arch mi450 translation-tlb --json` · 采集清单：`python scripts/bottleneck_pmc.py --arch mi450 --emit-pmc translation-tlb` · 分诊入口：[triage](mi450-bottleneck-triage.md)
 
@@ -57,18 +57,18 @@
 
 | 指标 | 公式 | 单位 | 同一组 | 验证状态 | 来源 |
 |---|---|---|---|---|---|
-| `utcl0_hit` UTCL0(TLB L0) 命中率 | `reduce(TX_PERF_SEL_VMW_UTCL0_TRANSLATION_HIT,sum)/reduce(TX_PERF_SEL_VMW_UTCL0_REQUEST,sum)` | ratio | 是 | ⏳ unvalidated（未上机） | gfx1250-config:UTCL0LookupHitRate |
-| `utcl1_hit` UTCL1 命中率 | `reduce(UTCL1_PERF_SEL_HITS,sum)/reduce(UTCL1_PERF_SEL_REQS,max)` | ratio | 是 | ⏳ unvalidated（未上机） | gfx1250-config:UTCL1LookupHitRate |
-| `utcl0_thrash` UTCL0 thrash 停顿率 | `reduce(TX_PERF_SEL_VMW_UTCL0_STALL_THRASHING_STALL,max)/reduce(TX_PERF_SEL_VMW_VMW_BUSY,max)`<br>⚠ ⚠**分母不是 LDS 的忙周期**。`TX_PERF_SEL_VMW_VMW_BUSY` 厂商原文：*"Total number of cycles where the **TCP** has work in its pipeline, including cycles when blocked"* ⇒ 它是**整个 TCP（含 VMEM 路径）**的忙周期。LDS 静默而 VMEM 繁忙时，分母被抬高、比值被系统性**低估**。⇒ 该比值只能在**同一 kernel 的 A/B 之间**比较，不能当作绝对占比读。 | ratio | 是 | ⏳ unvalidated（未上机） | gfx1250-config:UTCL0ThrashStallRate |
+| `utcl0_hit` UTCL0(TLB L0) 命中率 | `reduce(TX_PERF_SEL_VMW_UTCL0_TRANSLATION_HIT,sum)/reduce(TX_PERF_SEL_VMW_UTCL0_REQUEST,sum)` | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:UTCL0LookupHitRate |
+| `utcl1_hit` UTCL1 命中率 | `reduce(UTCL1_PERF_SEL_HITS,sum)/reduce(UTCL1_PERF_SEL_REQS,max)` | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:UTCL1LookupHitRate |
+| `utcl0_thrash` UTCL0 thrash 停顿率 | `reduce(TX_PERF_SEL_VMW_UTCL0_STALL_THRASHING_STALL,max)/reduce(TX_PERF_SEL_VMW_VMW_BUSY,max)`<br>⚠ ⚠**分母不是 LDS 的忙周期**。`TX_PERF_SEL_VMW_VMW_BUSY` 厂商原文：*"Total number of cycles where the **TCP** has work in its pipeline, including cycles when blocked"* ⇒ 它是**整个 TCP（含 VMEM 路径）**的忙周期。LDS 静默而 VMEM 繁忙时，分母被抬高、比值被系统性**低估**。⇒ 该比值只能在**同一 kernel 的 A/B 之间**比较，不能当作绝对占比读。 | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:UTCL0ThrashStallRate |
 
 ## 辅助 / 机制确认指标
 
 | 指标 | 公式 | 单位 | 同一组 | 验证状态 | 来源 |
 |---|---|---|---|---|---|
-| `utcl1_req_lat` UTCL1 请求延迟 | `reduce(TX_PERF_SEL_VMW_UTCL0_UTCL1_INFLIGHT,sum)/reduce(TX_PERF_SEL_VMW_UTCL0_UTCL1_REQUEST,sum)`<br>⚠ ⚠**分子未被采集窗口裁剪**（厂商标 `Not windowed` / `unwindowed`），分母通常是窗口内的计数 ⇒ 二者统计区间不一致，短 kernel 或多 dispatch 场景下比值可能明显失真。 | cycles | 是 | ⏳ unvalidated（未上机） | gfx1250-config:UTCL1RequestLatency |
-| `utcl2_util` UTCL2 忙比例 | `reduce(GRBM_PERF_SEL_UTCL2_BUSY,max)/reduce(GRBM_PERF_SEL_GUI_ACTIVE,max)`<br>⚠ 同 spi_util：需要 GRBM_PERF_SEL_UTCL2_BUSY 与 GRBM_PERF_SEL_GUI_ACTIVE 两个 GRBM 计数器，**GRBM 预算=1 ⇒ 无法单次 replay 采全**，只能跨 replay 取比值。 | ratio | — | ⏳ unvalidated（未上机） | gfx1250-config:UTCL2Util |
-| `vmem_load_lat` VMEM load 平均延迟 | `reduce(accumulate(SQ_PERF_SEL_INST_LEVEL_TEX_LOAD,HIGH_RES),sum)/reduce(SQ_PERF_SEL_INSTS_TEX_LOAD,sum)`<br>⚠ 基于 accumulate(...,HIGH_RES) 的 level 计数器：是占用/延迟，不是计数。 | cycles | 是 | ⏳ unvalidated（未上机） | gfx1250-config:VMemLoadLatency |
-| `utcl0_lookup_lat` UTCL0 查找延迟 | `reduce(TX_PERF_SEL_VMW_UTCL0_INFLIGHT,sum)/reduce(TX_PERF_SEL_VMW_UTCL0_REQUEST,sum)`<br>⚠ ⚠**分子未被采集窗口裁剪**（厂商标 `Not windowed` / `unwindowed`），分母通常是窗口内的计数 ⇒ 二者统计区间不一致，短 kernel 或多 dispatch 场景下比值可能明显失真。 | cycles | 是 | ⏳ unvalidated（未上机） | gfx1250-config:UTCL0LookupLatency |
+| `utcl1_req_lat` UTCL1 请求延迟 | `reduce(TX_PERF_SEL_VMW_UTCL0_UTCL1_INFLIGHT,sum)/reduce(TX_PERF_SEL_VMW_UTCL0_UTCL1_REQUEST,sum)`<br>⚠ ⚠**分子未被采集窗口裁剪**（厂商标 `Not windowed` / `unwindowed`），分母通常是窗口内的计数 ⇒ 二者统计区间不一致，短 kernel 或多 dispatch 场景下比值可能明显失真。 | cycles | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:UTCL1RequestLatency |
+| `utcl2_util` UTCL2 忙比例 | `reduce(GRBM_PERF_SEL_UTCL2_BUSY,max)/reduce(GRBM_PERF_SEL_GUI_ACTIVE,max)`<br>⚠ 同 spi_util：需要 GRBM_PERF_SEL_UTCL2_BUSY 与 GRBM_PERF_SEL_GUI_ACTIVE 两个 GRBM 计数器，**GRBM 预算=1 ⇒ 无法单次 replay 采全**，只能跨 replay 取比值。 | ratio | — | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:UTCL2Util |
+| `vmem_load_lat` VMEM load 平均延迟 | `reduce(accumulate(SQ_PERF_SEL_INST_LEVEL_TEX_LOAD,HIGH_RES),sum)/reduce(SQ_PERF_SEL_INSTS_TEX_LOAD,sum)`<br>⚠ 基于 accumulate(...,HIGH_RES) 的 level 计数器：是占用/延迟，不是计数。 | cycles | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:VMemLoadLatency |
+| `utcl0_lookup_lat` UTCL0 查找延迟 | `reduce(TX_PERF_SEL_VMW_UTCL0_INFLIGHT,sum)/reduce(TX_PERF_SEL_VMW_UTCL0_REQUEST,sum)`<br>⚠ ⚠**分子未被采集窗口裁剪**（厂商标 `Not windowed` / `unwindowed`），分母通常是窗口内的计数 ⇒ 二者统计区间不一致，短 kernel 或多 dispatch 场景下比值可能明显失真。 | cycles | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:UTCL0LookupLatency |
 
 ## 判定
 

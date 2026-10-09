@@ -45,7 +45,7 @@
 
 # MI450 瓶颈：Multicast / Cluster 未命中（Multicast Downgrade） — 看哪些 PMC（gfx1250）
 
-> **证据状态**：计数器名与表达式为 **source-reported**，逐个核对自本仓库随 `mi450-pmc-collect` 技能分发的 gfx1250 计数器定义（`skills/mi450-pmc-collect/counters/config.yaml`，5768 条全部 gfx1250）；凡该文件中不存在的名字一律不写入本表。瓶颈→指标的映射是分析结论（**inferred**）。**本表尚未在 MI450 上跑过**：每个指标的 stage-0 结论均为 `unvalidated`，pass 分组、单位、量级、实例归一化全部未验证。下方“候选手段”是机制假设，不是实测结论，**不得当作已验证的优化建议引用**。采集前必须先做 `mi450-pmc-collect` 的 VMP armed / config.yaml / CSV 三项前置检查，否则计数器静默读 0。
+> **证据状态**：计数器名与表达式为 **source-reported**，逐个核对自本仓库随 `mi450-pmc-collect` 技能分发的 gfx1250 计数器定义（`skills/mi450-pmc-collect/counters/config.yaml`，5768 条全部 gfx1250）；凡该文件中不存在的名字一律不写入本表。瓶颈→指标的映射是分析结论（**inferred**）。**D165 更新（2026-10-08）**：选定原始事件及专用测试组已有 MI450 E8/E12/E13 实测，见 [measured validation](mi450-pmc-measured-validation.md)。该页只认证明示 code/shape/host/epoch 的关系；本表派生公式、实例/单位与真实 kernel 优化没有整体认证，`unvalidated` 仍按指标保留。候选手段不是已验证优化建议。采集需当前授权的 VMP/config/完整目标列检查；rc=0 或一个 CSV 不能证明目标采到。
 
 查询：`python scripts/bottleneck_pmc.py --arch mi450 multicast-cluster --json` · 采集清单：`python scripts/bottleneck_pmc.py --arch mi450 --emit-pmc multicast-cluster` · 分诊入口：[triage](mi450-bottleneck-triage.md)
 
@@ -59,25 +59,25 @@
 
 | 指标 | 公式 | 单位 | 同一组 | 验证状态 | 来源 |
 |---|---|---|---|---|---|
-| `multicast_rd_bytes` GL1 multicast 读字节 | `reduce(GL1C_PERF_SEL_REQ_MULTICAST_128B,sum)*128 + reduce(GL1C_PERF_SEL_REQ_MULTICAST_256B,sum)*256`<br>⚠ 底层 `GL1C_REQ_MULTICAST_128B/256B` 是**请求数**，Perfmon P22（IMAGE-VERIFIED）原文 *"# of multicast requests with **logical size** 128B"*；派生指标乘以 128/256 得字节。“logical size” 指请求声明的大小，不保证实际搬运了这么多字节。 | bytes | 是 | ⏳ unvalidated（未上机） | gfx1250-config:GL1CReqRdMulticastBW |
-| `unicast_rd_bytes` GL1 unicast 读字节 | `reduce(GL1C_PERF_SEL_REQ_UNICAST_128B,sum)*128 + reduce(GL1C_PERF_SEL_REQ_UNICAST_256B,sum)*256`<br>⚠ 同上，底层是请求数 × logical size。 | bytes | 是 | ⏳ unvalidated（未上机） | gfx1250-config:GL1CReqRdUnicastBW |
-| `multicast_downgrade` multicast→unicast 降级率 | `reduce(GL1C_PERF_SEL_REQ_MULTICAST_DOWNGRADE,sum)/reduce(GL1C_PERF_SEL_BUSY,max)`<br>⚠ 降级说明 multicast 没吃到：要么 cluster 没组成，要么 workgroup_mask 用法不对。注意 §4.10：workgroup_mask≠0 在非 cluster 场景下在 MI450/MI430 上会挂或损坏数据。 | ratio | 是 | ⏳ unvalidated（未上机） | gfx1250-config:GL1CMulticastToUnicastDowngradeRate |
+| `multicast_rd_bytes` GL1 multicast 读字节 | `reduce(GL1C_PERF_SEL_REQ_MULTICAST_128B,sum)*128 + reduce(GL1C_PERF_SEL_REQ_MULTICAST_256B,sum)*256`<br>⚠ 底层 `GL1C_REQ_MULTICAST_128B/256B` 是**请求数**，Perfmon P22（IMAGE-VERIFIED）原文 *"# of multicast requests with **logical size** 128B"*；派生指标乘以 128/256 得字节。“logical size” 指请求声明的大小，不保证实际搬运了这么多字节。 | bytes | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:GL1CReqRdMulticastBW |
+| `unicast_rd_bytes` GL1 unicast 读字节 | `reduce(GL1C_PERF_SEL_REQ_UNICAST_128B,sum)*128 + reduce(GL1C_PERF_SEL_REQ_UNICAST_256B,sum)*256`<br>⚠ 同上，底层是请求数 × logical size。 | bytes | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:GL1CReqRdUnicastBW |
+| `multicast_downgrade` multicast→unicast 降级率 | `reduce(GL1C_PERF_SEL_REQ_MULTICAST_DOWNGRADE,sum)/reduce(GL1C_PERF_SEL_BUSY,max)`<br>⚠ Sourcecounterrecords a multicast→unicastdowngradeclass, notuniquecluster/maskdiagnosis. Otherresources/route/populationsnotexcluded. KeepSPGcorrectnessrequirement: nonzeroTDMmaskrequiresvalidcompleteclusterparticipants; neverunsafeoutclusterpositiveprobe. | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:GL1CMulticastToUnicastDowngradeRate |
 
 ## 辅助 / 机制确认指标
 
 | 指标 | 公式 | 单位 | 同一组 | 验证状态 | 来源 |
 |---|---|---|---|---|---|
-| `multicast_tracker_depletion` multicast tracker 耗尽停顿 | `reduce(GL1C_PERF_SEL_MULTICAST_TRACKER_DEPLETS,sum)/reduce(GL1C_PERF_SEL_BUSY,sum)`<br>⚠ ⚠**分母是“有请求挂起”，不是“在做有效工作”**。厂商对 `*_PERF_SEL_BUSY` 的原文是 *"Number of cycles **with a request pending**"* ⇒ 请求卡在队列里也算 busy。该比值**只能读作“挂起期内的占比”**，不能读作硬件利用率；单元空转时分母不增长，比值反而显得健康。 | ratio | 是 | ⏳ unvalidated（未上机） | gfx1250-config:GL1CMulticastTrackerDepletionStall |
-| `cluster_req_lat` GL0→GL1 cluster 请求延迟 | `reduce(TX_PERF_SEL_VMW_GL1_CLUSTER_LATENCY,sum)/reduce(TX_PERF_SEL_VMW_GL1_CLUSTER_REQ,sum)`<br>⚠ ⚠**分子未被采集窗口裁剪**（厂商标 `Not windowed` / `unwindowed`），分母通常是窗口内的计数 ⇒ 二者统计区间不一致，短 kernel 或多 dispatch 场景下比值可能明显失真。 | cycles | 是 | ⏳ unvalidated（未上机） | gfx1250-config:GL0_GL1ClusterRequestLatency |
-| `multicast_load_share` multicast load 指令占比 | `SQ_PERF_SEL_INSTS_MULTICAST_LOAD / SQ_PERF_SEL_INSTS_ALL`<br>⚠ 分子分母均带 `emulated`（硬件近似）：比值的**绝对量级不可信**，只用于同 kernel 的 A/B 相对比较。 | ratio | 是 | ⏳ unvalidated（未上机） | inferred |
-| `gl1_rd_bw` GL1 读请求字节 | `reduce(GL1C_PERF_SEL_REQ_READ_32B,sum)*32 + reduce(GL1C_PERF_SEL_REQ_READ_64B,sum)*64` | bytes | 是 | ⏳ unvalidated（未上机） | gfx1250-config:GL1CReqRdBW |
-| `multicast_early_exit` multicast 请求提前退出数（TDM early exit） | `GL1C_PERF_SEL_REQ_MULTICAST_EARLY_EXIT` | count | 是 | ⏳ unvalidated（未上机） | gfx1250-config |
-| `multicast_timeout0` multicast tracker0 超时数（迟到→需重试） | `GL1C_PERF_SEL_REQ_MULTICAST_TIMEOUT0` | count | 是 | ⏳ unvalidated（未上机） | gfx1250-config |
+| `multicast_tracker_depletion` multicast tracker 耗尽停顿 | `reduce(GL1C_PERF_SEL_MULTICAST_TRACKER_DEPLETS,sum)/reduce(GL1C_PERF_SEL_BUSY,sum)`<br>⚠ ⚠**分母是“有请求挂起”，不是“在做有效工作”**。厂商对 `*_PERF_SEL_BUSY` 的原文是 *"Number of cycles **with a request pending**"* ⇒ 请求卡在队列里也算 busy。该比值**只能读作“挂起期内的占比”**，不能读作硬件利用率；单元空转时分母不增长，比值反而显得健康。 | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:GL1CMulticastTrackerDepletionStall |
+| `cluster_req_lat` GL0→GL1 cluster 请求延迟 | `reduce(TX_PERF_SEL_VMW_GL1_CLUSTER_LATENCY,sum)/reduce(TX_PERF_SEL_VMW_GL1_CLUSTER_REQ,sum)`<br>⚠ ⚠**分子未被采集窗口裁剪**（厂商标 `Not windowed` / `unwindowed`），分母通常是窗口内的计数 ⇒ 二者统计区间不一致，短 kernel 或多 dispatch 场景下比值可能明显失真。 | cycles | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:GL0_GL1ClusterRequestLatency |
+| `multicast_load_share` multicast load 指令占比 | `SQ_PERF_SEL_INSTS_MULTICAST_LOAD / SQ_PERF_SEL_INSTS_ALL`<br>⚠ 分子分母均带 `emulated`（硬件近似）：比值的**绝对量级不可信**，只用于同 kernel 的 A/B 相对比较。 | ratio | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | inferred |
+| `gl1_rd_bw` GL1 读请求字节 | `reduce(GL1C_PERF_SEL_REQ_READ_32B,sum)*32 + reduce(GL1C_PERF_SEL_REQ_READ_64B,sum)*64` | bytes | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config:GL1CReqRdBW |
+| `multicast_early_exit` multicast 请求提前退出数（TDM early exit） | `GL1C_PERF_SEL_REQ_MULTICAST_EARLY_EXIT` | count | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config |
+| `multicast_timeout0` multicast tracker0 超时数（迟到→需重试） | `GL1C_PERF_SEL_REQ_MULTICAST_TIMEOUT0` | count | 是 | ⏳ 本公式/完整窗口未认证（底层事件可有独立实测） | gfx1250-config |
 
 ## 判定
 
 - **支持该瓶颈**：multicast_downgrade 明显 > 0，或 multicast_rd_bytes 远低于 unicast_rd_bytes 而算法本应共享。
-- **否定 / 转向**：multicast_rd_bytes 已占主导 → multicast 已生效，瓶颈在别处。
+- **否定 / 转向**：MCrequest占主导只确认部分logicalrouting，不证fullclusterbenefit或排除bottleneck；需membership/完整payload/timing/return-path/cache证据。
 - **PMC 看不到的**：PMC 不告诉你 cluster 是否按预期组成。**再次强调：workgroup_mask≠0 用在非 cluster 的 wave 上，MI450/MI430 会挂或损坏数据**，这条必须在代码层面保证，不能靠计数器事后发现。
 
 ## 采集
@@ -98,7 +98,7 @@ pmc: GL1C_PERF_SEL_REQ_MULTICAST_EARLY_EXIT
 
 ## 候选手段（假设，未验证）
 
-_gfx1250 的 GL1C 有 multicast/unicast 分开的字节计数与降级率、tracker 耗尽停顿，可以直接判断 multicast 是否吃到。ISA 的 CLUSTER_LOAD_* 会安全降级，TDM 的 workgroup_mask 不会——两者不要混为一谈。_
+_GL1Cnamedlogicalrequest/timeout/depletion信号已在安全completeclusterfixtures采集，但不是physicalbytes/consumer数/benefit证书。CLUSTER_LOAD和TDMmask的source安全区别保留；不能故意错mask强迫正控。_
 
 | 候选手段 | 机制假设 | 验证方式（PMC 应如何变化） |
 |---|---|---|
