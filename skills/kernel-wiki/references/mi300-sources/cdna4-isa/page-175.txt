@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Subtract an unsigned 32-bit integer value stored in the data register from a value stored in a location in the
+scalar memory.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u32;
+  MEM[addr].u32 -= DATA.u32;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+S_ATOMIC_SMIN                                                                         132
+
+Select the minimum of two signed 32-bit integer inputs, given two values stored in the data register and a
+location in the scalar memory. Update the scalar memory with the selected value.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].i32;
+  src = DATA.i32;
+  MEM[addr].i32 = src < tmp ? src : tmp;
+  RETURN_DATA.i32 = tmp
+
+
+
+
+S_ATOMIC_UMIN                                                                         133
+
+Select the minimum of two unsigned 32-bit integer inputs, given two values stored in the data register and a
+location in the scalar memory. Update the scalar memory with the selected value.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u32;
+  src = DATA.u32;
+  MEM[addr].u32 = src < tmp ? src : tmp;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+S_ATOMIC_SMAX                                                                         134
+
+Select the maximum of two signed 32-bit integer inputs, given two values stored in the data register and a
+location in the scalar memory. Update the scalar memory with the selected value.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].i32;
+  src = DATA.i32;
+  MEM[addr].i32 = src >= tmp ? src : tmp;
+  RETURN_DATA.i32 = tmp
+
+
+
+
+
+12.6. SMEM Instructions                                                                               167 of 600

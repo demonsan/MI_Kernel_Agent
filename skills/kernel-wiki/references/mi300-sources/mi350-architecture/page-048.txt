@@ -1,0 +1,46 @@
+CSn Compute Shader, the n-th pipe
+
+
+CU Compute Unit
+
+
+DGEMM Double Precision GEMM          ONLY
+DPMACC Double Precision MACC
+
+
+DPP Data Parallel Primitive
+
+
+DPVSP Vector Shader Processer with Double-Precision processingDWord Double Word, 32-bit   USE
+
+
+EA Efficiency Arbiter
+
+
+F16 Half Precision floating point
+
+
+FLOP FLoating-point OPeration
+
+
+FLOPS FLoating-point Operations Per Second
+
+
+FMA Fused Multiply Add
+
+
+GB Gigabyte, or 1 Gigabyte = 109 bytes
+
+
+GCD Graphics Compute Die    INTERNAL
+GDS Global Data Share
+
+
+GEMM General Matrix Multiplication
+
+GiB Gibibyte, 1 Gibibyte = 10243 bytes
+
+
+GPR General Purpose RegisterAMD
+
+                                 40

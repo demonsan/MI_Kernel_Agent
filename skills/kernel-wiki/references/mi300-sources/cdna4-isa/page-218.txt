@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+V_CVT_I16_F16                                                                            60
+
+Convert from a half-precision float input to a signed 16-bit integer value and store the result into a vector
+register.
+
+
+  D0.i16 = f16_to_i16(S0.f16)
+
+
+Notes
+
+1ULP accuracy, supports rounding, exception flags and saturation. FP16 denormals are accepted. Conversion
+is done with truncation.
+
+Generation of the INEXACT exception is controlled by the CLAMP bit. INEXACT exceptions are enabled for this
+conversion iff CLAMP == 1.
+
+
+
+V_RCP_F16                                                                               61
+
+Calculate the reciprocal of the half-precision float input using IEEE rules and store the result into a vector
+register.
+
+
+  D0.f16 = 16'1.0 / S0.f16
+
+
+Notes
+
+1ULP accuracy.
+
+Functional examples:
+
+
+  V_RCP_F16(0xfc00) => 0x8000     // rcp(-INF) = -0
+  V_RCP_F16(0xc000) => 0xb800     // rcp(-2.0) = -0.5
+  V_RCP_F16(0x8000) => 0xfc00     // rcp(-0.0) = -INF
+  V_RCP_F16(0x0000) => 0x7c00     // rcp(+0.0) = +INF
+  V_RCP_F16(0x7c00) => 0x0000     // rcp(+INF) = +0
+
+
+
+
+V_SQRT_F16                                                                              62
+
+Calculate the square root of the half-precision float input using IEEE rules and store the result into a vector
+register.
+
+
+  D0.f16 = sqrt(S0.f16)
+
+
+Notes
+
+
+
+
+12.8. VOP1 Instructions                                                                                210 of 600

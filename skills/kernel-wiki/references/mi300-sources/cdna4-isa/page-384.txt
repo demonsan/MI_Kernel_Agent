@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Notes
+
+Input and output modifiers not supported.
+
+
+
+V_MAD_F16                                                                              515
+
+Multiply two half-precision float inputs and add a third input, and store the result into a vector register.
+
+
+  D0.f16 = S0.f16 * S1.f16 + S2.f16
+
+
+Notes
+
+Supports round mode, exception flags, saturation. 1ULP accuracy, denormals are flushed.
+
+If OPSEL[3] is 0 Result is written to 16 LSBs of destination VGPR and hi 16 bits are preserved.
+
+If OPSEL[3] is 1 Result is written to 16 MSBs of destination VGPR and lo 16 bits are preserved.
+
+
+
+V_MAD_U16                                                                             516
+
+Multiply two unsigned 16-bit integer inputs, add an unsigned 16-bit integer value from a third input, and store
+the result into a vector register.
+
+
+  D0.u16 = S0.u16 * S1.u16 + S2.u16
+
+
+Notes
+
+Supports saturation (unsigned 16-bit integer domain).
+
+If OPSEL[3] is 0 the result is written to 16 LSBs of destination VGPR and the high 16 bits are preserved.
+
+If OPSEL[3] is 1 the result is written to 16 MSBs of destination VGPR and the low 16 bits are preserved.
+
+
+
+V_MAD_I16                                                                              517
+
+Multiply two signed 16-bit integer inputs, add a signed 16-bit integer value from a third input, and store the
+result into a vector register.
+
+
+  D0.i16 = S0.i16 * S1.i16 + S2.i16
+
+
+Notes
+
+Supports saturation (signed 16-bit integer domain).
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     376 of 600

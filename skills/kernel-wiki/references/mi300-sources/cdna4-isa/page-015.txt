@@ -1,0 +1,17 @@
+CDNA4 Instruction Set Architecture
+
+
+   • enabling a PE to recover the pre-op value from an atomic operation by performing a cache-less load from
+     its return address after receipt of the write confirmation acknowledgment, and
+   • enabling the system to maintain a relaxed consistency model.
+
+Each scatter write from a given PE to a given memory channel maintains order. The acknowledgment enables
+one processing element to implement a fence to maintain serial consistency by ensuring all writes have been
+posted to memory prior to completing a subsequent write. In this manner, the system can maintain a relaxed
+consistency model between all parallel work-items operating on the system.
+
+
+
+
+
+2.3. Device Memory                                                                                     7 of 600

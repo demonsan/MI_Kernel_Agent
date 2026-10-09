@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+GLOBAL_STORE_DWORDX3                                                                 30
+
+Store 96 bits of data from vector input registers into the global aperture.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  MEM[addr].b32 = VDATA[31 : 0];
+  MEM[addr + 4U].b32 = VDATA[63 : 32];
+  MEM[addr + 8U].b32 = VDATA[95 : 64]
+
+
+
+
+GLOBAL_STORE_DWORDX4                                                                 31
+
+Store 128 bits of data from vector input registers into the global aperture.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  MEM[addr].b32 = VDATA[31 : 0];
+  MEM[addr + 4U].b32 = VDATA[63 : 32];
+  MEM[addr + 8U].b32 = VDATA[95 : 64];
+  MEM[addr + 12U].b32 = VDATA[127 : 96]
+
+
+
+
+GLOBAL_LOAD_UBYTE_D16                                                                 32
+
+Load 8 bits of unsigned data from the global aperture, zero extend to 16 bits and store the result into the low 16
+bits of a 32-bit vector register.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  VDATA[15 : 0].u16 = 16'U({ 8'0U, MEM[addr].u8 });
+  // VDATA[31:16] is preserved.
+
+
+
+
+GLOBAL_LOAD_UBYTE_D16_HI                                                              33
+
+Load 8 bits of unsigned data from the global aperture, zero extend to 16 bits and store the result into the high 16
+bits of a 32-bit vector register.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  VDATA[31 : 16].u16 = 16'U({ 8'0U, MEM[addr].u8 });
+  // VDATA[15:0] is preserved.
+
+
+
+
+GLOBAL_LOAD_SBYTE_D16                                                                 34
+
+Load 8 bits of signed data from the global aperture, sign extend to 16 bits and store the result into the low 16
+
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             544 of 600

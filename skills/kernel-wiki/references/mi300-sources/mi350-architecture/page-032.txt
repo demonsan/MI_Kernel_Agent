@@ -1,0 +1,46 @@
+               Table 5.1 – Continued from previous page
+ Component     Parameter            Value        Unit        Note
+ Interface        Write Bus Width     64           Bytes
+ Cache         Tagrams             4
+              Ways                64
+               Cache line           128          Bytes
+                  Total Capacity       32       KB
+               Lookup rate          4             per-cycle
+                Latency FIFO        704             ONLY
+
+
+
+5.1.1. WBINV2 Latency Hiding          USE
+
+5.1.2. Tagram Hash
+
+The Vector L1 cache’s tagram mapping block parses the incoming thread ad-
+
+dresses from TA and maps them to one of the four cache sets. On MI300, the
+
+set ID is determined by following algorithm.
+
+
+setID[1:0] = func(instr\_type, cache\_swizzle, virtual\_addr[47:0],
+
+    stride[13:0])        INTERNAL
+begin
+
+   x = va >> 7; // cache line aligned address
+
+   if ( instr_type == FLAT)
+
+     setID[1] = x[0];           setID[0] = x[1];   AMD
+   else // Buffer instruction
+
+     if (cache_swizzle ==0)
+
+        setID[1] = x[0];   setID[0] = x[1];
+
+     elif (stride == 256)
+
+        setID[1] = x[1];   setID[0] = x[2] ^ x[0];
+
+     elif (stride == 512)
+
+                                 24

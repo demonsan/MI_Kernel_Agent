@@ -1,0 +1,35 @@
+AMD Instinct™MI300 GPU Memory Bandwidth                                                             11
+
+
+
+
+
+                                      Fig. 5. MI300 GL1 Performance Model
+
+
+
+
+
+                        Fig. 6. TA-CU Backpressure for non-coalesced instruction burst
+
+
+
+
+
+                            Fig. 7. Wave life with non-coalesced VMEM instructions
+
+
+  The address coalescing has significant impact on memory access performance. A burst of non-
+coalesced instructions may cause TA to be a bottleneck. The input rate of non-coalesced instructions
+is 4 cycles/instruction, higher than output rate of 16 cycles/instruction. A burst of 12 such instruc-
+tions will overun the TA FIFO and backpressure the CU VMEM instruction issues. Figure 6 shows an
+example of TA-CU backpressure when a burst of non-coalescible buffer_load_dwordx2 are issued to
+TA. Due to the mismatched TA input rate and processing rate, the backpressure will occur quickly
+and the VMEM instruction issue slows down to 16 cycles/instruction, matching the TA-to-TCP
+transfer rate.
+  Figure 7 depicts the elongated wave life of a GEMM kernel resulting from the backpressure of
+non-coalesced VMEM instructions. The backpressure significantly reduces the GEMM processing
+throughput and the resulting HBM bandwidth.
+
+
+                                                                                                                                   , Vol. 1, No. 1, Article . Publication date: June 2024.

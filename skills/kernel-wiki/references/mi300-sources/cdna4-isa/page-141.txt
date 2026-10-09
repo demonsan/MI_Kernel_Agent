@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+The index in M0.u and the operand address in DST.u must be even for this operation.
+
+
+  addr = DST.u32;
+  // Raw value from instruction
+  addr += M0.u32[31 : 0];
+  SGPR[addr].b64 = S0.b64
+
+
+
+
+S_CBRANCH_JOIN                                                                         46
+
+Conditional branch join point (end of conditional branch block).
+
+S0 is saved CSP value. See S_CBRANCH_G_FORK and S_CBRANCH_I_FORK for related instructions.
+
+
+  saved_csp = S0.u32;
+  if WAVE_MODE.CSP.u32 == saved_csp then
+      PC += 4LL;
+      // Second time to JOIN: continue with program.
+  else
+      WAVE_MODE.CSP -= 3'1U;
+      // First time to JOIN; jump to other FORK path.
+      { PC, EXEC } = SGPR[WAVE_MODE.CSP.u32 * 4U].b128;
+      // Read 128 bits from 4 consecutive SGPRs.
+  endif
+
+
+
+
+S_ABS_I32                                                                                48
+
+Compute the absolute value of a scalar input, store the result into a scalar register and set SCC iff the result is
+nonzero.
+
+
+  D0.i32 = S0.i32 < 0 ? -S0.i32 : S0.i32;
+  SCC = D0.i32 != 0
+
+
+Notes
+
+Functional examples:
+
+
+  S_ABS_I32(0x00000001) => 0x00000001
+  S_ABS_I32(0x7fffffff) => 0x7fffffff
+  S_ABS_I32(0x80000000) => 0x80000000     // Note this is negative!
+  S_ABS_I32(0x80000001) => 0x7fffffff
+  S_ABS_I32(0x80000002) => 0x7ffffffe
+  S_ABS_I32(0xffffffff) => 0x00000001
+
+
+
+
+
+12.3. SOP1 Instructions                                                                                 133 of 600

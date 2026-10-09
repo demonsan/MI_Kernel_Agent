@@ -1,0 +1,53 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+3.3. SQ
+
+Table 20. New Perfmon Events in MI350: SQ
+ ID                      Block                  Event
+ 81               SQ                SQ_INSTS_VALU_MFMA_F6F4
+ 82               SQ                SQ_INSTS_VALU_MFMA_MOPS_F6F4
+ 83               SQ                 SQ_ACTIVE_INST_VALU2
+ 84               SQ                SQ_INSTS_LDS_LOAD
+ 85               SQ                SQ_INSTS_LDS_STORE
+ 86               SQ                 SQ_INSTS_LDS_ATOMIC
+ 87               SQ                SQ_INSTS_LDS_LOAD_BANDWIDTH
+ 88               SQ                SQ_INSTS_LDS_STORE_BANDWIDTH
+ 89               SQ                SQ_INSTS_LDS_ATOMIC_BANDWIDTH
+ 90               SQ                 SQ_INSTS_VALU_FLOPS_FP16
+ 91               SQ                 SQ_INSTS_VALU_FLOPS_FP32
+ 92               SQ                 SQ_INSTS_VALU_FLOPS_FP64
+ 93               SQ                SQ_INSTS_VALU_FLOPS_FP16_TRANS
+ 94               SQ                SQ_INSTS_VALU_FLOPS_FP32_TRANS
+ 95               SQ                SQ_INSTS_VALU_FLOPS_FP64_TRANS
+ 96               SQ                 SQ_INSTS_VALU_IOPS
+ 97               SQ                 SQ_LDS_DATA_FIFO_FULL
+ 98               SQ                SQ_LDS_CMD_FIFO_FULL
+ 99               SQ                SQ_VMEM_TA_ADDR_FIFO_FULL
+ 100              SQ                SQ_VMEM_TA_CMD_FIFO_FULL
+ 101              SQ                SQ_VMEM_WR_TA_DATA_FIFO_FULL
+ 102              SQ                SQC_ICACHE_MISSES_DUPLICATE
+ 103              SQ                SQC_DCACHE_MISSES_DUPLICATE
+
+3.4. TA/TD/TCP
+
+Table 21. New Perfmon Events in MI350: TA/TD/TCP
+ ID                      Block                  Event
+ 104                 TA                TA_BUFFER_READ_LDS_WAVEFRONTS
+ 105                 TA                TA_FLAT_READ_LDS_WAVEFRONTS
+ 106               TD                     TD_write_ack_wavefront
+ 107               TD                       TD_td_sp_traffic
+ 108               TCP               TCP_TCP_TA_ADDR_STALL_CYCLES
+ 109               TCP                TCP_TCP_TA_DATA_STALL_CYCLES
+ 110               TCP                TCP_LFIFO_STALL_CYCLES
+ 111               TCP                TCP_RFIFO_STALL_CYCLES
+ 112               TCP               TCP_TCR_RDRET_STALL
+ 113               TCP               TCP_PENDING_STALL_CYCLES
+ 114               TCP                TCP_UTCL1_SERIALIZATION_STALL
+ 115               TCP               TCP_UTCL1_THRASHING_STALL
+ 116               TCP               TCP_UTCL1_TRANSLATION_MISS_UNDER_MISS
+ 117               TCP                TCP_UTCL1_STALL_INFLIGHT_MAX
+
+
+
+
+Ver. 0.2                                                                                 22 of 31

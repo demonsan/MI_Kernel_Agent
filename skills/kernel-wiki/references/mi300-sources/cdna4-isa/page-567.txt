@@ -1,0 +1,39 @@
+CDNA4 Instruction Set Architecture
+
+
+Instruction Suffixes
+
+Most instructions include a suffix which indicates the data type the instruction handles. This suffix may also
+include a number which indicate the size of the data.
+
+For example: "F32" indicates "32-bit floating point data", or "B16" is "16-bit binary data".
+
+   • B = binary
+   • F = floating point
+   • U = unsigned integer
+   • S = signed integer
+
+When more than one data-type specifier occurs in an instruction, the last one is the result type and size, and
+the earlier one(s) is/are input data type and size.
+
+13.1. Scalar ALU and Control Formats
+
+13.1.1. SOP2
+
+Scalar format with Two inputs, one output
+
+
+
+
+  Format       SOP2
+
+  Description    This is a scalar instruction with two inputs and one output. Can be followed by a 32-bit
+                      literal constant.
+
+                                             Table 65. SOP2 Fields
+
+
+
+
+
+13.1. Scalar ALU and Control Formats                                                                    559 of 600

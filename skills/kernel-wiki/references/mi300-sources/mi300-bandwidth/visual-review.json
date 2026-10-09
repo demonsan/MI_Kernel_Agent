@@ -1,0 +1,275 @@
+[
+  {
+    "page": 2,
+    "figures": [
+      "Table 1"
+    ],
+    "observations": [
+      "按SoC区分CU与HBM带宽；MI300X304CU/5.1TB/s与MI30880CU/5.1TB/s分列。"
+    ],
+    "limitations": [
+      "规格来自2024来源，不代表当前产品配置。"
+    ]
+  },
+  {
+    "page": 3,
+    "figures": [
+      "Fig. 1"
+    ],
+    "observations": [
+      "AID0–3叠层，XCD内SE/CU和16-channel L2；scalar/instruction cache也接L2。",
+      "Fabric左右连Remote Sockets/Peer AID，下面LLC接两个HBM stack示意；不能等同HBM-only流量。"
+    ],
+    "limitations": [
+      "示意图不提供软件可见地址到HBM的hash。"
+    ]
+  },
+  {
+    "page": 4,
+    "figures": [
+      "Table 2"
+    ],
+    "observations": [
+      "MI300A6XCD、38CU/XCD、总数288互相冲突。",
+      "HBM容量/带宽行空白；MI350列CDNA3/HBM3/LDS128KB为旧源内容。"
+    ],
+    "limitations": [
+      "冲突值不能直接当硬件配置。"
+    ]
+  },
+  {
+    "page": 6,
+    "figures": [
+      "Table 3",
+      "Equation 1"
+    ],
+    "observations": [
+      "MI300X模型1.3GHz SCLK/1.25GHz UCLK；83.2GB/s每CU；5120GB/s HBM。",
+      "SoC_BW是各层级roofline的min。"
+    ],
+    "limitations": [
+      "fixed-frequency理论模型。"
+    ]
+  },
+  {
+    "page": 7,
+    "figures": [
+      "Fig. 2"
+    ],
+    "observations": [
+      "CPC横向跨XCD协作，每CPC向4SPI扇出。",
+      "公式分数线确认Cs=C/#SPI*WG*4。"
+    ],
+    "limitations": [
+      "WG<#XCD是该派发模型条件。"
+    ]
+  },
+  {
+    "page": 8,
+    "figures": [
+      "Table 4",
+      "Equations 2–3"
+    ],
+    "observations": [
+      "VGPR512粒度16、LDS64KB粒度512、8wave slots/SIMD。",
+      "Tp=TotalCUs*Wo/WG，例2432cycles。"
+    ],
+    "limitations": [
+      "SGPR的scope/capacity不能直接当完整occupancy模型。",
+      "Tp原式需限定CPC供给模型；SPI服务能力额外下界见wiki（inferred）。"
+    ]
+  },
+  {
+    "page": 9,
+    "figures": [
+      "Fig. 3",
+      "Fig. 4"
+    ],
+    "observations": [
+      "SPI有Wave Controller/Resource Mgmt以及Wave Dispatch、SGPR Init、VGPR Init三个输出。",
+      "CU内wave0–7和各自PC，五类issue路径；TA请求与TD返回分开。"
+    ],
+    "limitations": [
+      "图不提供每条指令依赖latency。"
+    ]
+  },
+  {
+    "page": 11,
+    "figures": [
+      "Fig. 5",
+      "Fig. 6",
+      "Fig. 7"
+    ],
+    "observations": [
+      "请求TA→Input→mapping→translation→tag lookup→control→L2；返回由Latency Hiding→Cache Read→Output→TD。",
+      "Fig6 VMEM黄色issue从密集变稀疏，蓝箭头16cycles；Fig7多wave活动稀疏且lifespan很长。"
+    ],
+    "limitations": [
+      "trace完整输入/shape/clock未提供，不能量化通用加速比。"
+    ],
+    "detail_image": "pages/page-011-traces.png"
+  },
+  {
+    "page": 12,
+    "figures": [
+      "Table 5"
+    ],
+    "observations": [
+      "dword非coalesced/coalesced分别16/64B/cycle，x2为32，x4为64。"
+    ],
+    "limitations": [
+      "TA地址管线理想模型非measured HBM。"
+    ]
+  },
+  {
+    "page": 13,
+    "figures": [
+      "Table 6"
+    ],
+    "observations": [
+      "Atomic合并格跨Temporal/NT，均forced-miss/evict；read wave/group与device/system不同。"
+    ],
+    "limitations": [
+      "scope散文不是语言级同步契约。"
+    ]
+  },
+  {
+    "page": 15,
+    "figures": [
+      "Table 7"
+    ],
+    "observations": [
+      "蓝色高亮选择按stride跳步的行；512B列CL0,4,8,12映射0,2,1,3。"
+    ],
+    "limitations": [
+      "高亮不是新的cache事件或数值列。"
+    ]
+  },
+  {
+    "page": 17,
+    "figures": [
+      "Table 8",
+      "Fig. 8"
+    ],
+    "observations": [
+      "LFIFO read16entries/instr与write1entry/instr分开；CL当量不等于resident tags。",
+      "GL2 Arb Network、channel0–15叠层、Data/Ack Return与Mem Interface/Fabric路径。"
+    ],
+    "limitations": [
+      "LFIFO复制范围未明确。",
+      "Table8的write entries/instruction不适用任意scatter；紧凑/对齐假设为inferred限定。"
+    ]
+  },
+  {
+    "page": 18,
+    "figures": [
+      "Table 9"
+    ],
+    "observations": [
+      "Read/Write共用scope/partition策略，Atomic整行Bypass。"
+    ],
+    "limitations": [
+      "只记录源列出的SPX/DPX/CPX，不宣称完整模式集合。"
+    ]
+  },
+  {
+    "page": 19,
+    "figures": [
+      "Table 10"
+    ],
+    "observations": [
+      "MI300 read仲裁90%/write58%，MI350 write75%；per-CU是摊分值。"
+    ],
+    "limitations": [
+      "效率是source model非实测。"
+    ]
+  },
+  {
+    "page": 21,
+    "figures": [
+      "Fig. 9"
+    ],
+    "observations": [
+      "自顶向下由EA→L2回压、TCR→TCP回压定位；右支有L2 hotspot/hit/write；下部有set-full/tagram/UTCL1/UTCL2。",
+      "底部候选为Workload、TCP capacity、UTCL2、L2 Arb。"
+    ],
+    "limitations": [
+      "若干箭头无yes/no标签，不能伪造布尔决策器。"
+    ]
+  },
+  {
+    "page": 22,
+    "figures": [
+      "Table 11"
+    ],
+    "observations": [
+      "Tag stall跨多个FIFO/credit/dirty-way原因；read FIFO2deep，non-bypass14deep。"
+    ],
+    "limitations": [
+      "汇总stall不能唯一定位HBM。"
+    ]
+  },
+  {
+    "page": 25,
+    "figures": [
+      "Fig. 10"
+    ],
+    "observations": [
+      "Grid131072、WG256、LDS27648、Scratch0、ArchVGPR112、AccumVGPR128、SGPR64为截图字段。",
+      "112+128=240，对512VGPR及64KB LDS示例得到8waves/CU。"
+    ],
+    "limitations": [
+      "来源截图，不是本次hardware capture。"
+    ]
+  },
+  {
+    "page": 26,
+    "figures": [
+      "Fig. 11"
+    ],
+    "observations": [
+      "t竖线穿Event1/2/4，L(t)=3；横条长度才是event duration。"
+    ],
+    "limitations": [
+      "event-time重叠不可直接作kernel time。"
+    ]
+  },
+  {
+    "page": 27,
+    "figures": [
+      "Table 12"
+    ],
+    "observations": [
+      "66行事件含2重复；quad-cycle、SIMD-cycles、Cycles、CUs及#分列。"
+    ],
+    "limitations": [
+      "名字非runtime绑定，部分单位与正文冲突。"
+    ]
+  },
+  {
+    "page": 28,
+    "figures": [
+      "Table 13"
+    ],
+    "observations": [
+      "42metric；BW多是Bytes；read latency分母RDREQ+BUBBLE与read byte口径待核。"
+    ],
+    "limitations": [
+      "拼写/分母不能直接编译成rule pack。"
+    ]
+  },
+  {
+    "page": 29,
+    "figures": [
+      "Table 14",
+      "integral and latency formulas"
+    ],
+    "observations": [
+      "平均life公式分子印L(T)，但前面定义积分I(T)。",
+      "instrFetchLatency分数线明确为accumulator/IFETCH，文本提取会丢失斜杠。"
+    ],
+    "limitations": [
+      "accumulator别名与多实例附录scope未验证。"
+    ]
+  }
+]

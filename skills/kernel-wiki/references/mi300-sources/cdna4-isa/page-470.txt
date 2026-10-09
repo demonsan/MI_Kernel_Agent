@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  cmp = DATA.f32;
+  MEM[addr].f32 = tmp == cmp ? src : tmp;
+  RETURN_DATA.f32 = tmp
+
+
+Notes
+
+Caution, the order of src and cmp are the opposite of the BUFFER_ATOMIC_CMPSWAP opcode.
+
+
+
+DS_MIN_F32                                                                              18
+
+Select the minimum of two single-precision float inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].f32;
+  src = DATA.f32;
+  MEM[addr].f32 = src < tmp ? src : tmp;
+  RETURN_DATA.f32 = tmp
+
+
+Notes
+
+Floating-point compare handles NAN/INF/denorm.
+
+
+
+DS_MAX_F32                                                                              19
+
+Select the maximum of two single-precision float inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].f32;
+  src = DATA.f32;
+  MEM[addr].f32 = src > tmp ? src : tmp;
+  RETURN_DATA.f32 = tmp
+
+
+Notes
+
+Floating-point compare handles NAN/INF/denorm.
+
+
+
+DS_NOP                                                                                  20
+
+Do nothing.
+
+
+
+
+
+12.12. LDS Instructions                                                                                 462 of 600

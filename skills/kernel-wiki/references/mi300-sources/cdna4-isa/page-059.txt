@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Control                  Behavior
+Scale                   Format is E8M0.
+                          ABID[0] = 1’b1 : Must be set for V_MFMA_SCALE_F32_16X16X128_F8F6F4 and
+                      V_MFMA_SCALE_F32_32X32X64_F8F6F4 instructions.
+                          ABID[0] = 1’b0 : forces all scales into the ALU as 1.0f (exponent = 0x7f Biased – MFMA Runs
+                          without scale source).
+                       Hardware adjusts this scale value in its calculation: d_exp = (a0_exp+b0_exp) + (a1_exp+
+                         b1_exp) + … + c_exp + scale_a + scale_b.
+
+
+7.1.5.1. Dense Matrix Layouts: 8-bit and Smaller
+
+Matrix A[M][k] and B[k][N] Layouts are shown below.
+
+For 32x32x64 FP4:
+
+
+   K_L = 64 / (64 / 32) = 32
+
+   A[I, k] goes in “item” k % 32 of lane I + 32 * (k / 32)
+
+
+FP4:
+
+16x16x128          row0               row1               row2 thr 32-47       row3
+A[16][128]             thr 0-15               thr 16-31          M/N = [0-15]           thr48-63
+B[128][16]         M/N = [0-15]        M/N = [0-15]                         M/N = [0-15]
+v0
+v1
+                       k=0-31                 k=32-63              k = 64 - 95          K = 96 - 127
+v2
+v3
+
+32x32x64           row0               row1               row2               row3
+A[32][64]              thr 0-15               thr 16-31              thr 32-47              thr48-63
+B[64][32]          M/N = [0-15]        M/N = [16-31]       M/N = [0-15]        M/N = [16-31]
+v0
+v1
+                       k=0-31                 k=0-31               k =32-63           K = 32-63
+v2
+v3
+
+FP6:
+
+16x16x128          row0               row1               row2               row3
+A[16][128]             thr 0-15               thr 16-31              thr 32-47              thr48-63
+B[128][16]         M/N = [0-15]        M/N = [0-15]        M/N = [0-15]        M/N = [0-15]
+v0
+v1                     k=0-15               k = 32-47               k=64-79              k = 96-111
+v2
+v3
+v4                  k = 16-31             k = 48 - 63            k = 80-95             k = 112-127
+v5
+
+
+
+
+
+7.1. Matrix fused-multiply-add (MFMA)                                                                   51 of 600

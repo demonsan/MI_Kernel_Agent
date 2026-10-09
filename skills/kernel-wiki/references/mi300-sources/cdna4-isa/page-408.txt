@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+V_MUL_HI_I32                                                                           647
+
+Multiply two signed 32-bit integer inputs and store the high 32 bits of the result into a vector register.
+
+
+  D0.i32 = 32'I((64'I(S0.i32) * 64'I(S1.i32)) >> 32U)
+
+
+Notes
+
+To multiply integers with small magnitudes consider V_MUL_HI_I32_I24, which is intended to be a more
+efficient implementation.
+
+
+
+V_LDEXP_F32                                                                            648
+
+Multiply the first input, a floating point value, by an integral power of 2 specified in the second input, a signed
+integer value, and store the floating point result into a vector register.
+
+
+  D0.f32 = S0.f32 * 2.0F ** S1.i32
+
+
+Notes
+
+Compare with the ldexp() function in C.
+
+
+
+V_READLANE_B32                                                                        649
+
+Read the scalar value in the specified lane of the first input where the lane select is in the second input. Store
+the result into a scalar register.
+
+
+  lane = S1.u32[5 : 0];
+  // Lane select
+  D0.b32 = VGPR[lane][SRC0.u32]
+
+
+Notes
+
+Overrides EXEC mask for the VGPR read. Input and output modifiers not supported; this is an untyped
+operation.
+
+
+
+V_WRITELANE_B32                                                                       650
+
+Write the scalar value in the first input into the specified lane of a vector register where the lane select is in the
+second input.
+
+
+  lane = S1.u32[5 : 0];
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     400 of 600

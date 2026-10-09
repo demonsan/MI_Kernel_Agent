@@ -1,0 +1,50 @@
+CDNA4 Instruction Set Architecture
+
+
+TBUFFER_STORE_FORMAT_D16_XY                                                          13
+
+Convert 32 bits of data from vector input registers into 2-component formatted data and store the data into a
+buffer surface. The instruction specifies the data format of the surface, overriding the resource descriptor.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  MEM[addr + ChannelOffsetX()] = ConvertToFormat(32'B(VDATA[15 : 0].b16));
+  // Mem access size depends on format
+  MEM[addr + ChannelOffsetY()] = ConvertToFormat(32'B(VDATA[31 : 16].b16))
+
+
+
+
+TBUFFER_STORE_FORMAT_D16_XYZ                                                         14
+
+Convert 48 bits of data from vector input registers into 3-component formatted data and store the data into a
+buffer surface. The instruction specifies the data format of the surface, overriding the resource descriptor.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  MEM[addr + ChannelOffsetX()] = ConvertToFormat(32'B(VDATA[15 : 0].b16));
+  // Mem access size depends on format
+  MEM[addr + ChannelOffsetY()] = ConvertToFormat(32'B(VDATA[31 : 16].b16));
+  MEM[addr + ChannelOffsetZ()] = ConvertToFormat(32'B(VDATA[47 : 32].b16))
+
+
+
+
+TBUFFER_STORE_FORMAT_D16_XYZW                                                       15
+
+Convert 64 bits of data from vector input registers into 4-component formatted data and store the data into a
+buffer surface. The instruction specifies the data format of the surface, overriding the resource descriptor.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  MEM[addr + ChannelOffsetX()] = ConvertToFormat(32'B(VDATA[15 : 0].b16));
+  // Mem access size depends on format
+  MEM[addr + ChannelOffsetY()] = ConvertToFormat(32'B(VDATA[31 : 16].b16));
+  MEM[addr + ChannelOffsetZ()] = ConvertToFormat(32'B(VDATA[47 : 32].b16));
+  MEM[addr + ChannelOffsetW()] = ConvertToFormat(32'B(VDATA[63 : 48].b16))
+
+
+
+
+
+12.14. MTBUF Instructions                                                                             519 of 600

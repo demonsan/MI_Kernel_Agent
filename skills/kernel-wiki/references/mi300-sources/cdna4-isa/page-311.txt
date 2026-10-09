@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+Multiply the 16x32 matrix in the first input by the 32x16 matrix in the second input and add the 16x16 matrix in
+the third input using fused multiply add. Store the resulting matrix into vector registers.
+
+
+  D = A (16x32) * B (32x16) + C (16x16)
+
+
+Each operand contains a single matrix whose elements are distributed across all lanes of the wave. A single
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+Matrix A is FP8 float format. Matrix B is BF8 float format. Matrices C and D are single-precision float format.
+
+Notes
+
+This instruction performs 4 passes.
+
+
+
+V_MFMA_F32_16X16X32_FP8_FP8                                                          115
+
+Multiply the 16x32 matrix in the first input by the 32x16 matrix in the second input and add the 16x16 matrix in
+the third input using fused multiply add. Store the resulting matrix into vector registers.
+
+
+  D = A (16x32) * B (32x16) + C (16x16)
+
+
+Each operand contains a single matrix whose elements are distributed across all lanes of the wave. A single
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+Matrix A is FP8 float format. Matrix B is FP8 float format. Matrices C and D are single-precision float format.
+
+Notes
+
+This instruction performs 4 passes.
+
+
+
+V_MFMA_F32_32X32X16_BF8_BF8                                                          116
+
+Multiply the 32x16 matrix in the first input by the 16x32 matrix in the second input and add the 32x32 matrix in
+the third input using fused multiply add. Store the resulting matrix into vector registers.
+
+
+  D = A (32x16) * B (16x32) + C (32x32)
+
+
+Each operand contains a single matrix whose elements are distributed across all lanes of the wave. A single
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+Matrix A is BF8 float format. Matrix B is BF8 float format. Matrices C and D are single-precision float format.
+
+
+
+12.10. VOP3P Instructions                                                                              303 of 600

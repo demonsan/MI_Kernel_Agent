@@ -10,7 +10,7 @@ Options:
     --symptom SYMPTOM      Search for symptom keywords in body/title
     --type TYPE            Filter by page type
     --tag TAG              Filter by exact tag
-    --arch ARCH            Filter by arch (mi400, common)
+    --arch ARCH            Filter by arch (mi300, mi350, mi400, common)
     --limit N              Maximum results (default: 20, must be positive)
     --all                  Include ALL pages even with empty query
     --json                 Output as JSON
@@ -53,7 +53,7 @@ def main():
     parser.add_argument("--symptom", default=None, help="Search symptom in body/title")
     parser.add_argument("--type", dest="page_type", default=None, help="Filter by page type")
     parser.add_argument("--tag", default=None, help="Filter by exact tag")
-    parser.add_argument("--arch", default=None, help="Filter by arch (mi400, common)")
+    parser.add_argument("--arch", default=None, help="Filter by arch (mi300, mi350, mi400, common)")
     parser.add_argument("--limit", type=int, default=20, help="Max results (positive int)")
     parser.add_argument("--all", action="store_true", dest="show_all",
                         help="Include all pages even with empty query")

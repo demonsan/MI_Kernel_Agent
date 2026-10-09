@@ -1,0 +1,1449 @@
+
+===== PDF PAGE 1 =====
+Machine Instinct™ MI350 Performance
+             Monitoring
+               Events and Metrics
+                       Xiaomin Lu
+
+                        Version 0.2, January 21, 2024
+===== PDF PAGE 2 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+Specification Agreement
+
+This Specification Agreement (“Agreement”) is a legal agreement between Advanced Micro Devices, Inc. (“AMD”) and “You” as the
+recipient of the attached AMD Specification (“Specification”). If you are accessing the Specification as part of your performance of
+work for another party, you acknowledge that you have authority to bind such party to the terms and conditions of this Agreement. If
+you accessed the Specification by any means or otherwise use or provide Feedback (defined below) on the Specification, You agree
+to the terms and conditions set forth in this Agreement. If You do not agree to the terms and conditions set forth in this Agreement,
+you are not licensed to use the Specification; do not use, access, or provide Feedback about the Specification. In consideration of
+Your use or access of the Specification (in whole or in part), the receipt and sufficiency of which are acknowledged, You agree as fol-
+lows:
+
+   1. You may review the Specification only (a) as a reference to assist You in planning and designing Your product, service or tech-
+     nology (“Product”) to interface with an AMD product in compliance with the requirements as set forth in the Specification and
+      (b) to provide Feedback about the information disclosed in the Specification to AMD.
+   2. Except as expressly set forth in Paragraph 1, all rights in and to the Specification are retained by AMD. This Agreement does
+     not give You any rights under any AMD patents, copyrights, trademarks, or other intellectual property rights. You may not (i)
+     duplicate any part of the Specification; (ii) remove this Agreement or any notices from the Specification, or (iii) give any part of
+     the Specification or assign or otherwise provide Your rights under this Agreement, to anyone else.
+   3. You agree that You shall not use nor procure others to use the contents of this Agreement for (i) modifying any existing patent
+     or patent application or creating any continuation, continuation in part or other extension of any patent or patent application, nor
+        (ii) analyzing, assessing any patent or patent application (which shall include the creation or modification of any patent claim
+     charts or infringement analyses).
+   4. The Specification may contain preliminary information, errors, or inaccuracies, or may not include certain necessary informa-
+      tion. Additionally, AMD reserves the right to discontinue or make changes to the Specification and its products at any time with-
+     out notice. The Specification is provided entirely “AS IS.” AMD MAKES NO WARRANTY OF ANY KIND AND DISCLAIMS ALL
+    EXPRESS, IMPLIED AND STATUTORY WARRANTIES, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NONINFRINGEMENT, TITLE OR THOSE WARRANTIES
+    ARISING AS A COURSE OF DEALING OR CUSTOM OF TRADE. AMD SHALL NOT BE LIABLE FOR DIRECT, INDIRECT,
+    CONSEQUENTIAL, SPECIAL, INCIDENTAL, PUNITIVE OR EXEMPLARY DAMAGES OF ANY KIND (INCLUDING LOSS OF
+    BUSINESS, LOSS OF INFORMATION OR DATA, LOST PROFITS, LOSS OF CAPITAL, LOSS OF GOODWILL) REGARD-
+    LESS OF THE FORM OF ACTION WHETHER IN CONTRACT, TORT (INCLUDING NEGLIGENCE) AND STRICT PRODUCT
+    LIABILITY OR OTHERWISE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+   5. Furthermore, AMD’s products are not designed, intended, authorized or warranted for use as components in systems intended
+      for surgical implant into the body, or in other applications intended to support or sustain life, or in any other application in which
+     the failure of AMD’s product could create a situation where personal injury, death, or severe property or environmental damage
+    may occur.
+   6. You have no obligation to give AMD any suggestions, comments, or feedback (“Feedback”) relating to the Specification. How-
+     ever, any Feedback You voluntarily provide may be used by AMD without restriction, fee, or obligation of confidentiality. Accord-
+      ingly, if You do give AMD Feedback on any version of the Specification, You agree AMD may freely use, reproduce, license, dis-
+      tribute, and otherwise commercialize Your Feedback in any product, as well as has the right to sublicense third parties to do the
+    same. Further, You will not give AMD any Feedback that You may have reason to believe is (i) subject to any patent, copyright
+     or other intellectual property claim or right of any third party; or (ii) subject to license terms which seek to require any product or
+      intellectual property incorporating or derived from Feedback or any Product or other AMD intellectual property to be licensed to
+     or otherwise provided to any third party.
+   7. You shall adhere to all applicable U.S., European, and other export laws, including but not limited to the U.S. Export Administra-
+      tion Regulations (“EAR”), (15 C.F.R. Sections 730 through 774), and E.U. Council Regulation (EC) No 428/2009 of 5 May 2009.
+     Further, pursuant to Section 740.6 of the EAR, You hereby certifies that, except pursuant to a license granted by the United
+     States Department of Commerce Bureau of Industry and Security or as otherwise permitted pursuant to a License Exception
+    under the U.S. Export Administration Regulations ("EAR"), You will not (1) export, re-export or release to a national of a country
+      in Country Groups D:1, E:1 or E:2 any restricted technology, software, or source code You receive hereunder, or (2) export to
+    Country Groups D:1, E:1 or E:2 the direct product of such technology or software,  if such foreign produced direct product is
+     subject to national security controls as identified on the Commerce Control List (currently found in Supplement 1 to Part 774 of
+    EAR). For the most current Country Group listings, or for additional information about the EAR or Your obligations under those
+     regulations, please refer to the U.S. Bureau of Industry and Security’s website at http://www.bis.doc.gov/. This Section 7 is
+
+
+
+
+Ver. 0.2                                                                                  1 of 31
+===== PDF PAGE 3 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+     applicable solely to Specifications shall not apply to any Specifications that are released publicly.
+   8.  If You are a part of the U.S. Government, then the Specification is provided with “RESTRICTED RIGHTS” as set forth in sub-
+    paragraphs (c) (1) and (2) of the Commercial Computer Software-Restricted Rights clause at FAR 52.227-14 or subparagraph
+      (c) (1)(ii) of the Rights in Technical Data and Computer Software clause at DFARS 252.277-7013, as applicable.
+   9. This Agreement is governed by the laws of the State of California without regard to its choice of law principles. Any dispute
+     involving it must be brought in a court having jurisdiction of such dispute in Santa Clara County, California, and You waive any
+    defenses and rights allowing the dispute to be litigated elsewhere. If any part of this agreement is unenforceable, it will be con-
+     sidered modified to the extent necessary to make it enforceable, and the remainder shall continue in effect. The failure of AMD
+     to enforce any rights granted hereunder or to take action against You in the event of any breach hereunder shall not be deemed
+    a waiver by AMD as to subsequent enforcement of rights or subsequent actions in the event of future breaches. This Agree-
+    ment is the entire agreement between You and AMD concerning the Specification; it may be changed only by a written docu-
+    ment signed by both You and an authorized representative of AMD.
+
+Disclaimer
+
+The information presented in this document is for informational purposes only and may contain technical inaccuracies, omissions,
+and typographical errors. The information contained herein is subject to change and may be rendered inaccurate for many reasons,
+including but not limited to product and roadmap changes, component and motherboard version changes, new model and/or product
+releases, product differences between differing manufacturers, software changes, BIOS flashes, firmware upgrades, or the like. Any
+computer system has risks of security vulnerabilities that cannot be completely prevented or mitigated. AMD assumes no obligation
+to update or otherwise correct or revise this information. However, AMD reserves the right to revise this information and to make
+changes from time to time to the content hereof without obligation of AMD to notify any person of such revisions or changes. THIS
+INFORMATION IS PROVIDED ‘AS IS.” AMD MAKES NO REPRESENTATIONS OR WARRANTIES WITH RESPECT TO THE
+CONTENTS HEREOF AND ASSUMES NO RESPONSIBILITY FOR ANY INACCURACIES, ERRORS, OR OMISSIONS THAT MAY
+APPEAR IN THIS INFORMATION. AMD SPECIFICALLY DISCLAIMS ANY IMPLIED WARRANTIES OF NON-INFRINGEMENT,
+MERCHANTABILITY, OR FITNESS FOR ANY PARTICULAR PURPOSE. IN NO EVENT WILL AMD BE LIABLE TO ANY PERSON
+FOR ANY RELIANCE, DIRECT, INDIRECT, SPECIAL, OR OTHER CONSEQUENTIAL DAMAGES ARISING FROM THE USE OF
+ANY INFORMATION CONTAINED HEREIN, EVEN IF AMD IS EXPRESSLY ADVISED OF THE POSSIBILITY OF SUCH DAM-
+AGES.
+
+AMD, the AMD Arrow logo and combinations thereof are trademarks of Advanced Micro Devices, Inc. Other product names used in
+this publication are for identification purposes only and may be trademarks of their respective companies. Copyright © 2024
+Advanced Micro Devices, Inc. All rights reserved.
+
+
+
+
+
+Advanced Micro Devices, Inc.
+2485 Augustine Drive
+Santa Clara, CA, 95054
+www.amd.com
+
+
+
+
+
+Ver. 0.2                                                                                  2 of 31
+===== PDF PAGE 4 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+Table of Contents
+
+Specification Agreement . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+    List of Figures. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+    List of Tables  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+Document History . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+1. Introduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+2. MI350 Perfmon Events  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+    2.1. Compute Unit Perfmon Events . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+       2.1.1. Instruction Mix. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+       2.1.2. Wave Counting . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+       2.1.3. LDS Accesses. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+       2.1.4. Floating Point and Integer Operation Counting. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+       2.1.5. Pipeline Activities . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+       2.1.6. Instruction Cache and Scalar Data Cache . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+       2.1.7. Level Counting and Latency Measurement. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+       2.1.8. Compute Unit Activities. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+    2.2. GL1 Perfmon Events . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+       2.2.1. Texture Addresser Perfmon Events. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+       2.2.2. Texture Data Perfmon Events . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+       2.2.3. TCP Perfmon Events  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+       2.2.4. UTCL1 Perfmon Events  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+    2.3. GL2 Perfmon Events . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+       2.3.1. TCA Perfmon Events  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+       2.3.2. GL2C Perfmon Events  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+    2.4. SPI Perfmon Events  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+    2.5. CPC Perfmon Events  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+    2.6. GRBM Perfmon Events . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+3. MI350 Perfmon Enhancement . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+    3.1. CPC. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+    3.2. SPI  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+    3.3. SQ . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22
+    3.4. TA/TD/TCP  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22
+    3.5. TCC. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23
+Appendix . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24
+   Level Counting . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 25
+   References. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
+   Glossary. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 28
+
+
+
+
+
+Ver. 0.2                                                                                  3 of 31
+===== PDF PAGE 5 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+List of Figures
+
+Figure 1. Level Counter measurement
+
+List of Tables
+
+Table 1. SQ Perfmons: Instruction Mix
+Table 2. SQ Perfmons: Wave Counting
+Table 3. SQ Perfmons: LDS Accesses
+Table 4. SQ Perfmons: FLOPs and IOPs Counting
+Table 5. SQ Perfmons: Pipeline Activities
+Table 6. SQ Perfmons: Instruction Cache and Scalar Data Cache
+Table 7. SQ Perfmons: Level Counting
+Table 8. SQ Perfmons: Compute Unit Activities
+Table 9. Texture Addresser Perfmon Events List
+Table 10. Texture Data Perfmon Events List
+Table 11. TCP Perfmon Events List
+Table 12. UTCL1 Perfmon Events List
+Table 13. TCA Perfmon Events List
+Table 14. TCC Perfmon Events List
+Table 15. SPI Perfmon Events List
+Table 16. Command Processor Perfmon Events List
+Table 17. GRBM Perfmon Events List
+Table 18. New Perfmon Events in MI350: CPC
+Table 19. New Perfmon Events in MI350: SPI
+Table 20. New Perfmon Events in MI350: SQ
+Table 21. New Perfmon Events in MI350: TA/TD/TCP
+Table 22. New Perfmon Events in MI350: TCC
+
+
+
+
+
+Ver. 0.2                                                                                  4 of 31
+===== PDF PAGE 6 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+Document History
+
+ Revision       Author        Date          Note
+ v0.1           Xiaomin Lu    Sep 22, 2024    Initial creation
+ v0.2           Xiaomin Lu    Jan 21, 2024   Add MI350 new perfmons list
+
+
+
+
+
+Ver. 0.2                                                                                  5 of 31
+===== PDF PAGE 7 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+1. Introduction
+
+This document specifies the MI350 performance monitoring events approved for ROCProf tool integration and available for external
+customer uses. The text description for each event is adapted from the original harware RDL file. Consistent syntax, as well as
+explict unit, is employed to make it more user friendly.
+
+
+
+
+
+Ver. 0.2                                                                                  6 of 31
+===== PDF PAGE 8 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+2. MI350 Perfmon Events
+2.1. Compute Unit Perfmon Events
+
+2.1.1. Instruction Mix
+
+Table 1. SQ Perfmons: Instruction Mix
+ ID     Event                          Unit             Definition
+ 1     SQ_INSTS                   #                 Total number of issued instructions
+ 2     SQ_INSTS_VALU              #             # of VALU instructions issued
+ 3     SQ_INSTS_VALU_ADD_F16     #             # of VALU ADD/SUB instructions on float16
+ 4     SQ_INSTS_VALU_MUL_F16     #             # of VALU MUL instructions on float16
+ 5     SQ_INSTS_VALU_FMA_F16     #             # of VALU FMA/MAD instructions on float16
+ 6     SQ_INSTS_VALU_TRANS_F16  #             # of VALU transcendental instructions on float16
+ 7     SQ_INSTS_VALU_ADD_F32     #             # of VALU ADD/SUB instructions on float32
+ 8     SQ_INSTS_VALU_MUL_F32     #             # of VALU MUL instructions on float32
+ 9     SQ_INSTS_VALU_FMA_F32     #             # of VALU FMA/MAD instructions on float32
+ 10    SQ_INSTS_VALU_TRANS_F32  #             # of VALU transcendental instructions on float32
+ 11     SQ_INSTS_VALU_ADD_F64     #             # of VALU ADD/SUB instructions on float64
+ 12     SQ_INSTS_VALU_MUL_F64     #             # of VALU MUL instructions on float64
+ 13     SQ_INSTS_VALU_FMA_F64     #             # of VALU FMA/MAD instructions on float64
+ 14    SQ_INSTS_VALU_TRANS_F64  #             # of VALU transcendental instructions on float64
+ 15     SQ_INSTS_VALU_INT32        #             # of VALU 32-bit integer (signed or unsigned) instructions
+ 16     SQ_INSTS_VALU_INT64        #             # of VALU 64-bit integer (signed or unsigned) instructions
+ 17    SQ_INSTS_VALU_CVT         #             # of VALU data conversion instructions
+ 18    SQ_INSTS_VALU_MFMA       #             # of MFMA instructions issued
+ 19     SQ_INSTS_VALU_MFMA_I8     #             # of MFMA instructions on I8
+ 20    SQ_INSTS_VALU_MFMA_F6F4  #             # of MFMA instructions on F6F4
+ 21    SQ_INSTS_VALU_MFMA_F8    #             # of MFMA instructions on F8
+ 22    SQ_INSTS_VALU_MFMA_F16   #             # of MFMA instructions on F16
+ 23    SQ_INSTS_VALU_MFMA_BF16  #             # of MFMA instructions on BF16
+ 24    SQ_INSTS_VALU_MFMA_F32   #             # of MFMA instructions on F32
+ 25    SQ_INSTS_VALU_MFMA_XF32  #             # of MFMA instructions on XF32
+ 26    SQ_INSTS_VALU_MFMA_F64   #             # of MFMA instructions on F64
+ 27    SQ_INSTS_VMEM             #             # of VMEM instructions issued
+ 28    SQ_INSTS_VMEM_RD         #             # of VMEM read instructions issued (including FLAT)
+ 29    SQ_INSTS_VMEM_WR         #             # of VMEM write instructions issued (including FLAT)
+ 30    SQ_INSTS_LDS               #             # of LDS instructions issued
+ 31    SQ_INSTS_LDS_LOAD         #             # of LDS load instructions issued
+ 32    SQ_INSTS_LDS_STORE        #             # of LDS store instructions issued
+ 33     SQ_INSTS_LDS_ATOMIC       #             # of LDS atomic instructions issued
+ 34     SQ_INSTS_FLAT              #             # of FLAT instructions issued
+ 35     SQ_INSTS_FLAT_FLATSEG     #             # of FLAT-FLAT instructions issued
+ 36     SQ_INSTS_FLAT_NO_LDS      #             # of FLAT instructions issued with no LDS threads
+ 37    SQ_INSTS_SALU             #             # of SALU instructions issued
+
+
+
+
+Ver. 0.2                                                                                  7 of 31
+===== PDF PAGE 9 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ ID     Event                          Unit             Definition
+ 38    SQ_INSTS_SMEM             #             # of SMEM instructions issued
+ 39    SQ_INSTS_BRANCH           #             # of Branch instructions issued
+ 40    SQ_INSTS_SENDMSG         #             # of Sendmsg instructions issued
+ 41    SQ_INSTS_GDS              #             # of GDS instructions issued
+ 42    SQ_INSTS_EXP               #             # of EXP instructions issued
+ 43    SQ_INSTS_EXP_GDS          #             # of EXP and GDS instructions issued
+ 44     SQ_INSTS_VSKIPPED         #             # of vector instructions skipped
+
+2.1.2. Wave Counting
+
+Table 2. SQ Perfmons: Wave Counting
+ ID     Event                          Unit             Definition
+ 45    SQ_WAVES                  #             # of waves sent to SQs
+ 46    SQ_WAVES_EQ_64            #             # of waves with exactly 64 active threads sent to SQs
+ 47    SQ_WAVES_LT_64            #             # waves with <64 active threads sent to SQs
+ 48    SQ_WAVES_LT_48            #             # of waves with <48 active threads sent to SQs
+ 49    SQ_WAVES_LT_32            #             # of waves sent <32 active threads sent to SQs
+ 50    SQ_WAVES_LT_16            #             # of waves sent <16 active threads sent to SQs
+ 51    SQ_ITEMS                   #             # of valid threads sent to SQs
+ 52    SQ_WAVES_SAVED           #             # context-saved waves
+ 53    SQ_WAVES_RESTORED       #             # of context-restored waves sent to SQs
+
+2.1.3. LDS Accesses
+
+Table 3. SQ Perfmons: LDS Accesses
+ ID     Event                          Unit             Definition
+ 54    SQ_INSTS_LDS_LOAD_BAND-  Bytes             Total amount of LDS load traffic in bytes divided by 64
+       WIDTH
+ 55    SQ_INSTS_LDS_STORE_BAND- Bytes             Total amount of LDS store traffic in bytes divided by 64
+       WIDTH
+ 56     SQ_INSTS_LD-                 Bytes             Total number of LDS atomic operation traffic in bytes divided by 64
+       S_ATOMIC_BANDWIDTH
+ 57    SQ_LDS_BANK_CONFLICT      Cycles         # of cycles LDS is stalled by bank conflicts
+ 58    SQ_LDS_ADDR_CONFLICT     Cycles         # of cycles LDS is stalled by address conflicts
+ 59    SQ_LDS_UNALIGNED_STALL    Cycles         # of cycles LDS is stalled by processing flat unaligned load/store
+                                                           operations
+ 60    SQ_LDS_MEM_VIOLATIONS    Threads       # of threads that have a memory violation in the LDS
+ 61    SQ_LDS_ATOMIC_RETURN     Cycles         # of LDS atomic return cycles
+ 62     SQ_LDS_IDX_ACTIVE           Cycles         # of LDS indexed operations cycles
+
+2.1.4. Floating Point and Integer Operation Counting
+
+Table 4. SQ Perfmons: FLOPs and IOPs Counting
+
+
+
+
+
+Ver. 0.2                                                                                  8 of 31
+===== PDF PAGE 10 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ ID     Event                                   Unit    Definition
+ 63    SQ_INSTS_VALU_MFMA_MOPS_I8      IOPs   # of VALU matrix math operations for I8 (add or mul) performed divi-
+                                                           died by 512
+ 64    SQ_INSTS_VALU_MFMA_MOPS_F6F4   FLOPs # of VALU matrix math operations for F6F4 (add or mul) performed
+                                                                 dividied by 512
+ 65    SQ_INSTS_VALU_MFMA_MOPS_F8    FLOPs # of VALU matrix math operations for F8 (add or mul) performed divi-
+                                                           died by 512
+ 66    SQ_INSTS_VALU_MFMA_MOPS_F16    FLOPs # of VALU matrix math operations for F16 (add or mul) performed
+                                                                 dividied by 512
+ 67    SQ_INSTS_VALU_MFMA_MOPS_BF16  FLOPs # of VALU matrix math operations for BF16 (add or mul) performed
+                                                                 dividied by 512
+ 68    SQ_INSTS_VALU_MFMA_MOPS_F32    FLOPs # of VALU matrix math operations for F32 (add or mul) performed
+                                                                 dividied by 512
+ 69    SQ_INSTS_VALU_MFMA_MOPS_XF32  FLOPs # of VALU matrix math operations for XF32 (add or mul) performed
+                                                                 dividied by 512
+ 70    SQ_INSTS_VALU_MFMA_MOPS_F64    FLOPs # of VALU matrix math operations for F64 (add or mul) performed
+                                                                 dividied by 512
+ 71     SQ_INSTS_VALU_FLOPS_FP16        FLOPs # of VALU vector operations on FP16
+ 72     SQ_INSTS_VALU_FLOPS_FP32        FLOPs # of VALU vector operations on FP32
+ 73     SQ_INSTS_VALU_FLOPS_FP64        FLOPs # of VALU vector operations on FP64
+ 74    SQ_INSTS_VALU_FLOPS_FP16_TRANS FLOPs # of VALU vector operations on FP16 transcendal
+ 75    SQ_INSTS_VALU_FLOPS_FP32_TRANS FLOPs # of VALU vector operations on FP32 transcendal
+ 76    SQ_INSTS_VALU_FLOPS_FP64_TRANS FLOPs # of VALU vector operations on FP64 transcendal
+ 77     SQ_INSTS_VALU_IOPS               IOPs   # of VALU vector operations on integers
+
+2.1.5. Pipeline Activities
+
+Table 5. SQ Perfmons: Pipeline Activities
+ ID     Event                          Unit             Definition
+ 78    SQ_WAVE_CYCLES            Qcycles        # of quad-cycles waves stay on CU
+ 79    SQ_WAIT_ANY                 Qcycles        # of quad-cycles spent waiting for anything
+ 80     SQ_WAIT_INST_ANY           Qcycles        # of quad-cycles spent waiting for any instruction issue
+ 81     SQ_ACTIVE_INST_ANY         Qcycles        # of quad-cycles each wave is working on an instruction
+ 82     SQ_ACTIVE_INST_VALU2       Qcycles        # of quad-cycles two VALU instructions are issued
+ 83    SQ_ACTIVE_INST_VMEM       Qcycles        # of quad-cycles the SQ instruction arbiter is working on a VMEM
+                                                                   instruction
+ 84     SQ_ACTIVE_INST_LDS         Qcycles        # of quad-cycles the SQ instruction arbiter is working on a LDS
+                                                                   instruction
+ 85     SQ_ACTIVE_INST_VALU        Qcycles        # of quad-cycles the SQ instruction arbiter is working on a VALU
+                                                                   instruction
+ 86     SQ_ACTIVE_INST_SCA         Qcycles        # of quad-cycles the SQ instruction arbiter is working on a SALU or
+                                     SMEM instruction
+ 87    SQ_ACTIVE_INST_EXP_GDS    Qcycles        # of quad-cycles the SQ instruction arbiter is working on an EXPORT
+                                                              or GDS instruction
+ 88     SQ_ACTIVE_INST_MISC        Qcycles        # of quad-cycles the SQ instruction aribter is working on a BRANCH
+                                                              or SENDMSG instruction
+ 89     SQ_ACTIVE_INST_FLAT        Qcycles        # of quad-cycles the SQ instruction arbiter is working on a FLAT
+                                                                   instruction
+
+
+
+
+
+Ver. 0.2                                                                                  9 of 31
+===== PDF PAGE 11 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ ID     Event                          Unit             Definition
+ 90    SQ_INST_CYCLES_VMEM_WR  Qcycles        # of quad-cycles needed to send addr and cmd data for VMEM write
+                                                                 instructions
+ 91    SQ_INST_CYCLES_VMEM_RD  Qcycles        # of quad-cycles needed to send addr and cmd data for VMEM read
+                                                                 instructions
+ 92    SQ_INST_CYCLES_SMEM      Qcycles        # of quad-cycles needed to execute scalar memory reads
+ 93    SQ_INST_CYCLES_SALU       Qcycles        # of quad-cycles needed to execute non-memory read scalar opera-
+                                                                  tions
+ 94    SQ_VALU_MFMA_BUSY_CY-     cycles         # of cycles the MFMA ALU is busy
+       CLES
+ 95    SQ_VALU_MFMA_COEXEC_CY- cycles         # of cycles in which MFMA VALU was busy and a normal VALU
+       CLES                                                  instruction was issued
+ 96    SQ_THREAD_CYCLES_VALU    Cycles         # of VALU is in used times number of active threads
+
+2.1.6. Instruction Cache and Scalar Data Cache
+
+Table 6. SQ Perfmons: Instruction Cache and Scalar Data Cache
+ ID     Event                          Unit             Definition
+ 97    SQ_IFETCH                  #             # of instruction fetch requests measured from SQ
+ 98    SQC_ICACHE_REQ            #             # of instruction fetch requests measured from SQC
+ 99    SQC_ICACHE_HITS           #             # of instruction cache lookup hits
+ 100    SQC_ICACHE_MISSES         #             # of instruction cache lookup misses
+ 101   SQC_DCACHE_REQ           #             # of scalar data cache lookups
+ 102   SQ_INSTS_SMEM_NORM      #             # of normalized scalar data cache requests, used for SMEM latency
+                                                  measurement
+ 103   SQC_DCACHE_HITS           #             # of scalar data cache lookup hits
+ 104   SQC_DCACHE_MISSES        #             # of scalar data cache lookup hits
+ 105   SQC_DCACHE_ATOMIC        #             # of scalar data cache atomic requests
+ 106   SQC_DCACHE_REQ_READ_1   #             # of dwordx1 requests from scalar data cache
+ 107   SQC_DCACHE_REQ_READ_2   #             # of dwordx2 requests from scalar data cache
+ 108   SQC_DCACHE_REQ_READ_4   #             # of dwordx4 requests from scalar data cache
+ 109   SQC_DCACHE_REQ_READ_8   #             # of dwordx8 requests from scalar data cache
+ 110   SQC_DCACHE_REQ_READ_16  #             # of dwordx16 requests from scalar data cache
+ 111   SQC_TC_REQ                #             # of L2 cache requests issued by instruction and constant caches
+ 112   SQC_TC_INST_REQ           #             # of L2 cache requests issued by instruction cache
+ 113   SQC_TC_DATA_READ_REQ     #             # of L2 cache read requests issued by scalar data cache
+ 114   SQC_TC_DATA_WRITE_REQ    #             # of L2 cache write requests issued by scalar data cache
+ 115    SQC_TC_DATA_ATOMIC_REQ   #             # of L2 cache atomic requests issued by scalar data caches
+ 116    SQC_DCACHE_INPUT_-        Cycles         # of cycles SQ requsts to scalar data cache are stalled
+       VALID_READYB
+                                                                                                    ////
+ 117    SQC_TC_STALL                Cycles         # of cycles SQC requsts to L2 cache are stalled ////
+
+2.1.7. Level Counting and Latency Measurement
+
+Table 7. SQ Perfmons: Level Counting
+
+
+
+
+
+Ver. 0.2                                                                                 10 of 31
+===== PDF PAGE 12 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ ID     Event                          Unit             Definition
+ 118   SQ_ACCUM_PREV            #              Accumlated value for the pairing level counter, accumulating once
+                                                         every 4 cycles.
+ 119   SQ_ACCUM_PREV_HIRES      #              High resolution accumlated value for the pairing level counter, accu-
+                                                           mulating every cycle.
+ 120   SQ_LEVEL_WAVES            #             # of inflight waves
+ 121    SQ_IFETCH_LEVEL           #             # of inflight instruction cache fetch requests
+ 122   SQ_INST_LEVEL_VMEM       #             # of inflight VMEM instructions
+ 123   SQ_INST_LEVEL_SMEM       #             # of inflight scalar data cache instructions
+ 124    SQ_INST_LEVEL_LDS         #             # of inflight LDS instructions
+
+2.1.8. Compute Unit Activities
+
+Table 8. SQ Perfmons: Compute Unit Activities
+ ID     Event                          Unit             Definition
+ 125   SQ_CYCLES                   Cycles         # of free-running SQ cycles
+ 126   SQ_BUSY_CYCLES             Cycles         # of SQ is busy executing waves
+ 127   SQ_BUSY_CU_CYCLES        QCycles       # of quad-cycles each CU is busy
+ 128   SQ_EVENTS                 #             # of events
+
+2.2. GL1 Perfmon Events
+
+2.2.1. Texture Addresser Perfmon Events
+
+Table 9. Texture Addresser Perfmon Events List
+ ID     Event                                   Unit    Definition
+ 129    TA_TA_BUSY                           Cycles  # of cycles TA block is busy
+ 130   TA_TOTAL_WAVEFRONTS             #      # of instructions processed by TA
+ 131   TA_BUFFER_WAVEFRONTS           #      # of buffer instructions
+ 132   TA_BUFFER_READ_WAVEFRONTS     #      # of buffer read instructions
+ 133   TA_BUFFER_WRITE_WAVEFRONTS     #      # of buffer write instructions
+ 134   TA_BUFFER_ATOMMIC_WAVEFRONTS  #      # of buffer atomic instructions
+ 135   TA_BUFFER_COALESCEABLE_WAVE-   #      # of coalesceable buffer instructions
+      FRONTS
+ 136    TA_BUFFER_TOTAL_CYCLES           Cycles  # of buffer memory accesses cycles
+ 137   TA_BUFFER_COALESCED_READ_CY-   Cycles  # of coalesced buffer read cycles
+       CLES
+ 138    TA_BUFFER_COALESCED_WRITE_CY-  Cycles  # of coalesced buffer write cycles
+       CLES
+ 139    TA_ADDR_STALLED_BY_TC_CYCLES   Cycles  # of cycles address bus is stalled by TCP
+ 140    TA_ADDR_STALLED_BY_TD_CYCLES   Cycles  # of cycles address bus is stalled by TD
+ 141    TA_DATA_STALLED_BY_TC_CYCLES    Cycles  # of cycles data bus is stalled by TCP
+ 142   TA_FLAT_WAVEFRONTS              #      # of flat instructions
+ 143   TA_FLAT_READ_WAVEFRONTS        #      # of flat buffer read instructions
+ 144    TA_FLAT_WRITE_WAVEFRONTS        #      # of flat write instructions
+ 145    TA_FLAT_ATOMIC_WAVEFRONTS       #      # of flat atomic instructions
+
+
+
+
+Ver. 0.2                                                                                 11 of 31
+===== PDF PAGE 13 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ ID     Event                                   Unit    Definition
+ 146    TA_FLAT_COALESCEABLE_WAVE-      #      # of coalesceale flat instructions
+      FRONTS
+ 147   TA_BUFFER_READ_LDS_WAVEFRONTS #      # of buffer read instructions destined for LDS
+ 148   TA_FLAT_READ_LDS_WAVEFRONTS    #      # of flat read instructions destined for LDS
+
+2.2.2. Texture Data Perfmon Events
+
+Table 10. Texture Data Perfmon Events List
+ ID     Event                                   Unit    Definition
+ 149   TD_TD_BUSY                          Cycles  # of cycles TD is processing or waiting for data.
+ 150    TD_TC_STALL                          Cycles  # of cycles TD is stalled waiting for TC data.
+ 151    TD_SPI_STALL                         Cycles  # of cycles TD is stalled due to SPI access to VGPRs
+ 152   TD_LOAD_WAVEFRONT               #      # of instructions, including load/store/atomic
+ 153   TD_ATOMIC_WAVEFRONT             #      # of atomic instructions
+ 154   TD_STORE_WAVEFRONT             #      # of sore instructions
+ 155   TD_COALESCABLE_WAVEFRONT      #      # of coalescable instrutions
+ 156   TD_WRITE_ACKT_WAVEFRONT        #      # of ACK returned to SQ for store instructions.
+
+2.2.3. TCP Perfmon Events
+
+Table 11. TCP Perfmon Events List
+ ID     Event                                   Unit    Definition
+ 157   TCP_GATE_EN1                        Cycles  # of free running cycles
+ 158   TCP_GATE_EN2                        Cycles  # of cycles TCP is processing pending requests
+ 159    TCP_TD_TCP_STALL_CYCLES          Cycles  # of cycles TCP is stalled by TD
+ 160    TCP_TCR_TCP_STALL_CYCLES         Cycles  # of cycles TCP is stalled by TCR
+ 161    TCP_READ_TAGCONFLICT_STALL_CY-  Cycles  # of cycles Tagram read operations are stalled due to conflict
+       CLES
+ 162    TCP_WRITE_TAGCONFLICT_STALL_CY- Cycles  # of cycles Tagram write operations are stalled due to conflict
+       CLES
+ 163    TCP_ATOMIC_TAGCONFLICT_STALL_-   Cycles  # of cycles Tagram atomic operations are stalled due to conflict
+      CYCLES
+ 164    TCP_LFIFO_STALL_CYCLES            Cycles  # of cycles Latency FIFO is full
+ 165    TCP_RFIFO_STALL_CYCLES            Cycles  # of cycles TCP requests to TCC are stalled by Request FIFO
+ 166    TCP_TCR_RDRET_STALL               Cycles  # of cycles cache writes are stalled by read return from TCR
+ 167    TCP_PENDING_STALL_CYCLES         Cycles  # of cycles a tagram is stalled waiting for data from TCC
+ 168    TCP_TA_TCP_STATE_READ           #      # of memory access instructions processed by TCP
+ 169    TCP_VOLATILE                      #      # of volatile instructions processed by TCP
+ 170   TCP_TOTAL_ACCESSES              #      # of memory requests received from TA
+ 171    TCP_TOTAL_READ                   #      # of memory read requests received from TA
+ 172    TCP_TOTAL_WRITE                  #      # of memory write requests received from TA
+ 173    TCP_TOTAL_ATOMIC_WITH_RET       #      # of memory atomic with return requests received from TA
+ 174    TCP_TOTAL_ATOMIC_WITHOUT_RET   #      # of memory atomic without return requests received from TA
+ 175    TCP_TOTAL_WBINVL1_VOL            #      # of volatile wbinvl1 transactions from shader
+ 176    TCP_SQ_TCP_INVALIDATE_VOL        #      # of volatile cache invalidates from shader
+ 177    TCP_CP_TCP_INVALIDATE_VOL        #      # of volatile cache invalidates from the CP
+
+
+
+
+Ver. 0.2                                                                                 12 of 31
+===== PDF PAGE 14 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ ID     Event                                   Unit    Definition
+ 178    TCP_TOTAL_WRITEBACK_INVALIDATES #      # of cache invalidates from shader or CP
+ 179   TCP_TOTAL_CACHE_ACCESSES       #      # of cache line accesses
+ 180   TCP_TAGRAM0_REQ                 #      # of L2 requests from tagram0
+ 181   TCP_TAGRAM1_REQ                 #      # of L2 requests from tagram1
+ 182   TCP_TAGRAM2_REQ                 #      # of L2 requests from tagram2
+ 183   TCP_TAGRAM3_REQ                 #      # of L2 requests from tagram3
+ 184   TCP_CACHE_MISS                   #      # TCP cache lookup misses
+ 185   TCP_TCP_LATENCY                    Cycles  # of cycles to complete memory access instructions.
+ 186   TCP_TCC_READ_REQ_LATENCY        Cycles  # of cycles to get cache read response from TCC, including reads
+                                                  and atomics with return
+ 187   TCP_TCC_WRITE_REQ_LATENCY       Cycles  # of cycles to get cache write response from TCC, including writes
+                                                  and atomics without return
+ 188   TCP_TCC_READ_REQ                #      # of cache read requests sent to TCC
+ 189   TCP_TCC_WRITE_REQ               #      # of cache write requests sent to TCC
+ 190   TCP_TCC_ATOMIC_WITH_RET_REQ    #      # of cache atomic with return requests sent to TCC
+ 191    TCP_TCC_ATOMIC_WITH-             #      # of cache atomic without return requests sent to TCC
+      OUT_RET_REQ
+ 192   TCP_TCC_NC_READ_REQ            #      # of non-coherent(NC) read requests sent to TCC
+ 193   TCP_TCC_NC_WRITE_REQ           #      # of non-coherent(NC) write requests sent to TCC
+ 194   TCP_TCC_NC_ATOMIC_REQ           #      # of non-coherent(NC) atomic requests sent to TCC
+ 195   TCP_TCC_UC_READ_REQ            #      # of Un-Cached(UC) read requests sent to TCC
+ 196   TCP_TCC_UC_WRITE_REQ           #      # of Un-Cached(UC) write requests sent to TCC
+ 197   TCP_TCC_UC_ATOMIC_REQ           #      # of Un-Cached(UC) atomic requests sent to TCC
+ 198   TCP_TCC_CC_READ_REQ            #      # of Cache-Coherent(CC) read requests sent to TCC
+ 199   TCP_TCC_CC_WRITE_REQ           #      # of Cache-Coherent(CC) write requests sent to TCC
+ 200   TCP_TCC_CC_ATOMIC_REQ           #      # of Cache-Coherent(CC) atomic requests sent to TCC
+ 201   TCP_TCC_RW_READ_REQ            #      # of Cache-Coherent with Write(RW) read requests sent to TCC
+ 202   TCP_TCC_RW_WRITE_REQ           #      # of Cache-Coherent with Write(RW) write requests sent to TCC
+ 203   TCP_TCC_RW_ATOMIC_REQ          #      # of Cache-Coherent with Write(RW) atomic requests sent to TCC
+
+2.2.4. UTCL1 Perfmon Events
+
+Table 12. UTCL1 Perfmon Events List
+ ID     Event                                        Unit    Definition
+ 204   TCP_UTCL1_REQUEST                   #      # of UTCL1 lookup request
+ 205   TCP_UTCL1_TRANSLATION_MISS          #      # of UTCL1 lookup misses
+ 206   TCP_UTCL1_TRANSLATION_HIT            #      # of UTCL1 lookup hits
+ 207   TCP_UTCL1_PERMISSION_MISS           #      # of UTCL1 lookup misses due to permission mismatch
+ 208   TCP_UTCL1_TRANSLATION_MISS_UN-      #      # of UTCL1 lookup misses under miss
+      DER_MISS
+ 209   TCP_UTCL1_STALL_INFLIGHT_MAX          Cycles # of cycles UTCL1 lookup stalls due to cacheline reaching max
+                                                     number of inflight requests
+ 210   TCP_UTCL1_STALL_LRU_INFLIGHT          Cycles # of cycles UTCL1 lookup stalls due to all cachelines being used
+                                                     up
+ 211   TCP_UTCL1_STALL_MULTI_MISS             Cycles # of cycles UTCL1 lookup stalls due to arbitrated multiple misses
+ 212   TCP_UTCL1_LFIFO_FULL                    Cycles # of cycles UTCL1 latency hiding FIFO is full
+
+
+
+
+
+Ver. 0.2                                                                                 13 of 31
+===== PDF PAGE 15 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ ID     Event                                        Unit    Definition
+ 213   TCP_UTCL1_STALL_LFIFO_NO_RES         Cycles # of cycles UTCL1 stalls due to no resident pages and waiting for
+                                               UTCL2 return
+ 214   TCP_UTCL1_STALL_UTCL2_REQ_OUT_OF_-  Cycles # of cycles UTCL1 stalls due to backpressure from UTCL2
+      CREDITS
+ 215   TCP_CLIENT_UTCL1_INFLIGHT             #      Accumulated # of inflight UTCl1 requests
+ 216   TCP_UTCL1_SERIALIZATION_STALL          Cycles # of cycles UTCL1 lookup requests are serialized
+
+2.3. GL2 Perfmon Events
+
+2.3.1. TCA Perfmon Events
+
+Table 13. TCA Perfmon Events List
+ ID     Event                                   Unit    Definition
+ 217   TCA_CYCLE                           Cycles  # of free running TCC arbiter cycles
+ 218   TCA_BUSY                            Cycles  # of cycles TCC arbiter is processing requests
+
+2.3.2. GL2C Perfmon Events
+
+Table 14. TCC Perfmon Events List
+ ID     Event                                        Unit    Definition
+ 219   TCC_CYCLE                                Cycles # of free runnin TCC cycles
+ 220   TCC_BUSY                                 Cycles # of cycless TCC is processing pending requests
+ 221   TCC_READ_SECTORS                      Bytes  Amount of TCC read traffic in unit of 32-byte
+ 222   TCC_WRITE_SECTORS                      Bytes  Amount of TCC write traffic in unit of 32-byte
+ 223   TCC_ATOMIC_SECTORS                    Bytes  Amount of TCC atomic traffic in unit of 32-byte
+ 224   TCC_REQ                               #      # of requests received from all clients
+ 225   TCC_STREAMING_REQ                   #      # of streaming requests
+ 226   TCC_BYPASS_REQ                       #      # of bypass requests
+ 227   TCC_NC_REQ                           #      # of noncoherently cached requests
+ 228   TCC_UC_REQ                           #      # of uncached requests
+ 229   TCC_CC_REQ                           #      # coherently cached requests
+ 230   TCC_RW_REQ                           #      # of coherently cached with write requests
+ 231   TCC_PROBE                            #      # of probe requests
+ 232   TCC_PROBE_ALL                        #      # of external probe requests
+ 233   TCC_READ                              #      # of read requests
+ 234   TCC_WRITE                             #      # of write requests
+ 235   TCC_ATOMIC                            #      # of atomic requests
+ 236   TCC_HIT                                #      # of cache hits
+ 237   TCC_MISS                              #      # of cache misses. UC reads count as misses.
+ 238   TCC_WRITEBACK                        #      # of cache lines writetten back to main memory. This includes
+                                                               writebacks of dirty lines and uncached write/atomic requests.
+ 239   TCC_LATENCY_FIFO_FULL                  Cycles # of cycles the latency fifo is full
+ 240   TCC_SRC_FIFO_FULL                       Cycles # of cycles the source write data FIFO is full
+ 241   TCC_EA0_WRREQ                       #      # of write requests sent to EA
+ 242   TCC_EA0_WRREQ_64B                   #      # of 64-byte write requests sent to EA
+
+
+
+
+Ver. 0.2                                                                                 14 of 31
+===== PDF PAGE 16 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ID     Event                                        Unit    Definition
+243   TCC_EA0_WR_UNCACHED_32B             Bytes  Amount of uncached write/atomic traffic sent to EA, in unit of 32-
+                                                               byte
+244   TCC_EA0_WRREQ_STALL                   Cycles # of cycles write requests to EA are stalled.
+245   TCC_EA0_WRREQ_IO_CREDIT_STALL       Cycles # of cycles an EA write request is stalled due to IO credits.
+246   TCC_EA0_WRREQ_GMI_CREDIT_STALL      Cycles # of cycles an EA write request is stalled due to GMI credits.
+247   TCC_EA0_WRREQ_DRAM_CREDIT_STALL    Cycles # of cycles an EA write request is stalled due to DRAM credits.
+248   TCC_TOO_MANY_EA_WRREQS_STALL       Cycles # of cycles an EA write request is stall due to reaching maximum
+                                                          pending EA write requests.
+249   TCC_EA0_WRREQ_LEVEL                 #      Accumlated # of inflight EA write requests
+250   TCC_EA0_ATOMIC                        #      # of EA atomic requests
+251   TCC_EA0_ATOMIC_LEVEL                 #      Accumlated # of inflight EA atomic requests
+252   TCC_EA0_RDREQ                        #      # of EA read requests
+253   TCC_EA0_RDREQ_32B                    #      # of 32-byte EA read requests
+254   TCC_EA0_RDREQ_64B                    #      # of 64-byte EA read requests
+255   TCC_EA0_RDREQ_128B                   #      # of 128-byte EA read requests
+256   TCC_EA0_RD_UNCACHED_32B              Bytes  Amount uncached read traffic from EA, in unit of 32-byte
+257   TCC_EA0_RDREQ_IO_CREDIT_STALL        Cycles # of cycles EA read requests are stalled due to lack of IO credits
+258   TCC_EA0_RDREQ_GMI_CREDIT_STALL      Cycles # of cycles EA read requests are stalled due to lack of GMI cred-
+                                                                                        its
+259   TCC_EA0_RDREQ_DRAM_CREDIT_STALL    Cycles # of cycles EA read requests are stalled due to lack of DRAM
+                                                                      credits
+260   TCC_EA0_RDREQ_LEVEL                 #      Accumlated # of inflight EA read requests
+261   TCC_TAG_STALL                            Cycles # of cycles TCC pipeline is stalled
+262   TCC_IB_REQ                            #      # of TCC request received on input buffer
+263   TCC_IB_STALL                              Cycles # of cycles TCC input buffer is stalled by the TCC pipeline
+264   TCC_NORMAL_WRITEBACK               #      # of TCC of normal cache writebacks
+265   TCC_ALL_TC_OP_WB_WRITEBACK         #      # of TCC of cache writebacks due to writeback commands from
+                                                          shader or CP
+266   TCC_NORMAL_EVICT                     #      # of normal cache evictions
+267   TCC_ALL_TC_OP_INV_EVICT              #      # of evictions due to commands from shader or CP
+268   TCC_EA0_RDREQ_DRAM                  #      # of EA read requests destined for DRAM
+269   TCC_EA0_WRREQ_DRAM                 #      # of EA write or atomic requests destined for DRAM
+270   TCC_EA0_WRREQ_WRITE_DRAM          #      # of EA write requests destined for DRAM
+271   TCC_EA0_WRREQ_ATOMIC_DRAM         #      # of EA atomic requests destined for DRAM
+272   TCC_EA0_RDREQ_DRAM_32B               Bytes  Amount of DRAM read traffic in unit of 32-byte
+273   TCC_EA0_RDREQ_GMI_32B                 Bytes  Amount of GMI read traffic in unit of 32-byte
+274   TCC_EA0_RDREQ_IO_32B                   Bytes  Amount of IO read traffic in unit of 32-byte
+275   TCC_EA0_WRREQ_WRITE_DRAM_32B       Bytes  Amount of DRAM write traffic in unit of 32-byte
+276   TCC_EA0_WRREQ_ATOMIC_DRAM_32B      Bytes  Amount of DRAM atomic traffic in unit of 32-byte
+277   TCC_EA0_WRREQ_WRITE_GMI_32B         Bytes  Amount of GMI write traffic in unit of 32-byte
+278   TCC_EA0_WRREQ_ATOMIC_GMI_32B        Bytes  Amount of GMI atomic traffic in unit of 32-byte
+279   TCC_EA0_WRREQ_WRITE_IO_32B           Bytes  Amount of IO write traffic in unit of 32-byte
+280   TCC_EA0_WRREQ_ATOMIC_IO_32B          Bytes  Amount of IO atomic traffic in unit of 32-byte
+
+
+
+
+
+Ver. 0.2                                                                                 15 of 31
+===== PDF PAGE 17 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+2.4. SPI Perfmon Events
+
+Table 15. SPI Perfmon Events List
+ ID     Event                                   Unit    Definition
+ 281    SPI_CS0_WINDOW_VALID              Cycles  # of cycles enabled by perfcounter_start event of pipe0.
+ 282    SPI_CS0_BUSY                        Cycles  # of cycles pipe0 contains outstanding waves
+ 283   SPI_CS0_NUM_THREADGROUPS      #      # of workgroups launched by pipe0
+ 284    SPI_CS0_CRAWLER_STALL             Cycles  # of cycles pipe0’s wave/event ordering FIFO is full
+ 285    SPI_CS0_EVENT_WAVE               #      # of events and waves processed by pipe0
+ 286    SPI_CS0_WAVE                      #      # of waves launched by pipe0
+ 287    SPI_CS1_WINDOW_VALID              Cycles  # of cycles enabled by perfcounter_start event of pipe1.
+ 288    SPI_CS1_BUSY                        Cycles  # of cycles pipe1 contains outstanding waves
+ 289   SPI_CS1_NUM_THREADGROUPS      #      # of workgroups launched by pipe1
+ 290    SPI_CS1_CRAWLER_STALL             Cycles  # of cycles pipe1’s wave/event ordering FIFO is full
+ 291    SPI_CS1_EVENT_WAVE               #      # of events and waves processed by pipe1
+ 292    SPI_CS1_WAVE                      #      # of waves launched by pipe1
+ 293    SPI_CS2_WINDOW_VALID              Cycles  # of cycles enabled by perfcounter_start event of pipe2.
+ 294    SPI_CS2_BUSY                        Cycles  # of cycles pipe2 contains outstanding waves
+ 295   SPI_CS2_NUM_THREADGROUPS      #      # of workgroups launched by pipe2
+ 296    SPI_CS2_CRAWLER_STALL             Cycles  # of cycles pipe2’s wave/event ordering FIFO is full
+ 297    SPI_CS2_EVENT_WAVE               #      # of events and waves processed by pipe2
+ 298    SPI_CS2_WAVE                      #      # of waves launched by pipe2
+ 299    SPI_CS3_WINDOW_VALID              Cycles  # of cycles enabled by perfcounter_start event of pipe3.
+ 300    SPI_CS3_BUSY                        Cycles  # of cycles pipe3 contains outstanding waves
+ 301   SPI_CS3_NUM_THREADGROUPS      #      # of workgroups launched by pipe3
+ 302    SPI_CS3_CRAWLER_STALL             Cycles  # of cycles pipe3’s wave/event ordering FIFO is full
+ 303    SPI_CS3_EVENT_WAVE               #      # of events and waves processed by pipe3
+ 304    SPI_CS3_WAVE                      #      # of waves launched by pipe3
+ 305    SPI_CSN_WINDOW_VALID              Cycles  # of cycles enabled by perfcounter_start event of a configured pipe.
+                                                                   (default pipe:0)
+ 306    SPI_CSN_BUSY                        Cycles  #of cycles with outstanding waves in a configured pipe. (default
+                                                               pipe:0)
+ 307   SPI_CSN_NUM_THREADGROUPS      #      # of workgroups launched by a configured pipe. (default pipe:0)
+ 308   SPI_CSN_WAVE                     #      # of waves launched by a configured pipe. (default pipe:0)
+ 309   SPI_RA_REQ_NO_ALLOC               Cycles  # of cycles resource allocation requests fail to allocate resources
+ 310   SPI_RA_REQ_NO_ALLOC_CSN         Cycles  # of cycles resource requests in a pipe fail to allocate resources,
+                                                                 default pipe:0
+ 311    SPI_RA_RES_STALL_CSN              Cycles  # of cycles resource requests in a pipe has no resource fit, default
+                                                             pipe:0
+ 312    SPI_RA_TMP_STALL_CSN              Cycles  # of cycles resource request in pipe fail to allocate temp space,
+                                                                 default pipe:0
+ 313    SPI_RA_WAVE_SIMD_FULL_CSN      SIMDs  Accumulated # of SIMDs resource requests in a pipe fail to allocate
+                                                 wave slots, default pipe:0
+ 314    SPI_RA_VGPR_SIMD_FULL_CSN      SIMDs  Accumulated # of SIMDs resource requests in a pipe fail to allocate
+                                               VGPRs, default pipe:0
+ 315    SPI_RA_SGPR_SIMD_FULL_CSN      SIMDs  Accumulated # of SIMDs resource requests in a pipe fail to allocate
+                                              SGPRs, default pipe:0
+
+
+
+
+
+Ver. 0.2                                                                                 16 of 31
+===== PDF PAGE 18 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ID     Event                                   Unit    Definition
+316    SPI_RA_LDS_CU_FULL_CSN         CUs    Accumulated # of CUs resource requests in a pipe fail to allocate
+                                                  LDS, default pipe:0
+317    SPI_RA_BAR_CU_FULL_CSN         CUs    Accumulated # of CUs resource requests in a pipe fail to allocate Bar-
+                                                                          riers, default pipe:0
+318    SPI_RA_BULKY_CU_FULL_CSN       CUs    Accumulated # of CUs resource requests in a pipe fail to allocate
+                                                               Bulky, default pipe:0
+319    SPI_RA_TGLIM_CU_FULL_CSN         Cycles  # of cycles resource requests in a pipe fail to allocate resources due
+                                                                  to workgroup limit, default pipe:0
+320    SPI_RA_WVLIM_STALL_CSN            Cycles  # of cycles resource requests in a pipe fail to allocate resources due
+                                                wave limmit, default pipe:0
+321   SPI_CSQ_P0_Q0_OCCUPANCY        #     Wave occupancy in Queue0 of pipe0
+322   SPI_CSQ_P0_Q1_OCCUPANCY        #     Wave occupancy in Queue1 of pipe0
+323   SPI_CSQ_P0_Q2_OCCUPANCY        #     Wave occupancy in Queue2 of pipe0
+324   SPI_CSQ_P0_Q3_OCCUPANCY        #     Wave occupancy in Queue3 of pipe0
+325   SPI_CSQ_P0_Q4_OCCUPANCY        #     Wave occupancy in Queue4 of pipe0
+326   SPI_CSQ_P0_Q5_OCCUPANCY        #     Wave occupancy in Queue5 of pipe0
+327   SPI_CSQ_P0_Q6_OCCUPANCY        #     Wave occupancy in Queue6 of pipe0
+328   SPI_CSQ_P0_Q7_OCCUPANCY        #     Wave occupancy in Queue7 of pipe0
+329   SPI_CSQ_P1_Q0_OCCUPANCY        #     Wave occupancy in Queue0 of pipe1
+330   SPI_CSQ_P1_Q1_OCCUPANCY        #     Wave occupancy in Queue1 of pipe1
+331   SPI_CSQ_P1_Q2_OCCUPANCY        #     Wave occupancy in Queue2 of pipe1
+332   SPI_CSQ_P1_Q3_OCCUPANCY        #     Wave occupancy in Queue3 of pipe1
+333   SPI_CSQ_P1_Q4_OCCUPANCY        #     Wave occupancy in Queue4 of pipe1
+334   SPI_CSQ_P1_Q5_OCCUPANCY        #     Wave occupancy in Queue5 of pipe1
+335   SPI_CSQ_P1_Q6_OCCUPANCY        #     Wave occupancy in Queue6 of pipe1
+336   SPI_CSQ_P1_Q7_OCCUPANCY        #     Wave occupancy in Queue7 of pipe1
+337   SPI_CSQ_P2_Q0_OCCUPANCY        #     Wave occupancy in Queue0 of pipe2
+338   SPI_CSQ_P2_Q1_OCCUPANCY        #     Wave occupancy in Queue1 of pipe2
+339   SPI_CSQ_P2_Q2_OCCUPANCY        #     Wave occupancy in Queue2 of pipe2
+340   SPI_CSQ_P2_Q3_OCCUPANCY        #     Wave occupancy in Queue3 of pipe2
+341   SPI_CSQ_P2_Q4_OCCUPANCY        #     Wave occupancy in Queue4 of pipe2
+342   SPI_CSQ_P2_Q5_OCCUPANCY        #     Wave occupancy in Queue5 of pipe2
+343   SPI_CSQ_P2_Q6_OCCUPANCY        #     Wave occupancy in Queue6 of pipe2
+344   SPI_CSQ_P2_Q7_OCCUPANCY        #     Wave occupancy in Queue7 of pipe2
+345   SPI_CSQ_P3_Q0_OCCUPANCY        #     Wave occupancy in Queue0 of pipe3
+346   SPI_CSQ_P3_Q1_OCCUPANCY        #     Wave occupancy in Queue1 of pipe3
+347   SPI_CSQ_P3_Q2_OCCUPANCY        #     Wave occupancy in Queue2 of pipe3
+348   SPI_CSQ_P3_Q3_OCCUPANCY        #     Wave occupancy in Queue3 of pipe3
+349   SPI_CSQ_P3_Q4_OCCUPANCY        #     Wave occupancy in Queue4 of pipe3
+350   SPI_CSQ_P3_Q5_OCCUPANCY        #     Wave occupancy in Queue5 of pipe3
+351   SPI_CSQ_P3_Q6_OCCUPANCY        #     Wave occupancy in Queue6 of pipe3
+352   SPI_CSQ_P3_Q7_OCCUPANCY        #     Wave occupancy in Queue7 of pipe3
+353   SPI_CSQ_P0_OCCUPANCY            #     Wave occupancy in pipe0
+354   SPI_CSQ_P1_OCCUPANCY            #     Wave occupancy in pipe1
+355   SPI_CSQ_P2_OCCUPANCY            #     Wave occupancy in pipe2
+356   SPI_CSQ_P3_OCCUPANCY            #     Wave occupancy in pipe3
+357   SPI_SWC_CSC_WR                    Cycles  # of cycles to initialize SGPRs for wave launching
+
+
+
+
+Ver. 0.2                                                                                 17 of 31
+===== PDF PAGE 19 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ ID     Event                                   Unit    Definition
+ 358   SPI_VWC_CSC_WR                    Cycles  # of cycles to initialize VGPRs for wave launching
+ 359    SPI_VWC0_VDATA_VALID_WR          Cycles  # of cycles to initialize VGPRs on bus0 for wave launching
+ 360    SPI_VWC1_VDATA_VALID_WR          Cycles  # of cycles to initialize VGPRs on bus1 for wave launching
+ 361   SPI_CSC_WAVE_CNT_BUSY            Cycles  # of cycles SPI is occupied with waves
+
+2.5. CPC Perfmon Events
+
+Table 16. Command Processor Perfmon Events List
+ ID     Event                                   Unit    Definition
+ 362   CPC_ALWAYS_COUNT                  Cycles  # of free running CPC cycles
+ 363    CPC_ADC_VALID_CHUNK_NOT_AVAIL   Cycles  # of cycles ADC valid chunk not available when dispatch walking is in
+                                                         progress at multi-xcc mode.
+ 364   CPC_ADC_DISPATCH_ALLOC_DONE    #      # of ADC dispatch allocation done.
+ 365   CPC_ADC_VALID_CHUNK_END        #     ADC cralwer valid chunk end at multi-xcc mode.
+ 366   CPC_ME1_BUSY_FOR_PACKET_DE-    Cycles  # of cycles micro-engine is busys decoding command packets
+      CODE
+ 367    CPC_UTCL1_STALL_ON_TRANSLATION Cycles  # of cycles UTCL1 is stalled waiting for translation
+ 368   CPC_CPC_STAT_BUSY                 Cycles  # of cycles CPC is busy processing pending requests
+ 369    CPC_CPC_STAT_IDLE                  Cycles  # of cycles CPC is idle
+ 370    CPC_CPC_STAT_STALL                 Cycles  # of cycles CPC is stalled
+ 371   CPC_CPC_TCIU_BUSY                 Cycles  # of cycles CPC’s TC interface is busy
+ 372    CPC_CPC_TCIU_IDLE                  Cycles  # of cycles CPC’s TC interface is idle
+ 373   CPC_CPC_UTCL2IU_BUSY             Cycles  # of cycles CPC’s UTCL2 interface is busy
+ 374    CPC_CPC_UTCL2IU_IDLE              Cycles  # of cycles CPC’s UTCL2 interface is idle
+ 375    CPC_CPC_UTCL2IU_STALL             Cycles  # of cycles CPC’s UTCL2 interface is stalled
+ 376    CPC_ME1_DC0_SPI_BUSY              Cycles  # of cycles CPC micro-engine is busy
+ 377    CPC_SYNC_FIFO_FULL_LEVEL         Cycles  # of cycles SYNC FIFO full last cycles.
+ 378    CPC_SYNC_FIFO_FULL                Cycles  # of cycles SYNC FIFO is full
+ 379   CPC_GD_BUSY                        Cycles  # of cycles ADC is busy.
+ 380   CPC_TG_SEND                      #      # workgroups sent to SPI
+ 381   CPC_WALK_NEXT_CHUNK            #     ADC walking next valid chunk at multi-xcc mode.
+ 382    CPC_STALLED_BY_SE0_SPI            Cycles  # of cycles CPC is stalled by SPI0
+ 383    CPC_STALLED_BY_SE1_SPI            Cycles  # of cycles CPC is stalled by SPI1
+ 384    CPC_STALLED_BY_SE2_SPI            Cycles  # of cycles CPC is stalled by SPI2
+ 385    CPC_STALLED_BY_SE3_SPI            Cycles  # of cycles CPC is stalled by SPI3
+ 386    CPC_LTE_ALL                          Cycles CPC Sync counter LteAll, only Master XCD cares LteAll.
+ 387   CPC_SYNC_WRREQ_FIFO_BUSY       Cycles CPC Sync Counter Request Fifo is not empty.
+ 388   CPC_CANE_BUSY                      Cycles CPC CANE bus busy, means there are inflight sync counter requests.
+ 389   CPC_CANE_STALL                     Cycles  # of cycles CPC Sync counter sending is stalled by CANE.
+
+2.6. GRBM Perfmon Events
+
+Table 17. GRBM Perfmon Events List
+ ID      Event                      Unit      Definition
+ 390    GRBM_COUNT             Cycles   # of free running GPU cycles
+
+
+
+
+Ver. 0.2                                                                                 18 of 31
+===== PDF PAGE 20 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ID      Event                      Unit      Definition
+391    GRBM_GUI_ACTIVE        Cycles   # of cycles GPU is busy processing pending requests
+392    GRBM_CP_BUSY           Cycles   # of cycles Command Processor(CP) is busy processing pending requests
+393    GRBM_SPI_BUSY          Cycles   # of cycles Shader Processor Input(SPI) is busy processing pending requests
+394    GRBM_TA_BUSY           Cycles   # of cycles Texture Addresser(TA) is busy processing pending requests
+395    GRBM_GDS_BUSY         Cycles   # of cycles Global Data Share (GDS) is busy processing pending requests
+396    GRBM_TC_BUSY           Cycles   # of cycles Level-1 or Level-2 cache is busy processing pending requests
+397    GRBM_CPC_BUSY         Cycles   # of cycles Command Processor Compute (CPC) is busy processing pending
+                                               requests
+398    GRBM_CPF_BUSY         Cycles   # of cycles Command Processor Fetchers (CPF) is busy processing pending
+                                               requests
+399    GRBM_UTCL2_BUSY       Cycles   # of cycles Unified Translation Cache Level-2 (UTCL2) block is busy processing
+                                             pending requests
+400    GRBM_EA_BUSY           Cycles   # of cycles Efficiency Arbiter (EA) block is busy processing pending requests
+
+
+
+
+
+Ver. 0.2                                                                                 19 of 31
+===== PDF PAGE 21 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+3. MI350 Perfmon Enhancement
+3.1. CPC
+
+Table 18. New Perfmon Events in MI350: CPC
+ ID                    Block                 Event
+ 1                CPC              CPC_ALWAYS_COUNT
+ 2                CPC               CPC_ADC_VALID_CHUNK_NOT_AVAIL
+ 3                CPC               CPC_ADC_DISPATCH_ALLOC_DONE
+ 4                CPC               CPC_ADC_VALID_CHUNK_END
+ 5                CPC               CPC_SYNC_FIFO_FULL_LEVEL
+ 6                CPC               CPC_SYNC_FIFO_FULL
+ 7                CPC              CPC_GD_BUSY
+ 8                CPC              CPC_TG_SEND
+ 9                CPC              CPC_WALK_NEXT_CHUNK
+ 10               CPC                CPC_STALLED_BY_SE0_SPI
+ 11               CPC                CPC_STALLED_BY_SE1_SPI
+ 12               CPC                CPC_STALLED_BY_SE2_SPI
+ 13               CPC                CPC_STALLED_BY_SE3_SPI
+ 14               CPC                CPC_LTE_ALL
+ 15               CPC              CPC_SYNC_WRREQ_FIFO_BUSY
+ 16               CPC              CPC_CANE_BUSY
+ 17               CPC               CPC_CANE_STALL
+
+3.2. SPI
+
+Table 19. New Perfmon Events in MI350: SPI
+ ID                      Block                  Event
+ 18                    SPI                SPI_CS0_WINDOW_VALID
+ 19                    SPI                SPI_CS0_BUSY
+ 20                    SPI               SPI_CS0_NUM_THREADGROUPS
+ 21                    SPI                SPI_CS0_CRAWLER_STALL
+ 22                    SPI                SPI_CS0_EVENT_WAVE
+ 23                    SPI                SPI_CS0_WAVE
+ 24                    SPI                SPI_CS1_WINDOW_VALID
+ 25                    SPI                SPI_CS1_BUSY
+ 26                    SPI               SPI_CS1_NUM_THREADGROUPS
+ 27                    SPI                SPI_CS1_CRAWLER_STALL
+ 28                    SPI                SPI_CS1_EVENT_WAVE
+ 29                    SPI                SPI_CS1_WAVE
+ 30                    SPI                SPI_CS2_WINDOW_VALID
+ 31                    SPI                SPI_CS2_BUSY
+ 32                    SPI               SPI_CS2_NUM_THREADGROUPS
+ 33                    SPI                SPI_CS2_CRAWLER_STALL
+ 34                    SPI                SPI_CS2_EVENT_WAVE
+
+
+
+Ver. 0.2                                                                                 20 of 31
+===== PDF PAGE 22 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+35                    SPI                SPI_CS2_WAVE
+36                    SPI                SPI_CS3_WINDOW_VALID
+37                    SPI                SPI_CS3_BUSY
+38                    SPI               SPI_CS3_NUM_THREADGROUPS
+39                    SPI                SPI_CS3_CRAWLER_STALL
+40                    SPI                SPI_CS3_EVENT_WAVE
+41                    SPI                SPI_CS3_WAVE
+42                    SPI                SPI_CSQ_P0_Q0_OCCUPANCY
+43                    SPI                SPI_CSQ_P0_Q1_OCCUPANCY
+44                    SPI                SPI_CSQ_P0_Q2_OCCUPANCY
+45                    SPI                SPI_CSQ_P0_Q3_OCCUPANCY
+46                    SPI                SPI_CSQ_P0_Q4_OCCUPANCY
+47                    SPI                SPI_CSQ_P0_Q5_OCCUPANCY
+48                    SPI                SPI_CSQ_P0_Q6_OCCUPANCY
+49                    SPI                SPI_CSQ_P0_Q7_OCCUPANCY
+50                    SPI                SPI_CSQ_P1_Q0_OCCUPANCY
+51                    SPI                SPI_CSQ_P1_Q1_OCCUPANCY
+52                    SPI                SPI_CSQ_P1_Q2_OCCUPANCY
+53                    SPI                SPI_CSQ_P1_Q3_OCCUPANCY
+54                    SPI                SPI_CSQ_P1_Q4_OCCUPANCY
+55                    SPI                SPI_CSQ_P1_Q5_OCCUPANCY
+56                    SPI                SPI_CSQ_P1_Q6_OCCUPANCY
+57                    SPI                SPI_CSQ_P1_Q7_OCCUPANCY
+58                    SPI                SPI_CSQ_P2_Q0_OCCUPANCY
+59                    SPI                SPI_CSQ_P2_Q1_OCCUPANCY
+60                    SPI                SPI_CSQ_P2_Q2_OCCUPANCY
+61                    SPI                SPI_CSQ_P2_Q3_OCCUPANCY
+62                    SPI                SPI_CSQ_P2_Q4_OCCUPANCY
+63                    SPI                SPI_CSQ_P2_Q5_OCCUPANCY
+64                    SPI                SPI_CSQ_P2_Q6_OCCUPANCY
+65                    SPI                SPI_CSQ_P2_Q7_OCCUPANCY
+66                    SPI                SPI_CSQ_P3_Q0_OCCUPANCY
+67                    SPI                SPI_CSQ_P3_Q1_OCCUPANCY
+68                    SPI                SPI_CSQ_P3_Q2_OCCUPANCY
+69                    SPI                SPI_CSQ_P3_Q3_OCCUPANCY
+70                    SPI                SPI_CSQ_P3_Q4_OCCUPANCY
+71                    SPI                SPI_CSQ_P3_Q5_OCCUPANCY
+72                    SPI                SPI_CSQ_P3_Q6_OCCUPANCY
+73                    SPI                SPI_CSQ_P3_Q7_OCCUPANCY
+74                    SPI                SPI_CSQ_P0_OCCUPANCY
+75                    SPI                SPI_CSQ_P1_OCCUPANCY
+76                    SPI                SPI_CSQ_P2_OCCUPANCY
+77                    SPI                SPI_CSQ_P3_OCCUPANCY
+78                    SPI                SPI_VWC0_VDATA_VALID_WR
+79                    SPI                SPI_VWC1_VDATA_VALID_WR
+80                    SPI                SPI_CSC_WAVE_CNT_BUSY
+
+
+
+
+
+Ver. 0.2                                                                                 21 of 31
+===== PDF PAGE 23 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+3.3. SQ
+
+Table 20. New Perfmon Events in MI350: SQ
+ ID                      Block                  Event
+ 81               SQ                SQ_INSTS_VALU_MFMA_F6F4
+ 82               SQ                SQ_INSTS_VALU_MFMA_MOPS_F6F4
+ 83               SQ                 SQ_ACTIVE_INST_VALU2
+ 84               SQ                SQ_INSTS_LDS_LOAD
+ 85               SQ                SQ_INSTS_LDS_STORE
+ 86               SQ                 SQ_INSTS_LDS_ATOMIC
+ 87               SQ                SQ_INSTS_LDS_LOAD_BANDWIDTH
+ 88               SQ                SQ_INSTS_LDS_STORE_BANDWIDTH
+ 89               SQ                SQ_INSTS_LDS_ATOMIC_BANDWIDTH
+ 90               SQ                 SQ_INSTS_VALU_FLOPS_FP16
+ 91               SQ                 SQ_INSTS_VALU_FLOPS_FP32
+ 92               SQ                 SQ_INSTS_VALU_FLOPS_FP64
+ 93               SQ                SQ_INSTS_VALU_FLOPS_FP16_TRANS
+ 94               SQ                SQ_INSTS_VALU_FLOPS_FP32_TRANS
+ 95               SQ                SQ_INSTS_VALU_FLOPS_FP64_TRANS
+ 96               SQ                 SQ_INSTS_VALU_IOPS
+ 97               SQ                 SQ_LDS_DATA_FIFO_FULL
+ 98               SQ                SQ_LDS_CMD_FIFO_FULL
+ 99               SQ                SQ_VMEM_TA_ADDR_FIFO_FULL
+ 100              SQ                SQ_VMEM_TA_CMD_FIFO_FULL
+ 101              SQ                SQ_VMEM_WR_TA_DATA_FIFO_FULL
+ 102              SQ                SQC_ICACHE_MISSES_DUPLICATE
+ 103              SQ                SQC_DCACHE_MISSES_DUPLICATE
+
+3.4. TA/TD/TCP
+
+Table 21. New Perfmon Events in MI350: TA/TD/TCP
+ ID                      Block                  Event
+ 104                 TA                TA_BUFFER_READ_LDS_WAVEFRONTS
+ 105                 TA                TA_FLAT_READ_LDS_WAVEFRONTS
+ 106               TD                     TD_write_ack_wavefront
+ 107               TD                       TD_td_sp_traffic
+ 108               TCP               TCP_TCP_TA_ADDR_STALL_CYCLES
+ 109               TCP                TCP_TCP_TA_DATA_STALL_CYCLES
+ 110               TCP                TCP_LFIFO_STALL_CYCLES
+ 111               TCP                TCP_RFIFO_STALL_CYCLES
+ 112               TCP               TCP_TCR_RDRET_STALL
+ 113               TCP               TCP_PENDING_STALL_CYCLES
+ 114               TCP                TCP_UTCL1_SERIALIZATION_STALL
+ 115               TCP               TCP_UTCL1_THRASHING_STALL
+ 116               TCP               TCP_UTCL1_TRANSLATION_MISS_UNDER_MISS
+ 117               TCP                TCP_UTCL1_STALL_INFLIGHT_MAX
+
+
+
+
+Ver. 0.2                                                                                 22 of 31
+===== PDF PAGE 24 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ 118               TCP                TCP_UTCL1_STALL_LRU_INFLIGHT
+ 119               TCP                TCP_UTCL1_STALL_MULTI_MISS
+ 120               TCP                TCP_UTCL1_LFIFO_FULL
+ 121               TCP                TCP_UTCL1_STALL_LFIFO_NOT_RES
+ 122               TCP               TCP_UTCL1_STALL_UTCL2_REQ_OUT_OF_CREDITS
+ 123               TCP                TCP_CLIENT_UTCL1_INFLIGHT
+ 124               TCP               TCP_TAGRAM0_REQ
+ 125               TCP               TCP_TAGRAM1_REQ
+ 126               TCP               TCP_TAGRAM2_REQ
+ 127               TCP               TCP_TAGRAM3_REQ
+ 128               TCP               TCP_TCP_LATENCY
+ 129               TCP               TCP_TCC_READ_REQ_LATENCY
+ 130               TCP               TCP_TCC_WRITE_REQ_LATENCY
+ 131               TCP               TCP_TCC_WRITE_REQ_HOLE_LATENCY
+
+3.5. TCC
+
+Table 22. New Perfmon Events in MI350: TCC
+ ID                      Block                  Event
+ 132               TCC              TCC_READ_SECTORS
+ 133               TCC               TCC_WRITE_SECTORS
+ 134               TCC               TCC_ATOMIC_SECTORS
+ 135               TCC               TCC_BYPASS_REQ
+ 136               TCC                TCC_LATENCY_FIFO_FULL
+ 137               TCC                TCC_SRC_FIFO_FULL
+ 138               TCC               TCC_EA0_RDREQ_64B
+ 139               TCC               TCC_EA0_RDREQ_128B
+ 140               TCC               TCC_IB_REQ
+ 141               TCC                TCC_IB_STALL
+ 142               TCC              TCC_EA0_WRREQ_WRITE_DRAM
+ 143               TCC              TCC_EA0_WRREQ_ATOMIC_DRAM
+ 144               TCC               TCC_EA0_RDREQ_DRAM_32B
+ 145               TCC               TCC_EA0_RDREQ_GMI_32B
+ 146               TCC               TCC_EA0_RDREQ_IO_32B
+ 147               TCC               TCC_EA0_WRREQ_WRITE_DRAM_32B
+ 148               TCC               TCC_EA0_WRREQ_ATOMIC_DRAM_32B
+ 149               TCC               TCC_EA0_WRREQ_WRITE_GMI_32B
+ 150               TCC               TCC_EA0_WRREQ_ATOMIC_GMI_32B
+ 151               TCC               TCC_EA0_WRREQ_WRITE_IO_32B
+ 152               TCC               TCC_EA0_WRREQ_ATOMIC_IO_32B
+
+
+
+
+
+Ver. 0.2                                                                                 23 of 31
+===== PDF PAGE 25 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+Appendix
+
+
+
+
+
+Ver. 0.2                                                                                 24 of 31
+===== PDF PAGE 26 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+Level Counting
+
+GPU performance analysis frequently requires checking latency and occupancy related metrics. Some examples are average wave-
+front occupancy and memory access latency. A generic mechanism, level counting, is designed on MI GPUs to allow measurement
+of these derived metrics.
+
+
+
+
+
+Figure 1. Level Counter measurement
+
+As shown in Figure 1, multiple occurrences of some perfmon event can happen at the same time, e.g., multiple outstanding LDS
+instructions are issued. Two interesting derived metrics about the perfmon event are:
+
+    • Average duration of an perfmon event (Latency).
+    • Average outstanding occurrences (Occupancy).
+
+For wavefront execution on CUs, the corresponding metrics are:
+
+    • Average wavefront life.
+    • Average number of active wavefronts on the Shader Engine.
+
+Level counters are designed for these purposes. A level counter measures the value of the event at a sampling instant. For example,
+SQ_LEVEL_WAVES measures the number of inflight wavefronts at sampling instant t. In Figure Figure 1, there are 3 active events
+at time t, hence the corresponding level counter value is 3.
+
+A separate hardware accumulator [1], SQ_ACCUM_PREV_HIRES, is always paired with the level counter.
+
+Assume the level counter value at time t is L(t), the final value of the accumulator is simply the occurrence-time integration of the
+profiled hardware event:
+
+
+
+
+where T is the profiling duration.
+
+When either the profiling duration T, or the total occurrences N, is known, then
+
+
+
+
+
+Ver. 0.2                                                                                 25 of 31
+===== PDF PAGE 27 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+    • Average wavefront life = L(T) / N
+    • Average wavefront occupancy = L(T)/T
+
+The same mechanism is employed to acquire other performance metrics, e.g., memory latency.
+
+
+
+
+
+[1] There are actually two accumulators: SQ_ACCUM_PREV_HIRES and SQ_ACCUM_PREV. One accumulates the level counter
+every cycles, while the other accumulates every fourth cycle. This document uses high resolution one by default
+
+
+
+Ver. 0.2                                                                                 26 of 31
+===== PDF PAGE 28 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+References
+
+      · [1] MI350 register specification, https://adcweb05.amd.com/mi350/regspec/mi350_chip/amdonly/index.html
+      · [2] MI300 TPL specfication, //gpuE.er/mi300/doc/PRAS/MI300_TPL.xlsx [P4:1712]
+      · [3] MI350 Mini PRS, //gpuE.er/mi350/doc/PRAS/MI350_Mini_PRAS.pptx [P4:1712]
+      · [4] MI350 SP MAS, //gfxip/gfx9/doc/mi350/design/SH/MI350_SP_Changes.docx[P4:1677]
+      · [5]//gfxip/gfx9/doc/mi300/proj/SubSystem/Perf_Counter/MI_PerfCounters_List.xlsx
+
+
+
+
+
+Ver. 0.2                                                                                 27 of 31
+===== PDF PAGE 29 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+Glossary
+
+  CU         Compute Unit
+
+  HPC         High Performance Computing
+
+  AI                Artificial Intelligence
+
+  ML          Machine Learning
+
+  CU         Compute Unit
+
+  SIMD         Single Instruction Multiple Data
+
+  SP         SIMD Pair
+
+  SQ         SeQuencer
+
+  SQC        Sequencer Cache
+
+  LDS          Local Data Share
+
+  GDS         Global Data Share
+
+  SE          Shader Engine
+
+  SA          Shader Array
+
+  SPI         Shader Processor Input
+
+  CP        Command Processor
+
+  CPC       Command Processor - Compute
+
+  CPF       Command Processor - Fetcher
+
+  ALU          Arithmetic Logic Unit
+
+  VALU         Vector ALU
+
+  SALU        Scalar ALU
+
+  GPR         General Purpose Register
+
+  VGPR        Vector GPR
+
+  SGPR        Scalar GPR
+
+  MOP          Matrix math OPerations
+
+  MFMA        Matrix Fused Multiply Add
+
+
+
+
+
+Ver. 0.2                                                                                 28 of 31
+===== PDF PAGE 30 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+  MAC          Multiply Accumulate
+
+  FMA        Fused Multiply Add
+
+  TA            Texture Addressing Unit
+
+  TD            Texture Data Unit
+
+  vL1D         Vector Level-1 Data Cache
+
+  sL1D         Scalar Level-1 Data Cache
+
+  L1I           Level-1 Instruction Cache
+
+  L2            Level-2 Cache
+
+  TCP          Texture Cache per Pipe, as known as vector L1 Cache
+
+  TCC          Texture Cache per Channel, as known as L2 Cache
+
+ DW            32-bit Data Word, DWORD
+
+  XNACK      Negative Acknowledgement
+
+  CC           Coherently Cached
+
+  NC           Noncoherently Cached
+
+  UC         UnCached
+
+ RW          Coherently Cached with Write
+
+  TC            Texture Cache
+
+  PC          Parameter Cache
+
+  TCR          Texture Cache Router
+
+  TLB           Translation Lookaside Buffer
+
+  UTC          Unified Translation Cache, also known as TLB
+
+  UTCL1        Unified Translation Cache - Level 1
+
+  UTCL2        Unified Translation Cache - Level 2
+
+  QCYCLE    Quad Cycle
+
+ GRBM       Graphics Register Bus Manager
+
+  GB           Gigabyte, or 1 Gigabyte =     bytes
+
+  GiB           Gibibyte, 1 Gibibyte =        bytes
+
+
+
+
+
+Ver. 0.2                                                                                 29 of 31
+===== PDF PAGE 31 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ MB          Megabyte, or 1 Megabyte =     bytes
+
+  MiB          Mebibyte, 1 Mebibyte =        bytes
+
+  KB            Kilobyte, or 1 Kilobyte =     bytes
+
+  KiB            Kibibyte, 1 Kibibyte = 1024 bytes
+
+ HBM         High Bandwidth Memory
+
+  GCD         Graphics Compute Die
+
+  EA            Efficiency Arbiter
+
+  RA          Resource Allocator
+
+  SQTT       SeQuencer Thread Tracing
+
+  SoC        System on Chip
+
+  ME1         Micro Engine, running packet processing firmware on CPC
+
+  TCIU         Texture Cache Interface Unit, CP’s interface to memory system
+
+  CPAXI      Command Processor AXI Block
+
+  Arb            Arbiter
+
+  CS         Compute Shader
+
+  CSC        Compute Shader Controller
+
+  TG          Thread Group
+
+  SMEM        Scalar Memory
+
+  VMEM        Vector Memory
+
+  BF16         Brain Floating Point - 16bit
+
+   Instr           Instructions
+
+  Req         Requests
+
+   Util             Utilization
+
+ BW          Bandwidth
+
+  CSn        Compute Shader, the n-th pipe
+
+  F16           Half Precision floating point
+
+  AXI         Advanced eXtensible Interface
+
+
+
+
+
+Ver. 0.2                                                                                 30 of 31
+===== PDF PAGE 32 =====
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+  FLOP         FLoating-point OPeration
+
+  IOP           Integer OPeration
+
+  FLOPS       FLoating-point Operations Per Second
+
+  TCA          Texture Cache Arbiter
+
+  RDL          Register Definition Language
+
+
+
+
+
+Ver. 0.2                                                                                 31 of 31

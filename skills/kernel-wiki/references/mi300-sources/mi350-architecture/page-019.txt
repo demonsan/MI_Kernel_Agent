@@ -1,0 +1,37 @@
+                     Table 3.1 – Continued from previous page
+       Resource  Scope     Size       Granularity  Size       Granularity
+                              (MI300)    (MI300)       (MI350)    (MI350)
+         Barrier    CU        16          1             16          1
+        Bulky Flag CU        1           1             1           1
+        Scratch    ACE Pipe   (allocated)  1               (allocated)  1            ONLY
+
+
+       On the SPI-SH interface, the SPI instantiates two VGPR write buses of 64-
+
+       byte each, and 1 SGPR write bus of 16-byte wide. To launch a wavefront, the
+
+      SPI needs to initialize 1 VGPR containing the thread index and the allocated      SGPRs. For wavefronts with 16 or less SGPRs allocated,USEthe peak wave launch
+
+        rate is 1 wavefront per 4 cycles.
+
+
+    3.2. Delta Features
+
+       Table 3.2 lists the new SPI features incorporated on MI350. Refer to [8] for
+
+         details.
+
+                            Table 3.2: MI350 Enhancement - SPI
+
+Feature            ID                    Description
+CU configuration      MI350.gfx.021        SPI supports 4 SEs per XCC and 9 CUs/SE. max CUs
+                                           per SQC is 2 (the same as MI300)
+LDS configuration     MI350.gfx.003        Support resource allocation of 160 KB LDS. The LDS     INTERNALallocation granularity is increased from 512-byte to
+                                             1280-byte.
+GWS removal         MI350.gfx.054       DEGGIGX90-4478 MI350 removes the support for
+                          GWS functions and the GDS block
+Perfmon   Enhance-  MI350.gfx.040      Add per-pipe and per-queue wave occupancy counting
+ment             GFXIPARCH-1195
+                                                                   Continued on next page AMD
+
+                                        11

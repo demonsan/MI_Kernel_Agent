@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Functional examples:
+
+
+  V_LOG_F16(0xfc00) => 0xfe00     // log(-INF) = NAN
+  V_LOG_F16(0xbc00) => 0xfe00     // log(-1.0) = NAN
+  V_LOG_F16(0x8000) => 0xfc00     // log(-0.0) = -INF
+  V_LOG_F16(0x0000) => 0xfc00     // log(+0.0) = -INF
+  V_LOG_F16(0x3c00) => 0x0000     // log(+1.0) = 0
+  V_LOG_F16(0x7c00) => 0x7c00     // log(+INF) = +INF
+
+
+
+
+V_EXP_F16                                                                              449
+
+Calculate 2 raised to the power of the half-precision float input and store the result into a vector register.
+
+
+  D0.f16 = pow(16'2.0, S0.f16)
+
+
+Notes
+
+1ULP accuracy, denormals are supported.
+
+Functional examples:
+
+
+  V_EXP_F16(0xfc00) => 0x0000     // exp(-INF) = 0
+  V_EXP_F16(0x8000) => 0x3c00     // exp(-0.0) = 1
+  V_EXP_F16(0x7c00) => 0x7c00     // exp(+INF) = +INF
+
+
+
+
+V_FREXP_MANT_F16                                                                      450
+
+Extract the binary significand, or mantissa, of a half-precision float input and store the result as a half-
+precision float into a vector register.
+
+
+  if ((64'F(S0.f16) == +INF) || (64'F(S0.f16) == -INF) || isNAN(64'F(S0.f16))) then
+      D0.f16 = S0.f16
+  else
+      D0.f16 = mantissa(S0.f16)
+  endif
+
+
+Notes
+
+This operation satisfies the invariant S0.f16 = significand * (2 ** exponent). Result range is in (-1.0,-0.5][0.5,1.0)
+in normal cases. See also V_FREXP_EXP_I16_F16, which returns integer exponent. See the C library function
+frexp() for more information.
+
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     331 of 600

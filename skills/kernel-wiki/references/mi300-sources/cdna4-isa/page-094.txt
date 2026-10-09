@@ -1,0 +1,32 @@
+CDNA4 Instruction Set Architecture
+
+
+Invalidate and Writeback
+
+          Table 51. BUFFER_WBL2
+
+SC1 SC0 L2 Cache Behavior
+0   any NOP
+1    0    (1 L2 cache): NOP,
+           (>1 L2 cache) Write-back dirty data
+1    1    Write back dirty data
+
+                                   Table 52. BUFFER_INV
+
+SC1 SC0 CU Cache Behavior           L2 Cache Behavior
+0    0   NOP                   NOP
+0    1      (if TG Split): Invalidate cache,   NOP
+              (If not TG Split): NOP
+1    0    Invalidate cache                   (1 L2 cache): NOP,
+                                            (>1 L2 cache) Invalidate non-coherently cached lines
+1    1    Invalidate cache                 Invalidate non-coherently cached lines
+
+9.1.11. Data Formats
+
+The table below shows the buffer data formats:
+
+
+
+
+
+9.1. Vector Memory Buffer Instructions                                                                   86 of 600

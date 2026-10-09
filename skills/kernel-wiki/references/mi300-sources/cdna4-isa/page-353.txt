@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Supports saturation (unsigned 32-bit integer domain).
+
+
+
+V_SUB_CO_U32                                                                           282
+
+Subtract the second unsigned 32-bit integer input from the first input, store the result into a vector register and
+store the carry-out mask into a scalar register.
+
+
+  tmp = S0.u32 - S1.u32;
+  VCC.u64[laneId] = S1.u32 > S0.u32 ? 1'1U : 1'0U;
+  // VCC is an UNSIGNED overflow/carry-out for V_SUBB_CO_U32.
+  D0.u32 = tmp.u32
+
+
+Notes
+
+In VOP3 the VCC destination may be an arbitrary SGPR-pair.
+
+Supports saturation (unsigned 32-bit integer domain).
+
+
+
+V_SUBREV_CO_U32                                                                       283
+
+Subtract the first unsigned 32-bit integer input from the second input, store the result into a vector register and
+store the carry-out mask into a scalar register.
+
+
+  tmp = S1.u32 - S0.u32;
+  VCC.u64[laneId] = S0.u32 > S1.u32 ? 1'1U : 1'0U;
+  // VCC is an UNSIGNED overflow/carry-out for V_SUBB_CO_U32.
+  D0.u32 = tmp.u32
+
+
+Notes
+
+In VOP3 the VCC destination may be an arbitrary SGPR-pair.
+
+Supports saturation (unsigned 32-bit integer domain).
+
+
+
+V_ADDC_CO_U32                                                                         284
+
+Add two unsigned 32-bit integer inputs and a bit from a carry-in mask, store the result into a vector register and
+store the carry-out mask into a scalar register.
+
+
+  tmp = 64'U(S0.u32) + 64'U(S1.u32) + VCC.u64[laneId].u64;
+  VCC.u64[laneId] = tmp >= 0x100000000ULL ? 1'1U : 1'0U;
+  // VCC is an UNSIGNED overflow/carry-out for V_ADDC_CO_U32.
+  D0.u32 = tmp.u32
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     345 of 600

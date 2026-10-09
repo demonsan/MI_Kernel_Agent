@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+V_MIN3_I16                                                                             501
+
+Select the minimum of three signed 16-bit integer inputs and store the selected value into a vector register.
+
+
+  D0.i16 = v_min_i16(v_min_i16(S0.i16, S1.i16), S2.i16)
+
+
+
+
+V_MIN3_U16                                                                             502
+
+Select the minimum of three unsigned 16-bit integer inputs and store the selected value into a vector register.
+
+
+  D0.u16 = v_min_u16(v_min_u16(S0.u16, S1.u16), S2.u16)
+
+
+
+
+V_MAX3_F16                                                                             503
+
+Select the maximum of three half-precision float inputs and store the selected value into a vector register.
+
+
+  D0.f16 = v_max_f16(v_max_f16(S0.f16, S1.f16), S2.f16)
+
+
+
+
+V_MAX3_I16                                                                             504
+
+Select the maximum of three signed 16-bit integer inputs and store the selected value into a vector register.
+
+
+  D0.i16 = v_max_i16(v_max_i16(S0.i16, S1.i16), S2.i16)
+
+
+
+
+V_MAX3_U16                                                                            505
+
+Select the maximum of three unsigned 16-bit integer inputs and store the selected value into a vector register.
+
+
+  D0.u16 = v_max_u16(v_max_u16(S0.u16, S1.u16), S2.u16)
+
+
+
+
+V_MED3_F16                                                                             506
+
+Select the median of three half-precision float values and store the selected value into a vector register.
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     373 of 600

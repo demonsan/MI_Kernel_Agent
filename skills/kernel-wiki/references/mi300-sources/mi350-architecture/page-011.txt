@@ -1,0 +1,38 @@
+                Table 1.1: MI350 vs. MI300 GFXIP Architecture
+
+              Architecture                 CDNA3     CDNA3.5
+         GPU IP                     GFX9      GFX9.5
+         GPU Chip             Unit    MI300X   MI350X
+              Process Size                 TSMC N5  TSMC N3p
+Clocking      SCLK               MHz      1502         1700           ONLY
+           FCLK               MHz      1200         1600
+          MCLK              MHz      1200         1600
+Compute      #AIDs/SoC                          2            2
+Configuration  #XCDs/AID                         4            4
+            #SEs/XCD                          2            2
+            #CUs/SE                            10           9           #CUs/XCD (Physical)  USE40           36
+           #CUs/XCD (Active)                  38           32
+                Total CUs (Physical)                  320          288
+                Total CUs (Active)                    304          256
+            #SIMDs/CU                         4            4
+            SIMD width (4-phase)       Lanes      16           16
+             Wave Size                         Wave64     Wave64
+              Waveslots/CU            Waves     32           32
+Vector       VGPR Memory/SIMD    KB        128          128
+Register     VGPR Memory/CU      KB        512          512
+File         VGPRs/SIMD        #         512          512
+(VGPR)         Allocation Granularity    VGPR     8            8
+             Bank Width            DWord    32           32
+             Bank Depth                          128          128
+Scalar        SGPRs/SIMD         KB        8            8
+Register      SGPRs/SIMD        #         1024         1024
+File          SGPRs/Wave         #         128          128     INTERNAL(SGPR)       Normal SGPRs/Wave    #         102          102
+                 Special SGPRs/Wave    #         6            6
+               Hidden SGPRs/Wave    #         4            4
+          TTMP SGPRs/Wave    #         16           16
+Local          Banks                   Banks     32           64
+Data         Bank Width            DWord    1            1
+Share         Bank Depth                          512          512
+                                                      Continued on next page AMD
+
+                                      3

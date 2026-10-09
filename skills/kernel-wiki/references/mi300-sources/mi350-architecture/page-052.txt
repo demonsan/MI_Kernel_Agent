@@ -1,0 +1,21 @@
+VGPR Vector GPR
+
+
+vL1D Vector Level-1 Data Cache
+
+
+VMEM Vector Memory          ONLYVSP Vector Shader Processor
+
+
+WGP Work Group Processor
+
+
+XCD Accelerated Compute Die        USE
+XDL Extreme Deep Learning
+
+
+XNACK Negative Acknowledgement
+    INTERNAL
+AMD
+
+                                 44

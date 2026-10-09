@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Calculate masked bitwise OR on an unsigned 64-bit integer location in a data share, given mask value and bits
+to OR in the data registers.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].b64;
+  MEM[addr].b64 = ((tmp & ~DATA.b64) | DATA2.b64);
+  RETURN_DATA.b64 = tmp
+
+
+
+
+DS_WRITE_B64                                                                            77
+
+Store 64 bits of data from a vector input register into a data share.
+
+
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  MEM[addr + OFFSET.u32].b32 = DATA[31 : 0];
+  MEM[addr + OFFSET.u32 + 4U].b32 = DATA[63 : 32]
+
+
+
+
+DS_WRITE2_B64                                                                           78
+
+Store 64 bits of data from one vector input register and then 64 bits of data from a second vector input register
+into a data share.
+
+
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  MEM[addr + OFFSET0.u32 * 8U].b32 = DATA[31 : 0];
+  MEM[addr + OFFSET0.u32 * 8U + 4U].b32 = DATA[63 : 32];
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  MEM[addr + OFFSET1.u32 * 8U].b32 = DATA2[31 : 0];
+  MEM[addr + OFFSET1.u32 * 8U + 4U].b32 = DATA2[63 : 32]
+
+
+
+
+DS_WRITE2ST64_B64                                                                      79
+
+Store 64 bits of data from one vector input register and then 64 bits of data from a second vector input register
+into a data share. Treat each offset as an index and multiply by a stride of 64 elements (256 bytes) to generate
+an offset for each DS address.
+
+
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  MEM[addr + OFFSET0.u32 * 512U].b32 = DATA[31 : 0];
+  MEM[addr + OFFSET0.u32 * 512U + 4U].b32 = DATA[63 : 32];
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  MEM[addr + OFFSET1.u32 * 512U].b32 = DATA2[31 : 0];
+  MEM[addr + OFFSET1.u32 * 512U + 4U].b32 = DATA2[63 : 32]
+
+
+
+
+
+12.12. LDS Instructions                                                                                 480 of 600

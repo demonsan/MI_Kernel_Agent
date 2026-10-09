@@ -1,0 +1,543 @@
+[
+  {
+    "page": 11,
+    "figures": [
+      "Figure 1. AMD CDNA Generation Series Block Diagram"
+    ],
+    "observations": [
+      "主机经MMIO/命令处理器到dispatch及CU阵列；图内处理器边框明确写MI300 Series Processor，和CDNA4封面不一致。"
+    ],
+    "limitations": [
+      "仅作继承的概念图，不据此判定产品拓扑、CU数量或MI300 ISA。"
+    ]
+  },
+  {
+    "page": 14,
+    "figures": [
+      "Figure 2. Shared Memory Hierarchy"
+    ],
+    "observations": [
+      "memory-side cache经crossbar连接L2及每CU L1；CU框包含多SIMD、SGPR及160kB LDS；VGPR示意含512×32标签。"
+    ],
+    "limitations": [
+      "示意框数及寄存器图标签不直接构成可用occupancy公式。"
+    ]
+  },
+  {
+    "page": 28,
+    "figures": [
+      "Table 11. Required Software-inserted Wait States"
+    ],
+    "observations": [
+      "逐行区分producer/consumer和Wait列；多DWORD store覆写VGPR行存在1与VALU 2两种限定。"
+    ],
+    "limitations": [
+      "wait-state要求不是测得的指令延迟。"
+    ]
+  },
+  {
+    "page": 29,
+    "figures": [
+      "Table 11 continuation",
+      "Table 12. Trans Ops"
+    ],
+    "observations": [
+      "DPP、EXEC、VCC alias、PERMLANE及OPSEL/SDWA消费依赖独立列出。"
+    ],
+    "limitations": [
+      "不将表中wait数转化为吞吐率。"
+    ]
+  },
+  {
+    "page": 30,
+    "figures": [
+      "Figure 3. Example of Complex Control Flow Graph"
+    ],
+    "observations": [
+      "FORK保存EXEC及CSP；多分支汇聚JOIN并恢复EXEC；图注三SGPR是每控制流块保存状态。"
+    ],
+    "limitations": [
+      "不能把每块三SGPR和另述六个128-bit栈项混为一项资源。"
+    ]
+  },
+  {
+    "page": 32,
+    "figures": [
+      "SALU encoding strips (unnumbered)"
+    ],
+    "observations": [
+      "SOP1/2/K/C/P并列；有无SDST、SSRC和SIMM16一目了然；位31在左。"
+    ],
+    "limitations": [
+      "只解释字段关系，不从缩略位条生成二进制代码。"
+    ]
+  },
+  {
+    "page": 39,
+    "figures": [
+      "VOP1/VOP2/VOPC/VOP3A/VOP3B encoding strips"
+    ],
+    "observations": [
+      "VOP3A修饰位和VOP3B标量目的字段占据不同位置；短编码SRC0与VSRC1宽度不同。"
+    ],
+    "limitations": [
+      "字段合法性仍须对应opcode。"
+    ]
+  },
+  {
+    "page": 40,
+    "figures": [
+      "VOP3P and VOP3P-MAI encoding strips"
+    ],
+    "observations": [
+      "MAI以ACC_CD、ABID、CBSZ、BLGP等替换packed通用修饰字段。"
+    ],
+    "limitations": [
+      "相同字段名字在不同矩阵家族存在复用。"
+    ]
+  },
+  {
+    "page": 50,
+    "figures": [
+      "§7.1.1 matrix notation layout"
+    ],
+    "observations": [
+      "表的列是lane、行是寄存器；lane0–31和32–63分属不同block；矩阵示例含重复A[0,0,1]标签。"
+    ],
+    "limitations": [
+      "不把示例单元格疑似笔误自动更正为硬件事实。"
+    ]
+  },
+  {
+    "page": 51,
+    "figures": [
+      "Table 28. MFMA VALU Opcodes"
+    ],
+    "observations": [
+      "变体、block、Cycles分列；F8F6F4按是否包含F8列出两个cycle数。"
+    ],
+    "limitations": [
+      "Cycles不是端到端kernel latency或实测吞吐。"
+    ]
+  },
+  {
+    "page": 52,
+    "figures": [
+      "MFMA control table continuation",
+      "32x32x1_2B input layouts"
+    ],
+    "observations": [
+      "A/B沿lane分别推进M/N；lane32进入block1；EXEC规则在独立行。"
+    ],
+    "limitations": [
+      "通用规则与§7.4有denorm/exception冲突。"
+    ]
+  },
+  {
+    "page": 53,
+    "figures": [
+      "32x32x1_2B C/D layout",
+      "32x32x2 input/output layouts"
+    ],
+    "observations": [
+      "C/D的lane32仍在block0但跳到row4；register16才开始block1；单block变体lane32变为K=1。"
+    ],
+    "limitations": [
+      "布局针对列明opcode且broadcast字段为零。"
+    ]
+  },
+  {
+    "page": 54,
+    "figures": [
+      "32x32x2 layout continuation",
+      "4x4x4_16B_F16 layouts"
+    ],
+    "observations": [
+      "FP16两半字携带K值，四lane推进block；输出F32每lane四寄存器而不按half打包。"
+    ],
+    "limitations": [
+      "不据此泛化到F64/F8。"
+    ]
+  },
+  {
+    "page": 55,
+    "figures": [
+      "F64 16x16x4 layouts"
+    ],
+    "observations": [
+      "F64以偶/奇寄存器保存低/高32bit；输出每16lane推进矩阵row，非4×N tile。"
+    ],
+    "limitations": [
+      "A示例lane15高半位范围标成63:0，保留为源疑点。"
+    ]
+  },
+  {
+    "page": 58,
+    "figures": [
+      "F8F6F4 shape/resource and format control tables"
+    ],
+    "observations": [
+      "CBSZ/BLGP选A/B类型；F8/F6/F4分别8/6/4输入VGPR；C/D由输出形状决定。"
+    ],
+    "limitations": [
+      "正文FP4 FP6 FP6重复、alignment表与前文更强对齐要求不能静默合并。"
+    ]
+  },
+  {
+    "page": 59,
+    "figures": [
+      "FP4 dense layouts",
+      "FP6 16x16x128 layout"
+    ],
+    "observations": [
+      "四个16lane组；FP4每lane四寄存器容32K，FP6六寄存器分两组三寄存器。"
+    ],
+    "limitations": [
+      "表row0–row3是lane组而非矩阵行号。"
+    ]
+  },
+  {
+    "page": 60,
+    "figures": [
+      "FP6 32x32x64 layout",
+      "FP8 layouts",
+      "BF16 layouts"
+    ],
+    "observations": [
+      "FP8 16x16x128的lane0–15在v0–3为K0–15，v4–7为K64–79；与FP4/F6的连续32K分配不同。"
+    ],
+    "limitations": [
+      "不能把通用K_L连续布局直接套到这些FP8专用图表。"
+    ]
+  },
+  {
+    "page": 61,
+    "figures": [
+      "BF16 layout continuation",
+      "IU8 layouts"
+    ],
+    "observations": [
+      "IU8每寄存器四K；16与32输出形状改变M/N沿lane的分组。"
+    ],
+    "limitations": [
+      "广播语义必须区分普通MFMA和F8F6F4。"
+    ]
+  },
+  {
+    "page": 63,
+    "figures": [
+      "Block scaling introduction (no diagram on this page)"
+    ],
+    "observations": [
+      "正文实际block size32；引用的M=N=K=S=4示意图在下一物理页。"
+    ],
+    "limitations": [
+      "本页没有block scaling图，不声明在本页看见它。"
+    ]
+  },
+  {
+    "page": 64,
+    "figures": [
+      "Block scaling illustration",
+      "128-bit SCALE encoding strip"
+    ],
+    "observations": [
+      "阴影A行、B列及Ax/Bx连到单个D元素；示意S=4不是实际32；四DWORD分成load-scale和MFMA部分。"
+    ],
+    "limitations": [
+      "同页正文0xD3AC与字段表0xCC35冲突；不发布机器码。"
+    ]
+  },
+  {
+    "page": 65,
+    "figures": [
+      "Scale lane layouts",
+      "Table 30. Small Float Data Formats",
+      "Table 31 conversion controls"
+    ],
+    "observations": [
+      "scale16×16按16lane推进K块；32×32按32lane推进；BF6最小denorm列实际印0.0675。"
+    ],
+    "limitations": [
+      "0.0675及位样例有疑点，未当作正确数值范围复制。"
+    ]
+  },
+  {
+    "page": 70,
+    "figures": [
+      "SMFMAC rules",
+      "Table 34 Matrix B Layout",
+      "Table 35 Index Layout start"
+    ],
+    "observations": [
+      "低K 16-bit稀疏B为四寄存器；对应每lane四个2-bit索引。"
+    ],
+    "limitations": [
+      "上方较大K索引选择摘要与后续表的8bit/16bit宽度存在冲突。"
+    ]
+  },
+  {
+    "page": 71,
+    "figures": [
+      "Table 35 continuation",
+      "Table 36 Matrix B Layout",
+      "Table 37 Index Layout"
+    ],
+    "observations": [
+      "8-bit低K稀疏数据需每lane八个索引，分两个16bit集合；读图可见Vn[19:19]及20,21,23,23疑似笔误。"
+    ],
+    "limitations": [
+      "未自动修复可疑位号/矩阵坐标。"
+    ]
+  },
+  {
+    "page": 72,
+    "figures": [
+      "High-K F16/BF16 sparse B and index layouts"
+    ],
+    "observations": [
+      "dense B扩到八VGPR；压缩A四VGPR；索引set0/set1各占16bit并跨页续表。"
+    ],
+    "limitations": [
+      "与p70摘要两个8bit sets说法不一致，按opcode复核。"
+    ]
+  },
+  {
+    "page": 73,
+    "figures": [
+      "F16/BF16 index continuation",
+      "High-K IU8/F8 B and index layouts"
+    ],
+    "observations": [
+      "高K 8-bit稀疏B八VGPR；四VGPR压缩A用完整32bit索引集；图表部分字节范围写16:8。"
+    ],
+    "limitations": [
+      "不以九位范围作合法byte编码。"
+    ]
+  },
+  {
+    "page": 74,
+    "figures": [
+      "IU8/F8 index continuation",
+      "Table 38 first page"
+    ],
+    "observations": [
+      "矩阵wait表区分同opcode C累加forwarding与A/B/其它opcode消费。"
+    ],
+    "limitations": [
+      "等待数为软件依赖规则，不是统一矩阵延迟。"
+    ]
+  },
+  {
+    "page": 75,
+    "figures": [
+      "Table 38 XDL/SGEMM continuation"
+    ],
+    "observations": [
+      "same起址/size/pass与仅overlap分开；等待数列常在同一合并单元格内列四个值。"
+    ],
+    "limitations": [
+      "部分数值子行无明确pass标签，未猜测映射。"
+    ]
+  },
+  {
+    "page": 76,
+    "figures": [
+      "Table 38 DGEMM and EXEC hazards"
+    ],
+    "observations": [
+      "16×16 F64同C精确重叠列0，A/B消费列19；4×4 F64另表；EXEC至MFMA列4。"
+    ],
+    "limitations": [
+      "4×4 F64若干required6与注释only1 software wait冲突。"
+    ]
+  },
+  {
+    "page": 77,
+    "figures": [
+      "Table 38 WAR continuation"
+    ],
+    "observations": [
+      "XDL/SMFMA读C后VALU覆写同源是WAR依赖，列1/3/7/15。"
+    ],
+    "limitations": [
+      "未给缺失子行标签猜配opcode。"
+    ]
+  },
+  {
+    "page": 83,
+    "figures": [
+      "Simplified buffer addressing equation",
+      "Tables40–41"
+    ],
+    "observations": [
+      "彩色来源标签区分V# base/stride、SGPR offset、VGPR index/offset与TID；TID受ADD_TID_ENABLE门控。"
+    ],
+    "limitations": [
+      "只用于线性寻址，不替代swizzle公式。"
+    ]
+  },
+  {
+    "page": 87,
+    "figures": [
+      "Figure 4. Address Calculation for a Linear Buffer"
+    ],
+    "observations": [
+      "sgpr_offset独立于buffer_offset；蓝色offset加绿色index乘stride，TID位于index侧。"
+    ],
+    "limitations": [
+      "range check并非整个最终地址的统一判断。"
+    ]
+  },
+  {
+    "page": 89,
+    "figures": [
+      "Figure 5. Example of Buffer Swizzling"
+    ],
+    "observations": [
+      "stride24B、index_stride8，element4B时同字段X0…X7聚集；element8B时XY成对；颜色对应index_stride span。"
+    ],
+    "limitations": [
+      "图说明重排，不证明具体cache命中率。"
+    ]
+  },
+  {
+    "page": 92,
+    "figures": [
+      "Buffer-to-LDS address equations",
+      "Scalar cache-control text"
+    ],
+    "observations": [
+      "LDS和memory地址两条独立公式；LDS总加TID*4，memory是否加TID受资源位控制；图M0[15:0]与正文17:0不同。"
+    ],
+    "limitations": [
+      "不把diagram旧位宽静默等同于现行18bit描述。"
+    ]
+  },
+  {
+    "page": 93,
+    "figures": [
+      "Tables49–50 load/store controls",
+      "Atomic control interpretation"
+    ],
+    "observations": [
+      "SC1/SC0和NT组成多层表；device scope按一或多L2分支；atomic SC0另为return开关。"
+    ],
+    "limitations": [
+      "不能将atomic SC两位按load/store四级scope解释。"
+    ]
+  },
+  {
+    "page": 103,
+    "figures": [
+      "Figure 6. High-Level Memory Configuration"
+    ],
+    "observations": [
+      "每个workgroup独立LDS、每work-item私有memory，共同连接global/constant和host memory。"
+    ],
+    "limitations": [
+      "OpenCL概念图，不证明物理LDS可跨workgroup共享。"
+    ]
+  },
+  {
+    "page": 104,
+    "figures": [
+      "Memory dataflow diagram (unnumbered)"
+    ],
+    "observations": [
+      "global经L2/L1到work-item，work-item与LDS往返；文字另补buffer直达LDS。"
+    ],
+    "limitations": [
+      "图未画直达路径，不能据此否定它。"
+    ]
+  },
+  {
+    "page": 106,
+    "figures": [
+      "§11.4 MFMA transpose load table",
+      "LDS address formulas"
+    ],
+    "observations": [
+      "B16/B8/B4转置load分别列出两个互补K子集；明确EXEC全1；B6例外不要求even VGPR。"
+    ],
+    "limitations": [
+      "本页ADDR的byte/Dword文字口径不一致，不能泛化地址单位。"
+    ]
+  },
+  {
+    "page": 107,
+    "figures": [
+      "DS_READ_B96_TR_B6 table continuation"
+    ],
+    "observations": [
+      "本页仅三VGPR转置load的续表，无额外lane图。"
+    ],
+    "limitations": [
+      "转置详细opcode映射仍需逐指令查询。"
+    ]
+  },
+  {
+    "page": 153,
+    "figures": [
+      "S_BARRIER and S_WAITCNT opcode definitions"
+    ],
+    "observations": [
+      "S_BARRIER条目明确不会自动等待counter清零；S_WAITCNT把VM低4bit和高2bit分开编码。"
+    ],
+    "limitations": [
+      "opcode定义仍保留export/GDS字样，须与CDNA4 unused/reserved说明一起读。"
+    ]
+  },
+  {
+    "page": 594,
+    "figures": [
+      "VOP3P encoding strip",
+      "Table88"
+    ],
+    "observations": [
+      "位图与字段表并列；表ENCODING范围8bit但常量列9bit，图前缀含额外固定零。"
+    ],
+    "limitations": [
+      "不据此自动生成编码。"
+    ]
+  },
+  {
+    "page": 595,
+    "figures": [
+      "VOP3P source table",
+      "VOP3P-MAI encoding strip"
+    ],
+    "observations": [
+      "MAI布局明确ACC_CD与ACC、CBSZ、ABID和BLGP分别位置。"
+    ],
+    "limitations": [
+      "generic source enumeration不代表所有组合合法。"
+    ]
+  },
+  {
+    "page": 599,
+    "figures": [
+      "SDWAB field table",
+      "DPP encoding strip and Table93"
+    ],
+    "observations": [
+      "DPP是第二DWORD；ROW_MASK/BANK_MASK/BC、控制和真实SRC0并列；bank仅屏蔽目的lane。"
+    ],
+    "limitations": [
+      "DPP bank不是VGPR物理bank。"
+    ]
+  },
+  {
+    "page": 600,
+    "figures": [
+      "Table94 DPP_CTRL",
+      "DS encoding strip"
+    ],
+    "observations": [
+      "DPP区分quad/row/wave变换；只有DPP_ROW*允许64bit输入；DS位条含ACC和offset字段。"
+    ],
+    "limitations": [
+      "DPP镜像等示例表达式有省略，未自行补充为机器实现。"
+    ]
+  }
+]

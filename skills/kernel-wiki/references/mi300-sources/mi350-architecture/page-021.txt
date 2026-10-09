@@ -1,0 +1,32 @@
+Chapter 4          ONLYShader Engine
+
+
+
+4.1. Mircro Architecture        USE
+4.1.1. Compute
+
+The MI350 SoC enhances the MI300’s AI/ML inference via (1) adding sup-
+
+port to low precision floating point data types (FP6/FP4), (2) doubling the
+
+XDL compute rates, and (3) doubling the transcendental compute rates. Table
+
+4.1 lists the MI350’s compute configurations and its comparison with MI300.
+
+Meanwhile, the MI350 drops the support for the TF32 data type and the
+
+DGEMM pipeline, which were available on MI300.
+
+
+4.1.1.1. Data Types and Compute Pipelines
+
+       Table 4.1: MI350 Performance - Compute Configuration )    INTERNAL
+     Category   Parameter  MI300X  MI350X  Note
+      Tensor      FP16        Yes       Yes
+      Data       BF16        Yes       Yes
+      Types      F8          Yes       Yes
+                INT8        Yes       Yes
+                INT4        Yes       Yes
+                 F6/F4      No        YesAMD                 Continued on next page
+
+                                 13

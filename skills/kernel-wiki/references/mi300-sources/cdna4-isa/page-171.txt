@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].b64;
+  MEM[addr].b64 = DATA.b64;
+  RETURN_DATA.b64 = tmp
+
+
+
+
+S_BUFFER_ATOMIC_CMPSWAP_X2                                                           97
+
+Compare two unsigned 64-bit integer values stored in the data comparison register and a location in a scalar
+buffer surface. Modify the memory location with a value in the data source register iff the comparison is equal.
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u64;
+  src = DATA[63 : 0].u64;
+  cmp = DATA[127 : 64].u64;
+  MEM[addr].u64 = tmp == cmp ? src : tmp;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+S_BUFFER_ATOMIC_ADD_X2                                                                98
+
+Add two unsigned 64-bit integer values stored in the data register and a location in a scalar buffer surface.
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u64;
+  MEM[addr].u64 += DATA.u64;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+S_BUFFER_ATOMIC_SUB_X2                                                                99
+
+Subtract an unsigned 64-bit integer value stored in the data register from a value stored in a location in a scalar
+buffer surface.
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u64;
+  MEM[addr].u64 -= DATA.u64;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+S_BUFFER_ATOMIC_SMIN_X2                                                              100
+
+Select the minimum of two signed 64-bit integer inputs, given two values stored in the data register and a
+location in a scalar buffer surface. Update the scalar buffer with the selected value.
+
+
+
+12.6. SMEM Instructions                                                                               163 of 600

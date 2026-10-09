@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Notes
+
+Denormals are supported. Full range input is supported.
+
+Functional examples:
+
+
+  V_SIN_F32(0xff800000) => 0xffc00000     // sin(-INF) = NAN
+  V_SIN_F32(0xff7fffff) => 0x00000000     // -MaxFloat, finite
+  V_SIN_F32(0x80000000) => 0x80000000     // sin(-0.0) = -0
+  V_SIN_F32(0x3e800000) => 0x3f800000     // sin(0.25) = 1
+  V_SIN_F32(0x7f800000) => 0xffc00000     // sin(+INF) = NAN
+
+
+
+
+V_COS_F32                                                                               42
+
+Calculate the trigonometric cosine of a single-precision float value using IEEE rules and store the result into a
+vector register. The operand is calculated by scaling the vector input by 2 PI.
+
+
+  D0.f32 = cos(S0.f32 * 32'F(PI * 2.0))
+
+
+Notes
+
+Denormals are supported. Full range input is supported.
+
+Functional examples:
+
+
+  V_COS_F32(0xff800000) => 0xffc00000     // cos(-INF) = NAN
+  V_COS_F32(0xff7fffff) => 0x3f800000     // -MaxFloat, finite
+  V_COS_F32(0x80000000) => 0x3f800000     // cos(-0.0) = 1
+  V_COS_F32(0x3e800000) => 0x00000000     // cos(0.25) = 0
+  V_COS_F32(0x7f800000) => 0xffc00000     // cos(+INF) = NAN
+
+
+
+
+V_NOT_B32                                                                               43
+
+Calculate bitwise negation on a vector input and store the result into a vector register.
+
+
+  D0.u32 = ~S0.u32
+
+
+Notes
+
+Input and output modifiers not supported.
+
+
+
+V_BFREV_B32                                                                             44
+
+
+
+12.8. VOP1 Instructions                                                                                204 of 600

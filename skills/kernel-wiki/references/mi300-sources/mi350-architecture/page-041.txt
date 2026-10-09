@@ -1,0 +1,48 @@
+     a) ChanSel[3:0] = Addr[11:8] hashed
+
+     b) StackSel[2:0] = Addr[47:12] % 7
+
+   4. TCC set index equation:
+
+     a) HashPA = enable_TCC_4K_hash ? {SPACE, IO, PA[47:12]} ^
+
+         PA[19:16] : {SPACE, IO, PA[47:12]}          ONLY
+     b) MOD7 = HashPA % 7
+
+     c) MOD9 = HashPA % 9
+
+        i. TCC_INDEX[6:1] = MOD * 9 + { IO, PA[47:12]%9}
+
+        ii.  TCC_INDEX[0] = enable_TCC_64K_2M_1G_1T_hash ?
+
+              PA[7] ^ PA[18] ^ PA[25] ^ PA[32] ^ PA[39] ^ PA[46] :        USE
+              PA[7]
+
+        iii.TCC tag= ADDR[47:12]
+
+
+
+6.2.3. 288GB HBM Support
+
+The HBM size increases to 288GB in MI350, and it causes the dirty-bit SRAM
+
+can’t cover this HBM size. Then the segment size should be re-defined to sup-
+
+port it. The settings are listed in the table below. Dirty-bit SRAM size in MI350
+
+keeps the same as previous project, which is 512(depth)*4(banks)*64(width).
+
+1-bit in Drity-bit SRAM indicates the dirty status of 512KB/1MB/2MB/4MB
+
+segment according to xxEA MAM CTRL.ADRAM MODE.    INTERNAL
+
+
+6.2.4. Hole Arbitration Enhancement
+
+In mi350, the write performance is lower than target. After checking the wave-
+
+form, it is found the critical path is the hole arbitration. The input of hole
+
+arbitration can reach to near 100% duty cycles which means there’re enoughAMD
+
+                                 33

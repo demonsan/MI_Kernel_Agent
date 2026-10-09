@@ -1,0 +1,56 @@
+CDNA4 Instruction Set Architecture
+
+
+Value      Name                      Description
+129-192         int 1.. 64                     Integer inline constants.
+193-208         int -1 .. -16
+209-234       reserved                   Unused.
+235         SHARED_BASE           Memory Aperture definition.
+236         SHARED_LIMIT
+237         PRIVATE_BASE
+238         PRIVATE_LIMIT
+239           Reserved                   Reserved
+240            0.5                             Single, double, or half-precision inline floats.
+241             -0.5
+                                                 1/(2*PI) is 0.15915494.242            1.0
+                                     The exact value used is:
+243             -1.0                                                   half: 0x3118
+244            2.0                              single: 0x3e22f983
+245             -2.0                         double: 0x3fc45f306dc9c882
+246            4.0
+247             -4.0
+248             1/(2*PI)
+249        SDWA                    Sub Dword Address (only valid as Source-0)
+250         DPP                   DPP over 16 lanes (only valid as Source-0)
+251         VCCZ                                 { zeros, VCCZ }
+252         EXECZ                               { zeros, EXECZ }
+253         SCC                                   { zeros, SCC }
+254           Reserved                   Reserved
+255             Literal                       constant 32-bit constant from instruction stream.
+256-511      VGPR                      0 .. 255
+
+6.2.3. Out-of-Range GPRs
+
+When a source VGPR is out-of-range, the instruction uses as input the value from VGPR0.
+
+When the destination GPR is out-of-range, the instruction executes but does not write the results.
+
+6.3. Instructions
+
+The table below lists the complete VALU instruction set by microcode encoding, except for VOP3P instructions
+which are listed in a later section.
+
+                                         Table 24. VALU Instruction Set
+
+VOP3                    VOP3 - 2 operands       VOP2                 VOP1
+V_ADD3_U32                        V_ADD_F64                    V_ADDC_CO_U32                V_ACCVGPR_MOV_B32
+V_ADD_LSHL_U32                    V_ADD_I16                    V_ADD_CO_U32                 V_BFREV_B32
+V_ALIGNBIT_B32                    V_ADD_I32                    V_ADD_F16                    V_CEIL_F16
+V_ALIGNBYTE_B32                   V_ASHRREV_I64                V_ADD_F32                    V_CEIL_F32
+V_AND_OR_B32                      V_BCNT_U32_B32               V_ADD_U16                    V_CEIL_F64
+V_ASHR_PK_I8_I32                  V_BFM_B32                    V_ADD_U32                    V_CLREXCP
+V_ASHR_PK_U8_I32                  V_CVT_PKACCUM_U8_F32         V_AND_B32                    V_COS_F16
+
+
+
+6.3. Instructions                                                                                        34 of 600

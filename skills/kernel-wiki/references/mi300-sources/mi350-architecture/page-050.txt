@@ -1,0 +1,50 @@
+NC Noncoherently Cached
+
+
+PC Parameter Cache
+
+
+QCYCLE Quad Cycle          ONLY
+
+RA Resource Allocator
+
+
+Req Requests
+
+
+RW Coherently Cached with Write        USE
+
+SA Shader Array
+
+
+SALU Scalar ALU
+
+
+SE Shader Engine
+
+
+SGEMM Single Precision GEMM
+
+
+SGPR Scalar GPR
+
+
+SIMD Single Instruction Multiple Data
+
+
+sL1D Scalar Level-1 Data Cache
+
+
+SMACC Side MACC    INTERNAL
+SMEM Scalar Memory
+
+
+SoC System on Chip
+
+
+SP Shader Processor
+
+
+SPI Shader Processor InputAMD
+
+                                 42

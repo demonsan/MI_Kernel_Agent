@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+DS_ADD_F32                                                                              21
+
+Add two single-precision float values stored in the data register and a location in a data share.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].f32;
+  MEM[addr].f32 += DATA.f32;
+  RETURN_DATA.f32 = tmp
+
+
+Notes
+
+Floating-point addition handles NAN/INF/denorm.
+
+
+
+DS_PK_ADD_F16                                                                          23
+
+Add a packed 2-component half-precision float value in the data register to a location in a data share.
+
+
+  tmp = MEM[ADDR];
+  src = DATA;
+  dst[31 : 16].f16 = tmp[31 : 16].f16 + src[31 : 16].f16;
+  dst[15 : 0].f16 = tmp[15 : 0].f16 + src[15 : 0].f16;
+  MEM[ADDR] = dst.b32;
+  RETURN_DATA = tmp
+
+
+Notes
+
+Floating-point addition handles NAN/INF/denorm.
+
+
+
+DS_PK_ADD_BF16                                                                         24
+
+Add a packed 2-component BF16 float value in the data register to a location in a data share.
+
+
+  tmp = MEM[ADDR];
+  src = DATA;
+  dst[31 : 16].bf16 = tmp[31 : 16].bf16 + src[31 : 16].bf16;
+  dst[15 : 0].bf16 = tmp[15 : 0].bf16 + src[15 : 0].bf16;
+  MEM[ADDR] = dst.b32;
+  RETURN_DATA = tmp
+
+
+Notes
+
+Floating-point addition handles NAN/INF/denorm.
+
+
+
+DS_WRITE_ADDTID_B32                                                                    29
+
+
+
+12.12. LDS Instructions                                                                                 463 of 600

@@ -1,0 +1,729 @@
+{
+  "schema_version": 1,
+  "id": "mi450-spec-to-toolchain",
+  "note": "data/pmc.json（MI400 Perfmon PDF，spec 侧，全部 unbound、event_name 为 null）与 data/mi450_bottleneck_pmc.json（gfx1250 config.yaml，工具链侧，全部 bound）之间的**人工**映射。confidence: confident=同名同义且有 Perfmon 页佐证；likely=概念对应但命名不同；tentative=只能大致对应，需上机核对；unmapped=spec 侧过于概括，无单一对应物。**这不是自动推断的结果，逐条可被推翻。**",
+  "confidence_levels": [
+    "confident",
+    "likely",
+    "tentative",
+    "unmapped"
+  ],
+  "mappings": [
+    {
+      "spec_id": "MI400_CPC_WG_DISPATCH",
+      "spec_block": "MI400-CPC",
+      "toolchain": [
+        "CPCMicroEngineBusyWorkgroups"
+      ],
+      "confidence": "likely",
+      "basis": "Perfmon P13 'CPC-SPI: Workgroup Dispatch'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_CPC_SPI_STALL",
+      "spec_block": "MI400-CPC",
+      "toolchain": [
+        "SPI_CPCPreAllocReqStallRate"
+      ],
+      "confidence": "likely",
+      "basis": "Perfmon P13 'CPC-SPI: Interface Stalls'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SPI_WAVE_DISPATCH",
+      "spec_block": "MI400-SPI",
+      "toolchain": [
+        "SPIWaveDispatchRate"
+      ],
+      "confidence": "confident",
+      "basis": "同名概念，P27 'Wave Dispatch'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SPI_PER_PIPE_OCCUPANCY",
+      "spec_block": "MI400-SPI",
+      "toolchain": [
+        "SPI_PERF_ALL_WAVE_IN_FLIGHT"
+      ],
+      "confidence": "tentative",
+      "basis": "P27 'Per-pipe wave occupancy'；config 无 per-pipe 派生名",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SPI_PER_QUEUE_OCCUPANCY",
+      "spec_block": "MI400-SPI",
+      "toolchain": [
+        "SPI_PERF_CSQ_P0_Q0_OCCUPANCY"
+      ],
+      "confidence": "confident",
+      "basis": "P27 'Per-queue wave occupancy (32)' = 4 pipe x 8 queue",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SPI_RESOURCE_WAVESLOT_FULL",
+      "spec_block": "MI400-SPI",
+      "toolchain": [
+        "SPIResourceAllocWaveslotsFullFailureRate"
+      ],
+      "confidence": "confident",
+      "basis": "P27 '% waveslot full'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SPI_RESOURCE_VGPR_PRESSURE",
+      "spec_block": "MI400-SPI",
+      "toolchain": [
+        "SPIResourceAllocVGPRFullFailureRate"
+      ],
+      "confidence": "confident",
+      "basis": "P27 '% VGPR pressure'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SPI_RESOURCE_LDS_FULL",
+      "spec_block": "MI400-SPI",
+      "toolchain": [
+        "SPIResourceAllocLDSFullFailureRate"
+      ],
+      "confidence": "confident",
+      "basis": "P27 '% LDS full'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SPI_RESOURCE_BARRIER",
+      "spec_block": "MI400-SPI",
+      "toolchain": [
+        "SPIResourceAllocBarrierFullFailureRate"
+      ],
+      "confidence": "confident",
+      "basis": "P27 '% Barrier'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SPI_RESOURCE_BULKY",
+      "spec_block": "MI400-SPI",
+      "toolchain": [
+        "SPIResourceAllocBulkyFullFailureRate"
+      ],
+      "confidence": "confident",
+      "basis": "P27 '% Bulky'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SPI_RESOURCE_TEMP",
+      "spec_block": "MI400-SPI",
+      "toolchain": [
+        "SPIResourceAllocTempSpaceFullFailureRate"
+      ],
+      "confidence": "confident",
+      "basis": "P27 '% Temp'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SPI_RESOURCE_TG_LIMIT",
+      "spec_block": "MI400-SPI",
+      "toolchain": [
+        "SPI_PERF_RA_TGLIM_CU_FULL_CSN"
+      ],
+      "confidence": "confident",
+      "basis": "P27 '% tg_limit'；config 只有原始计数器",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SPI_RESOURCE_WAVE_LIMIT",
+      "spec_block": "MI400-SPI",
+      "toolchain": [
+        "SPI_PERF_RA_WVLIM_STALL_CSN"
+      ],
+      "confidence": "confident",
+      "basis": "P27 '% wave_limit'；同上",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SPI_WG_CLUSTER_COMMIT",
+      "spec_block": "MI400-SPI",
+      "toolchain": [
+        "SPI_PERF_CSN_WAVE_IN_FLIGHT",
+        "SPI_PERF_CSN_WAVE"
+      ],
+      "confidence": "confident",
+      "basis": "P27 'WG/Cluster/GOG commit latency'；CSN_WAVE_IN_FLIGHT 厂商原文 'waves in flight from ra_alloc to wavedone'，除以 wave 数即平均提交延迟",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SQG_INSTR_MIX_SALU",
+      "spec_block": "MI400-SQG",
+      "toolchain": [
+        "SQ_PERF_SEL_INSTS_SALU"
+      ],
+      "confidence": "confident",
+      "basis": "P15 'Instr Mix: SALU/SMEM'",
+      "in_mi450_map": false
+    },
+    {
+      "spec_id": "MI400_SQG_INSTR_MIX_VALU",
+      "spec_block": "MI400-SQG",
+      "toolchain": [
+        "SQ_PERF_SEL_INSTS_VALU"
+      ],
+      "confidence": "confident",
+      "basis": "P15 'Instr Mix: VALU'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SQG_WAVE_DEPENDENCY_WAIT",
+      "spec_block": "MI400-SQG",
+      "toolchain": [
+        "SQWaitCountWavesPct"
+      ],
+      "confidence": "likely",
+      "basis": "P15 'Wave lifetime: Dependency Wait'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SQG_WAVE_ISSUE_WAIT",
+      "spec_block": "MI400-SQG",
+      "toolchain": [
+        "SQInstIssueStallRate"
+      ],
+      "confidence": "likely",
+      "basis": "P15 'Wave lifetime: Issue Wait'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SQG_WAVE_EXEC",
+      "spec_block": "MI400-SQG",
+      "toolchain": [
+        "SQ_PERF_SEL_WAVE_CYCLES"
+      ],
+      "confidence": "likely",
+      "basis": "P15 'Wave lifetime: Exec'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SQG_WAVE_OCCUPANCY",
+      "spec_block": "MI400-SQG",
+      "toolchain": [
+        "SPIWaveOccupancyPerSE"
+      ],
+      "confidence": "likely",
+      "basis": "P15 'Wave Stats: Wave Occupancy'；SPI 侧视角",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SQG_WAVE_DIVERGENCE",
+      "spec_block": "MI400-SQG",
+      "toolchain": [
+        "SP_PERF_SEL_VALU_EXEC_MASK_CHANGE"
+      ],
+      "confidence": "confident",
+      "basis": "P15 'Wave Stats: Wave Divergence'；厂商原文 'EXEC change happens'，比 INSTS_VALU_EXEC_SKIPPED（仅 EXEC 全 0）更直接",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SQG_VMEM_LOAD_LATENCY",
+      "spec_block": "MI400-SQG",
+      "toolchain": [
+        "VMemLoadLatency"
+      ],
+      "confidence": "confident",
+      "basis": "P15 'Memory Latency: VMEM (load/store)'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SQ_IPC",
+      "spec_block": "MI400-SQ",
+      "toolchain": [
+        "SQ_PERF_SEL_INSTS_ALL",
+        "SQ_PERF_SEL_BUSY_CYCLES"
+      ],
+      "confidence": "likely",
+      "basis": "P15 'Pipeline Activity: IPC'；需自行相除",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SQ_ACTIVE_WGPS",
+      "spec_block": "MI400-SQ",
+      "toolchain": [
+        "ActiveWGPs"
+      ],
+      "confidence": "confident",
+      "basis": "P15 'Pipeline Activity: Active WGPs'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SQ_SP_GL0_BUS_UTIL",
+      "spec_block": "MI400-SQ",
+      "toolchain": [
+        "WGP_GL0_ReqBusUtil"
+      ],
+      "confidence": "likely",
+      "basis": "P15 'SP->GL0 bus util'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SQ_GL0_SP_BUS_UTIL",
+      "spec_block": "MI400-SQ",
+      "toolchain": [
+        "TXDDataBusUtil"
+      ],
+      "confidence": "tentative",
+      "basis": "P15 'GL0->SP bus util'；TXD 是返回侧",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SQ_FLOP_IOP",
+      "spec_block": "MI400-SQ",
+      "toolchain": [
+        "SQ_PERF_SEL_VALU_WMMA_FLOP_FP8"
+      ],
+      "confidence": "likely",
+      "basis": "P16 FLOP/IOP 族；spec 侧是概括名，工具链侧按精度分开",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SQ_VALU_STALL",
+      "spec_block": "MI400-SQ",
+      "toolchain": [
+        "VALUIssueStallRate"
+      ],
+      "confidence": "confident",
+      "basis": "P15 'Stalls: VALU issue stall'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SQ_VMEM_STALL",
+      "spec_block": "MI400-SQ",
+      "toolchain": [
+        "VMEMIssueStallRate"
+      ],
+      "confidence": "confident",
+      "basis": "P15 'Stalls: VMEM issue stall'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_SQ_SALU_STALL",
+      "spec_block": "MI400-SQ",
+      "toolchain": [
+        "SALUIssueStallRate"
+      ],
+      "confidence": "confident",
+      "basis": "P15 'Stalls: SALU issue stall'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL0_UTIL",
+      "spec_block": "MI400-GL0-UTCL0",
+      "toolchain": [
+        "TX_PERF_SEL_VMW_VMW_BUSY"
+      ],
+      "confidence": "confident",
+      "basis": "P13 'GL0: Utilization'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL0_HIT_MISS",
+      "spec_block": "MI400-GL0-UTCL0",
+      "toolchain": [
+        "TCPLookupHitRate",
+        "TCPSectorLookupHitRate"
+      ],
+      "confidence": "confident",
+      "basis": "P13 'GL0: Cache hit/miss'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL0_CAPACITY_STALL",
+      "spec_block": "MI400-GL0-UTCL0",
+      "toolchain": [
+        "TCPCapacityStallRate"
+      ],
+      "confidence": "confident",
+      "basis": "P13 'GL0: Capacity Stall'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL0_LFIFO_STALL",
+      "spec_block": "MI400-GL0-UTCL0",
+      "toolchain": [
+        "TCPLatencyFIFOStallRate"
+      ],
+      "confidence": "confident",
+      "basis": "P13 'GL0: Latency FIFO stall'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL0_GL1_BW",
+      "spec_block": "MI400-GL0-UTCL0",
+      "toolchain": [
+        "GL0_GL1ReadBandwidth"
+      ],
+      "confidence": "confident",
+      "basis": "P14 'GL0-GL1: Bandwidth'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL0_GL1_STALL",
+      "spec_block": "MI400-GL0-UTCL0",
+      "toolchain": [
+        "GL0_GL1RequestStall"
+      ],
+      "confidence": "confident",
+      "basis": "P14 'GL0-GL1: Interface Stalls'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_LDS_BANK_CONFLICT",
+      "spec_block": "MI400-GL0-UTCL0",
+      "toolchain": [
+        "LDSBankConflictStallRate"
+      ],
+      "confidence": "confident",
+      "basis": "P19 bank conflict 事件族",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_LDS_SEGMENT_CONFLICT",
+      "spec_block": "MI400-GL0-UTCL0",
+      "toolchain": [
+        "LDSSegmentConflictStallRate"
+      ],
+      "confidence": "confident",
+      "basis": "P13 'LDS: Bank Conflict and Segment Conflicts'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_LDS_BW",
+      "spec_block": "MI400-GL0-UTCL0",
+      "toolchain": [
+        "LDSUtilizationLoad",
+        "LDSUtilizationStore"
+      ],
+      "confidence": "confident",
+      "basis": "P18 LDS bandwidth 事件族",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_UTCL0_HIT_MISS",
+      "spec_block": "MI400-GL0-UTCL0",
+      "toolchain": [
+        "UTCL0LookupHitRate"
+      ],
+      "confidence": "confident",
+      "basis": "P14 'UTCL0: Requests/Hit/Miss'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_UTCL0_UTCL1_LATENCY",
+      "spec_block": "MI400-GL0-UTCL0",
+      "toolchain": [
+        "UTCL1RequestLatency"
+      ],
+      "confidence": "likely",
+      "basis": "P14 'UTCL0-UTCL1: Requests/Latency/Responses'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_ADDRESSER_TENSOR_INSTR",
+      "spec_block": "MI400-GL0-UTCL0",
+      "toolchain": [
+        "TX_PERF_SEL_VCA_TENSOR_DMA_WAVEFRONT"
+      ],
+      "confidence": "confident",
+      "basis": "P13 'VMEM Addresser: Instruction Dispatch'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_ADDRESSER_ASYNC_BW",
+      "spec_block": "MI400-GL0-UTCL0",
+      "toolchain": [
+        "TX_PERF_SEL_VCA_ASYNC_LOAD_BANDWIDTH_BYTES"
+      ],
+      "confidence": "confident",
+      "basis": "P18 event 81 async load bandwidth",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL1A_ARB_UTIL",
+      "spec_block": "MI400-GL1A",
+      "toolchain": [
+        "GL1AUtil"
+      ],
+      "confidence": "confident",
+      "basis": "P14 'GL1: Arbitration Efficiency'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL1A_ARB_LATENCY",
+      "spec_block": "MI400-GL1A",
+      "toolchain": [
+        "GL1CRetArbLatency"
+      ],
+      "confidence": "tentative",
+      "basis": "spec 侧在 GL1A，工具链侧的延迟指标挂在 GL1C 返回仲裁",
+      "in_mi450_map": false
+    },
+    {
+      "spec_id": "MI400_GL1A_ARB_STALL",
+      "spec_block": "MI400-GL1A",
+      "toolchain": [
+        "GL1ABusReqUtil"
+      ],
+      "confidence": "tentative",
+      "basis": "config 无 GL1A 专门的 stall 派生指标",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL1C_UNICAST_UTIL",
+      "spec_block": "MI400-GL1C",
+      "toolchain": [
+        "GL1CUtil"
+      ],
+      "confidence": "likely",
+      "basis": "P14 'GL1: Unicast/Multicast Tracking Performance'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL1C_UNICAST_BW",
+      "spec_block": "MI400-GL1C",
+      "toolchain": [
+        "GL1CReqRdUnicastBW"
+      ],
+      "confidence": "confident",
+      "basis": "P22 event 42/43",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL1C_UNICAST_OUT_OF_BUF",
+      "spec_block": "MI400-GL1C",
+      "toolchain": [
+        "GL1CBufferFullStall"
+      ],
+      "confidence": "likely",
+      "basis": "unicast tracker 270 buffers 耗尽",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL1C_MULTICAST_TIMEOUT",
+      "spec_block": "MI400-GL1C",
+      "toolchain": [
+        "GL1C_PERF_SEL_REQ_MULTICAST_TIMEOUT0"
+      ],
+      "confidence": "confident",
+      "basis": "P22 events 44–47（4 个 tracker）",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL1C_MULTICAST_LATE_ARRIVAL",
+      "spec_block": "MI400-GL1C",
+      "toolchain": [
+        "GL1C_PERF_SEL_REQ_MULTICAST_TIMEOUT0",
+        "GL1C_PERF_SEL_REQ_MULTICAST_TIMEOUT1",
+        "GL1C_PERF_SEL_REQ_MULTICAST_TIMEOUT2",
+        "GL1C_PERF_SEL_REQ_MULTICAST_TIMEOUT3"
+      ],
+      "confidence": "confident",
+      "basis": "迟到 = 请求未在 multicast 窗口期内到达、晚于窗口需 retry = tracker 超时（P22 events 44–47）。**不是** EARLY_EXIT（那是 SPG 的 TDM early exit，另一回事）",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL1C_MULTICAST_BW",
+      "spec_block": "MI400-GL1C",
+      "toolchain": [
+        "GL1CReqRdMulticastBW"
+      ],
+      "confidence": "confident",
+      "basis": "P22 event 40/41",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GLARBA_BW",
+      "spec_block": "MI400-GLARBA",
+      "toolchain": [
+        "GLARBCReqBWRd",
+        "GLARBCReqBWWr"
+      ],
+      "confidence": "tentative",
+      "basis": "spec 在 A 侧，config 的 BW 指标在 C 侧",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GLARBA_ARB_EFFICIENCY",
+      "spec_block": "MI400-GLARBA",
+      "toolchain": [
+        "GLARBAUtil"
+      ],
+      "confidence": "confident",
+      "basis": "GLARBA = Arbiter 侧",
+      "in_mi450_map": false
+    },
+    {
+      "spec_id": "MI400_GLARBC_GL2_BW",
+      "spec_block": "MI400-GLARBC",
+      "toolchain": [
+        "GLARBCReqBWRd"
+      ],
+      "confidence": "confident",
+      "basis": "P14 'GLARB-GL2: Interface Bandwidth'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GLARBC_GL2_STALL",
+      "spec_block": "MI400-GLARBC",
+      "toolchain": [
+        "GLARBCBufFullStall"
+      ],
+      "confidence": "confident",
+      "basis": "P14 'GLARB-GL2: Interface Stalls'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL2A_ARB_UTIL",
+      "spec_block": "MI400-GL2A",
+      "toolchain": [
+        "GL2A_GL2C0ReqStallRate"
+      ],
+      "confidence": "tentative",
+      "basis": "config 无 GL2A 利用率派生指标，只有分 channel 停顿率",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL2A_ARB_LATENCY",
+      "spec_block": "MI400-GL2A",
+      "toolchain": [
+        "GLARBC_GL2RdLatency"
+      ],
+      "confidence": "likely",
+      "basis": "GLARB→GL2 读延迟",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL2A_ARB_STALL",
+      "spec_block": "MI400-GL2A",
+      "toolchain": [
+        "GL2A_GL2C0ReqStallRate"
+      ],
+      "confidence": "confident",
+      "basis": "P14 'GLARB-GL2: Interface Stalls'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL2C_UTIL",
+      "spec_block": "MI400-GL2C",
+      "toolchain": [
+        "GL2CUtil"
+      ],
+      "confidence": "confident",
+      "basis": "P14 'GL2: Utilization'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL2C_HIT_MISS",
+      "spec_block": "MI400-GL2C",
+      "toolchain": [],
+      "confidence": "unmapped",
+      "basis": "未建立映射：spec 侧名称过于概括，或工具链侧需多个计数器组合"
+    },
+    {
+      "spec_id": "MI400_GL2C_LOOKUP_STALL",
+      "spec_block": "MI400-GL2C",
+      "toolchain": [],
+      "confidence": "unmapped",
+      "basis": "未建立映射：spec 侧名称过于概括，或工具链侧需多个计数器组合"
+    },
+    {
+      "spec_id": "MI400_GL2C_WB_INV",
+      "spec_block": "MI400-GL2C",
+      "toolchain": [],
+      "confidence": "unmapped",
+      "basis": "未建立映射：spec 侧名称过于概括，或工具链侧需多个计数器组合"
+    },
+    {
+      "spec_id": "MI400_GL2C_PIPELINE_STALL",
+      "spec_block": "MI400-GL2C",
+      "toolchain": [
+        "GL2CPipelineStall"
+      ],
+      "confidence": "confident",
+      "basis": "P14 'GL2: Pipeline stalls and triage'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_GL2C_RW_ATOMIC_BW",
+      "spec_block": "MI400-GL2C",
+      "toolchain": [],
+      "confidence": "unmapped",
+      "basis": "未建立映射：spec 侧名称过于概括，或工具链侧需多个计数器组合"
+    },
+    {
+      "spec_id": "MI400_EA_REQ_BREAKDOWN",
+      "spec_block": "MI400-EA",
+      "toolchain": [
+        "DRAMReadBW",
+        "GMIReadBW"
+      ],
+      "confidence": "confident",
+      "basis": "P14 'EA: Request Breakdown'",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_EA_DF_REQ_STALL",
+      "spec_block": "MI400-EA",
+      "toolchain": [],
+      "confidence": "unmapped",
+      "basis": "未建立映射：spec 侧名称过于概括，或工具链侧需多个计数器组合"
+    },
+    {
+      "spec_id": "MI400_EA_DF_BW_HBM",
+      "spec_block": "MI400-EA",
+      "toolchain": [],
+      "confidence": "unmapped",
+      "basis": "未建立映射：spec 侧名称过于概括，或工具链侧需多个计数器组合"
+    },
+    {
+      "spec_id": "MI400_EA_DF_BW_HOST",
+      "spec_block": "MI400-EA",
+      "toolchain": [],
+      "confidence": "unmapped",
+      "basis": "未建立映射：spec 侧名称过于概括，或工具链侧需多个计数器组合"
+    },
+    {
+      "spec_id": "MI400_EA_DF_BW_PCIE",
+      "spec_block": "MI400-EA",
+      "toolchain": [],
+      "confidence": "unmapped",
+      "basis": "未建立映射：spec 侧名称过于概括，或工具链侧需多个计数器组合"
+    },
+    {
+      "spec_id": "MI400_EA_DF_BW_REMOTE",
+      "spec_block": "MI400-EA",
+      "toolchain": [],
+      "confidence": "unmapped",
+      "basis": "未建立映射：spec 侧名称过于概括，或工具链侧需多个计数器组合"
+    },
+    {
+      "spec_id": "MI400_UTCL1_REQUESTS",
+      "spec_block": "MI400-UTCL1",
+      "toolchain": [],
+      "confidence": "unmapped",
+      "basis": "未建立映射：spec 侧名称过于概括，或工具链侧需多个计数器组合"
+    },
+    {
+      "spec_id": "MI400_UTCL1_LATENCY",
+      "spec_block": "MI400-UTCL1",
+      "toolchain": [
+        "UTCL1RequestLatency"
+      ],
+      "confidence": "confident",
+      "basis": "同上",
+      "in_mi450_map": true
+    },
+    {
+      "spec_id": "MI400_UTCL1_RESPONSES",
+      "spec_block": "MI400-UTCL1",
+      "toolchain": [],
+      "confidence": "unmapped",
+      "basis": "未建立映射：spec 侧名称过于概括，或工具链侧需多个计数器组合"
+    }
+  ]
+}

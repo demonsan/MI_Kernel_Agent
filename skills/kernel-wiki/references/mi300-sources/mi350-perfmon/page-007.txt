@@ -1,0 +1,13 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+1. Introduction
+
+This document specifies the MI350 performance monitoring events approved for ROCProf tool integration and available for external
+customer uses. The text description for each event is adapted from the original harware RDL file. Consistent syntax, as well as
+explict unit, is employed to make it more user friendly.
+
+
+
+
+
+Ver. 0.2                                                                                  6 of 31

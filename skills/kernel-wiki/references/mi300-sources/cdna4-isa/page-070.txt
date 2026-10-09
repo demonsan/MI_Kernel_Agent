@@ -1,0 +1,59 @@
+CDNA4 Instruction Set Architecture
+
+
+Denorm Control            ignores Denorm Control from MODE and keep Input/Output Denorms.
+Clamp                     Supported. uses the FP16_OVFL bit from MODE.
+                                     If set, F32 Result on overflow is clamped to +/- MAX, otherwise the overflow result is
+                          normalized to +/-INF.
+                                     If set, I32 Result is clamped to +/-MAX on overflow/underflow, otherwise the carry out bits
+                            are dropped.
+FP16_Ovfl               Once the FP16_OVFL is set, F32 overflow result is clamped to +/- MAX, otherwise the
+                           overflow result is normalized to +/-INF.
+Round Mode                ignores Round Mode from MODE and forces it to RNE.
+Exceptions                Not Supported
+Execution Mask             ignores exec mask from MODE and forces it to 1 for all threads
+Operand Alignment/Sources Src0/1/VDST if VGPR needs to be even aligned.
+                           Src0/1/VDST can be only VGPR/ACCVGPR
+                            Src2 can only be VGPR (No even alignment req)
+Scale                 No support for FP16, BF16,I8 MFMA Opcodes
+Sparse Index Select         16x16x64_BF16, 32x32x32_BF16, 16x16x64_F16, 32x32x32_F16 :
+                                     If CBSZ[1:0] =0, ABID[0] selects one of two, 8 bit sets within a VGPR starting at srcC
+                            containing 8 bits of index information for a lane. If CBSZ[1:0] !=0; the very first set is selected
+                              (VGPR[srcC][7..0]).
+                            16x16x128_IU8/*F8, 32x32x64_IU8/*F8:
+                            CBSZ[1:0] ,ABID[1:0] fields ignored. One single defined set within a VGPR.
+
+7.5.1. Details of Sparsity Structure
+
+Every index for the matrix B selection is a 2-bit number which identifies one of K=4 is selected. Depending on
+the matrix B layout, SRC2 may hold multiple sets of indices.
+
+
+7.5.1.1. 16-bit A/B Matrix
+
+When the A and B matrices consist of 16-bit data (FP16, BF16), the rules below apply.
+
+         Table 34. Matrix B Layout
+
+16x16x32 Row0 Row1   Row2   Row3
+v0         k=0,1  k=8,9    k=16,17  k=24,25
+v1         k=2,3  k=10,11  k=18,19  k=26,27
+v2         k=4,5  k=12,13  k=20,21  k=28,29
+v3         k=6,7  k=14,15  k=22,23  k=30,31
+
+32x32x16  Row0 Row1   Row2   Row3
+v0         k=0,1  k=0,1    k=8,9    k=8,9
+v1         k=2,3  k=2,3    k=10,11  k=10,11
+v2         k=4,5  k=4,5    k=12,13  k=12,13
+v3         k=6,7  k=6,7    k=14,15  k=14,15
+
+Each lane has K=8 values which requires 4 indices per lane (8 bits), so each SRC2 VGPR holds 4 sets of indices.
+
+                                 Table 35. Index Layout
+
+Lane ID    0        1     … 3        4     … 31       32    … 63
+Vn[31:30]                                          set3, V1[31:16]
+
+
+
+7.5. Sparse Matrices                                                                                    62 of 600

@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+12.15.3. Global Instructions
+
+Global instructions are like Flat, but assume all workitem addresses fall in global memory space.
+
+GLOBAL_LOAD_UBYTE                                                                     16
+
+Load 8 bits of unsigned data from the global aperture, zero extend to 32 bits and store the result into a vector
+register.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  VDATA.u32 = 32'U({ 24'0U, MEM[addr].u8 })
+
+
+
+
+GLOBAL_LOAD_SBYTE                                                                     17
+
+Load 8 bits of signed data from the global aperture, sign extend to 32 bits and store the result into a vector
+register.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  VDATA.i32 = 32'I(signext(MEM[addr].i8))
+
+
+
+
+GLOBAL_LOAD_USHORT                                                                    18
+
+Load 16 bits of unsigned data from the global aperture, zero extend to 32 bits and store the result into a vector
+register.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  VDATA.u32 = 32'U({ 16'0U, MEM[addr].u16 })
+
+
+
+
+GLOBAL_LOAD_SSHORT                                                                    19
+
+Load 16 bits of signed data from the global aperture, sign extend to 32 bits and store the result into a vector
+register.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  VDATA.i32 = 32'I(signext(MEM[addr].i16))
+
+
+
+
+GLOBAL_LOAD_DWORD                                                                    20
+
+Load 32 bits of data from the global aperture into a vector register.
+
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             541 of 600

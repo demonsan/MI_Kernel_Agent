@@ -1,0 +1,10 @@
+MACHINE INSTICT™MI350          ONLY
+GFXIP ARCHITECTURE
+        USE
+
+
+
+Xiaomin Lu
+GFXIP Architecture
+Advanced Micro Devices Inc.    INTERNAL
+AMDLOGO

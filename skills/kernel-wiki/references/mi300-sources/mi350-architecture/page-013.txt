@@ -1,0 +1,16 @@
+               Table 1.1 – Continued from previous page
+              Architecture                 CDNA3     CDNA3.5
+         GPU IP                     GFX9      GFX9.5
+         GPU Chip             Unit    MI300X   MI350X
+              Process Size                 TSMC N5  TSMC N3p
+                 Client-L2 Read Bus Width   Bytes      128          128                 Client-L2 Write Bus Width  Bytes      64 ONLY64
+             L2-EA Read Bus Width     Bytes      64           64
+             L2-EA Write Bus Width     Bytes      64           64
+HBM         Type                         HBM3Gen1  HBM3Gen2
+          DRAM BW              Gbps       5.1            8.0
+                Capacity            GB        192          288
+              Peak Bandwidth          GB/s      5120         8192        USE
+     INTERNAL
+ AMD
+
+                                      5

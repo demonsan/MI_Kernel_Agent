@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+
+V_CVT_PK_F32_BF8                                                                        87
+
+Convert from a packed 2-component BF8 float input to a packed single-precision float value and store the result
+into a vector register.
+
+
+  tmp = SDWA_SRC0_SEL[1 : 0] == WORD1.b2 ? S0[31 : 16] : S0[15 : 0];
+  D0[31 : 0].f32 = bf8_to_f32(tmp[7 : 0].bf8);
+  D0[63 : 32].f32 = bf8_to_f32(tmp[15 : 8].bf8)
+
+
+Notes
+
+SDWA encoding allows SRC0_SEL to control which word of S0 is converted. Only the WORD selects of
+SRC0_SEL are legal. If this instruction is not encoded in SDWA then WORD0 is implied.
+
+
+
+V_PRNG_B32                                                                              88
+
+Generate a pseudorandom number using an LFSR (linear feedback shift register) seeded with the vector input,
+then store the result into a vector register.
+
+
+  in = S0.u32;
+  D0.u32 = ((in << 1U) ^ (in[31] ? 197U : 0U))
+
+
+Notes
+
+This function produces a sequence of pseudorandom numbers with period 2**32 - 1 unless the input is zero, in
+which case the period is 1.
+
+
+
+V_PERMLANE16_SWAP_B32                                                                 89
+
+Swap data between two vector registers. Odd rows of the first operand are swapped with even rows of the
+second operand (one row is 16 lanes).
+
+
+  for pass in 0 : 1 do
+      for lane in 0 : 15 do
+          tmp = VGPR[pass * 32 + lane][SRC0.u32];
+          VGPR[pass * 32 + lane][SRC0.u32] = VGPR[pass * 32 + lane + 16][VDST.u32];
+          VGPR[pass * 32 + lane + 16][VDST.u32] = tmp
+      endfor
+  endfor
+
+
+Notes
+
+ABS, NEG and OMOD modifiers should all be zeroed for this instruction.
+
+
+
+
+12.8. VOP1 Instructions                                                                                218 of 600

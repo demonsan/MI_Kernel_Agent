@@ -1,0 +1,58 @@
+CDNA4 Instruction Set Architecture
+
+
+32x32x16                 row0             row1             row2             row3
+A[32][16]                     thr 0-15             thr 16-31            thr 32-47            thr48-63
+B[16][32]               M/N = [0-15]      M/N = [16-31]      M/N = [0-15]      M/N = [16-31]
+v2                            k=4-5                k=4-5                k=12-13              k=12-13
+v3                            k=6-7                k=6-7                k=14-15              k=14-15
+
+   A[m][k]/B[k][n] Layout IU8
+
+
+16x16x64           row0               row1               row2               row3
+A[16][64]              thr 0-15               thr 16-31              thr 32-47              thr48-63
+B[64][16]          M/N = [0-15]        M/N = [0-15]        M/N = [0-15]        M/N = [0-15]
+v0                     k=0-3                  k=16-19                k=32-35                k=48-51
+v1                     k=4-7                  k=20-23                k=36-39                k=52-55
+v2                     k=8-11                 k=24-27                k=40-43                k=56-59
+v3                     k=12-15                k=28-31                k=44-47                k=60-63
+
+32x32x32           row0               row1               row2               row3
+A[32][32]              thr 0-15               thr 16-31              thr 32-47              thr48-63
+B[32][32]          M/N = [0-15]        M/N = [16-31]       M/N = [0-15]        M/N = [16-31]
+v0                     k=0-3                  k=0-3                  k=16-19                k=16-19
+v1                     k=4-7                  k=4-7                  k=20-23                k=20-23
+v2                     k=8-11                 k=8-11                 k=24-27                k=24-27
+v3                     k=12-15                k=12-15                k=28-31                k=28-31
+
+7.1.6. Broadcasting values
+
+While the operation of multiplying a 32 × 1 matrix of floats A by a 1 × 64 matrix B is not available natively, one
+can emulate this multiplication using the broadcast controls Control Broadcast SiZe (CBSZ), A Block ID (ABID),
+and B Lane-Group Permutation (BLGP).
+
+These controls impact the retrieval of values from lanes: after the lane l_a in which a particular element of A
+would reside is computed, that value is permuted as defined by the CBSZ and ABID fields in order to determine
+the lane that is accessed during the computation. Similarly, l_b, the lane to be used when retrieving any
+particular value of B, is permuted in the manner specified by the BLGP field.
+
+
+7.1.6.1. CBSZ and ABID
+
+Together, the CBSZ and ABID fields control the broadcasting of the blocks of matrix A.
+
+When the 3-bit CBSZ field is non-zero, one block of lanes broadcasts the values it holds for matrix A to the other
+blocks of lanes, superseding the values those other lanes hold for the A matrix. Setting CBSZ such that (1 <<
+CBSZ) exceeds the number of blocks the MFMA instruction processes is undefined.
+
+The broadcast block size is
+
+
+  S = 64 / (1 << CBSZ)
+
+
+
+
+
+7.1. Matrix fused-multiply-add (MFMA)                                                                   53 of 600

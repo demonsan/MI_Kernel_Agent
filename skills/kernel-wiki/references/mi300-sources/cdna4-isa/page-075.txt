@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+First Instruction                Second Instruction       Required Comments
+                                                        Waits
+XDL Write VGPR or V_SMFMA*    XDL read VGPR as Source  2         the two V_MFMA must be the same number
+Write VGPR                  C exactly same with 1st               passes and vDst and vSrc start from the same
+                                  vDst OR V_SMFMA* read   0           offset and same VGPR size. V_MFMA &
+                          VGPR for Matrix C exactly         V_SMFMA must be the same number passes
+                                                           0                            same with 1st vDst                 and both vDst start from the same offset and
+                                                          same VGPR size. Note: V_SMFMA reads vdst                                                           0
+                                                                              for Matrix C.
+                          XDL read VGPR as Source  4         overlapped with XDL
+                          C overlapped with 1st vDst                                                           6
+                         OR V_SMFMA* read VGPR            Note: V_SMFMA reads vdst for Matrix C.
+                                                           10                                      for Matrix C overlapped
+                                  with 1st vDst              18
+                         S/DGEMM read VGPR as    3         Overlapped with S/DGEMM
+                                 Source C                  6
+                                                           10
+                                                           18
+                        V_MFMA read VGPR as    5       No internal forwarding path, need to wait
+                                SrcA or SrcB OR           8         previous V_MFMA/V_SMFMA* commit result
+                          V_SMFMA* read VGPR as              to VGPR V_SMFMA uses srcC address for                                                           12
+                                SrcA or SrcB or Index SrcC             extra Index C Reads
+                                                           20
+                                        1) VM, LDS, FLAT, Export  5
+                              Read VGPR overlapped                                                           8
+                                  with 1st vDst 2) VALU
+                                                           12                                    read/write VGPR (RAW +
+                      WAW)                   20
+
+SGEMM Write VGPR          SGEMM read VGPR as      2         the two SGEMM must be the same number
+                                 Source C exactly same with 0         passes and vDst and vSrc start from the same
+                                        1st vDst                                  offset and same VGPR size.                                                           0
+                                                           0
+                         S/DGEMM read VGPR as    2         Overlapped with S/DGEMM
+                                 Source C overlapped with   4
+                                        1st vDst                                                           8
+                                                           16
+                          XDL read VGPR as Source  0       XDL 2x opcodes read SRCC Faster
+                          C overlapped with 1st vDst
+                                  or V_SMFMA* read VGPR
+                                      for Matrix C overlapped
+                                  with 1st vDst
+                           S/DGEMM, V_MFMA read  4       No internal forwarding path, need to wait
+                          VGPR as SrcA or SrcB OR   6         previous V_MFMA commit result to VGPR
+                          V_SMFMA* read VGPR as             Note: V_SMFMA used SrcC for Index reads.                                                           10
+                                SrcA or SrcB or Index SrcC
+                                                           18
+                                        1) VM, LDS, FLAT, Export  4        V_MFMA_F32_4X4X4F16
+                              Read VGPR overlapped                                                           6        V_MFMA_F32_16X16X16F16
+                                  with 1st vDst 2) VALU
+                                                           10       V_MFMA_F32_32X32X8F16                                    read/write VGPR (RAW +
+                      WAW)                   18       V_MFMA_F32_32X32X4F16
+
+
+
+
+
+7.6. Dependency Resolution: Required Independent Instructions                                             67 of 600

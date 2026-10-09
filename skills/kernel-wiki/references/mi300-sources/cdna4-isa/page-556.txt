@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].u32;
+  src = DATA.u32;
+  MEM[addr].u32 = src < tmp ? src : tmp;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+GLOBAL_ATOMIC_SMAX                                                                    70
+
+Select the maximum of two signed 32-bit integer inputs, given two values stored in the data register and a
+location in the global aperture. Update the global aperture with the selected value. Store the original value
+from global aperture into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].i32;
+  src = DATA.i32;
+  MEM[addr].i32 = src >= tmp ? src : tmp;
+  RETURN_DATA.i32 = tmp
+
+
+
+
+GLOBAL_ATOMIC_UMAX                                                                   71
+
+Select the maximum of two unsigned 32-bit integer inputs, given two values stored in the data register and a
+location in the global aperture. Update the global aperture with the selected value. Store the original value
+from global aperture into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].u32;
+  src = DATA.u32;
+  MEM[addr].u32 = src >= tmp ? src : tmp;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+GLOBAL_ATOMIC_AND                                                                     72
+
+Calculate bitwise AND given two unsigned 32-bit integer values stored in the data register and a location in the
+global aperture. Store the original value from global aperture into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].b32;
+  MEM[addr].b32 = (tmp & DATA.b32);
+  RETURN_DATA.b32 = tmp
+
+
+
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             548 of 600

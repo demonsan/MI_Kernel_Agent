@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Load 32 bits of data from a data share into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  RETURN_DATA[31 : 0] = MEM[addr + OFFSET.u32].b32
+
+
+
+
+DS_READ2_B32                                                                            55
+
+Load 32 bits of data from one location in a data share and then 32 bits of data from a second location in a data
+share and store the results into a 64-bit vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  RETURN_DATA[31 : 0] = MEM[addr + OFFSET0.u32 * 4U].b32;
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  RETURN_DATA[63 : 32] = MEM[addr + OFFSET1.u32 * 4U].b32
+
+
+
+
+DS_READ2ST64_B32                                                                        56
+
+Load 32 bits of data from one location in a data share and then 32 bits of data from a second location in a data
+share and store the results into a 64-bit vector register. Treat each offset as an index and multiply by a stride of
+64 elements (256 bytes) to generate an offset for each DS address.
+
+
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  RETURN_DATA[31 : 0] = MEM[addr + OFFSET0.u32 * 256U].b32;
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  RETURN_DATA[63 : 32] = MEM[addr + OFFSET1.u32 * 256U].b32
+
+
+
+
+DS_READ_I8                                                                              57
+
+Load 8 bits of signed data from a data share, sign extend to 32 bits and store the result into a vector register.
+
+
+  RETURN_DATA.i32 = 32'I(signext(MEM[ADDR].i8))
+
+
+
+
+DS_READ_U8                                                                              58
+
+Load 8 bits of unsigned data from a data share, zero extend to 32 bits and store the result into a vector register.
+
+
+  RETURN_DATA.u32 = 32'U({ 24'0U, MEM[ADDR].u8 })
+
+
+
+
+
+12.12. LDS Instructions                                                                                 471 of 600

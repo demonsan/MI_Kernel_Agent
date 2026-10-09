@@ -537,7 +537,7 @@ rocprof configuration can be emitted. `pmc_plan.py` will report `refused_configs
 | Cluster ≤16 WGs, 1 WG per WGP | applies | applies | unknown |
 | Named barriers 16/WG, pool 64/WGP | applies | applies | unknown |
 | SPI create/end rates | applies | applies | unknown |
-| Dynamic VGPR (≤256/wave) | mentioned; MI450-specific support not stated | not stated | unknown |
+| Dynamic VGPR | **not supported** — SPG §1.1.1.1 printed 3, *"Dynamic VGPRs are not supported"* (DEGFXMI400-6784). The ≤256/wave figure is the **feature's own** cap, not an MI450 wave limit | not stated separately | unlabelled |
 
 **No section on this page carries an A0/B0 label.**
 
@@ -581,8 +581,15 @@ Perfmon P10 (ledger item 5).
    is not stated.
 6. `MI400_SPI_RESOURCE_BULKY` and `MI400_SPI_RESOURCE_TEMP` name resource classes with **no
    corresponding SPG concept found in this pass**. Meaning unresolved.
-7. Dynamic VGPR allocation is referenced (SGPR indices 124/125 hold the "Dynamic VGPR table")
-   but §3.3 does not describe its allocation granularity or its occupancy effect.
+7. ~~Dynamic VGPR allocation is referenced (SGPR indices 124/125 hold the "Dynamic VGPR table")
+   but §3.3 does not describe its allocation granularity or its occupancy effect.~~
+   **CLOSED 2026-09-30 — feature absent.** §1.1.1.1 printed 3 lists *"Dynamic VGPRs are not
+   supported"* (DEGFXMI400-6784). SGPR 124/125 holding a "Dynamic VGPR table" is **inherited
+   Navi4 wave state**, not evidence the feature works here. There is no granularity or occupancy
+   effect to describe. See the correction in §"Two hard constraints" below.
+   **Consequence for occupancy modelling:** every wave in a workgroup receives the **same** VGPR
+   allocation on MI450 (unequal per-wave allocation is exactly what Dynamic VGPR would have
+   provided), and that allocation may be up to 1024.
 
 ---
 
@@ -676,13 +683,43 @@ Two hard constraints, **IMAGE-VERIFIED** and detailed in `mi400-gpr-banking` §1
 | `VIMAGE` (= **Tensor DMA**) `VADDR3-4` are **"Not offset: VGPRs 0-255 only"** | TDM address VGPRs 3–4 **cannot** be placed above VGPR255 |
 | `VBUFFER` `RSRC` is **"Not offset: VGPRs 0-255 only"** | buffer resource operand **cannot** be placed above VGPR255 |
 | `V_WMMA_LD_SCALE` **"ignores VGPR-MSB and instead acts as if they were zero"** | scale operands forced into VGPRs 0–255 |
-| VGPR-MSB **"Does not work with Dynamic VGPR Allocation"** (limited to 256 VGPRs/wave) | the 1024-VGPR path and Dynamic VGPR are **mutually exclusive** |
+| VGPR-MSB **"Does not work with Dynamic VGPR Allocation"** (limited to 256 VGPRs/wave) | **inherited Navi4 text — MI450 has no Dynamic VGPR at all**, so this is not a fork on this part. See the correction below. |
 
-**The last row is a genuine occupancy fork**: a kernel may use up to 1024 VGPRs via
-`S_SET_VGPR_MSB`, **or** Dynamic VGPR allocation (≤256/wave), **but not both**. Unresolved
-question 7 above is therefore partly answered — Dynamic VGPR's *ceiling* is now known (256 per
-wave, stated twice: §3.3.2.3 printed 34 and the AMD-only note on printed 35), even though its
-allocation *granularity* and occupancy effect remain unstated.
+> **CORRECTED 2026-09-30 — the "occupancy fork" read here was wrong.**
+>
+> This page previously concluded that a kernel may use *either* 1024 VGPRs via `S_SET_VGPR_MSB`
+> *or* Dynamic VGPR allocation (≤256/wave), "**but not both**", and that unresolved question 7
+> was therefore "partly answered".
+>
+> **MI450 does not support Dynamic VGPR at all.** SPG §1.1.1.1, printed 3, in the list of Navi4
+> features MI400 drops:
+>
+> > *"• **Dynamic VGPRs are not supported**: `https://ontrack-internal.amd.com/browse/DEGFXMI400-6784`"*
+>
+> There is no fork, because one branch does not exist on this silicon. The AMD-only note on
+> printed 35 is **inherited Navi4 text**, the same class as the wave64 text §5 tells the reader
+> to ignore.
+>
+> **What "Dynamic VGPR" actually means** (the root of the misreading): it is SPI's ability to
+> give **different waves within one workgroup different VGPR counts**. It is *not* a cap on how
+> many VGPRs a wave may have. The two numbers sit in one sentence in §3.3.2.3 (printed 34) and
+> belong to different mechanisms:
+>
+> > *"Compute waves (wave32) may be allocated **up to 1024 VGPRs**. (Graphics waves are limited
+> > to 256 VGPRs), and **Dynamic-VGPR can still use at most 256 VGPRs per wave**."*
+>
+> | Mechanism | What it does | MI450 |
+> |---|---|---|
+> | `S_SET_VGPR_MSB` + VGPR-indexing | raises a **single wave's** addressable range to 1024 (replaces MI300 ACCUM_OFFSET) | **supported — 1024/wave** |
+> | Dynamic VGPR | SPI allocates **unequal VGPR counts to waves in the same workgroup**; the feature's own cap is 256/wave | **not supported** |
+>
+> So on MI450 every wave in a workgroup gets the **same** VGPR allocation, and that allocation
+> may be up to 1024. Unresolved question 7 is **closed as "feature absent"**, not "partly
+> answered".
+>
+> *Searched to establish this: SPG full text for `dynamic.{0,25}VGPR` / `VGPR.{0,25}dynamic` /
+> `S_ALLOC_VGPR` / `VGPR_ALLOC` / `dealloc` (6 hits, each read in context); §1.1.1.1 printed 3
+> removal list; §3.3.2.1 printed 32–33; §3.3.2.3 printed 34–35; §3.4.10 `GPR_ALLOC` printed 45.*
 
 Also from §3.3.2.1 (printed 33, already partly published):
 

@@ -1,0 +1,55 @@
+CDNA4 Instruction Set Architecture
+
+6.4. Denormalized and Rounding Modes
+
+The shader program has explicit control over the rounding mode applied and the handling of denormalized
+inputs and results. The MODE register is set using the S_SETREG instruction; it has separate bits for controlling
+the behavior of single and double-precision floating-point numbers.
+
+Note: that V_DOT2 instructions operating on floating point data do not support denormal and rounding modes.
+They flush input and output denorms.
+
+                                     Table 26. Round and Denormal Modes
+
+Field              Bit Position      Description
+FP_ROUND        3:0                   [1:0] Single-precision round mode.
+                                            [3:2] Double/Half-precision round mode.
+                             Round Modes: 0=nearest even; 1= +infinity; 2= -infinity, 3= toward zero.
+FP_DENORM      7:4                   [5:4] Single-precision denormal mode.
+                                            [7:6] Double/Half-precision denormal mode.
+                               Denormal modes:
+                                  0 = Flush input and output denorms.
+                                  1 = Allow input denorms, flush output denorms.
+                                  2 = Flush input denorms, allow output denorms.
+                                  3 = Allow input and output denorms.
+
+6.5. ALU Clamp Bit Usage
+
+When using V_CMP instructions, setting the clamp bit to 1 indicates that the compare signals if a floating point
+exception occurs. For integer operations, it clamps the result to the largest and smallest representable value.
+For floating point operations, it clamps the result to the range: [0.0, 1.0].
+
+6.6. VGPR Indexing
+
+VGPR Indexing allows a value stored in the M0 register to act as an index into the VGPRs either for the source
+or destination registers in VALU instructions.
+
+6.6.1. Indexing Instructions
+
+The table below describes the instructions which enable, disable and control VGPR indexing.
+
+                                     Table 27. VGPR Indexing Instructions
+
+Instruction                 Encoding     Sets SCC? Operation
+S_SET_GPR_IDX_OFF        SOPP      N         Disable VGPR indexing mode. Sets: mode.gpr_idx_en = 0.
+S_SET_GPR_IDX_ON        SOPC      N        Enable VGPR indexing, and set the index value and mode from
+                                               an SGPR. mode.gpr_idx_en = 1
+                                                       M0[7:0] = S0.u[7:0]
+                                                       M0[15:12] = SIMM4
+S_SET_GPR_IDX_IDX        SOP1      N          Set the VGPR index value:
+                                                       M0[7:0] = S0.u[7:0]
+
+
+
+
+6.4. Denormalized and Rounding Modes                                                                  37 of 600

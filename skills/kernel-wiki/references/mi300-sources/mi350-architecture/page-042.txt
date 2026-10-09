@@ -1,0 +1,38 @@
+          ONLY
+
+
+
+
+
+Figure 6.2: MI350 TCC hole arbitration        USE
+
+requests waiting for arbitration, while the output of “grant” after arbitration
+
+can only reach 60%. Obviously, the performance is bounded by the hole ar-
+
+biter. There’s a 2-stage arbiter in the hole path. The first stage is for TCCs’
+
+arbitration which chooses out 8 TCCs among all 16 TCCs. The second stage
+
+implemented 17 Round-Robin arbiters to avoid client conflict when more than
+
+one TCCs are targeting to the same client pair. The client pair is defined as
+
+TCP0/TCP9, TCP1/TCP10 and etc. From the architecture point of view, it
+
+is hard to change the structure and arbitration scheme for hole arbiter in short
+
+time. However, we find a relatively small change to mitigate it.
+
+    Solution: At the 2nd stage, conflict can be found in one client pair. For ex-
+
+ample, if client0 and client9 win in the first level arbiter, then in the second only    INTERNAL
+one client in client0/client9 can win in second level arbiter, the same scenario
+
+could happen in client1&client10, client2&client11, ... client27&client35. if we
+
+can avoid this conflict, then we can get a little bit performance improvement.
+
+   Figure 6.2 shows the enhanced Hole Arbitration design on MI350.AMD
+
+                                 34

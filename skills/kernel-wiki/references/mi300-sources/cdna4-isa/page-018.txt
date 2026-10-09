@@ -1,0 +1,58 @@
+CDNA4 Instruction Set Architecture
+
+
+Field                        Bit         Description
+                            Position
+SPI_PRIO                    2:1         Wavefront priority set by the shader processor interpolator (SPI) when the
+                                      wavefront is created. See the S_SETPRIO instruction (page 12-49) for details. 0 is
+                                          lowest, 3 is highest priority.
+WAVE_PRIO                 4:3         Wavefront priority set by the shader program. See the S_SETPRIO instruction
+                                       (page 12-49) for details.
+PRIV                      5            Privileged mode. Can only be active when in the trap handler. Gives write access
+                                            to the TTMP, TMA, and TBA registers.
+TRAP_EN                 6            Indicates that a trap handler is present. When set to zero, traps are not taken.
+EXECZ                    9          Exec mask is zero.
+VCCZ                     10          Vector condition code is zero.
+IN_TG                    11         Wavefront is a member of a work-group of more than one wavefront.
+IN_BARRIER              12         Wavefront is waiting at a barrier.
+HALT                     13         Wavefront is halted or scheduled to halt. HALT can be set by the host through
+                                        wavefront-control messages, or by the shader. This bit is ignored while in the
+                                          trap handler (PRIV = 1); it also is ignored if a host-initiated trap is received
+                                          (request to enter the trap handler).
+TRAP                     14         Wavefront is flagged to enter the trap handler as soon as possible.
+VALID                    16         Wavefront is active (has been created and not yet ended).
+ECC_ERR                  17        An ECC error has occurred.
+PERF_EN                  19         Performance counters are enabled for this wavefront.
+COND_DBG_USER          20          Conditional debug indicator for user mode
+COND_DBG_SYS           21          Conditional debug indicator for system mode.
+ALLOW_REPLAY           22           Indicates that ATC replay is enabled.
+FATAL_HALT              23           Indicates a fatal halt has occurred.
+SCRATCH_EN             28          1 = wave has scratch space allocated; 0 = does not.
+IDLE                      31           Indicates wave is idle - has no outstanding instructions.
+
+3.5. Mode register
+
+Mode register fields can be read from, and written to, by the shader through scalar instructions. The table
+below lists and briefly describes the mode register fields.
+
+                                         Table 4. Mode Register Fields
+
+Field                      Bit         Description
+                          Position
+FP_ROUND                3:0            [1:0] Single precision round mode. [3:2] Double/Half precision round mode.
+                               Round Modes: 0=nearest even, 1= +infinity, 2= -infinity, 3= toward zero.
+FP_DENORM              7:4            [1:0] Single precision denormal mode. [3:2] Double/Half precision denormal
+                                mode. Denorm modes:
+                                    0 = flush input and output denorms.
+                                    1 = allow input denorms, flush output denorms.
+                                    2 = flush input denorms, allow output denorms.
+                                    3 = allow input and output denorms.
+DX10_CLAMP           8          Used by the vector ALU to force DX10-style treatment of NaNs: when set, clamp
+                           NaN to zero; otherwise, pass NaN through.
+IEEE                    9            Floating point opcodes that support exception flag gathering quiet and propagate
+                                        signaling NaN inputs per IEEE 754-2008. Min_dx10 and max_dx10 become IEEE
+                                      754-2008 compliant due to signaling NaN propagation and quieting.
+
+
+
+3.5. Mode register                                                                                      10 of 600

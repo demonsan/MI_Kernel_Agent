@@ -1,0 +1,55 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ ID     Event                                   Unit    Definition
+ 358   SPI_VWC_CSC_WR                    Cycles  # of cycles to initialize VGPRs for wave launching
+ 359    SPI_VWC0_VDATA_VALID_WR          Cycles  # of cycles to initialize VGPRs on bus0 for wave launching
+ 360    SPI_VWC1_VDATA_VALID_WR          Cycles  # of cycles to initialize VGPRs on bus1 for wave launching
+ 361   SPI_CSC_WAVE_CNT_BUSY            Cycles  # of cycles SPI is occupied with waves
+
+2.5. CPC Perfmon Events
+
+Table 16. Command Processor Perfmon Events List
+ ID     Event                                   Unit    Definition
+ 362   CPC_ALWAYS_COUNT                  Cycles  # of free running CPC cycles
+ 363    CPC_ADC_VALID_CHUNK_NOT_AVAIL   Cycles  # of cycles ADC valid chunk not available when dispatch walking is in
+                                                         progress at multi-xcc mode.
+ 364   CPC_ADC_DISPATCH_ALLOC_DONE    #      # of ADC dispatch allocation done.
+ 365   CPC_ADC_VALID_CHUNK_END        #     ADC cralwer valid chunk end at multi-xcc mode.
+ 366   CPC_ME1_BUSY_FOR_PACKET_DE-    Cycles  # of cycles micro-engine is busys decoding command packets
+      CODE
+ 367    CPC_UTCL1_STALL_ON_TRANSLATION Cycles  # of cycles UTCL1 is stalled waiting for translation
+ 368   CPC_CPC_STAT_BUSY                 Cycles  # of cycles CPC is busy processing pending requests
+ 369    CPC_CPC_STAT_IDLE                  Cycles  # of cycles CPC is idle
+ 370    CPC_CPC_STAT_STALL                 Cycles  # of cycles CPC is stalled
+ 371   CPC_CPC_TCIU_BUSY                 Cycles  # of cycles CPC’s TC interface is busy
+ 372    CPC_CPC_TCIU_IDLE                  Cycles  # of cycles CPC’s TC interface is idle
+ 373   CPC_CPC_UTCL2IU_BUSY             Cycles  # of cycles CPC’s UTCL2 interface is busy
+ 374    CPC_CPC_UTCL2IU_IDLE              Cycles  # of cycles CPC’s UTCL2 interface is idle
+ 375    CPC_CPC_UTCL2IU_STALL             Cycles  # of cycles CPC’s UTCL2 interface is stalled
+ 376    CPC_ME1_DC0_SPI_BUSY              Cycles  # of cycles CPC micro-engine is busy
+ 377    CPC_SYNC_FIFO_FULL_LEVEL         Cycles  # of cycles SYNC FIFO full last cycles.
+ 378    CPC_SYNC_FIFO_FULL                Cycles  # of cycles SYNC FIFO is full
+ 379   CPC_GD_BUSY                        Cycles  # of cycles ADC is busy.
+ 380   CPC_TG_SEND                      #      # workgroups sent to SPI
+ 381   CPC_WALK_NEXT_CHUNK            #     ADC walking next valid chunk at multi-xcc mode.
+ 382    CPC_STALLED_BY_SE0_SPI            Cycles  # of cycles CPC is stalled by SPI0
+ 383    CPC_STALLED_BY_SE1_SPI            Cycles  # of cycles CPC is stalled by SPI1
+ 384    CPC_STALLED_BY_SE2_SPI            Cycles  # of cycles CPC is stalled by SPI2
+ 385    CPC_STALLED_BY_SE3_SPI            Cycles  # of cycles CPC is stalled by SPI3
+ 386    CPC_LTE_ALL                          Cycles CPC Sync counter LteAll, only Master XCD cares LteAll.
+ 387   CPC_SYNC_WRREQ_FIFO_BUSY       Cycles CPC Sync Counter Request Fifo is not empty.
+ 388   CPC_CANE_BUSY                      Cycles CPC CANE bus busy, means there are inflight sync counter requests.
+ 389   CPC_CANE_STALL                     Cycles  # of cycles CPC Sync counter sending is stalled by CANE.
+
+2.6. GRBM Perfmon Events
+
+Table 17. GRBM Perfmon Events List
+ ID      Event                      Unit      Definition
+ 390    GRBM_COUNT             Cycles   # of free running GPU cycles
+
+
+
+
+Ver. 0.2                                                                                 18 of 31

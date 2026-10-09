@@ -1,0 +1,59 @@
+CDNA4 Instruction Set Architecture
+
+13.5.1. MTBUF
+
+
+
+
+
+  Format      MTBUF
+
+  Description   Memory Typed-Buffer Instructions
+
+                                            Table 97. MTBUF Fields
+
+Field Name              Bits       Format or Description
+OFFSET                    [11:0]       Address offset, unsigned byte.
+OFFEN                     [12]        1 = enable offset VGPR, 0 = use zero for address offset
+IDXEN                     [13]        1 = enable index VGPR, 0 = use zero for address index
+SC0                        [14]        Scope bit 0
+OP                         [18:15]     Opcode. See table below.
+DFMT                   22:19       Data Format of data in memory buffer:
+                                   0 invalid
+                                   1 8
+                                   2 16
+                                   3 8_8
+                                   4 32
+                                   5 16_16
+                                   6 10_11_11
+                                   8 10_10_10_2
+                                   9 2_10_10_10
+                                   10 8_8_8_8
+                                   11 32_32
+                                   12 16_16_16_16
+                                   13 32_32_32
+                                   14 32_32_32_32
+NFMT                   25:23      Numeric format of data in memory:
+                                   0 unorm
+                                   1 snorm
+                                   2 uscaled
+                                   3 sscaled
+                                   4 uint
+                                   5 sint
+                                   6 reserved
+                                   7 float
+ENCODING               [31:26]     Must be: 111010
+VADDR                    [39:32]      Address of VGPR to supply first component of address (offset or index). When both
+                                   index and offset are used, index is in the first VGPR and offset in the second.
+VDATA                    [47:40]      Address of VGPR to supply first component of write data or receive first component
+                                       of read-data.
+SRSRC                     [52:48]     SGPR to supply V# (resource constant) in 4 or 8 consecutive SGPRs. It is missing 2
+                                     LSB’s of SGPR-address since must be aligned to 4.
+SC1                        [53]        Scope bit 1
+NT                         [54]        Non-Temporal
+ACC                        [55]      VDATA is Accumulation VGPR
+SOFFSET                  [63:56]      Address offset, unsigned byte.
+
+
+
+13.5. Vector Memory Buffer Formats                                                                    595 of 600

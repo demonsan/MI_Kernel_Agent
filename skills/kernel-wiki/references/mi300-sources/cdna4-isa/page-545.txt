@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+SCRATCH_STORE_BYTE_D16_HI                                                             25
+
+Store 8 bits of data from the high 16 bits of a 32-bit vector register into the scratch aperture.
+
+
+  addr = CalcScratchAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  MEM[addr].b8 = VDATA[23 : 16]
+
+
+
+
+SCRATCH_STORE_SHORT                                                                   26
+
+Store 16 bits of data from a vector register into the scratch aperture.
+
+
+  addr = CalcScratchAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  MEM[addr].b16 = VDATA[15 : 0]
+
+
+
+
+SCRATCH_STORE_SHORT_D16_HI                                                           27
+
+Store 16 bits of data from the high 16 bits of a 32-bit vector register into the scratch aperture.
+
+
+  addr = CalcScratchAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  MEM[addr].b16 = VDATA[31 : 16]
+
+
+
+
+SCRATCH_STORE_DWORD                                                                  28
+
+Store 32 bits of data from vector input registers into the scratch aperture.
+
+
+  addr = CalcScratchAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  MEM[addr].b32 = VDATA[31 : 0]
+
+
+
+
+SCRATCH_STORE_DWORDX2                                                                29
+
+Store 64 bits of data from vector input registers into the scratch aperture.
+
+
+  addr = CalcScratchAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  MEM[addr].b32 = VDATA[31 : 0];
+  MEM[addr + 4U].b32 = VDATA[63 : 32]
+
+
+
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             537 of 600

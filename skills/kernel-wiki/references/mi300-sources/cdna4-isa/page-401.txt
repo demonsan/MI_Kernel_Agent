@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+precision float input, then convert the values to a packed 32-component FP6 float value with stochastic
+rounding using seed data from the second input. Store the result into a vector register.
+
+
+  scale = 32'U(exponent(S2.f32));
+  randomVal = S1.u32;
+  declare tmp : 192'B;
+  for pass in 0 : 31 do
+      dOffset = pass * 6;
+      sOffset = pass * 16;
+      tmp[dOffset + 5 : dOffset].fp6 = f16_to_fp6_sr_scale(S0[sOffset + 15 : sOffset].f16, randomVal,
+  scale.u8);
+      randomVal = 32'U(v_prng_b32(randomVal.b32))
+  endfor;
+  D0[191 : 0] = tmp.b192
+
+
+
+
+V_CVT_SCALEF32_SR_PK32_FP6_BF16                                                       605
+
+Scale a packed 32-component BF16 float input using the exponent provided by the third single-precision float
+input, then convert the values to a packed 32-component FP6 float value with stochastic rounding using seed
+data from the second input. Store the result into a vector register.
+
+
+  scale = 32'U(exponent(S2.f32));
+  randomVal = S1.u32;
+  declare tmp : 192'B;
+  for pass in 0 : 31 do
+      dOffset = pass * 6;
+      sOffset = pass * 16;
+      tmp[dOffset + 5 : dOffset].fp6 = bf16_to_fp6_sr_scale(S0[sOffset + 15 : sOffset].bf16, randomVal,
+  scale.u8);
+      randomVal = 32'U(v_prng_b32(randomVal.b32))
+  endfor;
+  D0[191 : 0] = tmp.b192
+
+
+
+
+V_CVT_SCALEF32_SR_PK32_BF6_F16                                                        606
+
+Scale a packed 32-component half-precision float input using the exponent provided by the third single-
+precision float input, then convert the values to a packed 32-component BF6 float value with stochastic
+rounding using seed data from the second input. Store the result into a vector register.
+
+
+  scale = 32'U(exponent(S2.f32));
+  randomVal = S1.u32;
+  declare tmp : 192'B;
+  for pass in 0 : 31 do
+      dOffset = pass * 6;
+      sOffset = pass * 16;
+      tmp[dOffset + 5 : dOffset].bf6 = f16_to_bf6_sr_scale(S0[sOffset + 15 : sOffset].f16, randomVal,
+  scale.u8);
+      randomVal = 32'U(v_prng_b32(randomVal.b32))
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     393 of 600

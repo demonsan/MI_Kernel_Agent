@@ -1,0 +1,54 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ID     Event                                        Unit    Definition
+243   TCC_EA0_WR_UNCACHED_32B             Bytes  Amount of uncached write/atomic traffic sent to EA, in unit of 32-
+                                                               byte
+244   TCC_EA0_WRREQ_STALL                   Cycles # of cycles write requests to EA are stalled.
+245   TCC_EA0_WRREQ_IO_CREDIT_STALL       Cycles # of cycles an EA write request is stalled due to IO credits.
+246   TCC_EA0_WRREQ_GMI_CREDIT_STALL      Cycles # of cycles an EA write request is stalled due to GMI credits.
+247   TCC_EA0_WRREQ_DRAM_CREDIT_STALL    Cycles # of cycles an EA write request is stalled due to DRAM credits.
+248   TCC_TOO_MANY_EA_WRREQS_STALL       Cycles # of cycles an EA write request is stall due to reaching maximum
+                                                          pending EA write requests.
+249   TCC_EA0_WRREQ_LEVEL                 #      Accumlated # of inflight EA write requests
+250   TCC_EA0_ATOMIC                        #      # of EA atomic requests
+251   TCC_EA0_ATOMIC_LEVEL                 #      Accumlated # of inflight EA atomic requests
+252   TCC_EA0_RDREQ                        #      # of EA read requests
+253   TCC_EA0_RDREQ_32B                    #      # of 32-byte EA read requests
+254   TCC_EA0_RDREQ_64B                    #      # of 64-byte EA read requests
+255   TCC_EA0_RDREQ_128B                   #      # of 128-byte EA read requests
+256   TCC_EA0_RD_UNCACHED_32B              Bytes  Amount uncached read traffic from EA, in unit of 32-byte
+257   TCC_EA0_RDREQ_IO_CREDIT_STALL        Cycles # of cycles EA read requests are stalled due to lack of IO credits
+258   TCC_EA0_RDREQ_GMI_CREDIT_STALL      Cycles # of cycles EA read requests are stalled due to lack of GMI cred-
+                                                                                        its
+259   TCC_EA0_RDREQ_DRAM_CREDIT_STALL    Cycles # of cycles EA read requests are stalled due to lack of DRAM
+                                                                      credits
+260   TCC_EA0_RDREQ_LEVEL                 #      Accumlated # of inflight EA read requests
+261   TCC_TAG_STALL                            Cycles # of cycles TCC pipeline is stalled
+262   TCC_IB_REQ                            #      # of TCC request received on input buffer
+263   TCC_IB_STALL                              Cycles # of cycles TCC input buffer is stalled by the TCC pipeline
+264   TCC_NORMAL_WRITEBACK               #      # of TCC of normal cache writebacks
+265   TCC_ALL_TC_OP_WB_WRITEBACK         #      # of TCC of cache writebacks due to writeback commands from
+                                                          shader or CP
+266   TCC_NORMAL_EVICT                     #      # of normal cache evictions
+267   TCC_ALL_TC_OP_INV_EVICT              #      # of evictions due to commands from shader or CP
+268   TCC_EA0_RDREQ_DRAM                  #      # of EA read requests destined for DRAM
+269   TCC_EA0_WRREQ_DRAM                 #      # of EA write or atomic requests destined for DRAM
+270   TCC_EA0_WRREQ_WRITE_DRAM          #      # of EA write requests destined for DRAM
+271   TCC_EA0_WRREQ_ATOMIC_DRAM         #      # of EA atomic requests destined for DRAM
+272   TCC_EA0_RDREQ_DRAM_32B               Bytes  Amount of DRAM read traffic in unit of 32-byte
+273   TCC_EA0_RDREQ_GMI_32B                 Bytes  Amount of GMI read traffic in unit of 32-byte
+274   TCC_EA0_RDREQ_IO_32B                   Bytes  Amount of IO read traffic in unit of 32-byte
+275   TCC_EA0_WRREQ_WRITE_DRAM_32B       Bytes  Amount of DRAM write traffic in unit of 32-byte
+276   TCC_EA0_WRREQ_ATOMIC_DRAM_32B      Bytes  Amount of DRAM atomic traffic in unit of 32-byte
+277   TCC_EA0_WRREQ_WRITE_GMI_32B         Bytes  Amount of GMI write traffic in unit of 32-byte
+278   TCC_EA0_WRREQ_ATOMIC_GMI_32B        Bytes  Amount of GMI atomic traffic in unit of 32-byte
+279   TCC_EA0_WRREQ_WRITE_IO_32B           Bytes  Amount of IO write traffic in unit of 32-byte
+280   TCC_EA0_WRREQ_ATOMIC_IO_32B          Bytes  Amount of IO atomic traffic in unit of 32-byte
+
+
+
+
+
+Ver. 0.2                                                                                 15 of 31

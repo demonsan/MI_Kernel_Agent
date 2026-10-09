@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+S_ADDC_U32                                                                               4
+
+Add two unsigned 32-bit integer inputs and a carry-in bit from SCC, store the result into a scalar register and
+store the carry-out bit into SCC.
+
+
+  tmp = 64'U(S0.u32) + 64'U(S1.u32) + SCC.u64;
+  SCC = tmp >= 0x100000000ULL ? 1'1U : 1'0U;
+  // unsigned overflow or carry-out for S_ADDC_U32.
+  D0.u32 = tmp.u32
+
+
+
+
+S_SUBB_U32                                                                               5
+
+Subtract the second unsigned 32-bit integer input from the first input, subtract the carry-in bit, store the result
+into a scalar register and store the carry-out bit into SCC.
+
+
+  tmp = S0.u32 - S1.u32 - SCC.u32;
+  SCC = 64'U(S1.u32) + SCC.u64 > 64'U(S0.u32) ? 1'1U : 1'0U;
+  // unsigned overflow or carry-out for S_SUBB_U32.
+  D0.u32 = tmp.u32
+
+
+
+
+S_MIN_I32                                                                                 6
+
+Select the minimum of two signed 32-bit integer inputs, store the selected value into a scalar register and set
+SCC iff the first value is selected.
+
+
+  SCC = S0.i32 < S1.i32;
+  D0.i32 = SCC ? S0.i32 : S1.i32
+
+
+
+
+S_MIN_U32                                                                                7
+
+Select the minimum of two unsigned 32-bit integer inputs, store the selected value into a scalar register and set
+SCC iff the first value is selected.
+
+
+  SCC = S0.u32 < S1.u32;
+  D0.u32 = SCC ? S0.u32 : S1.u32
+
+
+
+
+S_MAX_I32                                                                                8
+
+
+
+
+
+12.1. SOP2 Instructions                                                                                 102 of 600

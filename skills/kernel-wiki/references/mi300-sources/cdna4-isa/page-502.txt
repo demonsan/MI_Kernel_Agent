@@ -1,0 +1,19 @@
+CDNA4 Instruction Set Architecture
+
+
+DS_READ_B128                                                                           255
+
+Load 128 bits of data from a data share into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  RETURN_DATA[31 : 0] = MEM[addr + OFFSET.u32].b32;
+  RETURN_DATA[63 : 32] = MEM[addr + OFFSET.u32 + 4U].b32;
+  RETURN_DATA[95 : 64] = MEM[addr + OFFSET.u32 + 8U].b32;
+  RETURN_DATA[127 : 96] = MEM[addr + OFFSET.u32 + 12U].b32
+
+
+
+
+
+12.12. LDS Instructions                                                                                 494 of 600

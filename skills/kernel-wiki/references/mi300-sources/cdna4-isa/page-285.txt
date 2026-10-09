@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+V_DOT4_U32_U8                                                                          41
+
+Compute the dot product of two packed 4-D unsigned 8-bit integer inputs in the unsigned 32-bit integer
+domain, add an unsigned 32-bit integer value from the third input and store the result into a vector register.
+
+
+  tmp = S2.u32;
+  tmp += u8_to_u32(S0[7 : 0].u8) * u8_to_u32(S1[7 : 0].u8);
+  tmp += u8_to_u32(S0[15 : 8].u8) * u8_to_u32(S1[15 : 8].u8);
+  tmp += u8_to_u32(S0[23 : 16].u8) * u8_to_u32(S1[23 : 16].u8);
+  tmp += u8_to_u32(S0[31 : 24].u8) * u8_to_u32(S1[31 : 24].u8);
+  D0.u32 = tmp
+
+
+
+
+V_DOT8_I32_I4                                                                            42
+
+Compute the dot product of two packed 8-D signed 4-bit integer inputs in the signed 32-bit integer domain, add
+a signed 32-bit integer value from the third input and store the result into a vector register.
+
+
+  tmp = S2.i32;
+  tmp += i4_to_i32(S0[3 : 0].i4) * i4_to_i32(S1[3 : 0].i4);
+  tmp += i4_to_i32(S0[7 : 4].i4) * i4_to_i32(S1[7 : 4].i4);
+  tmp += i4_to_i32(S0[11 : 8].i4) * i4_to_i32(S1[11 : 8].i4);
+  tmp += i4_to_i32(S0[15 : 12].i4) * i4_to_i32(S1[15 : 12].i4);
+  tmp += i4_to_i32(S0[19 : 16].i4) * i4_to_i32(S1[19 : 16].i4);
+  tmp += i4_to_i32(S0[23 : 20].i4) * i4_to_i32(S1[23 : 20].i4);
+  tmp += i4_to_i32(S0[27 : 24].i4) * i4_to_i32(S1[27 : 24].i4);
+  tmp += i4_to_i32(S0[31 : 28].i4) * i4_to_i32(S1[31 : 28].i4);
+  D0.i32 = tmp
+
+
+
+
+V_DOT8_U32_U4                                                                          43
+
+Compute the dot product of two packed 8-D unsigned 4-bit integer inputs in the unsigned 32-bit integer
+domain, add an unsigned 32-bit integer value from the third input and store the result into a vector register.
+
+
+  tmp = S2.u32;
+  tmp += u4_to_u32(S0[3 : 0].u4) * u4_to_u32(S1[3 : 0].u4);
+  tmp += u4_to_u32(S0[7 : 4].u4) * u4_to_u32(S1[7 : 4].u4);
+  tmp += u4_to_u32(S0[11 : 8].u4) * u4_to_u32(S1[11 : 8].u4);
+  tmp += u4_to_u32(S0[15 : 12].u4) * u4_to_u32(S1[15 : 12].u4);
+  tmp += u4_to_u32(S0[19 : 16].u4) * u4_to_u32(S1[19 : 16].u4);
+  tmp += u4_to_u32(S0[23 : 20].u4) * u4_to_u32(S1[23 : 20].u4);
+  tmp += u4_to_u32(S0[27 : 24].u4) * u4_to_u32(S1[27 : 24].u4);
+  tmp += u4_to_u32(S0[31 : 28].u4) * u4_to_u32(S1[31 : 28].u4);
+  D0.u32 = tmp
+
+
+
+
+
+12.10. VOP3P Instructions                                                                              277 of 600

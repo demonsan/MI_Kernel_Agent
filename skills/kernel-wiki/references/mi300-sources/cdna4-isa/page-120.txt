@@ -1,0 +1,50 @@
+CDNA4 Instruction Set Architecture
+
+
+
+S_LSHL4_ADD_U32                                                                        49
+
+Calculate the logical shift left of the first input by 4, then add the second input, store the result into a scalar
+register and set SCC iff the summation results in an unsigned overflow.
+
+
+  tmp = (64'U(S0.u32) << 4U) + 64'U(S1.u32);
+  SCC = tmp >= 0x100000000ULL ? 1'1U : 1'0U;
+  // unsigned overflow.
+  D0.u32 = tmp.u32
+
+
+
+
+S_PACK_LL_B32_B16                                                                       50
+
+Pack two 16-bit scalar values into a scalar register.
+
+
+  D0 = { S1[15 : 0].u16, S0[15 : 0].u16 }
+
+
+
+
+S_PACK_LH_B32_B16                                                                      51
+
+Pack two 16-bit scalar values into a scalar register.
+
+
+  D0 = { S1[31 : 16].u16, S0[15 : 0].u16 }
+
+
+
+
+S_PACK_HH_B32_B16                                                                      52
+
+Pack two 16-bit scalar values into a scalar register.
+
+
+  D0 = { S1[31 : 16].u16, S0[31 : 16].u16 }
+
+
+
+
+
+12.1. SOP2 Instructions                                                                                 112 of 600

@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  D0.f64 = 1.0 / sqrt(S0.f64)
+
+
+Notes
+
+This opcode has (2**29)ULP accuracy and supports denormals.
+
+
+
+V_SQRT_F32                                                                             423
+
+Calculate the square root of the single-precision float input using IEEE rules and store the result into a vector
+register.
+
+
+  D0.f32 = sqrt(S0.f32)
+
+
+Notes
+
+1ULP accuracy, denormals are flushed.
+
+Functional examples:
+
+
+  V_SQRT_F32(0xff800000) => 0xffc00000     // sqrt(-INF) = NAN
+  V_SQRT_F32(0x80000000) => 0x80000000     // sqrt(-0.0) = -0
+  V_SQRT_F32(0x00000000) => 0x00000000     // sqrt(+0.0) = +0
+  V_SQRT_F32(0x40800000) => 0x40000000     // sqrt(+4.0) = +2.0
+  V_SQRT_F32(0x7f800000) => 0x7f800000     // sqrt(+INF) = +INF
+
+
+
+
+V_SQRT_F64                                                                             424
+
+Calculate the square root of the double-precision float input using IEEE rules and store the result into a vector
+register.
+
+
+  D0.f64 = sqrt(S0.f64)
+
+
+Notes
+
+This opcode has (2**29)ULP accuracy and supports denormals.
+
+
+
+V_SIN_F32                                                                               425
+
+Calculate the trigonometric sine of a single-precision float value using IEEE rules and store the result into a
+vector register. The operand is calculated by scaling the vector input by 2 PI.
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     322 of 600

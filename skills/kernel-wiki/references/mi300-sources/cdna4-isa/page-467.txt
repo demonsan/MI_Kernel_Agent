@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+DS_MAX_I32                                                                               6
+
+Select the maximum of two signed 32-bit integer inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].i32;
+  src = DATA.i32;
+  MEM[addr].i32 = src >= tmp ? src : tmp;
+  RETURN_DATA.i32 = tmp
+
+
+
+
+DS_MIN_U32                                                                               7
+
+Select the minimum of two unsigned 32-bit integer inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u32;
+  src = DATA.u32;
+  MEM[addr].u32 = src < tmp ? src : tmp;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+DS_MAX_U32                                                                              8
+
+Select the maximum of two unsigned 32-bit integer inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u32;
+  src = DATA.u32;
+  MEM[addr].u32 = src >= tmp ? src : tmp;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+DS_AND_B32                                                                               9
+
+Calculate bitwise AND given two unsigned 32-bit integer values stored in the data register and a location in a
+data share.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].b32;
+  MEM[addr].b32 = (tmp & DATA.b32);
+  RETURN_DATA.b32 = tmp
+
+
+
+
+12.12. LDS Instructions                                                                                 459 of 600

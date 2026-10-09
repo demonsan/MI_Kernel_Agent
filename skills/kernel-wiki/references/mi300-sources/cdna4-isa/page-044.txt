@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+VOP3                    VOP3 - 2 operands       VOP2                 VOP1
+V_MAD_LEGACY_U16                  V_MUL_HI_I32                 V_XNOR_B32                   V_NOT_B32
+V_MAD_U16                         V_MUL_HI_U32                 V_XOR_B32                    V_PERMLANE16_SWAP_B32
+V_MAD_U32_U16                     V_MUL_LEGACY_F32                                          V_PERMLANE32_SWAP_B32
+V_MAD_U32_U24                     V_MUL_LO_U32                                              V_PRNG_B32
+V_MAD_U64_U32                     V_PACK_B32_F16                                            V_RCP_F16
+V_MAX3_F16                        V_READLANE_B32                                            V_RCP_F32
+V_MAX3_F32                        V_SUB_I16                                                 V_RCP_F64
+V_MAX3_I16                        V_SUB_I32                                                 V_RCP_IFLAG_F32
+V_MAX3_I32                        V_TRIG_PREOP_F64                                          V_READFIRSTLANE_B32
+V_MAX3_U16                        V_WRITELANE_B32                                           V_RNDNE_F16
+V_MAX3_U32                                                                                 V_RNDNE_F32
+V_MAXIMUM3_F32                                                                             V_RNDNE_F64
+V_MED3_F16                                                                                 V_RSQ_F16
+V_MED3_F32                                                                                 V_RSQ_F32
+V_MED3_I16                                                                                 V_RSQ_F64
+V_MED3_I32                                                                                 V_SAT_PK_U8_I16
+V_MED3_U16                                                                                 V_SIN_F16
+V_MED3_U32                                                                                 V_SIN_F32
+V_MIN3_F16                                                                                 V_SQRT_F16
+V_MIN3_F32                                                                                 V_SQRT_F32
+V_MIN3_I16                                                                                 V_SQRT_F64
+V_MIN3_I32                                                                                 V_SWAP_B32
+V_MIN3_U16                                                                                 V_TRUNC_F16
+V_MIN3_U32                                                                                 V_TRUNC_F32
+V_MINIMUM3_F32                                                                             V_TRUNC_F64
+V_MQSAD_PK_U16_U8
+V_MQSAD_U32_U8
+V_MSAD_U8
+V_OR3_B32
+V_PERM_B32
+V_QSAD_PK_U16_U8
+V_SAD_HI_U8
+V_SAD_U16
+V_SAD_U32
+V_SAD_U8
+V_XAD_U32
+
+
+The next table lists the compare instructions.
+
+                                         Table 25. VALU Instruction Set
+
+Op            Formats                 Functions                                          Result
+V_CMP           I16, I32, I64, U16, U32, U64 F, LT, EQ, LE, GT, LG, GE, T                         Write VCC..
+V_CMPX                                                                                  Write VCC and exec.
+V_CMP          F16, F32, F64               F, LT, EQ, LE, GT, LG, GE, T,                        Write VCC.
+                                         O, U, NGE, NLG, NGT, NLE, NEQ, NLT
+V_CMPX                                     (o = total order, u = unordered,                      Write VCC and exec.
+                            N = NaN or normal compare)
+V_CMP_CLASS   F16, F32, F64              Test for one of: signaling-NaN, quiet-NaN,             Write VCC.
+V_CMPX_CLASS                              positive or negative: infinity, normal, subnormal, zero. Write VCC and exec.
+
+
+
+
+
+6.3. Instructions                                                                                        36 of 600

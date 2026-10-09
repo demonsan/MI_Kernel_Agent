@@ -1,0 +1,39 @@
+CDNA4 Instruction Set Architecture
+
+
+  2. Writes that are out-of-range do not write anything.
+  3. Load/store-format-* instruction and atomics are range-checked "all or nothing" - either entirely in or out.
+  4. Load/store-Dword-x{2,3,4} and range-check per component.
+
+
+9.1.5.2. Swizzled Buffer Addressing
+
+Swizzled addressing rearranges the data in the buffer to help provide improved cache locality for arrays of
+structures. Swizzled addressing also requires Dword-aligned accesses. A single fetch instruction cannot
+attempt to fetch a unit larger than const-element-size. The buffer’s STRIDE must be a multiple of element_size.
+
+
+  Index = (inst_idxen ? vgpr_index : 0) +
+          (const_add_tid_enable ? thread_id[5:0] : 0)
+
+  Offset = (inst_offen ? vgpr_offset : 0) + inst_offset
+
+  index_msb = index / const_index_stride
+  index_lsb = index % const_index_stride
+  offset_msb = offset / const_element_size
+  offset_lsb = offset % const_element_size
+
+  buffer_offset = (index_msb * const_stride + offset_msb *
+                    const_element_size) * const_index_stride + index_lsb *
+                    const_element_size + offset_lsb
+
+  Final Address = const_base + sgpr_offset + buffer_offset
+
+
+Remember that the "sgpr_offset" is not a part of the "offset" term in the above equations.
+
+
+
+
+
+9.1. Vector Memory Buffer Instructions                                                                   80 of 600

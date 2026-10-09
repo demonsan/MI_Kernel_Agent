@@ -1,0 +1,40 @@
+Abbreviations          ONLY
+ADC Asynchronous Dispatch Controller
+
+
+AI Artificial Intelligence
+
+
+AID Active Interpose DieALU Arithmetic Logic Unit   USE
+
+
+Arb Arbiter
+
+
+AXI Advanced eXtensible Interface
+
+
+BF16 Brain Floating Point - 16bit
+
+
+BW Bandwidth
+
+
+CC Coherently Cached
+
+
+CMACC Core MACC
+
+
+CP Command Processor    INTERNALCPAXI Command Processor AXI Block
+
+
+CPC Command Processor - Compute
+
+
+CPF Command Processor - Fetcher
+
+
+CS Compute ShaderCSCAMDCompute Shader Controller
+
+                                 39

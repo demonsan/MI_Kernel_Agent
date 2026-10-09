@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+S0 = compare mask (VCC or any SGPR) and S1 = 64-bit byte address of target instruction. See also
+S_CBRANCH_JOIN.
+
+
+  mask_pass = (S0.u64 & EXEC.u64);
+  mask_fail = (~S0.u64 & EXEC.u64);
+  if mask_pass == EXEC.u64 then
+      PC = 64'I(S1.u64)
+  elsif mask_fail == EXEC.u64 then
+      PC += 4LL
+  elsif bitCount(mask_fail.b64) < bitCount(mask_pass.b64) then
+      EXEC = mask_fail.b64;
+      SGPR[WAVE_MODE.CSP.u32 * 4U].b128 = { S1.u64, mask_pass };
+      WAVE_MODE.CSP += 3'1U;
+      PC += 4LL
+  else
+      EXEC = mask_pass.b64;
+      SGPR[WAVE_MODE.CSP.u32 * 4U].b128 = { (PC + 4LL), mask_fail };
+      WAVE_MODE.CSP += 3'1U;
+      PC = 64'I(S1.u64)
+  endif
+
+
+
+
+S_ABSDIFF_I32                                                                            42
+
+Calculate the absolute value of difference between two scalar inputs, store the result into a scalar register and
+set SCC iff the result is nonzero.
+
+
+  D0.i32 = S0.i32 - S1.i32;
+  if D0.i32 < 0 then
+      D0.i32 = -D0.i32
+  endif;
+  SCC = D0.i32 != 0
+
+
+Notes
+
+Functional examples:
+
+
+  S_ABSDIFF_I32(0x00000002, 0x00000005) => 0x00000003
+  S_ABSDIFF_I32(0xffffffff, 0x00000000) => 0x00000001
+  S_ABSDIFF_I32(0x80000000, 0x00000000) => 0x80000000     // Note: result is negative!
+  S_ABSDIFF_I32(0x80000000, 0x00000001) => 0x7fffffff
+  S_ABSDIFF_I32(0x80000000, 0xffffffff) => 0x7fffffff
+  S_ABSDIFF_I32(0x80000000, 0xfffffffe) => 0x7ffffffe
+
+
+
+
+S_MUL_HI_U32                                                                            44
+
+Multiply two unsigned integers and store the high 32 bits of the result into a scalar register.
+
+
+
+
+12.1. SOP2 Instructions                                                                                 110 of 600

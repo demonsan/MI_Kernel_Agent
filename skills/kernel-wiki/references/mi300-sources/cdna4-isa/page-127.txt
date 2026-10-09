@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+12.3. SOP1 Instructions
+
+
+
+
+Instructions in this format may use a 32-bit literal constant which occurs immediately after the instruction.
+
+S_MOV_B32                                                                                0
+
+Move scalar input into a scalar register.
+
+
+  D0.b32 = S0.b32
+
+
+
+
+S_MOV_B64                                                                                1
+
+Move scalar input into a scalar register.
+
+
+  D0.b64 = S0.b64
+
+
+
+
+S_CMOV_B32                                                                               2
+
+Move scalar input into a scalar register iff SCC is nonzero.
+
+
+  if SCC then
+      D0.b32 = S0.b32
+  endif
+
+
+
+
+S_CMOV_B64                                                                               3
+
+Move scalar input into a scalar register iff SCC is nonzero.
+
+
+  if SCC then
+      D0.b64 = S0.b64
+  endif
+
+
+
+
+S_NOT_B32                                                                                4
+
+Calculate bitwise negation on a scalar input, store the result into a scalar register and set SCC iff the result is
+nonzero.
+
+
+
+12.3. SOP1 Instructions                                                                                 119 of 600

@@ -1,0 +1,46 @@
+CDNA4 Instruction Set Architecture
+
+
+           Value      Description                               Expression
+           7          Broadcast fourth 16 lanes                   l_b % 16 + 48
+
+
+7.1.6.4. Alternate meaning of broadcast fields for F64 instructions
+
+The MFMA instructions that operate on double-precision floats (f64) do not support the broadcasting methods
+described above.
+
+These instructions ignore CBSZ and ABID.
+
+The BLGP field is repurposed for signaling the negation of the matrices A, B, and C.
+
+   • BLGP[0] causes values from matrix A to be implicitly negated if set
+   • BLGP[1] causes values from matrix B to be implicitly negated if set
+   • BLGP[2] causes values from matrix C to be implicitly negated if set
+
+
+7.1.6.5. Alternate meaning of broadcast fields for F8F6F4 instructions
+
+V_MFMA_F32_*_F8F6F4 use BLGP to indicate the data type, and behave as if BLGP==0 in terms of data
+broadcasting.
+
+7.2. Block Scaled Matrices
+
+Matrix block scaling associates a unique scale factor with a block of matrix values in the K dimension. For the
+operations describe here, the block size is 32. Block scaled data format are: F4, F6, and F8.
+
+The scale factor is an exponent-offset, encoded as an 8-bit exponent (bias 127) with valid values in: -127, 127
+(0xFF is NaN).
+
+The figure below gives an illustrative example of block scaling, assuming a tiled matrix multiplication
+operation of D = A x B + C, where A is of shape (M x K), B is of shape (K x N), and C/D is of shape M x N. The row
+and column scale factors, Ax and Bx, are vectors of dimension M and N, respectively, that store the scale
+factors that are needed for computing D. In the example below where M=K=N=S=4, scale factors are provided
+with every 1x4 row of matrix A and every 4x1 column of matrix B. During dot product operations, the scales are
+applied after the normal dot product prior to output/accumulation.
+
+
+
+
+
+7.2. Block Scaled Matrices                                                                               55 of 600

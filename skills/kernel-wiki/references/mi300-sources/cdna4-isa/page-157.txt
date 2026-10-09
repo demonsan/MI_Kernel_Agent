@@ -1,0 +1,43 @@
+CDNA4 Instruction Set Architecture
+
+
+The hardware implicitly executes S_WAITCNT 0 before executing this instruction.
+
+See S_ENDPGM for additional variants.
+
+
+
+S_SET_GPR_IDX_OFF                                                                       28
+
+Clear GPR indexing mode.
+
+Vector operations after this do not perform relative GPR addressing regardless of the contents of M0. This
+instruction does not modify M0.
+
+S_SET_GPR_IDX_ON, S_SET_GPR_IDX_OFF, S_SET_GPR_IDX_MODE and S_SET_GPR_IDX_IDX are related
+instructions.
+
+
+  WAVE_MODE.GPR_IDX_EN = 1'0U
+
+
+
+
+S_SET_GPR_IDX_MODE                                                                     29
+
+Modify the mode used for vector GPR indexing.
+
+The raw contents of the source field are read and used to set the enable bits. SIMM16[0] = VSRC0_REL,
+SIMM16[1] = VSRC1_REL, SIMM16[2] = VSRC2_REL and SIMM16[3] = VDST_REL.
+
+S_SET_GPR_IDX_ON, S_SET_GPR_IDX_OFF, S_SET_GPR_IDX_MODE and S_SET_GPR_IDX_IDX are related
+instructions.
+
+
+  M0[15 : 12] = SIMM16.u16[3 : 0].b4
+
+
+
+
+
+12.5. SOPP Instructions                                                                                149 of 600

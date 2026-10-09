@@ -67,21 +67,54 @@
 
 | Level | Count | Notes |
 |-------|-------|-------|
-| AID per socket | 2 | |
-| XCC per AID | 4 | MI430 also has 4 XCC/AID |
-| SE per XCC | 2 | Shader Engine |
-| SA per SE | 2 | Shader Array |
+| **SIMD** | — | smallest unit; one SQ per SIMD |
+| **CU per WGP** | **2** | **On MI400 a CU is a SIMD *pair*** — see the terminology note below |
+| SIMD per WGP | 4 | = 2 CU × 2 SIMD |
 | WGP per SA | 8 | |
-| **WGP per socket** | **256** | 4 × 2 × 2 × 8 × 2 = 256 |
+| SA per SE | 2 | Shader Array |
+| WGP per SE | **17 physical, 16 active** | Perfmon P5 verbatim: *"17 Physical WGPs / SE, 16 Active WGPs, 1 SPI per SE"* |
+| SE per XCD | 2 | ⇒ 32 WGP per XCD |
+| XCD per AID | 4 | ⇒ 128 WGP per AID |
+| AID per socket | 2 | |
+| **WGP per socket (active)** | **256** | 8 WGP/SA × 2 SA × 2 SE × 4 XCD × 2 AID = 256 |
+| **CU per socket** | **512** | 256 WGP × 2 CU |
+| **SIMD per socket** | **1024** | 256 WGP × 4 SIMD |
 
-*Evidence: Perfmon P4; GLXSS P5.*
+> **Normalise by the ACTIVE count (16/SE), not the physical count (17/SE).** The `8 WGP per SA`
+> row is the active figure; `2 SA × 8 = 16 = active`, so the 256 total is an **active-WGP**
+> number. The 17th physical WGP per SE is harvested and never dispatched to.
+
+*Evidence: Perfmon P4, **P5** (17/16 wording); GLXSS P5.*
 
 ## XCC / WGP Physical Facts
 
+> ### ⚠ "CU" is overloaded — it means two different sizes depending on the source
+>
+> | Source | "CU" means | Check |
+> |---|---|---|
+> | This page's `34 physical / 32 enabled` row, and MI300-era docs | **WGP** (4 SIMD) | 34 = 2 SE × 17 physical WGP ✓ |
+> | **MI400 SPG** §3.4.10 `SIMD_ID[0] = "CU within WGP"` | **SIMD pair** (2 SIMD) = **half a WGP** | 2 CU/WGP ✓ |
+>
+> **Both are correct in their own source.** MI300's CU is the scale analogue of MI400's WGP,
+> while MI400 *also* uses "CU" for the SIMD pair inside a WGP. Reading the `34 CU/XCC` row with
+> the SPG's meaning gives 17 WGP/XCD, which contradicts the 32 WGP/XCD the hierarchy requires —
+> that contradiction is a terminology clash, not a source error.
+>
+> **The SPG bitfield is literally accurate**, not legacy naming:
+> `SIMD_ID[0]` selects the CU within the WGP, `SIMD_ID[1]` selects the SIMD within that CU
+> (2 × 2 = 4 SIMD/WGP).
+>
+> **A separate CU does not imply a separate cache scope.** The two CUs each own a VMEM/LDS
+> pipe (Perfmon P7: `SIMD0+SIMD1 → TXA0`, `SIMD2+SIMD3 → TXA1` — the pipe boundary *is* the CU
+> boundary), but both pipes converge on **one** GL0 and **one** LDS pool per WGP.
+>
+> *An earlier revision of this page called the SPG bitfield "legacy naming" and denied the CU
+> existed as a unit. That was an over-correction: the rebuttal was about cache scope only.*
+
 | Item | Value |
 |------|-------|
-| CUs per XCC | 34 physical, 32 enabled |
-| SIMD32 per CU | 4 |
+| CUs (= WGPs **in this row's MI300 sense**) per XCC | 34 physical, 32 enabled — same fact as 17/16 WGP per SE |
+| SIMD32 per WGP | 4 (= 2 CU × 2 SIMD) |
 | CUs per SE | 8 + 9 (asymmetric across XCC) |
 | ISA generation | CDNA4, GFX12 (Navi4-based) |
 | Wave mode | Wave32 |
@@ -90,9 +123,38 @@
 | VGPR storage | 128 KB/SIMD32 |
 | WGP composition | 4 SIMD32, one SQ per SIMD, one SQC per WGP |
 | LDS/GL0 combined | 384 KB per WGP (partitioned: LDS 0–320 KB, WGP$ ≥64 KB) |
+| **LDS/GL0 split shown on P7** | **LDS RAM 320 KB + Cache RAM 64 KB** (fixed labels on the diagram) |
 | SIMD↔LDS/GL0 bus | Dual-port 256 B |
+| **VMEM/LDS pipes per WGP** | **2 — one per CU.** `SIMD0+SIMD1 (CU0) → TXA0`, `SIMD2+SIMD3 (CU1) → TXA1` |
 
-*Evidence: GLXSS P5; Perfmon P5; SPG §3.3.4 pp35–36.*
+### The two pipes = the two CUs (Perfmon P7 — IMAGE-VERIFIED)
+
+```
+         ┌──────── CU0 ────────┐
+SIMD0 ┐                                            ┌ LFIFO(640) ┐
+      ├─ Arb ─► TXA0 Addresser/DMA ─► CL Coalesce ─┤            │
+SIMD1 ┘                                            └────────────┤
+                                                                ├─► Tag Lookup ─► Cache RAM (64KB)
+SIMD2 ┐                                            ┌ LFIFO(640) ┤                 LDS RAM  (320KB)
+      ├─ Arb ─► TXA1 Addresser/DMA ─► CL Coalesce ─┤            │                       │
+SIMD3 ┘                                            └────────────┘                    GL1 Intf
+         └──────── CU1 ────────┘
+```
+
+**The pipe boundary is the CU boundary.** Each CU (SIMD pair) owns one VMEM/LDS pipe with its
+own Addresser/DMA, CL Coalesce and LFIFO(640); the two pipes then converge on one Tag Lookup,
+one Cache RAM and one LDS RAM. This is why `SIMD_ID[0] = "CU within WGP"` in SPG §3.4.10 names
+a real structural unit — and equally why two CUs do **not** give two cache scopes.
+
+- **`VMEM req` and `LDS req` merge into the same Arb at the SIMD output.** On gfx1250 an LDS
+  instruction *is* a VMEM instruction, so the "two VMEM pipes" and the "two LDS pipes" are the
+  **same pair** — not two independent structures.
+- Each pipe has its own CL Coalesce and LFIFO(640); they converge on **one** shared Tag Lookup,
+  Cache RAM and LDS RAM. So pipe balance is about **request/port throughput**, not locality.
+- Counter names ending `ROW0` / `ROW1` refer to **these two pipes**, *not* to the 6 LDS segments
+  of SPG §4.7.1 — the whole 5768-entry config contains only ROW0/ROW1, never ROW2–5.
+
+*Evidence: GLXSS P5; Perfmon P5, **P6, P7** (pipes, IMAGE-VERIFIED); SPG §3.3.4 pp35–36, §4.7.1.*
 
 ## Cache and Transaction Hierarchy (Logical Flow)
 

@@ -1,0 +1,49 @@
+AMD Instinct™MI300 GPU Memory Bandwidth                                                             17
+
+
+                                     Table 8. MI300 LFIFO sizing
+
+
+        Transaction     LFIFO Entry Size   Entries/Instr  Cache lines accommodated
+
+      DWordx1 Write  2 CL             1              1,408
+      DWordx2 Write  4 CL             1              2,816
+      DWordx4 Write  8 CL             1              5,632
+      DWordx1 Read   4 DW            16           88
+      DWordx2 Read   8 DW            16           176
+      DWordx4 Read   16 DW           16           352
+
+
+
+
+
+                                      Fig. 8. MI300 GL2 Performance Model
+
+
+
+3.5  Vector-L2 Cache
+
+The L2 cache is the central hub on XCD servicing memory access requests from all clients, including
+CU, instruction cache, Scalar Level-1 Data Cache (sL1D), UTCL2, etc. It is built as a 16-channel
+writeback and write-allocate cache. Each channel operates independently as a 128-set 16-way set
+associative cache with cache line size of 128 bytes. The aggregated L2 cache capacity is 4MB per
+XCD. The major components of the L2 cache include the frontend arbitration network, input buffer,
+tag lookup and cache memory, LFIFO, SOC fabric interface, and the read data and write ACK return
+interfaces, as shown in Figure 8.
+
+3.5.1  L2 Cache Policy. The L2 cache implements three cache policies: LRU, Streaming, and Bypass,
+respectively. The LRU policy operates as typical cache does. It allows cache hit and the cache line’s
+age is reset when accessed. The Streaming policy has the identical behavior as LRU, except that the
+cache line age is not updated. This leaves the cache line aged out quickly, making it available for
+reclaim, as soon as it is not in use. The fast cache line turn-around due to the Streaming policy
+improves performance for workloads with little data reuse, since there is more chance for an
+incoming request to acquire a cache line. The Bypass policy enforce no cache reuse. A hit cache
+line will be written back, if dirty, followed by invalidation. The cache line is then fetched from
+external memory and temporarily stored in the cache RAM. However, it will be invalidated as soon
+as the data is returned to clients.
+  The cache policy is determined by the access scope, the temporal attribute, and the compute
+partition modes. Both access scope and the temporal attribute are derived from the memory access
+instruction. The compute partition mode is from the system configuration.
+
+
+                                                                                                                                   , Vol. 1, No. 1, Article . Publication date: June 2024.

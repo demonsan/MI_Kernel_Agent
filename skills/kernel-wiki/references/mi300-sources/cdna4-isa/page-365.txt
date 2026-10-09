@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Extract an unsigned bitfield from the first input using field offset from the second input and size from the third
+input, then store the result into a vector register.
+
+
+  D0.u32 = ((S0.u32 >> S1[4 : 0].u32) & ((1U << S2[4 : 0].u32) - 1U))
+
+
+
+
+V_BFE_I32                                                                               457
+
+Extract a signed bitfield from the first input using field offset from the second input and size from the third
+input, then store the result into a vector register.
+
+
+  tmp.i32 = ((S0.i32 >> S1[4 : 0].u32) & ((1 << S2[4 : 0].u32) - 1));
+  D0.i32 = signext_from_bit(tmp.i32, S2[4 : 0].u32)
+
+
+
+
+V_BFI_B32                                                                               458
+
+Overwrite a bitfield in the third input with a bitfield from the second input using a mask from the first input,
+then store the result into a vector register.
+
+
+  D0.u32 = ((S0.u32 & S1.u32) | (~S0.u32 & S2.u32))
+
+
+
+
+V_FMA_F32                                                                              459
+
+Multiply two single-precision float inputs and add a third input using fused multiply add, and store the result
+into a vector register.
+
+
+  D0.f32 = fma(S0.f32, S1.f32, S2.f32)
+
+
+Notes
+
+0.5ULP accuracy, denormals are supported.
+
+
+
+V_FMA_F64                                                                              460
+
+Multiply two double-precision float inputs and add a third input using fused multiply add, and store the result
+into a vector register.
+
+
+  D0.f64 = fma(S0.f64, S1.f64, S2.f64)
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     357 of 600

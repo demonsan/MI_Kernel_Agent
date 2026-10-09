@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+Load 8 bits of unsigned data from a data share, zero extend to 16 bits and store the result into the high 16 bits of
+a vector register.
+
+
+  RETURN_DATA[31 : 16].u16 = 16'U({ 8'0U, MEM[ADDR].u8 });
+  // RETURN_DATA[15:0] is preserved.
+
+
+
+
+DS_READ_I8_D16                                                                          88
+
+Load 8 bits of signed data from a data share, sign extend to 16 bits and store the result into the low 16 bits of a
+vector register.
+
+
+  RETURN_DATA[15 : 0].i16 = 16'I(signext(MEM[ADDR].i8));
+  // RETURN_DATA[31:16] is preserved.
+
+
+
+
+DS_READ_I8_D16_HI                                                                       89
+
+Load 8 bits of signed data from a data share, sign extend to 16 bits and store the result into the high 16 bits of a
+vector register.
+
+
+  RETURN_DATA[31 : 16].i16 = 16'I(signext(MEM[ADDR].i8));
+  // RETURN_DATA[15:0] is preserved.
+
+
+
+
+DS_READ_U16_D16                                                                        90
+
+Load 16 bits of unsigned data from a data share and store the result into the low 16 bits of a vector register.
+
+
+  RETURN_DATA[15 : 0].u16 = MEM[ADDR].u16;
+  // RETURN_DATA[31:16] is preserved.
+
+
+
+
+DS_READ_U16_D16_HI                                                                     91
+
+Load 16 bits of unsigned data from a data share and store the result into the high 16 bits of a vector register.
+
+
+  RETURN_DATA[31 : 16].u16 = MEM[ADDR].u16;
+  // RETURN_DATA[15:0] is preserved.
+
+
+
+
+
+12.12. LDS Instructions                                                                                 483 of 600

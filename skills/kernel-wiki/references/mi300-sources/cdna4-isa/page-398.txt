@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+      // Note that S0 and S1 inputs are interleaved in the packed result.
+      tmp[dOffset + 5 : dOffset].bf6 = f32_to_bf6_scale(S0[sOffset + 31 : sOffset].f32, scale.u8);
+      tmp[dOffset + 11 : dOffset + 6].bf6 = f32_to_bf6_scale(S1[sOffset + 31 : sOffset].f32, scale.u8)
+  endfor;
+  D0[191 : 0] = tmp.b192
+
+
+
+
+V_CVT_SCALEF32_SR_PK32_FP6_F32                                                        596
+
+Scale a packed 32-component single-precision float input using the exponent provided by the third single-
+precision float input, then convert the values to a packed 32-component FP6 float value with stochastic
+rounding using seed data from the second input. Store the result into a vector register.
+
+
+  scale = 32'U(exponent(S2.f32));
+  randomVal = S1.u32;
+  declare tmp : 192'B;
+  for pass in 0 : 31 do
+      dOffset = pass * 6;
+      sOffset = pass * 32;
+      tmp[dOffset + 5 : dOffset].fp6 = f32_to_fp6_sr_scale(S0[sOffset + 31 : sOffset].f32, randomVal,
+  scale.u8);
+      randomVal = 32'U(v_prng_b32(randomVal.b32))
+  endfor;
+  D0[191 : 0] = tmp.b192
+
+
+
+
+V_CVT_SCALEF32_SR_PK32_BF6_F32                                                        597
+
+Scale a packed 32-component single-precision float input using the exponent provided by the third single-
+precision float input, then convert the values to a packed 32-component BF6 float value with stochastic
+rounding using seed data from the second input. Store the result into a vector register.
+
+
+  scale = 32'U(exponent(S2.f32));
+  randomVal = S1.u32;
+  declare tmp : 192'B;
+  for pass in 0 : 31 do
+      dOffset = pass * 6;
+      sOffset = pass * 32;
+      tmp[dOffset + 5 : dOffset].bf6 = f32_to_bf6_sr_scale(S0[sOffset + 31 : sOffset].f32, randomVal,
+  scale.u8);
+      randomVal = 32'U(v_prng_b32(randomVal.b32))
+  endfor;
+  D0[191 : 0] = tmp.b192
+
+
+
+
+V_CVT_SCALEF32_PK32_F32_FP6                                                           598
+
+Convert from a packed 32-component FP6 float input to a packed single-precision float value, then scale the
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     390 of 600

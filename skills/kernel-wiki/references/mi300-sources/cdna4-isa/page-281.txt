@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  declare tmp : 32'B;
+  tmp[15 : 0].f16 = v_min_f16(S0[15 : 0].f16, S1[15 : 0].f16);
+  tmp[31 : 16].f16 = v_min_f16(S0[31 : 16].f16, S1[31 : 16].f16);
+  D0.b32 = tmp
+
+
+
+
+V_PK_MAX_F16                                                                           18
+
+Select the component-wise maximum of two packed half-precision float inputs and store the result into a
+vector register.
+
+
+  declare tmp : 32'B;
+  tmp[15 : 0].f16 = v_max_f16(S0[15 : 0].f16, S1[15 : 0].f16);
+  tmp[31 : 16].f16 = v_max_f16(S0[31 : 16].f16, S1[31 : 16].f16);
+  D0.b32 = tmp
+
+
+
+
+V_DOT2_F32_BF16                                                                         26
+
+Calculate the dot product of BF16 float 2-vectors from the first and second inputs, convert the product to single-
+precision float format, add the third input and store the result into a vector register.
+
+
+  tmp = 32'F(S0[15 : 0].bf16) * 32'F(S1[15 : 0].bf16);
+  tmp += 32'F(S0[31 : 16].bf16) * 32'F(S1[31 : 16].bf16);
+  tmp += S2.f32;
+  D0.f32 = tmp
+
+
+Notes
+
+NEG and ABS input modifiers do not affect S2.
+
+
+
+V_PK_MINIMUM3_F16                                                                     27
+
+Select the component-wise IEEE minimum() of three half-precision float inputs and store the result into a
+vector register.
+
+A signaling NaN in either argument is propagated to the result.
+
+
+  tmp[31 : 16].f16 = 16'F(v_minimum3_f16(S0[31 : 16].f16, S1[31 : 16].f16, S2[31 : 16].f16));
+  tmp[15 : 0].f16 = 16'F(v_minimum3_f16(S0[15 : 0].f16, S1[15 : 0].f16, S2[15 : 0].f16));
+  D0.b32 = tmp.b32
+
+
+Notes
+
+
+
+
+12.10. VOP3P Instructions                                                                              273 of 600

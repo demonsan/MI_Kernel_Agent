@@ -1,0 +1,33 @@
+AMD Instinct™MI300 GPU Memory Bandwidth                                                              9
+
+
+
+
+
+                                       Fig. 3. MI300 SPI Performance Model
+
+
+
+
+
+                                       Fig. 4. MI300 CU Performance Model
+
+
+  At wavefront level, one needs to increase the wavefront occupancy in order to drive up the
+aggregated memory request rate at per-CU basis. On the other hand, per-wavefront thread shall
+boost the memory request rate via issuing more memory accesses during the wave execution. Given
+that compute and memory accesses are handled by separate hardware pipelines, higher efficiency
+can also be achieved via overlapping more compute with memory accesses. The L1/L2 cache
+subsystems and SoC fabric and memory subsystem also play a vital role in affecting the system
+performance. Lower memory latency results in the lower wavefront life and higher throughput.
+  The theoretical per-CU memory Read/Write bandwidth is limited by the CU-GL1 data bus, which
+is 64-byte wide, achieving a maximum of 64 bytes/cycle. The actual achieved workload bandwidth
+is determined by the dynamics of the wavefront dispatch, execution, and retirement, which can be
+modeled as point random process.
+  The wave dispatch interval, defined as the duration between the end of the previous wave and
+the start of the next wave, denoted as 𝑇𝑑. Each wave has a lifespan of 𝑇𝑠, defined as the duration
+between the cycle the wave is instantiated and the cycle the wave is retired. The wave life is
+highly affected by memory access latency, barrier synchronization, and other factors. This paper
+
+
+                                                                                                                                   , Vol. 1, No. 1, Article . Publication date: June 2024.

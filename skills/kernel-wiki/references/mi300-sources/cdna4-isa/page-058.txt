@@ -1,0 +1,59 @@
+CDNA4 Instruction Set Architecture
+
+
+With these constants defined, the value D[b,i,j] of matrix D is located in item
+
+
+  (i % H) + H * (i/(H * M_I) + G * (b / B_I))
+
+
+on lane
+
+
+  j + N * ((i / H) % M_I + M_I * (b % B_I))
+
+
+7.1.5. 8-bit and Smaller Matrix Operations and Layouts
+
+There are two MFMA instructions which can independently select FP4, FP6 or FP6 for the A and B matrices:
+
+                             A & B Matrix      C & D Matrices  Notes
+V_MFMA_F32_16x16x128_F8F6F4       16x128             16x16 F32         If either matrix = F8 → 32 cycles
+                                           F8: 8 VGPRs        4 VGPRs         Else → 16 cycles
+                                           F6: 6 VGPRs
+                                           F4: 4 VGPRs
+V_MFMA_F32_32x32x64_F8F6F4        32x64              32x32 F32         If either matrix = F8 → 64 cycles
+                                           F8: 8 VGPRs        16 VGPRs        Else → 32 cycles
+                                           F6: 6 VGPRs
+                                           F4: 4 VGPRs
+
+Rules for the F8F6F4 MFMA instructions:
+
+Control                  Behavior
+Matrix Format             CBSZ[2:0] defines the matrix A format, BLGP[2:0] defines the matrix B format. Matrix op
+                          supports mixed types (i.e., any combination of the formats defined).
+
+                                                  BLGP[2:0] /
+                                                    CBSZ[2:0]
+                                                       3’b000          E4M3 (FP8)
+                                                       3’b001          E5M2 (BF8)
+                                                       3’b010          E2M3 (FP6)
+                                                       3’b011          E3M2 (BF6)
+                                                       3’b100          E2M1 (FP4)
+Denorm Control           Ignores Denorm Control from MODE and keep Input/Output Denorms.
+Clamp                   Supported and uses the FP16_OVFL bit.
+                                    If set, F32 Result on overflow is clamped to +/- MAX, otherwise the overflow result is
+                         normalized to +/-INF.
+                                    If set, I32 Result is clamped to +/-MAX on overflow/underflow, otherwise the carry out bits are
+                         dropped.
+Round Mode               ignores Round Mode from MODE and forces it to RNE.
+Imod/Omod              Not Supported
+Exceptions              Not Supported
+Execution Mask            ignores exec mask from MODE and forces it to 1 for all threads
+Operand                  Src0/1/2/VDST if VGPR need to be even aligned.
+Alignment/Sources         Src0/1 can be only VGPR/ACC_VGPR.
+                       SRC2 can be VGPR/ACC_VGPR/Constant
+
+
+
+7.1. Matrix fused-multiply-add (MFMA)                                                                   50 of 600

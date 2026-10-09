@@ -1,0 +1,41 @@
+CDNA4 Instruction Set Architecture
+
+
+Opcode # Name            Opcode # Name
+8        S_BREV_B32        35       S_ANDN2_SAVEEXEC_B64
+9        S_BREV_B64        36       S_ORN2_SAVEEXEC_B64
+10        S_BCNT0_I32_B32    37       S_NAND_SAVEEXEC_B64
+11        S_BCNT0_I32_B64    38       S_NOR_SAVEEXEC_B64
+12        S_BCNT1_I32_B32    39       S_XNOR_SAVEEXEC_B64
+13        S_BCNT1_I32_B64    40       S_QUADMASK_B32
+14        S_FF0_I32_B32      41       S_QUADMASK_B64
+15        S_FF0_I32_B64      42       S_MOVRELS_B32
+16        S_FF1_I32_B32      43       S_MOVRELS_B64
+17        S_FF1_I32_B64      44       S_MOVRELD_B32
+18        S_FLBIT_I32_B32    45       S_MOVRELD_B64
+19        S_FLBIT_I32_B64    46       S_CBRANCH_JOIN
+20        S_FLBIT_I32         48        S_ABS_I32
+21        S_FLBIT_I32_I64     50       S_SET_GPR_IDX_IDX
+22        S_SEXT_I32_I8       51       S_ANDN1_SAVEEXEC_B64
+23        S_SEXT_I32_I16      52       S_ORN1_SAVEEXEC_B64
+24        S_BITSET0_B32      53       S_ANDN1_WREXEC_B64
+25        S_BITSET0_B64      54       S_ANDN2_WREXEC_B64
+26        S_BITSET1_B32      55        S_BITREPLICATE_B64_B32
+
+13.1.4. SOPC
+
+
+
+
+  Format       SOPC
+
+  Description    This is a scalar instruction with two inputs which are compared and produces SCC as a
+                     result. Can be followed by a 32-bit literal constant.
+
+                                             Table 71. SOPC Fields
+
+
+
+
+
+13.1. Scalar ALU and Control Formats                                                                    564 of 600

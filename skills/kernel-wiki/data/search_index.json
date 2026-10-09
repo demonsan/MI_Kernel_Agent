@@ -30,6 +30,1411 @@
       "file_path": "wiki/common/matrix-efficiency-metrics.md"
     },
     {
+      "id": "omniperf-201-mi300-mi350-comparison",
+      "title": "Omniperf 2.0.1 性能模型与 MI300/MI350 Wiki 对照",
+      "type": "technique",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "Omniperf",
+        "rocprofiler-compute",
+        "MI2XX",
+        "mi300",
+        "mi350",
+        "performance-model",
+        "cache-hit",
+        "normalization",
+        "memory-type",
+        "LDS"
+      ],
+      "ip_blocks": [
+        "CU",
+        "LDS",
+        "SQ",
+        "TA",
+        "TCP",
+        "SQC",
+        "TCC",
+        "SPI",
+        "CPC"
+      ],
+      "arch": "common",
+      "file_path": "wiki/common/omniperf-201-mi300-mi350-comparison.md"
+    },
+    {
+      "id": "omniperf-201-performance-model-source",
+      "title": "Omniperf 2.0.1 Performance Model — 在线来源与代际边界",
+      "type": "source",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "source",
+        "Omniperf",
+        "rocprofiler-compute",
+        "performance-model",
+        "CDNA2"
+      ],
+      "ip_blocks": [],
+      "arch": "common",
+      "file_path": "wiki/common/omniperf-201-performance-model-source.md"
+    },
+    {
+      "id": "mi300-bandwidth-roofline",
+      "title": "MI300 分层理论带宽与单位",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "bandwidth",
+        "roofline",
+        "bytes-per-cycle",
+        "HBM",
+        "带宽"
+      ],
+      "ip_blocks": [
+        "CU",
+        "LDS",
+        "TCP",
+        "TCC",
+        "EA",
+        "HBM"
+      ],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-bandwidth-roofline.md"
+    },
+    {
+      "id": "mi300-bandwidth-source",
+      "title": "MI300 GPU Memory Bandwidth — 来源与阅读边界",
+      "type": "source",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "source",
+        "bandwidth",
+        "CDNA3",
+        "GFX9"
+      ],
+      "ip_blocks": [],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-bandwidth-source.md"
+    },
+    {
+      "id": "mi300-cache-policy",
+      "title": "MI300 cache policy、访问 scope 与 partition",
+      "type": "instruction",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "cache-policy",
+        "temporal",
+        "non-temporal",
+        "SPX",
+        "DPX",
+        "CPX"
+      ],
+      "ip_blocks": [
+        "TCP",
+        "TCC"
+      ],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-cache-policy.md"
+    },
+    {
+      "id": "mi300-corrections-ledger",
+      "title": "MI300 来源冲突与不可直接采用的数字",
+      "type": "technique",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "corrections",
+        "errata",
+        "source-conflict",
+        "units",
+        "guardrails"
+      ],
+      "ip_blocks": [],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-corrections-ledger.md"
+    },
+    {
+      "id": "mi300-cpc-spi",
+      "title": "MI300 CPC / SPI dispatch 与短 wave 瓶颈",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "dispatch",
+        "CPC",
+        "SPI",
+        "short-wave",
+        "occupancy"
+      ],
+      "ip_blocks": [
+        "CPC",
+        "SPI",
+        "SE",
+        "CU"
+      ],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-cpc-spi.md"
+    },
+    {
+      "id": "mi300-cu-vmem",
+      "title": "MI300 CU / SQ / VMEM 与延迟隐藏模型",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "VMEM",
+        "SQ",
+        "latency-hiding",
+        "Little-law",
+        "wave64"
+      ],
+      "ip_blocks": [
+        "CU",
+        "SQ",
+        "SIMD",
+        "TA",
+        "TD"
+      ],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-cu-vmem.md"
+    },
+    {
+      "id": "mi300-gl2-fabric",
+      "title": "MI300 GL2 / TCC、仲裁网络与 fabric 边界",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "GL2",
+        "TCC",
+        "L2",
+        "EA",
+        "arbitration",
+        "HBM"
+      ],
+      "ip_blocks": [
+        "TCC",
+        "EA",
+        "TCP",
+        "SQC",
+        "UTCL2"
+      ],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-gl2-fabric.md"
+    },
+    {
+      "id": "mi300-index",
+      "title": "MI300 Wiki — 架构、带宽、图像证据与 MI350 对照",
+      "type": "technique",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "mi300",
+        "index",
+        "bandwidth",
+        "architecture",
+        "图片",
+        "wiki"
+      ],
+      "ip_blocks": [],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-index.md"
+    },
+    {
+      "id": "mi300-level-counters",
+      "title": "MI300 level counters：面积、延迟与并发数",
+      "type": "counter",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "level-counter",
+        "accumulator",
+        "latency",
+        "occupancy",
+        "SQ_ACCUM_PREV_HIRES"
+      ],
+      "ip_blocks": [
+        "SQ",
+        "TCC",
+        "SPI"
+      ],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-level-counters.md"
+    },
+    {
+      "id": "mi300-occupancy-resources",
+      "title": "MI300 occupancy：VGPR / LDS 资源与图片算例",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "occupancy",
+        "VGPR",
+        "AGPR",
+        "SGPR",
+        "LDS",
+        "资源"
+      ],
+      "ip_blocks": [
+        "SPI",
+        "CU",
+        "SIMD",
+        "LDS",
+        "VGPR"
+      ],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-occupancy-resources.md"
+    },
+    {
+      "id": "mi300-pattern-bandwidth-diagnosis",
+      "title": "MI300 带宽诊断：从图像流程到可检验假设",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "bandwidth",
+        "diagnosis",
+        "hotspot",
+        "latency",
+        "backpressure",
+        "带宽瓶颈"
+      ],
+      "ip_blocks": [
+        "SQ",
+        "TA",
+        "TCP",
+        "UTCL1",
+        "TCC",
+        "EA",
+        "SPI"
+      ],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-pattern-bandwidth-diagnosis.md"
+    },
+    {
+      "id": "mi300-pmc-records",
+      "title": "MI300 PMC 事件、流量公式与采样约束",
+      "type": "counter",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "PMC",
+        "perfmon",
+        "unbound",
+        "metrics",
+        "bytes",
+        "计数器"
+      ],
+      "ip_blocks": [
+        "GRBM",
+        "SQ",
+        "TA",
+        "TCP",
+        "TCC",
+        "SPI"
+      ],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-pmc-records.md"
+    },
+    {
+      "id": "mi300-soc-topology",
+      "title": "MI300 SoC 拓扑与 CU / Cache 层级",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "topology",
+        "XCD",
+        "AID",
+        "CDNA3",
+        "wave64"
+      ],
+      "ip_blocks": [
+        "XCD",
+        "AID",
+        "SE",
+        "CU",
+        "SQ",
+        "TCP",
+        "TCC",
+        "HBM"
+      ],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-soc-topology.md"
+    },
+    {
+      "id": "mi300-sources-registry",
+      "title": "MI300 / MI350 PDF 来源注册表与证据规则",
+      "type": "source",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "source",
+        "registry",
+        "provenance",
+        "PDF",
+        "version"
+      ],
+      "ip_blocks": [],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-sources-registry.md"
+    },
+    {
+      "id": "mi300-ta-coalescing",
+      "title": "MI300 TA coalescing、访问宽度与回压时序",
+      "type": "instruction",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "TA",
+        "coalescing",
+        "buffer_load_dwordx4",
+        "VMEM",
+        "backpressure"
+      ],
+      "ip_blocks": [
+        "TA",
+        "TD",
+        "TCP",
+        "CU"
+      ],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-ta-coalescing.md"
+    },
+    {
+      "id": "mi300-tcp-cache",
+      "title": "MI300 TCP / vL1D：缓存、LFIFO与回压路径",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "TCP",
+        "vL1D",
+        "LFIFO",
+        "RFIFO",
+        "backpressure",
+        "cache"
+      ],
+      "ip_blocks": [
+        "TA",
+        "TD",
+        "TCP",
+        "UTCL1",
+        "TCC"
+      ],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-tcp-cache.md"
+    },
+    {
+      "id": "mi300-tcp-swizzle",
+      "title": "MI300 TCP tagram swizzle 与地址热点",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "cache-swizzle",
+        "tagram",
+        "hash",
+        "hotspot",
+        "stride"
+      ],
+      "ip_blocks": [
+        "TCP",
+        "TA"
+      ],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-tcp-swizzle.md"
+    },
+    {
+      "id": "mi300-utcl-translation",
+      "title": "MI300 UTCL1 / UTCL2 翻译与串行化",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "UTCL1",
+        "UTCL2",
+        "TLB",
+        "translation",
+        "serialization"
+      ],
+      "ip_blocks": [
+        "TCP",
+        "UTCL1",
+        "UTCL2",
+        "TA",
+        "SQ"
+      ],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-utcl-translation.md"
+    },
+    {
+      "id": "mi300-visual-atlas",
+      "title": "MI300 PDF 图像解析图谱",
+      "type": "technique",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "figures",
+        "visual-evidence",
+        "diagram",
+        "图片",
+        "图表"
+      ],
+      "ip_blocks": [],
+      "arch": "mi300",
+      "file_path": "wiki/mi300/mi300-visual-atlas.md"
+    },
+    {
+      "id": "cdna4-isa",
+      "title": "来源：CDNA4 Instruction Set Architecture（MI350 分区）",
+      "type": "source",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "cdna4",
+        "mi350",
+        "isa",
+        "source",
+        "wave64",
+        "mfma",
+        "visual-review"
+      ],
+      "ip_blocks": [],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/cdna4-isa-source.md"
+    },
+    {
+      "id": "mi350-arch-compute-mfma",
+      "title": "MI350 计算架构：每 CU 吞吐、MFMA 周期与低精度增量",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "compute",
+        "MFMA",
+        "XDL",
+        "FP4",
+        "FP6",
+        "FP8",
+        "transcendental",
+        "FP64"
+      ],
+      "ip_blocks": [
+        "CU",
+        "SIMD",
+        "SP",
+        "XDL"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-arch-compute-mfma.md"
+    },
+    {
+      "id": "mi350-arch-cp-spi",
+      "title": "MI350 CP/SPI：Prewalk Fast Skip、资源分配与 Wave 启动",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "CP",
+        "SPI",
+        "dispatch",
+        "fast-skip",
+        "wave-launch",
+        "occupancy"
+      ],
+      "ip_blocks": [
+        "CP",
+        "ADC",
+        "CPC",
+        "SPI",
+        "SQ"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-arch-cp-spi.md"
+    },
+    {
+      "id": "mi350-arch-l2-paths",
+      "title": "MI350 L2/TCC：双分组数据路径、客户端映射与 Hole 仲裁",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "L2",
+        "TCC",
+        "TCR",
+        "TCA",
+        "TCX",
+        "EA",
+        "bandwidth",
+        "hole-arbitration"
+      ],
+      "ip_blocks": [
+        "SE",
+        "TCR",
+        "TCX",
+        "TCA",
+        "TCC",
+        "EA"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-arch-l2-paths.md"
+    },
+    {
+      "id": "mi350-arch-lds",
+      "title": "MI350 LDS：160KB 容量、读写不对称与 Global-to-LDS 路径",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "LDS",
+        "bandwidth",
+        "bank",
+        "global-to-LDS",
+        "async-copy",
+        "transpose"
+      ],
+      "ip_blocks": [
+        "LDS",
+        "SP",
+        "SIMD",
+        "TD",
+        "SPI"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-arch-lds.md"
+    },
+    {
+      "id": "mi350-arch-memory-coherency-translation",
+      "title": "MI350 内存控制：UTCL1 页尺寸、TCC 交织、写回与一致性边界",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "memory",
+        "coherency",
+        "UTCL1",
+        "translation",
+        "WBL2",
+        "INVL2",
+        "interleaving",
+        "HBM"
+      ],
+      "ip_blocks": [
+        "UTCL1",
+        "UTCL2",
+        "TCP",
+        "TCC",
+        "EA",
+        "HBM"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-arch-memory-coherency-translation.md"
+    },
+    {
+      "id": "mi350-arch-performance-patterns",
+      "title": "MI350 架构导出的性能排查模式：区分供给、驻留与局部仲裁",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "performance",
+        "diagnosis",
+        "occupancy",
+        "memory-pattern",
+        "latency-hiding",
+        "inferred"
+      ],
+      "ip_blocks": [
+        "CP",
+        "SPI",
+        "SP",
+        "LDS",
+        "TCP",
+        "TCC",
+        "EA"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-arch-performance-patterns.md"
+    },
+    {
+      "id": "mi350-arch-registers-occupancy",
+      "title": "MI350 寄存器与驻留：VGPR、SGPR、Wave Slot 的范围边界",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "VGPR",
+        "SGPR",
+        "register-file",
+        "occupancy",
+        "wave64",
+        "resource-allocation"
+      ],
+      "ip_blocks": [
+        "SIMD",
+        "CU",
+        "SPI",
+        "SQ"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-arch-registers-occupancy.md"
+    },
+    {
+      "id": "mi350-arch-topology",
+      "title": "MI350 架构总览：封装层级、基线参数与代际增量",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "MI350",
+        "topology",
+        "CDNA3.5",
+        "GFX9.5",
+        "generation-delta"
+      ],
+      "ip_blocks": [
+        "AID",
+        "XCD",
+        "SE",
+        "CU",
+        "HBM"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-arch-topology.md"
+    },
+    {
+      "id": "mi350-arch-vector-l1",
+      "title": "MI350 Vector L1：TA/TCP/TD 数据路径与 Tagram Hash",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "vL1D",
+        "TCP",
+        "TA",
+        "TD",
+        "cache",
+        "tagram",
+        "hash",
+        "bandwidth"
+      ],
+      "ip_blocks": [
+        "TA",
+        "TCP",
+        "TD",
+        "TCR",
+        "UTCL1",
+        "SQC"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-arch-vector-l1.md"
+    },
+    {
+      "id": "mi350-architecture",
+      "title": "来源：AMD Instinct MI350 GFXIP Architecture v1.0",
+      "type": "source",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "source",
+        "architecture",
+        "MI350",
+        "CDNA3.5",
+        "GFX9.5",
+        "source-conflicts"
+      ],
+      "ip_blocks": [],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-architecture-source.md"
+    },
+    {
+      "id": "mi350-bottleneck-compute-bound",
+      "title": "MI350 瓶颈：算力未跑满（Not Reaching Peak FLOPS） — 看哪些 PMC、用哪些 gfx950 手段",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi350",
+        "gfx950",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "compute-bound",
+        "compute",
+        "mfma",
+        "算力受限"
+      ],
+      "ip_blocks": [
+        "GRBM",
+        "SQ",
+        "TCC"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-bottleneck-compute-bound.md"
+    },
+    {
+      "id": "mi350-bottleneck-dtype-emulation",
+      "title": "MI350 瓶颈：数据类型模拟 / VALU 受限（Dtype Emulation, VALU Bound） — 看哪些 PMC、用哪些 gfx950 手段",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi350",
+        "gfx950",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "dtype-emulation",
+        "emulation",
+        "fnuz",
+        "fp8 emulation",
+        "valu-bound"
+      ],
+      "ip_blocks": [
+        "GRBM",
+        "SQ",
+        "TCC"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-bottleneck-dtype-emulation.md"
+    },
+    {
+      "id": "mi350-bottleneck-launch-bound",
+      "title": "MI350 瓶颈：Launch / Dispatch 受限（Launch Bound） — 看哪些 PMC、用哪些 gfx950 手段",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi350",
+        "gfx950",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "launch-bound",
+        "launch",
+        "dispatch",
+        "host",
+        "launch-overhead"
+      ],
+      "ip_blocks": [],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-bottleneck-launch-bound.md"
+    },
+    {
+      "id": "mi350-bottleneck-low-cu-utilization",
+      "title": "MI350 瓶颈：CU 利用率低（Low CU Utilization） — 看哪些 PMC、用哪些 gfx950 手段",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi350",
+        "gfx950",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "low-cu-utilization",
+        "low-sm-utilization",
+        "CU利用率低",
+        "SM利用率低",
+        "load-imbalance"
+      ],
+      "ip_blocks": [
+        "GRBM",
+        "SPI",
+        "SQ",
+        "TCC"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-bottleneck-low-cu-utilization.md"
+    },
+    {
+      "id": "mi350-bottleneck-memory-bound",
+      "title": "MI350 瓶颈：带宽受限（Memory Bandwidth Bound） — 看哪些 PMC、用哪些 gfx950 手段",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi350",
+        "gfx950",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "memory-bound",
+        "memory",
+        "bandwidth",
+        "hbm",
+        "带宽受限"
+      ],
+      "ip_blocks": [
+        "GRBM",
+        "SQ",
+        "TA",
+        "TCC",
+        "TCP",
+        "TD"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-bottleneck-memory-bound.md"
+    },
+    {
+      "id": "mi350-bottleneck-moe-load-imbalance",
+      "title": "MI350 瓶颈：MoE 专家负载不均（MoE Expert Load Imbalance） — 看哪些 PMC、用哪些 gfx950 手段",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi350",
+        "gfx950",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "moe-load-imbalance",
+        "moe",
+        "grouped-gemm",
+        "负载不均",
+        "专家不均"
+      ],
+      "ip_blocks": [
+        "GRBM",
+        "SQ",
+        "TCC"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-bottleneck-moe-load-imbalance.md"
+    },
+    {
+      "id": "mi350-bottleneck-pipeline-stalls",
+      "title": "MI350 瓶颈：流水线停顿（Pipeline Stalls） — 看哪些 PMC、用哪些 gfx950 手段",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi350",
+        "gfx950",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "pipeline-stalls",
+        "stall",
+        "latency",
+        "流水线停顿",
+        "延迟受限"
+      ],
+      "ip_blocks": [
+        "GRBM",
+        "SQ",
+        "TCC"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-bottleneck-pipeline-stalls.md"
+    },
+    {
+      "id": "mi350-bottleneck-register-pressure",
+      "title": "MI350 瓶颈：寄存器压力 / Occupancy 低（Register Pressure） — 看哪些 PMC、用哪些 gfx950 手段",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi350",
+        "gfx950",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "register-pressure",
+        "register",
+        "vgpr",
+        "agpr",
+        "spill"
+      ],
+      "ip_blocks": [
+        "GRBM",
+        "SPI",
+        "SQ",
+        "TCC"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-bottleneck-register-pressure.md"
+    },
+    {
+      "id": "mi350-bottleneck-tail-effect",
+      "title": "MI350 瓶颈：尾部效应 / 波次量化（Tail Effect） — 看哪些 PMC、用哪些 gfx950 手段",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi350",
+        "gfx950",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "tail-effect",
+        "tail",
+        "wave-quantization",
+        "尾部效应",
+        "最后一波"
+      ],
+      "ip_blocks": [
+        "GRBM",
+        "SQ",
+        "TCC"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-bottleneck-tail-effect.md"
+    },
+    {
+      "id": "mi350-bottleneck-triage",
+      "title": "MI350 瓶颈分诊：分层 PMC 采集、pass 目录与瓶颈索引",
+      "type": "technique",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi350",
+        "gfx950",
+        "bottleneck",
+        "triage",
+        "pmc",
+        "rocprofv3",
+        "pass-grouping",
+        "分诊"
+      ],
+      "ip_blocks": [
+        "GRBM",
+        "SPI",
+        "SQ",
+        "TA",
+        "TCC",
+        "TCP",
+        "TD"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-bottleneck-triage.md"
+    },
+    {
+      "id": "mi350-index",
+      "title": "MI350 补充 Wiki — 架构、Perfmon 与 CDNA4 ISA",
+      "type": "technique",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "mi350",
+        "cdna4",
+        "index",
+        "ISA",
+        "perfmon"
+      ],
+      "ip_blocks": [],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-index.md"
+    },
+    {
+      "id": "mi350-isa-instruction-index",
+      "title": "MI350 / CDNA4 ISA：指令类别、章节与 opcode 检索索引",
+      "type": "instruction",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "mi350",
+        "cdna4",
+        "isa",
+        "opcode",
+        "encoding",
+        "index",
+        "salu",
+        "valu",
+        "vop3p",
+        "retrieval"
+      ],
+      "ip_blocks": [
+        "SALU",
+        "VALU",
+        "SMEM",
+        "VMEM",
+        "LDS",
+        "Matrix Core"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-isa-instruction-index.md"
+    },
+    {
+      "id": "mi350-isa-lds-permutation",
+      "title": "MI350 / CDNA4 ISA：LDS、跨 lane 置换与矩阵转置 load",
+      "type": "instruction",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "mi350",
+        "cdna4",
+        "lds",
+        "ds",
+        "permutation",
+        "dpp",
+        "transpose",
+        "bank-conflict"
+      ],
+      "ip_blocks": [
+        "LDS",
+        "SIMD",
+        "VALU"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-isa-lds-permutation.md"
+    },
+    {
+      "id": "mi350-isa-low-precision-sparse",
+      "title": "MI350 / CDNA4 ISA：FP4/FP6/FP8、block-scale 与稀疏矩阵布局",
+      "type": "instruction",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "mi350",
+        "cdna4",
+        "fp4",
+        "fp6",
+        "fp8",
+        "bf8",
+        "bf6",
+        "block-scaling",
+        "smfmac",
+        "sparse",
+        "visual-layout"
+      ],
+      "ip_blocks": [
+        "SIMD",
+        "Matrix Core",
+        "VGPR"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-isa-low-precision-sparse.md"
+    },
+    {
+      "id": "mi350-isa-memory-ordering",
+      "title": "MI350 / CDNA4 ISA：内存寻址、缓存作用域与排序",
+      "type": "instruction",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "mi350",
+        "cdna4",
+        "smem",
+        "vmem",
+        "buffer",
+        "flat",
+        "scratch",
+        "cache",
+        "ordering",
+        "atomic"
+      ],
+      "ip_blocks": [
+        "SMEM",
+        "VMEM",
+        "LDS",
+        "L1",
+        "L2"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-isa-memory-ordering.md"
+    },
+    {
+      "id": "mi350-isa-mfma-layouts",
+      "title": "MI350 / CDNA4 ISA：MFMA 运算与 lane/register 视觉布局",
+      "type": "instruction",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "mi350",
+        "cdna4",
+        "mfma",
+        "matrix",
+        "lane-layout",
+        "f64",
+        "fp16",
+        "accvgpr"
+      ],
+      "ip_blocks": [
+        "SIMD",
+        "Matrix Core",
+        "VGPR"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-isa-mfma-layouts.md"
+    },
+    {
+      "id": "mi350-isa-register-resources",
+      "title": "MI350 / CDNA4 ISA：寄存器、LDS 分配与 occupancy 边界",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "mi350",
+        "cdna4",
+        "sgpr",
+        "vgpr",
+        "accvgpr",
+        "occupancy",
+        "lds",
+        "alignment"
+      ],
+      "ip_blocks": [
+        "CU",
+        "SIMD",
+        "LDS"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-isa-register-resources.md"
+    },
+    {
+      "id": "mi350-isa-waitcnt-hazards",
+      "title": "MI350 / CDNA4 ISA：waitcnt、barrier 与软件依赖间隔",
+      "type": "instruction",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "mi350",
+        "cdna4",
+        "waitcnt",
+        "barrier",
+        "hazard",
+        "raw",
+        "war",
+        "waw",
+        "mfma",
+        "synchronization"
+      ],
+      "ip_blocks": [
+        "SALU",
+        "VALU",
+        "VMEM",
+        "LDS",
+        "Matrix Core"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-isa-waitcnt-hazards.md"
+    },
+    {
+      "id": "mi350-isa-wave64-state",
+      "title": "MI350 / CDNA4 ISA：wave64、程序状态与控制流",
+      "type": "hardware",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "mi350",
+        "cdna4",
+        "wave64",
+        "exec",
+        "vcc",
+        "program-state",
+        "divergence"
+      ],
+      "ip_blocks": [
+        "CU",
+        "SALU",
+        "VALU"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-isa-wave64-state.md"
+    },
+    {
+      "id": "mi350-perfmon",
+      "title": "MI350 性能监控规范：来源、覆盖与勘误",
+      "type": "source",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "source",
+        "mi350",
+        "perfmon",
+        "pmc",
+        "vendor-doc",
+        "visual-review"
+      ],
+      "ip_blocks": [
+        "SQ",
+        "SQC",
+        "LDS",
+        "TA",
+        "TD",
+        "TCP",
+        "UTCL1",
+        "TCA",
+        "TCC",
+        "SPI",
+        "CPC",
+        "GRBM"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-perfmon-source.md"
+    },
+    {
+      "id": "mi350-pmc-compute-mfma",
+      "title": "MI350计算、MFMA、wave与流水线活动计数",
+      "type": "counter",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "mi350",
+        "pmc",
+        "compute",
+        "mfma",
+        "valu",
+        "instruction-mix",
+        "wave",
+        "occupancy"
+      ],
+      "ip_blocks": [
+        "SQ",
+        "SQC",
+        "LDS",
+        "SPI"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-pmc-compute-mfma.md"
+    },
+    {
+      "id": "mi350-pmc-families",
+      "title": "MI350 PMC计数器族、事件目录与未验证绑定",
+      "type": "counter",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "mi350",
+        "pmc",
+        "counter-family",
+        "event-name",
+        "unverified-binding",
+        "coverage"
+      ],
+      "ip_blocks": [
+        "SQ",
+        "SQC",
+        "LDS",
+        "TA",
+        "TD",
+        "TCP",
+        "UTCL1",
+        "TCA",
+        "TCC",
+        "SPI",
+        "CPC",
+        "GRBM"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-pmc-families.md"
+    },
+    {
+      "id": "mi350-pmc-memory-latency-tlb",
+      "title": "MI350内存、缓存、延迟与UTCL1事件语义",
+      "type": "counter",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "mi350",
+        "pmc",
+        "memory",
+        "cache",
+        "latency",
+        "tlb",
+        "utcl1",
+        "tcp",
+        "tcc",
+        "traffic"
+      ],
+      "ip_blocks": [
+        "SQ",
+        "SQC",
+        "LDS",
+        "TA",
+        "TD",
+        "TCP",
+        "UTCL1",
+        "TCA",
+        "TCC",
+        "EA"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-pmc-memory-latency-tlb.md"
+    },
+    {
+      "id": "mi350-pmc-units-normalization",
+      "title": "MI350 PMC单位、Level累积与派生指标归一化",
+      "type": "technique",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "mi350",
+        "pmc",
+        "units",
+        "normalization",
+        "level-counting",
+        "latency",
+        "occupancy",
+        "derived-metric"
+      ],
+      "ip_blocks": [
+        "SQ",
+        "SQC",
+        "LDS",
+        "TCP",
+        "UTCL1",
+        "TCC",
+        "SPI",
+        "GRBM"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-pmc-units-normalization.md"
+    },
+    {
+      "id": "mi350-pmc-workflow",
+      "title": "MI350 PMC采集规划：窗口、实例聚合与拒绝条件",
+      "type": "technique",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "mi350",
+        "pmc",
+        "workflow",
+        "sampling",
+        "aggregation",
+        "dispatch",
+        "guardrails",
+        "unverified-binding"
+      ],
+      "ip_blocks": [
+        "CPC",
+        "SPI",
+        "GRBM",
+        "SQ",
+        "TCP",
+        "TCC",
+        "UTCL1"
+      ],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-pmc-workflow.md"
+    },
+    {
+      "id": "mi350-rocm-pmc-reference",
+      "title": "MI350 PMC 公开参考：ROCm 计数器文档、rocprofiler-compute gfx950 配置、GEAK / KernelWiki",
+      "type": "source",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "source",
+        "mi350",
+        "gfx950",
+        "pmc",
+        "rocprofv3",
+        "rocprof-compute",
+        "geak",
+        "kernelwiki"
+      ],
+      "ip_blocks": [],
+      "arch": "mi350",
+      "file_path": "wiki/mi350/mi350-rocm-pmc-reference-source.md"
+    },
+    {
       "id": "glxss-mi400",
       "title": "Source: MI400 GLXSS Architecture Presentation",
       "type": "source",
@@ -1187,6 +2592,428 @@
       ],
       "arch": "mi400",
       "file_path": "wiki/mi400/mi400-wmma-hazards.md"
+    },
+    {
+      "id": "mi450-bottleneck-compute-bound",
+      "title": "MI450 瓶颈：算力受限（Compute Bound） — 看哪些 PMC（gfx1250）",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi450",
+        "mi400",
+        "gfx1250",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "compute-bound",
+        "compute",
+        "算力受限",
+        "mfma"
+      ],
+      "ip_blocks": [
+        "GL2C",
+        "SQ",
+        "SQG",
+        "TCP"
+      ],
+      "arch": "mi400",
+      "file_path": "wiki/mi400/mi450-bottleneck-compute-bound.md"
+    },
+    {
+      "id": "mi450-bottleneck-launch-bound",
+      "title": "MI450 瓶颈：启动/调度受限（Launch Bound） — 看哪些 PMC（gfx1250）",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi450",
+        "mi400",
+        "gfx1250",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "launch-bound",
+        "launch",
+        "启动受限",
+        "kernel launch"
+      ],
+      "ip_blocks": [
+        "CPC",
+        "GL2C",
+        "SPI",
+        "SQ",
+        "SQG",
+        "TCP"
+      ],
+      "arch": "mi400",
+      "file_path": "wiki/mi400/mi450-bottleneck-launch-bound.md"
+    },
+    {
+      "id": "mi450-bottleneck-lds-conflict",
+      "title": "MI450 瓶颈：LDS bank 冲突（LDS Bank Conflict） — 看哪些 PMC（gfx1250）",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi450",
+        "mi400",
+        "gfx1250",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "lds-conflict",
+        "lds",
+        "bank conflict",
+        "bank冲突"
+      ],
+      "ip_blocks": [
+        "GL2C",
+        "SQ",
+        "SQG",
+        "TCP"
+      ],
+      "arch": "mi400",
+      "file_path": "wiki/mi400/mi450-bottleneck-lds-conflict.md"
+    },
+    {
+      "id": "mi450-bottleneck-low-occupancy",
+      "title": "MI450 瓶颈：占用率低（Low Occupancy / WGP Underfill） — 看哪些 PMC（gfx1250）",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi450",
+        "mi400",
+        "gfx1250",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "low-occupancy",
+        "occupancy",
+        "低占用",
+        "cu-underfill"
+      ],
+      "ip_blocks": [
+        "GL2C",
+        "SPI",
+        "SQ",
+        "SQG",
+        "TCP"
+      ],
+      "arch": "mi400",
+      "file_path": "wiki/mi400/mi450-bottleneck-low-occupancy.md"
+    },
+    {
+      "id": "mi450-bottleneck-memory-bound",
+      "title": "MI450 瓶颈：带宽/访存受限（Memory Bound） — 看哪些 PMC（gfx1250）",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi450",
+        "mi400",
+        "gfx1250",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "memory-bound",
+        "memory",
+        "bandwidth",
+        "hbm"
+      ],
+      "ip_blocks": [
+        "GL1A",
+        "GL1C",
+        "GL2C",
+        "GLARBC",
+        "SQ",
+        "SQG",
+        "TCP"
+      ],
+      "arch": "mi400",
+      "file_path": "wiki/mi400/mi450-bottleneck-memory-bound.md"
+    },
+    {
+      "id": "mi450-bottleneck-multicast-cluster",
+      "title": "MI450 瓶颈：Multicast / Cluster 未命中（Multicast Downgrade） — 看哪些 PMC（gfx1250）",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi450",
+        "mi400",
+        "gfx1250",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "multicast-cluster",
+        "multicast",
+        "cluster",
+        "多播"
+      ],
+      "ip_blocks": [
+        "GL1C",
+        "GL2C",
+        "SQ",
+        "SQG",
+        "TCP"
+      ],
+      "arch": "mi400",
+      "file_path": "wiki/mi400/mi450-bottleneck-multicast-cluster.md"
+    },
+    {
+      "id": "mi450-bottleneck-pipeline-stalls",
+      "title": "MI450 瓶颈：流水线停顿 / 依赖等待（Pipeline Stalls） — 看哪些 PMC（gfx1250）",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi450",
+        "mi400",
+        "gfx1250",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "pipeline-stalls",
+        "stall",
+        "latency-bound",
+        "依赖等待"
+      ],
+      "ip_blocks": [
+        "GL2C",
+        "SQ",
+        "SQG",
+        "TCP"
+      ],
+      "arch": "mi400",
+      "file_path": "wiki/mi400/mi450-bottleneck-pipeline-stalls.md"
+    },
+    {
+      "id": "mi450-bottleneck-register-pressure",
+      "title": "MI450 瓶颈：寄存器压力 / spill（Register Pressure） — 看哪些 PMC（gfx1250）",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi450",
+        "mi400",
+        "gfx1250",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "register-pressure",
+        "寄存器压力",
+        "spill",
+        "vgpr"
+      ],
+      "ip_blocks": [
+        "GL2C",
+        "SPI",
+        "SQ",
+        "SQG",
+        "TCP"
+      ],
+      "arch": "mi400",
+      "file_path": "wiki/mi400/mi450-bottleneck-register-pressure.md"
+    },
+    {
+      "id": "mi450-bottleneck-scalar-ifetch",
+      "title": "MI450 瓶颈：标量路径 / 取指受限（Scalar & Instruction Fetch） — 看哪些 PMC（gfx1250）",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi450",
+        "mi400",
+        "gfx1250",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "scalar-ifetch",
+        "ifetch",
+        "icache",
+        "取指"
+      ],
+      "ip_blocks": [
+        "GL2C",
+        "SQ",
+        "SQG",
+        "TCP"
+      ],
+      "arch": "mi400",
+      "file_path": "wiki/mi400/mi450-bottleneck-scalar-ifetch.md"
+    },
+    {
+      "id": "mi450-bottleneck-tail-effect",
+      "title": "MI450 瓶颈：尾部效应（Tail Effect / 波次量化） — 看哪些 PMC（gfx1250）",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi450",
+        "mi400",
+        "gfx1250",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "tail-effect",
+        "尾部效应",
+        "wave quantization",
+        "quantization"
+      ],
+      "ip_blocks": [
+        "GL2C",
+        "SPI",
+        "SQ",
+        "SQG",
+        "TCP"
+      ],
+      "arch": "mi400",
+      "file_path": "wiki/mi400/mi450-bottleneck-tail-effect.md"
+    },
+    {
+      "id": "mi450-bottleneck-tdm-async",
+      "title": "MI450 瓶颈：TDM / 异步搬运未生效或反压（TDM & Async Copy） — 看哪些 PMC（gfx1250）",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi450",
+        "mi400",
+        "gfx1250",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "tdm-async",
+        "tdm",
+        "async",
+        "异步搬运"
+      ],
+      "ip_blocks": [
+        "GL2C",
+        "SQ",
+        "SQG",
+        "TCP"
+      ],
+      "arch": "mi400",
+      "file_path": "wiki/mi400/mi450-bottleneck-tdm-async.md"
+    },
+    {
+      "id": "mi450-bottleneck-translation-tlb",
+      "title": "MI450 瓶颈：地址翻译受限（TLB / Translation Bound） — 看哪些 PMC（gfx1250）",
+      "type": "pattern",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi450",
+        "mi400",
+        "gfx1250",
+        "bottleneck",
+        "pmc",
+        "rocprofv3",
+        "translation-tlb",
+        "tlb",
+        "translation",
+        "地址翻译"
+      ],
+      "ip_blocks": [
+        "GC_UTCL1",
+        "GL2C",
+        "SQ",
+        "SQG",
+        "TCP"
+      ],
+      "arch": "mi400",
+      "file_path": "wiki/mi400/mi450-bottleneck-translation-tlb.md"
+    },
+    {
+      "id": "mi450-bottleneck-triage",
+      "title": "MI450 瓶颈分诊（gfx1250）：分层 PMC 采集、pass 目录与瓶颈索引",
+      "type": "technique",
+      "classification": "private",
+      "confidence": "inferred",
+      "tags": [
+        "mi450",
+        "mi400",
+        "gfx1250",
+        "bottleneck",
+        "triage",
+        "pmc",
+        "rocprofv3",
+        "分诊"
+      ],
+      "ip_blocks": [
+        "CPC",
+        "GCEA_SE",
+        "GC_UTCL1",
+        "GL1A",
+        "GL1C",
+        "GL2A",
+        "GL2C",
+        "GLARBC",
+        "GRBM",
+        "SPI",
+        "SQ",
+        "SQG",
+        "TCP"
+      ],
+      "arch": "mi400",
+      "file_path": "wiki/mi400/mi450-bottleneck-triage.md"
+    },
+    {
+      "id": "mi450-isa-a0-errata",
+      "title": "MI450 A0 ISA 勘误与写码约束：A0 vs B0 差异、13 条硬件 BUG、gfx1250-strict 编译目标",
+      "type": "instruction",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "mi450",
+        "mi400",
+        "gfx1250",
+        "gfx1250-strict",
+        "isa",
+        "errata",
+        "hardware-bug",
+        "a0",
+        "b0",
+        "stepping",
+        "clause",
+        "s_clause",
+        "wmma",
+        "vop3px2",
+        "ld_scale",
+        "hazard",
+        "waitcnt",
+        "写码约束",
+        "步进差异"
+      ],
+      "ip_blocks": [
+        "SQ",
+        "SP",
+        "TCP"
+      ],
+      "arch": "mi400",
+      "file_path": "wiki/mi400/mi450-isa-a0-errata.md"
+    },
+    {
+      "id": "mi450-pmc-reference",
+      "title": "MI450 PMC 参考：gfx1250 计数器定义、采集技能与瓶颈映射来源",
+      "type": "source",
+      "classification": "private",
+      "confidence": "source-reported",
+      "tags": [
+        "source",
+        "mi450",
+        "mi400",
+        "gfx1250",
+        "pmc",
+        "rocprofv3",
+        "rocprofiler-sdk"
+      ],
+      "ip_blocks": [],
+      "arch": "mi400",
+      "file_path": "wiki/mi400/mi450-pmc-reference-source.md"
     },
     {
       "id": "perfmon-mi400",

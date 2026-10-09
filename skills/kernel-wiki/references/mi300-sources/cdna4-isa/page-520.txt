@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+BUFFER_ATOMIC_UMIN_X2                                                                101
+
+Select the minimum of two unsigned 64-bit integer inputs, given two values stored in the data register and a
+location in a buffer surface. Update the buffer surface with the selected value. Store the original value from
+buffer surface into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = src < tmp ? src : tmp;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+BUFFER_ATOMIC_SMAX_X2                                                                102
+
+Select the maximum of two signed 64-bit integer inputs, given two values stored in the data register and a
+location in a buffer surface. Update the buffer surface with the selected value. Store the original value from
+buffer surface into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].i64;
+  src = DATA.i64;
+  MEM[addr].i64 = src >= tmp ? src : tmp;
+  RETURN_DATA.i64 = tmp
+
+
+
+
+BUFFER_ATOMIC_UMAX_X2                                                               103
+
+Select the maximum of two unsigned 64-bit integer inputs, given two values stored in the data register and a
+location in a buffer surface. Update the buffer surface with the selected value. Store the original value from
+buffer surface into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = src >= tmp ? src : tmp;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+BUFFER_ATOMIC_AND_X2                                                                 104
+
+Calculate bitwise AND given two unsigned 64-bit integer values stored in the data register and a location in a
+buffer surface. Store the original value from buffer surface into a vector register iff the SC0 bit is set.
+
+
+
+
+12.13. MUBUF Instructions                                                                             512 of 600

@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  EXEC.u64 = (~S0.u64 & EXEC.u64);
+  D0.u64 = EXEC.u64;
+  SCC = EXEC.u64 != 0ULL
+
+
+
+
+S_ANDN2_WREXEC_B64                                                                    54
+
+Calculate bitwise AND on the scalar input and the negation of the EXEC mask, store the calculated result into
+the EXEC mask and also into the scalar destination register, and set SCC iff the calculated result is nonzero.
+
+Unlike the SAVEEXEC series of opcodes, the value written to destination SGPRs is the result of the bitwise-op
+result. EXEC and the destination SGPRs have the same value at the end of this instruction. This instruction is
+intended to help accelerate waterfalling.
+
+
+  EXEC.u64 = (S0.u64 & ~EXEC.u64);
+  D0.u64 = EXEC.u64;
+  SCC = EXEC.u64 != 0ULL
+
+
+Notes
+
+In particular, the following sequence of waterfall code is optimized by using a WREXEC instead of two separate
+scalar ops:
+
+
+      // V0 holds the index value per lane
+      // save exec mask for restore at the end
+      s_mov_b64 s2, exec
+      // exec mask of remaining (unprocessed) threads
+      s_mov_b64 s4, exec
+      loop:
+      // get the index value for the first active lane
+      v_readfirstlane_b32  s0, v0
+      // find all other lanes with same index value
+      v_cmpx_eq s0, v0
+      <OP>        // do the operation using the current EXEC mask. S0 holds the index.
+      // mask out thread that was just executed
+      // s_andn2_b64  s4, s4, exec
+      // s_mov_b64    exec, s4
+      s_andn2_wrexec_b64 s4, s4     // replaces above 2 ops
+      // repeat until EXEC==0
+      s_cbranch_scc1  loop
+      s_mov_b64    exec, s2
+
+
+
+
+S_BITREPLICATE_B64_B32                                                                  55
+
+Substitute each bit of a 32 bit scalar input with two instances of itself and store the result into a 64 bit scalar
+register.
+
+
+
+
+12.3. SOP1 Instructions                                                                                 135 of 600

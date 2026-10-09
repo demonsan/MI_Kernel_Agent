@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+register.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  VDATA[15 : 0].b16 = MEM[addr].b16;
+  // VDATA[31:16] is preserved.
+
+
+
+
+FLAT_LOAD_SHORT_D16_HI                                                                37
+
+Load 16 bits of unsigned data from the flat aperture and store the result into the high 16 bits of a 32-bit vector
+register.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  VDATA[31 : 16].b16 = MEM[addr].b16;
+  // VDATA[15:0] is preserved.
+
+
+
+
+FLAT_ATOMIC_SWAP                                                                      64
+
+Swap an unsigned 32-bit integer value in the data register with a location in the flat aperture. Store the original
+value from flat aperture into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].b32;
+  MEM[addr].b32 = DATA.b32;
+  RETURN_DATA.b32 = tmp
+
+
+
+
+FLAT_ATOMIC_CMPSWAP                                                                  65
+
+Compare two unsigned 32-bit integer values stored in the data comparison register and a location in the flat
+aperture. Modify the memory location with a value in the data source register iff the comparison is equal. Store
+the original value from flat aperture into a vector register iff the SC0 bit is set.
+
+NOTE: RETURN_DATA[1] is not modified.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].u32;
+  src = DATA[31 : 0].u32;
+  cmp = DATA[63 : 32].u32;
+  MEM[addr].u32 = tmp == cmp ? src : tmp;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             525 of 600

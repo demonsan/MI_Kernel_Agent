@@ -1,0 +1,58 @@
+CDNA4 Instruction Set Architecture
+
+
+  Format      SMEM
+
+  Description    Scalar Memory data load/store
+
+                                            Table 75. SMEM Fields
+
+Field Name              Bits       Format or Description
+SBASE                      [5:0]        SGPR-pair which provides base address or SGPR-quad which provides V#. (LSB of
+                             SGPR address is omitted).
+SDATA                     [12:6]      SGPR which provides write data or accepts return data.
+SOE                        [14]         Scalar offset enable.
+NV                         [15]         Non-volatile
+GLC                        [16]         Globally memory Coherent. Force bypass of L1 and L2 cache, or for atomics, cause
+                                    pre-op value to be returned.
+IMM                       [17]        Immediate enable.
+OP                         [25:18]      See Opcode table below.
+ENCODING               [31:26]     Must be: 110000
+OFFSET                   [52:32]     An immediate signed byte offset, or the address of an SGPR holding the unsigned
+                                    byte offset. Signed offsets only work with S_LOAD/STORE.
+SOFFSET                  [63:57]     SGPR offset. Used only when SOFFSET_EN = 1 May only specify an SGPR or M0.
+
+                                  Table 76. SMEM Opcodes
+
+Opcode # Name                         Opcode # Name
+0       S_LOAD_DWORD                  75       S_BUFFER_ATOMIC_INC
+1       S_LOAD_DWORDX2                76       S_BUFFER_ATOMIC_DEC
+2       S_LOAD_DWORDX4                96       S_BUFFER_ATOMIC_SWAP_X2
+3       S_LOAD_DWORDX8                97       S_BUFFER_ATOMIC_CMPSWAP_X2
+4       S_LOAD_DWORDX16               98       S_BUFFER_ATOMIC_ADD_X2
+5       S_SCRATCH_LOAD_DWORD        99       S_BUFFER_ATOMIC_SUB_X2
+6       S_SCRATCH_LOAD_DWORDX2      100      S_BUFFER_ATOMIC_SMIN_X2
+7       S_SCRATCH_LOAD_DWORDX4      101      S_BUFFER_ATOMIC_UMIN_X2
+8       S_BUFFER_LOAD_DWORD          102      S_BUFFER_ATOMIC_SMAX_X2
+9       S_BUFFER_LOAD_DWORDX2       103      S_BUFFER_ATOMIC_UMAX_X2
+10       S_BUFFER_LOAD_DWORDX4       104      S_BUFFER_ATOMIC_AND_X2
+11       S_BUFFER_LOAD_DWORDX8       105      S_BUFFER_ATOMIC_OR_X2
+12       S_BUFFER_LOAD_DWORDX16      106      S_BUFFER_ATOMIC_XOR_X2
+16       S_STORE_DWORD                 107      S_BUFFER_ATOMIC_INC_X2
+17       S_STORE_DWORDX2               108      S_BUFFER_ATOMIC_DEC_X2
+18       S_STORE_DWORDX4               128      S_ATOMIC_SWAP
+21       S_SCRATCH_STORE_DWORD       129      S_ATOMIC_CMPSWAP
+22       S_SCRATCH_STORE_DWORDX2     130      S_ATOMIC_ADD
+23       S_SCRATCH_STORE_DWORDX4     131      S_ATOMIC_SUB
+24       S_BUFFER_STORE_DWORD         132      S_ATOMIC_SMIN
+25       S_BUFFER_STORE_DWORDX2       133      S_ATOMIC_UMIN
+26       S_BUFFER_STORE_DWORDX4       134      S_ATOMIC_SMAX
+32       S_DCACHE_INV                   135      S_ATOMIC_UMAX
+33      S_DCACHE_WB                    136      S_ATOMIC_AND
+34       S_DCACHE_INV_VOL              137      S_ATOMIC_OR
+35       S_DCACHE_WB_VOL               138      S_ATOMIC_XOR
+36      S_MEMTIME                      139      S_ATOMIC_INC
+
+
+
+13.2. Scalar Memory Format                                                                            567 of 600

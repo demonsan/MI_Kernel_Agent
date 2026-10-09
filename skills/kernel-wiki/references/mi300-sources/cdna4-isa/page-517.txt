@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Notes
+
+Floating-point addition handles NAN/INF/denorm.
+
+
+
+BUFFER_ATOMIC_PK_ADD_F16                                                              78
+
+Add a packed 2-component half-precision float value in the data register to a location in a buffer surface. Store
+the original value from buffer surface into a vector register iff the SC0 bit is set.
+
+
+  tmp = MEM[ADDR];
+  src = DATA;
+  dst[31 : 16].f16 = tmp[31 : 16].f16 + src[31 : 16].f16;
+  dst[15 : 0].f16 = tmp[15 : 0].f16 + src[15 : 0].f16;
+  MEM[ADDR] = dst.b32;
+  RETURN_DATA = tmp
+
+
+Notes
+
+Floating-point addition handles NAN/INF/denorm.
+
+
+
+BUFFER_ATOMIC_ADD_F64                                                                 79
+
+Add a double-precision float value in the data register to a location in a buffer surface. Store the original value
+from buffer surface into a vector register iff the SC0 bit is set.
+
+
+  tmp = MEM[ADDR].f64;
+  MEM[ADDR].f64 += DATA.f64;
+  RETURN_DATA = tmp
+
+
+Notes
+
+Floating-point addition handles NAN/INF/denorm.
+
+
+
+BUFFER_ATOMIC_MIN_F64                                                                 80
+
+Select the minimum of two double-precision float inputs, given two values stored in the data register and a
+location in a buffer surface. Update the buffer surface with the selected value. Store the original value from
+buffer surface into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].f64;
+  src = DATA.f64;
+  MEM[addr].f64 = src < tmp ? src : tmp;
+
+
+
+
+12.13. MUBUF Instructions                                                                             509 of 600

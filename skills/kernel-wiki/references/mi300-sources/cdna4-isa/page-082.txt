@@ -1,0 +1,52 @@
+CDNA4 Instruction Set Architecture
+
+Chapter 9. Vector Memory Operations
+
+Vector Memory (VMEM) instructions read or write one piece of data separately for each work-item in a
+wavefront into, or out of, VGPRs. This is in contrast to Scalar Memory instructions, which move a single piece
+of data that is shared by all threads in the wavefront. All Vector Memory (VM) operations are processed by the
+texture cache system (level 1 and level 2 caches).
+
+Software initiates a load, store or atomic operation through the texture cache through one of these types of
+VMEM instructions:
+
+   • MTBUF: Memory typed-buffer operations.
+   • MUBUF: Memory untyped-buffer operations.
+
+The instruction defines which VGPR(s) supply the addresses for the operation, which VGPRs supply or receive
+data from the operation, and a series of SGPRs that contain the memory buffer descriptor (V#).
+
+9.1. Vector Memory Buffer Instructions
+
+Vector-memory (VM) operations transfer data between the VGPRs and buffer objects in memory through the
+texture cache (TC). Vector means that one or more piece of data is transferred uniquely for every thread in the
+wavefront, in contrast to scalar memory reads, which transfer only one value that is shared by all threads in
+the wavefront.
+
+Buffer reads have the option of returning data to VGPRs or directly into LDS.
+
+Examples of buffer objects are vertex buffers, raw buffers, stream-out buffers, and structured buffers.
+
+Buffer objects support both homogeneous and heterogeneous data, but no filtering of read-data. Buffer
+instructions are divided into two groups:
+
+   • MUBUF: Untyped buffer objects.
+    ◦Data format is specified in the resource constant.
+     ◦Load, store, atomic operations, with or without data format conversion.
+   • MTBUF: Typed buffer objects.
+    ◦Data format is specified in the instruction.
+    ◦The only operations are Load and Store, both with data format conversion.
+
+Atomic operations take data from VGPRs and combine them arithmetically with data already in memory.
+Optionally, the value that was in memory before the operation took place can be returned to the shader.
+
+All VM operations use a buffer resource constant (V#) which is a 128-bit value in SGPRs. This constant is sent to
+the texture cache when the instruction is executed. This constant defines the address and characteristics of the
+buffer in memory. Typically, these constants are fetched from memory using scalar memory reads prior to
+executing VM instructions, but these constants also can be generated within the shader.
+
+
+
+
+
+9.1. Vector Memory Buffer Instructions                                                                   74 of 600

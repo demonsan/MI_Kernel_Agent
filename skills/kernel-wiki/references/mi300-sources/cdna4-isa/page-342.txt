@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  V_SIN_F16(0x7bff) => 0x0000     // Most positive finite FP16
+  V_SIN_F16(0x7c00) => 0xfe00     // sin(+INF) = NAN
+
+
+
+
+V_COS_F16                                                                              458
+
+Calculate the trigonometric cosine of a half-precision float value using IEEE rules and store the result into a
+vector register. The operand is calculated by scaling the vector input by 2 PI.
+
+
+  D0.f16 = cos(S0.f16 * 16'F(PI * 2.0))
+
+
+Notes
+
+Denormals are supported. Full range input is supported.
+
+Functional examples:
+
+
+  V_COS_F16(0xfc00) => 0xfe00     // cos(-INF) = NAN
+  V_COS_F16(0xfbff) => 0x3c00     // Most negative finite FP16
+  V_COS_F16(0x8000) => 0x3c00     // cos(-0.0) = 1
+  V_COS_F16(0x3400) => 0x0000     // cos(0.25) = 0
+  V_COS_F16(0x7bff) => 0x3c00     // Most positive finite FP16
+  V_COS_F16(0x7c00) => 0xfe00     // cos(+INF) = NAN
+
+
+
+
+V_CVT_NORM_I16_F16                                                                    461
+
+Convert from a half-precision float input to a signed normalized short and store the result into a vector
+register.
+
+
+  D0.i16 = f16_to_snorm(S0.f16)
+
+
+Notes
+
+0.5ULP accuracy, supports rounding, exception flags and saturation, denormals are supported.
+
+
+
+V_CVT_NORM_U16_F16                                                                   462
+
+Convert from a half-precision float input to an unsigned normalized short and store the result into a vector
+register.
+
+
+  D0.u16 = f16_to_unorm(S0.f16)
+
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     334 of 600

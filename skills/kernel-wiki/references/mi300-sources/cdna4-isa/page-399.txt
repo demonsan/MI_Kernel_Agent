@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+packed values using the exponent provided by the second single-precision float input. Store the result into a
+vector register.
+
+
+  scale = 32'U(exponent(S1.f32));
+  declare tmp : 1024'B;
+  for pass in 0 : 31 do
+      dOffset = pass * 32;
+      sOffset = pass * 6;
+      tmp[dOffset + 31 : dOffset].f32 = fp6_to_f32_scale(S0[sOffset + 5 : sOffset].fp6, scale.u8)
+  endfor;
+  D0[1023 : 0] = tmp.b1024
+
+
+
+
+V_CVT_SCALEF32_PK32_F32_BF6                                                           599
+
+Convert from a packed 32-component BF6 float input to a packed single-precision float value, then scale the
+packed values using the exponent provided by the second single-precision float input. Store the result into a
+vector register.
+
+
+  scale = 32'U(exponent(S1.f32));
+  declare tmp : 1024'B;
+  for pass in 0 : 31 do
+      dOffset = pass * 32;
+      sOffset = pass * 6;
+      tmp[dOffset + 31 : dOffset].f32 = bf6_to_f32_scale(S0[sOffset + 5 : sOffset].bf6, scale.u8)
+  endfor;
+  D0[1023 : 0] = tmp.b1024
+
+
+
+
+V_CVT_SCALEF32_PK32_FP6_F16                                                           600
+
+Scale a packed 32-component half-precision float input using the exponent provided by the second single-
+precision float input, then convert the values to a packed 32-component FP6 float value. Store the result into a
+vector register.
+
+
+  scale = 32'U(exponent(S1.f32));
+  declare tmp : 192'B;
+  for pass in 0 : 31 do
+      dOffset = pass * 6;
+      sOffset = pass * 16;
+      tmp[dOffset + 5 : dOffset].fp6 = f16_to_fp6_scale(S0[sOffset + 15 : sOffset].f16, scale.u8)
+  endfor;
+  D0[191 : 0] = tmp.b192
+
+
+
+
+V_CVT_SCALEF32_PK32_FP6_BF16                                                          601
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     391 of 600

@@ -1,0 +1,59 @@
+CDNA4 Instruction Set Architecture
+
+
+Field     Bit Size Description
+DFMT   4      Data Format of data in memory buffer:
+                 0 invalid
+                 1 8
+                 2 16
+                 3 8_8
+                 4 32
+                 5 16_16
+                 6 10_11_11
+                 7 11_11_10
+                 8 10_10_10_2
+                 9 2_10_10_10
+                 10 8_8_8_8
+                 11 32_32
+                 12 16_16_16_16
+                 13 32_32_32
+                 14 32_32_32_32
+                 15 reserved
+NFMT   3      Numeric format of data in memory:
+                 0 unorm
+                 1 snorm
+                 2 uscaled
+                 3 sscaled
+                 4 uint
+                 5 sint
+                 6 reserved
+                 7 float
+OFFSET  12     Unsigned byte offset.
+OFFEN  1       1 = Supply an offset from VGPR (VADDR). 0 = Do not (offset = 0).
+IDXEN   1       1 = Supply an index from VGPR (VADDR). 0 = Do not (index = 0).
+SC0      1      Scope bit 0
+NT      1      Non-Temporal
+ACC     1     VDATA is Accumulation VGPR
+SC1      1      Scope bit 1
+LDS     1     MUBUF-ONLY: 0 = Return read-data to VGPRs. 1 = Return read-data to LDS instead of VGPRs.
+
+9.1.3. VGPR Usage
+
+VGPRs supply address and write-data; also, they can be the destination for return data (the other option is
+LDS).
+
+Address
+   Zero, one or two VGPRs are used, depending of the offset-enable (OFFEN) and index-enable (IDXEN) in the
+   instruction word, as shown in the table below:
+
+                                           Table 42. Address VGPRs
+
+                              IDXEN OFFEN VGPRn    VGPRn+1
+                                     0       0       nothing
+                                     0       1        uint offset
+                                     1       0        uint index
+                                     1       1        uint index  uint offset
+
+
+
+9.1. Vector Memory Buffer Instructions                                                                   76 of 600

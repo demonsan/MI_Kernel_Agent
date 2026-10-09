@@ -1,0 +1,57 @@
+AMD Instinct™MI300 GPU Memory Bandwidth
+
+XIAOMIN LU, Advanced Micro Devices, Inc., USA
+
+This white paper discusses the memory bandwidth attainment on AMD Instinct™Graphics Processing
+Units(GPUs) with primary focus on MI300 family SoCs. It aims to illustrate the GPU performance model
+related to memory accesses, the inter-play between software and hardware, and the impact of hardware
+architecture and micro-architecture on the achievable memory bandwidth. The performance analysis is based
+on the GFX9 architecture and the methodology herein is equally applicable to MI200, MI300, MI308, and MI350
+silicons with minor silicon specific parameter adjustment.
+
+Additional Key Words and Phrases: Graphics Processing Unit (GPU), Silicon-on-Chip (SoC), MI300A, MI300X,
+MI308, MI350, High-bandwidth Memory(HBM), Performance Model, Performance Analysis Methodology
+
+ACM Reference Format:
+Xiaomin Lu. 2024. AMD Instinct™MI300 GPU Memory Bandwidth. 1, 1 (June 2024), 30 pages. https://doi.org/
+10.1145/nnnnnnn.nnnnnnn
+
+1  INTRODUCTION
+
+AMD Machine Instinct GPUs[8] have enjoyed wild success in high performance computing (HPC),
+artificial intelligence and machine learning (AIML), and gaming applications. The Frontier super-
+computer, powered by over thirty-seven thousand MI250 GPUs, continues to dominate the TOP500
+as the first supercomputer reaching the Exascale computing realm[5][9]. The next-generation
+MI300 GPU will drive the El Capitan supercomputer to reach two exaflops of double precision
+computing power[6]. In addition to the massive compute power, the offered HBM bandwidth also
+leaps for each silicon generation. For example, MI200 provides 3.2TB/s bandwidth, MI300 and
+MI308 make available 5TB/s via 8 HBM stacks, while MI350 offers a sheer 8TB/s raw bandwidth
+with the same number of stacks, a 60% jump from the previous generation silicon. Apart from the
+aggregated achievable HBM bandwidth, the latest large language model computing increasingly
+demands strong scaling in HBM bandwidth attainment, i.e., the achievable memory bandwidth
+on per Compute Unit(CU) basis. Combined with dynamic power managemen(DPM), which often
+results in lower graphics compute frequencies for bandwidth limited workloads, fully utilizing the
+massively available HBM bandwidth and enabling high performance compute for both HPC and
+ML workloads is becoming a truly challenging task. Development of high performing workloads
+achieving the best HBM bandwidth requires not only deep understanding of GPU software archi-
+tecture and the intricacy of matrix multiplication implementation, but also the firm grasp of the
+GPU hardware architecture and micro-architecture details. The interplay between software and
+hardware imposes important, sometimes mysterious, impact on the eventually measured memory
+bandwidth.
+  Fundamentally, the HBM bandwidth achieved by a workload, whether at per-CU level or system
+level, is limited by the underlying hardware architecture (roofline), and the software capability of
+issuing enough memory requests to hide the memory latency. The memory bandwidth-latency
+dynamics also plugs into the feedback loop and affects the system performance in an important
+way. In addition, the achievable bandwidth is unavoidably impacted by the inherent hardware
+
+
+Author’s address: Xiaomin Lu, xiaomin.lu@amd.com, Advanced Micro Devices, Inc., 7171 Southwest Parkway, Austin,
+Texas, USA, 78735.
+
+
+2024. This is the author’s version of the work. It is posted here for your personal use. Not for redistribution. The definitive
+Version of Record was published in , https://doi.org/10.1145/nnnnnnn.nnnnnnn.
+
+
+
+                                                                                                                                   , Vol. 1, No. 1, Article . Publication date: June 2024.

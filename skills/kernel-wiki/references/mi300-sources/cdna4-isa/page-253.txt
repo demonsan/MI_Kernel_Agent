@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_LE_F64                                                                          115
+
+Set the per-lane condition code to 1 iff the first input is less than or equal to the second input. Store the result
+into the EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = S0.f64 <= S1.f64;
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_GT_F64                                                                         116
+
+Set the per-lane condition code to 1 iff the first input is greater than the second input. Store the result into the
+EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = S0.f64 > S1.f64;
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_LG_F64                                                                         117
+
+Set the per-lane condition code to 1 iff the first input is less than or greater than the second input. Store the
+result into the EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = S0.f64 <> S1.f64;
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_GE_F64                                                                         118
+
+Set the per-lane condition code to 1 iff the first input is greater than or equal to the second input. Store the
+result into the EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = S0.f64 >= S1.f64;
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_O_F64                                                                          119
+
+Set the per-lane condition code to 1 iff the first input is orderable to the second input. Store the result into the
+
+
+12.9. VOPC Instructions                                                                                245 of 600

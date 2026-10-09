@@ -1,0 +1,52 @@
+CDNA4 Instruction Set Architecture
+
+Chapter 6. Vector ALU Operations
+
+Vector ALU instructions (VALU) perform an arithmetic or logical operation on data for each of 64 threads and
+write results back to VGPRs, SGPRs or the EXEC mask.
+
+6.1. Microcode Encodings
+
+Most VALU instructions are available in two encodings: VOP3 which uses 64-bits of instruction and has the full
+range of capabilities, and one of three 32-bit encodings that offer a restricted set of capabilities. A few
+instructions are only available in the VOP3 encoding.
+
+When an instruction is available in two microcode formats, it is up to the user to decide which to use. It is
+recommended to use the 32-bit encoding whenever possible.
+
+The microcode encodings are shown below.
+
+VOP2 is for instructions with two inputs and a single vector destination. Instructions that have a carry-out
+implicitly write the carry-out to the VCC register.
+
+
+
+
+VOP1 is for instructions with no inputs or a single input and one destination.
+
+
+
+
+VOPC is for comparison instructions.
+
+
+
+
+VOP3 is for instructions with up to three inputs, input modifiers (negate and absolute value), and output
+modifiers. There are two forms of VOP3: one which uses a scalar destination field (used only for div_scale,
+integer add and subtract); this is designated VOP3b. All other instructions use the common form, designated
+VOP3a.
+
+
+
+
+
+Any of the 32-bit microcode formats may use a 32-bit literal constant, but not VOP3.
+
+VOP3P is for instructions that use "packed math": They perform the operation on a pair of input values that are
+packed into the high and low 16-bits of each operand; the two 16-bit results are written to a single VGPR as two
+packed values.
+
+
+
+6.1. Microcode Encodings                                                                               31 of 600

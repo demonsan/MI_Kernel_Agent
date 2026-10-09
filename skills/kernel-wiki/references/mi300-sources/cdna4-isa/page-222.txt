@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Round the half-precision float input to the nearest even integer and store the result in floating point format
+into a vector register.
+
+
+  D0.f16 = floor(S0.f16 + 16'0.5);
+  if (isEven(64'F(floor(S0.f16))) && (fract(S0.f16) == 16'0.5)) then
+      D0.f16 -= 16'1.0
+  endif
+
+
+
+
+V_FRACT_F16                                                                             72
+
+Compute the fractional portion of a half-precision float input and store the result in floating point format into a
+vector register.
+
+
+  D0.f16 = S0.f16 + -floor(S0.f16)
+
+
+Notes
+
+0.5ULP accuracy, denormals are accepted.
+
+This is intended to comply with the DX specification of fract where the function behaves like an extension of
+integer modulus; be aware this may differ from how fract() is defined in other domains. For example: fract(-
+1.2) = 0.8 in DX.
+
+
+
+V_SIN_F16                                                                                73
+
+Calculate the trigonometric sine of a half-precision float value using IEEE rules and store the result into a
+vector register. The operand is calculated by scaling the vector input by 2 PI.
+
+
+  D0.f16 = sin(S0.f16 * 16'F(PI * 2.0))
+
+
+Notes
+
+Denormals are supported. Full range input is supported.
+
+Functional examples:
+
+
+  V_SIN_F16(0xfc00) => 0xfe00     // sin(-INF) = NAN
+  V_SIN_F16(0xfbff) => 0x0000     // Most negative finite FP16
+  V_SIN_F16(0x8000) => 0x8000     // sin(-0.0) = -0
+  V_SIN_F16(0x3400) => 0x3c00     // sin(0.25) = 1
+  V_SIN_F16(0x7bff) => 0x0000     // Most positive finite FP16
+  V_SIN_F16(0x7c00) => 0xfe00     // sin(+INF) = NAN
+
+
+
+
+
+12.8. VOP1 Instructions                                                                                214 of 600

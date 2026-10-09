@@ -1,0 +1,56 @@
+CDNA4 Instruction Set Architecture
+
+
+                 Code        Meaning                     Description
+                    252         EXECZ                                 { zeros, EXECZ }
+                    253          SCC                                     { zeros, SCC }
+                    254            reserved                   unused
+                    255             Literal                        constant 32-bit constant from instruction stream.
+
+The SALU cannot use VGPRs or LDS. SALU instructions can use a 32-bit literal constant. This constant is part of
+the instruction stream and is available to all SALU microcode formats except SOPP and SOPK. Literal constants
+are used by setting the source instruction field to "literal" (255), and then the following instruction dword is
+used as the source value.
+
+If any source SGPR is out-of-range, the value of SGPR0 is used instead.
+
+If the destination SGPR is out-of-range, no SGPR is written with the result. However, SCC and EXEC (for
+saveexec) are written.
+
+If an instruction uses 64-bit data in SGPRs, the SGPR pair must be aligned to an even boundary. For example, it
+is legal to use SGPRs 2 and 3 or 8 and 9 (but not 11 and 12) to represent 64-bit data.
+
+5.3. Scalar Condition Code (SCC)
+
+The scalar condition code (SCC) is written as a result of executing most SALU instructions.
+
+The SCC is set by many instructions:
+
+   • Compare operations: 1 = true.
+   • Arithmetic operations: 1 = carry out.
+    ◦SCC = overflow for signed add and subtract operations. For add, overflow = both operands are of the
+      same sign, and the MSB (sign bit) of the result is different than the sign of the operands. For subtract
+        (AB), overflow = A and B have opposite signs and the resulting sign is not the same as the sign of A.
+   • Bit/logical operations: 1 = result was not zero.
+
+5.4. Integer Arithmetic Instructions
+
+This section describes the arithmetic operations supplied by the SALU. The table below shows the scalar
+integer arithmetic instructions:
+
+                                    Table 14. Integer Arithmetic Instructions
+
+Instruction              Encoding        Sets SCC?       Operation
+S_ADD_I32              SOP2           y          D = S0 + S1, SCC = overflow.
+S_ADD_U32              SOP2           y          D = S0 + S1, SCC = carry out.
+S_ADDC_U32            SOP2           y          D = S0 + S1 + SCC = overflow.
+S_SUB_I32               SOP2           y          D = S0 - S1, SCC = overflow.
+S_SUB_U32              SOP2           y          D = S0 - S1, SCC = carry out.
+S_SUBB_U32             SOP2           y          D = S0 - S1 - SCC = carry out.
+S_ABSDIFF_I32           SOP2           y          D = abs (s1 - s2), SCC = result not zero.
+
+
+
+
+
+5.3. Scalar Condition Code (SCC)                                                                         26 of 600

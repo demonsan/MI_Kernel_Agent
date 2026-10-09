@@ -1,0 +1,30 @@
+CDNA4 Instruction Set Architecture
+
+
+Compute shaders have VGPR0 initialized with the X, Y and Z index within the workgroup: { 2’b00, Z[9:0], Y[9:0],
+X[9:0] }.
+
+                                            Table 8. CS SGPR Load
+
+SGPR Order     Description                                  Enable
+ First 0.. 16 of    User data registers                          COMPUTE_PGM_RSRC2.user_sgpr
+then            work_group_id0[31:0]                        COMPUTE_PGM_RSRC2.tgid_x_en
+then            work_group_id1[31:0]                        COMPUTE_PGM_RSRC2.tgid_y_en
+then            work_group_id2[31:0]                        COMPUTE_PGM_RSRC2.tgid_z_en
+then             {first_wave, 6’h00, wave_id_in_group[4:0], 2’h0,    COMPUTE_PGM_RSRC2.tg_size_en
+                   14’h0, work-group_size_in_waves[5:0]}
+TTMP4,5        0
+TTMP6          dispatch packet addr lo
+TTMP7          dispatch packet addr hi
+TTMP8          dispatch grid X[31:0]
+TTMP9          dispatch grid Y[31:0]
+TTMP10         dispatch grid Z[31:0]
+TTMP11            { 26’b0, wave_id_in_workgroup[5:0] }
+
+Other TTMPs are not initialized.
+
+
+
+
+
+3.13. GPR Initialization                                                                                  17 of 600

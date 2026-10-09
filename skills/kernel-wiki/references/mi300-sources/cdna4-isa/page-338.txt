@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  D0.f16 = sqrt(S0.f16)
+
+
+Notes
+
+1ULP accuracy, denormals are supported.
+
+Functional examples:
+
+
+  V_SQRT_F16(0xfc00) => 0xfe00     // sqrt(-INF) = NAN
+  V_SQRT_F16(0x8000) => 0x8000     // sqrt(-0.0) = -0
+  V_SQRT_F16(0x0000) => 0x0000     // sqrt(+0.0) = +0
+  V_SQRT_F16(0x4400) => 0x4000     // sqrt(+4.0) = +2.0
+  V_SQRT_F16(0x7c00) => 0x7c00     // sqrt(+INF) = +INF
+
+
+
+
+V_RSQ_F16                                                                              447
+
+Calculate the reciprocal of the square root of the half-precision float input using IEEE rules and store the result
+into a vector register.
+
+
+  D0.f16 = 16'1.0 / sqrt(S0.f16)
+
+
+Notes
+
+1ULP accuracy, denormals are supported.
+
+Functional examples:
+
+
+  V_RSQ_F16(0xfc00) => 0xfe00     // rsq(-INF) = NAN
+  V_RSQ_F16(0x8000) => 0xfc00     // rsq(-0.0) = -INF
+  V_RSQ_F16(0x0000) => 0x7c00     // rsq(+0.0) = +INF
+  V_RSQ_F16(0x4400) => 0x3800     // rsq(+4.0) = +0.5
+  V_RSQ_F16(0x7c00) => 0x0000     // rsq(+INF) = +0
+
+
+
+
+V_LOG_F16                                                                              448
+
+Calculate the base 2 logarithm of the half-precision float input and store the result into a vector register.
+
+
+  D0.f16 = log2(S0.f16)
+
+
+Notes
+
+1ULP accuracy, denormals are supported.
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     330 of 600

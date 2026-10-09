@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Add two packed single-precision float inputs component-wise and store the result into a vector register. No
+carry-in or carry-out support.
+
+
+  declare tmp : 64'B;
+  tmp[31 : 0].f32 = S0[31 : 0].f32 + S1[31 : 0].f32;
+  tmp[63 : 32].f32 = S0[63 : 32].f32 + S1[63 : 32].f32;
+  D0.b64 = tmp
+
+
+
+
+V_PK_MOV_B32                                                                           51
+
+Move data from two vector inputs into two vector registers.
+
+
+  tmp0.u32 = S0.u32[OPSEL[0].i32 * 32 + 31 : OPSEL[0].i32 * 32];
+  tmp1.u32 = S1.u32[OPSEL[1].i32 * 32 + 31 : OPSEL[1].i32 * 32];
+  D0.u32[31 : 0] = tmp0.u32;
+  D0.u32[63 : 32] = tmp1.u32
+
+
+Notes
+
+The source operands are treated as 64 bit and are subject to alignment restrictions for both SGPR and VGPR.
+
+For two VGPR inputs this opcode can be used as an arbitrary gather by using OP_SEL to select either the even
+VGPR specified or the next odd VGPR.
+
+
+      v_pk_mov_b32 v0, v2, v4 op_sel:[0,1] // evaluates v0 <- v2 and v1 <- v5.
+
+
+Due to scalar broadcast restrictions if two SGPRs are specified as operands, they must be the same SGPR.
+
+
+      v_pk_mov_b32 v0, s6, s6 op_sel:[0,1] // 64-bit move from scalar s[6:7].
+
+
+
+
+V_MFMA_F32_16X16X32_BF16                                                               53
+
+Multiply the 16x32 matrix in the first input by the 32x16 matrix in the second input and add the 16x16 matrix in
+the third input using fused multiply add. Store the resulting matrix into vector registers.
+
+
+  D = A (16x32) * B (32x16) + C (16x16)
+
+
+Each operand contains a single matrix whose elements are distributed across all lanes of the wave. A single
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+Matrices A and B are BF16 float format. Matrices C and D are single-precision float format.
+
+
+
+12.10. VOP3P Instructions                                                                              280 of 600

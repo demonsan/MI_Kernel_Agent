@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  S_FLBIT_I32(0x00000000) => 0xffffffff
+  S_FLBIT_I32(0x0000cccc) => 16
+  S_FLBIT_I32(0xffff3333) => 16
+  S_FLBIT_I32(0x7fffffff) => 1
+  S_FLBIT_I32(0x80000000) => 1
+  S_FLBIT_I32(0xffffffff) => 0xffffffff
+
+
+
+
+S_FLBIT_I32_I64                                                                          21
+
+Count the number of leading bits that are the same as the sign bit of a scalar input and store the result into a
+scalar register. Store -1 if all input bits are the same.
+
+
+  tmp = -1;
+  // Set if all bits are the same
+  for i in 1 : 63 do
+      // Search from MSB
+      if S0.u64[63 - i] != S0.u64[63] then
+          tmp = i;
+          break
+      endif
+  endfor;
+  D0.i32 = tmp
+
+
+
+
+S_SEXT_I32_I8                                                                            22
+
+Sign extend a signed 8 bit scalar input to 32 bits and store the result into a scalar register.
+
+
+  D0.i32 = 32'I(signext(S0.i8))
+
+
+
+
+S_SEXT_I32_I16                                                                           23
+
+Sign extend a signed 16 bit scalar input to 32 bits and store the result into a scalar register.
+
+
+  D0.i32 = 32'I(signext(S0.i16))
+
+
+
+
+S_BITSET0_B32                                                                            24
+
+Given a bit offset in a scalar input, set the indicated bit in the destination scalar register to 0.
+
+
+
+
+
+12.3. SOP1 Instructions                                                                                 126 of 600

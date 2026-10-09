@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+V_CMP_NLT_F32                                                                          78
+
+Set the per-lane condition code to 1 iff the first input is not less than the second input. Store the result into VCC
+or a scalar register.
+
+
+  D0.u64[laneId] = !(S0.f32 < S1.f32);
+  // With NAN inputs this is not the same operation as >=
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMP_TRU_F32                                                                          79
+
+Set the per-lane condition code to 1. Store the result into VCC or a scalar register.
+
+
+  D0.u64[laneId] = 1'1U;
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_F_F32                                                                            80
+
+Set the per-lane condition code to 0. Store the result into the EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = 1'0U;
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_LT_F32                                                                          81
+
+Set the per-lane condition code to 1 iff the first input is less than the second input. Store the result into the
+EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = S0.f32 < S1.f32;
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_EQ_F32                                                                          82
+
+Set the per-lane condition code to 1 iff the first input is equal to the second input. Store the result into the EXEC
+mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = S0.f32 == S1.f32;
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     426 of 600

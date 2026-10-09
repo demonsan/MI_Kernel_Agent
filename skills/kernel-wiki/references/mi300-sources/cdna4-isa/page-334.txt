@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Extract the exponent of a double-precision float input and store the result as a signed 32-bit integer into a
+vector register.
+
+
+  if ((S0.f64 == +INF) || (S0.f64 == -INF) || isNAN(S0.f64)) then
+      D0.i32 = 0
+  else
+      D0.i32 = exponent(S0.f64) - 1023 + 1
+  endif
+
+
+Notes
+
+This operation satisfies the invariant S0.f64 = significand * (2 ** exponent). See also V_FREXP_MANT_F64,
+which returns the significand. See the C library function frexp() for more information.
+
+
+
+V_FREXP_MANT_F64                                                                      433
+
+Extract the binary significand, or mantissa, of a double-precision float input and store the result as a double-
+precision float into a vector register.
+
+
+  if ((S0.f64 == +INF) || (S0.f64 == -INF) || isNAN(S0.f64)) then
+      D0.f64 = S0.f64
+  else
+      D0.f64 = mantissa(S0.f64)
+  endif
+
+
+Notes
+
+This operation satisfies the invariant S0.f64 = significand * (2 ** exponent). Result range is in (-1.0,-0.5][0.5,1.0)
+in normal cases. See also V_FREXP_EXP_I32_F64, which returns integer exponent. See the C library function
+frexp() for more information.
+
+
+
+V_FRACT_F64                                                                            434
+
+Compute the fractional portion of a double-precision float input and store the result in floating point format
+into a vector register.
+
+
+  D0.f64 = S0.f64 + -floor(S0.f64)
+
+
+Notes
+
+0.5ULP accuracy, denormals are accepted.
+
+This is intended to comply with the DX specification of fract where the function behaves like an extension of
+integer modulus; be aware this may differ from how fract() is defined in other domains. For example: fract(-
+1.2) = 0.8 in DX.
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     326 of 600

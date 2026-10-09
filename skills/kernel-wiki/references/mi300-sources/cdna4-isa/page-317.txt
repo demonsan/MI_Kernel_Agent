@@ -1,0 +1,22 @@
+CDNA4 Instruction Set Architecture
+
+
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+Matrix A is a sparse matrix in FP8 float format, consuming half the physical storage of a dense matrix with
+same dimensions. Matrix B is a dense matrix in FP8 float format. Matrix D is single-precision float format and
+is both the output and the accumulate input.
+
+2 out of every 4 elements on the K axis of matrix A are zero. The sparse indexes are used to determine which 2
+elements are zero.
+
+Notes
+
+This instruction performs 8 passes.
+
+
+
+
+
+12.10. VOP3P Instructions                                                                              309 of 600

@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  V_LOG_F32(0x7f800000) => 0x7f800000     // log(+INF) = +INF
+
+
+
+
+V_RCP_F32                                                                               34
+
+Calculate the reciprocal of the single-precision float input using IEEE rules and store the result into a vector
+register.
+
+
+  D0.f32 = 1.0F / S0.f32
+
+
+Notes
+
+1ULP accuracy. Accuracy converges to < 0.5ULP when using the Newton-Raphson method and 2 FMA
+operations. Denormals are flushed.
+
+Functional examples:
+
+
+  V_RCP_F32(0xff800000) => 0x80000000     // rcp(-INF) = -0
+  V_RCP_F32(0xc0000000) => 0xbf000000     // rcp(-2.0) = -0.5
+  V_RCP_F32(0x80000000) => 0xff800000     // rcp(-0.0) = -INF
+  V_RCP_F32(0x00000000) => 0x7f800000     // rcp(+0.0) = +INF
+  V_RCP_F32(0x7f800000) => 0x00000000     // rcp(+INF) = +0
+
+
+
+
+V_RCP_IFLAG_F32                                                                         35
+
+Calculate the reciprocal of the vector float input in a manner suitable for integer division and store the result
+into a vector register. This opcode is intended for use as part of an integer division macro.
+
+
+  D0.f32 = 1.0F / S0.f32;
+  // Can only raise integer DIV_BY_ZERO exception
+
+
+Notes
+
+Can raise integer DIV_BY_ZERO exception but cannot raise floating-point exceptions. To be used in an integer
+reciprocal macro by the compiler with one of the sequences listed below (depending on signed or unsigned
+operation).
+
+Unsigned usage:
+CVT_F32_U32
+RCP_IFLAG_F32
+MUL_F32 (2**32 - 1)
+CVT_U32_F32
+
+Signed usage:
+CVT_F32_I32
+
+
+
+12.8. VOP1 Instructions                                                                                201 of 600

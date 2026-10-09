@@ -1,0 +1,56 @@
+22                                                                                         Xiaomin Lu
+
+
+GL2 hit rate could significantly improve the workload performance due to the reduced memeory
+access latency. Note that streaming type workload has inherent low cache hit rate.
+  The GL2 cache lookup can be stalled by downsteam back pressure on the GL2-SoC interface,
+or micro architecture resource limits. TCC_TAG_STALL_RATE is such a key metric providing
+the lumpsum of all internal stalls. Table 11 details the contributors to TCC_TAG_STALL. A high
+TCC_TAG_STALL could indicate that GL2 is back pressured by SoC and causes the slowdown of
+cache lookups.
+
+                           Table 11. TCC Tag stall (perf_tag_stall) breakdown
+
+ Stall   Reason                               Note
+ Tag    EA Read FIFO full                       Read FIFO: 2-deep (non-bypass: 14-deep)
+ Request EA Writeback FIFO full                   Writeback FIFO: 2-deep
+  Stall   TCC cache set full                           All 16 ways in the set are in use
+       TCC LFIFO FIFO full                     FIFO to LFIFO: 2-deep
+       TCC uncached write/atomic FIFO full       uncached write/atomic FIFO: 2-deep
+       EA rdreq HBM credit depletion               credits:64
+       EA rdreq GMI credit depletion                credits:64
+       EA rdreq IO credit depletion                  credits:72
+      RW probed_in_use stall
+       TCC uncached write/atomic ack entry stall
+       TCC cache bypass stall                  The selected way is in use or way pending
+                                                          writes, or the way is hit but dirty
+       TCC probe FIFO full                      Probe FIFO: 512-deep
+
+
+  On the GL2-SoC interface, one can measure traffic breakdown, memory access bandwidth,
+and memory access latency. The high memory bandwidth, e.g., over 80%, in conjunction with
+TCC_TAG_STALL_RATE, could indicate a workload being memory bandwidth bound.
+
+4.2.3  GL1 Performance Analysis. GL1 affects workload performance in many important ways.
+Similar to GL2, one can analyze the GL1 performance on SQ-GL1 interface, GL1 cache dynamics,
+and GL1-GL2 interface. Each GL1 also interfaces with a dedicated UTCL1 to enable logical-to-
+physical address translation.
+
+  SQ-GL1 Interface. The key metrics on the SQ-GL1 interfaces include traffic type breakdown
+(flat vs. buffer), traffic direction breakdown (read, write, atomic) and GL1-SQ back pressures on
+the command, address, and data buses. A high back pressure rate, e.g., over 10%, could indicate
+GL1 and/or GL2 are potential bottlenecks. The traffic breakdown over either type (flat/buffer) or
+direction (read/write/atomic) also provides assessment of the workload implementation and the
+dominant memory accesses.
+
+  GL1 Cache Dynamics. As discussed in Section 3.4, there are four major components within
+GL1: TA, TD, TCP, and UTCL1. The important performance metrics include address coalescing,
+virtual-to-physical address translation, cache lookup and latency hiding. The close analysis could
+reveal if GL1 is a bottleneck limiting the workload performance, or it is further limited by GL2.
+  Metric TA_BUF_ADDR_COALESCE_RATE measures the TA’s capability in coalescing Buffer or
+Flat addresses. The optimal rate of 100% indicates that all 64 threads’ address can be transmitted to
+TCP in 4 cycles. The worst case rate is 25%, requiring 16 cycles to transfer addresses for all threads.
+Combined with static code analysis, one may identify the inefficiency in software implementation.
+
+
+, Vol. 1, No. 1, Article . Publication date: June 2024.

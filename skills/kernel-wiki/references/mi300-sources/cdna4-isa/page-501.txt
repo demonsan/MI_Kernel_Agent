@@ -1,0 +1,60 @@
+CDNA4 Instruction Set Architecture
+
+
+DS_WRITE_B128                                                                          223
+
+Store 128 bits of data from a vector input register into a data share.
+
+
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  MEM[addr + OFFSET.u32].b32 = DATA[31 : 0];
+  MEM[addr + OFFSET.u32 + 4U].b32 = DATA[63 : 32];
+  MEM[addr + OFFSET.u32 + 8U].b32 = DATA[95 : 64];
+  MEM[addr + OFFSET.u32 + 12U].b32 = DATA[127 : 96]
+
+
+
+
+DS_READ_B64_TR_B4                                                                     224
+
+Read 64 bits of data per lane from data share. Interpret the data as a matrix with 4 bit elements and transpose
+the matrix. Store the result into vector registers.
+
+
+
+DS_READ_B96_TR_B6                                                                     225
+
+Read 96 bits of data per lane from data share. Interpret the data as a matrix with 6 bit elements and transpose
+the matrix. Store the result into vector registers.
+
+
+
+DS_READ_B64_TR_B8                                                                     226
+
+Read 64 bits of data per lane from data share. Interpret the data as a matrix with 8 bit elements and transpose
+the matrix. Store the result into vector registers.
+
+
+
+DS_READ_B64_TR_B16                                                                    227
+
+Read 64 bits of data per lane from data share. Interpret the data as a matrix with 16 bit elements and transpose
+the matrix. Store the result into vector registers.
+
+
+
+DS_READ_B96                                                                            254
+
+Load 96 bits of data from a data share into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  RETURN_DATA[31 : 0] = MEM[addr + OFFSET.u32].b32;
+  RETURN_DATA[63 : 32] = MEM[addr + OFFSET.u32 + 4U].b32;
+  RETURN_DATA[95 : 64] = MEM[addr + OFFSET.u32 + 8U].b32
+
+
+
+
+
+12.12. LDS Instructions                                                                                 493 of 600

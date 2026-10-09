@@ -1,0 +1,58 @@
+CDNA4 Instruction Set Architecture
+
+
+Opcode # Name           Opcode # Name
+7        S_MIN_U32        33        S_ASHR_I64
+8        S_MAX_I32        34       S_BFM_B32
+9        S_MAX_U32       35       S_BFM_B64
+10       S_CSELECT_B32   36       S_MUL_I32
+11       S_CSELECT_B64   37       S_BFE_U32
+12       S_AND_B32        38        S_BFE_I32
+13       S_AND_B64        39       S_BFE_U64
+14       S_OR_B32         40        S_BFE_I64
+15       S_OR_B64         41       S_CBRANCH_G_FORK
+16       S_XOR_B32        42        S_ABSDIFF_I32
+17       S_XOR_B64        44       S_MUL_HI_U32
+18       S_ANDN2_B32     45       S_MUL_HI_I32
+19       S_ANDN2_B64     46       S_LSHL1_ADD_U32
+20       S_ORN2_B32       47       S_LSHL2_ADD_U32
+21       S_ORN2_B64       48       S_LSHL3_ADD_U32
+22       S_NAND_B32      49       S_LSHL4_ADD_U32
+23       S_NAND_B64      50       S_PACK_LL_B32_B16
+24       S_NOR_B32        51       S_PACK_LH_B32_B16
+25       S_NOR_B64        52       S_PACK_HH_B32_B16
+
+13.1.2. SOPK
+
+
+
+
+  Format       SOPK
+
+  Description    This is a scalar instruction with one 16-bit signed immediate (SIMM16) input and a single
+                   destination. Instructions which take 2 inputs use the destination as the second input.
+
+                                             Table 67. SOPK Fields
+
+Field Name              Bits       Format or Description
+SIMM16                    [15:0]       Signed immediate 16-bit value.
+SDST                      [22:16]      Scalar destination, and can provide second source operand.
+                        0 - 101     SGPR0 to SGPR101: Scalar general-purpose registers.
+                        102       FLAT_SCRATCH_LO.
+                        103       FLAT_SCRATCH_HI.
+                        104       XNACK_MASK_LO.
+                        105       XNACK_MASK_HI.
+                        106       VCC_LO: vcc[31:0].
+                        107        VCC_HI: vcc[63:32].
+                         108-123    TTMP0 - TTMP15: Trap handler temporary register.
+                        124        M0. Memory register 0.
+                        125        Reserved
+                        126       EXEC_LO: exec[31:0].
+                        127        EXEC_HI: exec[63:32].
+OP                         [27:23]      See Opcode table below.
+ENCODING               [31:28]     Must be: 1011
+
+
+
+
+13.1. Scalar ALU and Control Formats                                                                    561 of 600

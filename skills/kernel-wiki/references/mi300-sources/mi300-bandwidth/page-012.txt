@@ -1,0 +1,57 @@
+12                                                                                          Xiaomin Lu
+
+
+                             Table 5. MI300 VMEM instruction bandwidth
+
+
+   VMEM Instruction     Coalesce  per-thread  per-instruction  per-CU Throughput
+
+     buffer_load_dword   No       4 Bytes     256 Bytes       16 bytes/cycle
+     buffer_load_dword    Yes       4 Bytes     256 Bytes       64 bytes/cycle
+     buffer_load_dwordx2  No       8 Bytes     512 Bytes       32 bytes/cycle
+     buffer_load_dwordx4  No       16 Bytes    1024 Bytes      64 bytes/cycle
+
+
+
+  In addition to the backpressure to CU, non-coalesced VMEM instructions will also have lower
+throughput, under-utilizing the available per-CU bus bandwidth. For example, the buffer_load_dwordx2
+instruction accesses 8 bytes per thread, or 512 bytes/instruction. Given that it takes 16 cycles to pass
+the complete instruction information to TCP, the max achievable HBM bandwidth is 32 bytes/cycle
+for buffer_load_dwordx2 instruction. It is only 50% of the maximum per-CU bandwidth.
+  Table 5 shows the peak achievable HBM bandwidth when various VMEM instructions are
+employed. Note that, although not coalescible, the buffer_load_dwordx4 instruction can still
+match the per-CU bus bandwidth of 64 bytes/cycle. Besides the better bandwidth attainment,
+buffer_load_dwordx4, even though not coalesced, has added advantage of reduced load on tagram
+lookup. As a result, it is advised to employ buffer_load_dwordx4, whenever possible, to improve
+the attainable the per-CU and the HBM bandwidth.
+
+3.4  TCP
+
+TCP is constructed as physically-indexed, physically-tagged 64-way set associative cache, with
+cache line size of 128 bytes. A total of 4 tagrams, also called sets, are implemented, providing a
+total cache capacity of 32KB. Figure 5 shows the high-level TCP performance model. The main
+components of TCP include Input, Tagram Mapping, Virtual-to-Physical address translation, tagram
+lookup, cache control, latency FIFO, and GL2 interface. The following subsections highlight the
+main features of each component, especially those related to bandwidth attainment.
+
+3.4.1  vL1D Cache Policy. MI300 vL1D supports two cache policies, temporal and non-temporal,
+to accommodate different levels of data reuse for memory read, write, and atomic operations.
+Non-temporal cache accesses will leave the cache lines not reusable for later operations, while
+temporal cache accesses would typically expect the cache lines have high locality. The cache policy
+hint is specified in the memory instructions Instruction Set Architecture (ISA). It determines the
+cache operations and cache line state maintenance, hence the resulting performance.
+  The cache policy affects both the cache lookup behavior and the post-lookup cache state update.
+Normal cache lookup allows cache hit with matching tags, enabling cache data reuse. On the other
+hand, forced-missed cache lookup will write back any dirty hit cache line, followed by cache line
+invalidation. A new cache line is then allocated for the incoming request, regardless of the cache
+hit/miss, essentially eliminating data reuse. The post-lookup cache state update affects how the
+cache line will be used. An Least Recently Used (LRU) post-lookup update will reset the cache line
+age to allow cache reuse. The Evict type post-lookup update will mark the cache line invalid as
+soon as the request for L2 is sent. This makes the cache line ready to be reclaimed as soon as the
+L2 response is back and the cache data is returned to CU, since the cache line is now invalid and
+not used by any SIMD.
+  Memory write operations will not reuse any available cache lines. A memory write instruction
+may touch several cache lines. All cache line will be lookup as Forced-Miss. The post-lookup will
+
+
+, Vol. 1, No. 1, Article . Publication date: June 2024.

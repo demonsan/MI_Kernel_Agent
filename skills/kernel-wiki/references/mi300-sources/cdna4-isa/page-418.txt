@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Convert from a single-precision float input to a BF16 value with stochastic rounding using seed data from the
+second input. Store the result into 16 bits of a vector register using OPSEL to determine which word of the
+destination to overwrite.
+
+
+  prev_mode = ROUND_MODE;
+  ROUND_MODE = ROUND_NEAREST_EVEN;
+  if OPSEL[3].u2 == 2'0U then
+      VGPR[laneId][VDST.u32][15 : 0].bf16 = 16'BF(f32_to_bf16_SR(S0.f32, S1.u32))
+  else
+      VGPR[laneId][VDST.u32][31 : 16].bf16 = 16'BF(f32_to_bf16_sr(S0.f32, S1.u32))
+  endif;
+  // Unwritten bytes of D are preserved.
+  ROUND_MODE = prev_mode
+
+
+Notes
+
+Stochastic rounding. Ignores OMOD and clamp.
+
+
+
+V_MINIMUM3_F32                                                                        680
+
+Select the IEEE minimum() of three single-precision float inputs and store the result into a vector register.
+
+A signaling NaN in either argument is propagated to the result.
+
+
+  D0.f32 = 32'F(v_minimum_f32(v_minimum_f32(S0.f32, S1.f32), S2.f32))
+
+
+Notes
+
+DX10_CLAMP forces a NAN to zero. The IEEE mode bit is ignored (hardware forces it to 1 for this operation).
+
+
+
+V_MAXIMUM3_F32                                                                       681
+
+Select the IEEE maximum() of three single-precision float inputs and store the result into a vector register.
+
+A signaling NaN in either argument is propagated to the result.
+
+
+  D0.f32 = 32'F(v_maximum_f32(v_maximum_f32(S0.f32, S1.f32), S2.f32))
+
+
+Notes
+
+DX10_CLAMP forces a NAN to zero. The IEEE mode bit is ignored (hardware forces it to 1 for this operation).
+
+
+
+V_CMP_CLASS_F32                                                                        16
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     410 of 600

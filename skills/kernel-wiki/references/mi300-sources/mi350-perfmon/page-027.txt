@@ -1,0 +1,19 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+    • Average wavefront life = L(T) / N
+    • Average wavefront occupancy = L(T)/T
+
+The same mechanism is employed to acquire other performance metrics, e.g., memory latency.
+
+
+
+
+
+[1] There are actually two accumulators: SQ_ACCUM_PREV_HIRES and SQ_ACCUM_PREV. One accumulates the level counter
+every cycles, while the other accumulates every fourth cycle. This document uses high resolution one by default
+
+
+
+Ver. 0.2                                                                                 26 of 31

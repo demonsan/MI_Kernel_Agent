@@ -1,0 +1,55 @@
+CDNA4 Instruction Set Architecture
+
+
+Abbrev.        Name                            Size      Description
+                                                            (bits)
+LGKMCNT        LDS, Constant and Message count 4        Counts the number of LDS, constant-fetch (scalar
+                                               memory read), and message instructions issued but not
+                                                                  yet completed.
+
+3.2. Program Counter (PC)
+
+The program counter (PC) is a byte address pointing to the next instruction to execute. When a wavefront is
+created, the PC is initialized to the first instruction in the program.
+
+The PC interacts with three instructions: S_GET_PC, S_SET_PC, S_SWAP_PC. These transfer the PC to, and
+from, an even-aligned SGPR pair.
+
+Branches jump to (PC_of_the_instruction_after_the_branch + offset). The shader program cannot directly read
+from, or write to, the PC. Branches, GET_PC and SWAP_PC, are PC-relative to the next instruction, not the
+current one. S_TRAP saves the PC of the S_TRAP instruction itself.
+
+3.3. EXECute Mask
+
+The Execute mask (64-bit) determines which threads in the vector are executed:
+1 = execute, 0 = do not execute.
+
+EXEC can be read from, and written to, through scalar instructions; it also can be written as a result of a vector-
+ALU compare. This mask affects vector-ALU, vector-memory, and LDS instructions. It does not affect scalar
+execution or branches.
+
+A helper bit (EXECZ) can be used as a condition for branches to skip code when EXEC is zero.
+
+               This Accelerator does no optimization when EXEC = 0. The shader hardware executes every
+                 instruction, wasting instruction issue bandwidth. Use CBRANCH or VSKIP to rapidly skip 
+              over code when it is likely that the EXEC mask is zero.
+
+3.4. Status registers
+
+Status register fields can be read, but not written to, by the shader. These bits are initialized at wavefront-
+creation time. The table below lists and briefly describes the status register fields. The status register fields may
+be written when PRIV=1. Some fields are set as a result of shader instructions.
+
+                                         Table 3. Status Register Fields
+
+Field                        Bit         Description
+                            Position
+SCC                       1            Scalar condition code. Used as a carry-out bit. For a comparison instruction, this
+                                                bit indicates failure or success. For logical operations, this is 1 if the result was
+                                        non-zero.
+
+
+
+
+
+3.2. Program Counter (PC)                                                                                9 of 600

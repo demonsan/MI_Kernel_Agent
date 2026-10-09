@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+ABS[1:0] are used as NEG_HI[1:0] during translation.
+
+NEG and ABS input modifiers do not affect S2.
+
+
+
+V_FMAMK_F32                                                                            23
+
+Multiply a single-precision float input with a literal constant and add a second single-precision float input using
+fused multiply add, and store the result into a vector register.
+
+
+  D0.f32 = fma(S0.f32, SIMM32.f32, S1.f32)
+
+
+Notes
+
+This opcode cannot use the VOP3 encoding and cannot use input/output modifiers.
+
+
+
+V_FMAAK_F32                                                                            24
+
+Multiply two single-precision float inputs and add a literal constant using fused multiply add, and store the
+result into a vector register.
+
+
+  D0.f32 = fma(S0.f32, S1.f32, SIMM32.f32)
+
+
+Notes
+
+This opcode cannot use the VOP3 encoding and cannot use input/output modifiers.
+
+
+
+V_ADD_CO_U32                                                                           25
+
+Add two unsigned 32-bit integer inputs, store the result into a vector register and store the carry-out mask into
+a scalar register.
+
+
+  tmp = 64'U(S0.u32) + 64'U(S1.u32);
+  VCC.u64[laneId] = tmp >= 0x100000000ULL ? 1'1U : 1'0U;
+  // VCC is an UNSIGNED overflow/carry-out for V_ADDC_CO_U32.
+  D0.u32 = tmp.u32
+
+
+Notes
+
+In VOP3 the VCC destination may be an arbitrary SGPR-pair.
+
+Supports saturation (unsigned 32-bit integer domain).
+
+
+
+
+
+12.7. VOP2 Instructions                                                                                179 of 600

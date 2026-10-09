@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+DS_OR_B32                                                                               10
+
+Calculate bitwise OR given two unsigned 32-bit integer values stored in the data register and a location in a data
+share.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].b32;
+  MEM[addr].b32 = (tmp | DATA.b32);
+  RETURN_DATA.b32 = tmp
+
+
+
+
+DS_XOR_B32                                                                              11
+
+Calculate bitwise XOR given two unsigned 32-bit integer values stored in the data register and a location in a
+data share.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].b32;
+  MEM[addr].b32 = (tmp ^ DATA.b32);
+  RETURN_DATA.b32 = tmp
+
+
+
+
+DS_MSKOR_B32                                                                           12
+
+Calculate masked bitwise OR on an unsigned 32-bit integer location in a data share, given mask value and bits
+to OR in the data registers.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].b32;
+  MEM[addr].b32 = ((tmp & ~DATA.b32) | DATA2.b32);
+  RETURN_DATA.b32 = tmp
+
+
+
+
+DS_WRITE_B32                                                                            13
+
+Store 32 bits of data from a vector input register into a data share.
+
+
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  MEM[addr + OFFSET.u32].b32 = DATA[31 : 0]
+
+
+
+
+DS_WRITE2_B32                                                                           14
+
+
+
+12.12. LDS Instructions                                                                                 460 of 600

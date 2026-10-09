@@ -1,0 +1,58 @@
+24                                                                                         Xiaomin Lu
+
+
+around 82 cycles. When UTCL2 misses, a high page walk penalty of several hundred cycles will
+incur, causing even more UTCL1 request backup. The high TCP_UTCL1_STALL_LFIFO_NOT_RES
+could potentially point to UTCL1 as a bottleneck. Software optimization could help alleviate the
+issue. For example, for a workload accessing the same amount of memory, employing dwordx4
+instruction could reduce the number of UTCL1 lookups, compared to dwordx2 instruction.
+
+  GL1-GL2 Interface. The GL1-GL2 interface is a demarcation between GL1 and GL2 cache in
+diagnosis the workload bottleneck. The measured interface bandwidth indicates CU’s performance
+scalability, while the interface stall rate could help isolate the bottleneck. The lack of GL2-GL1 stall
+could clearly point to GL1 as the primary suspect for additional optimization.
+
+4.2.4  Compute Performance Analysis. This document primarily focuses on MI300 attainable mem-
+ory bandwidth and analysis. The detailed evaluation of the compute unit deserves a separate
+document. The coverage in this section provide just enough details understanding a workload’s
+characteristics related to compute bound and memory bandwidth bound.
+  The workload behavior can be gauged from its wave life distribution, wave instruction issue,
+and its interactions with LDS and VMEM.
+ A wave’s life is divided into three phases: instruction dependency resolution, instruction issue
+waiting, and instruction issue/execution. The dependency resolution waiting consists of cycles
+where the wave spends for various conditions to be met, before scheduling the next instruction.
+For example, a wave may wait for barrier or waitcnt to be zero. This can be measured by Once
+the dependency is resolved, the wave will compete with other waves in the SIMD for the target
+execution pipelines, e.g., VALU. The winner wave’s instruction will then be issued and executed.
+MI300 provides perfmon events and metrics to measure the average wave life, as well as cycles
+spent in each phases:
+
+   (1) SQ_WAVE_LIFE
+   (2) SQ_WAVE_WAIT_DEPENDENCY
+   (3) SQ_WAIT_WAIT_ISSUE
+   (4) SQ_WAVE_ISSUE_EXEC
+
+  Additional perfmon events are available to measure the cycles spent waiting for individual
+pipelines, including
+
+   (1) SQ_WAIT_INST_VALU
+   (2) SQ_WAIT_INST_LDS
+   (3) SQ_WAIT_INST_VMEM
+   (4) SQ_WAIT_INST_SCA
+
+  A typical memory latency bound kernel exhibits as spending high percentage of time waiting for
+dependency resolution. When an execution pipeline(VALU/LDS/VMEM/SCA) is saturated, a wave
+will spend more time waiting for instruction issues, i.e., SQ_WAIT_WAIT_ISSUE. The instruction
+issue wait for each pipeline will further indicate if the workload is dominantly limited by VALU,
+LDS, VMEM, or SCA. For example, signifcant waiting time for VALU issue could hint that the
+workload is compute bound. Similar profiling can indicate if a a workload is limited by LDS, VMEM,
+or Scalar pipelines. For a VMEM bound workload, the measurement on the SQ-TA interface could
+determine the level of back pressure from the cache subsystem.
+
+4.2.5  Wave Dispatch Performance Analysis. The SPI wave dispatch efficiency directly impacts
+the compute unit’s wave concurrency, memory latency hiding, and even VALU utilization. For
+workloads whose performance benefit from high wave occupancy, e.g., BabelStream, the SPI analysis
+could reveal software optimization opportunities.
+
+
+, Vol. 1, No. 1, Article . Publication date: June 2024.

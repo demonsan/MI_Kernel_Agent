@@ -1,0 +1,46 @@
+SQ Shader Sequencer
+
+
+SQC Sequencer Cache
+
+
+SQTT SeQuencer Thread Tracing          ONLY
+TA Texture Addressing Unit
+
+
+TC Texture Cache
+
+
+TCA Texture Cache ArbiterTCC Texture Cache per Channel, as known asUSEL2 Cache
+
+
+TCIU Texture Cache Interface Unit, CP’s interface to memory system
+
+
+TCP Texture Cache per Pipe, as known as vector L1 Cache
+
+
+TCR Texture Cache Router
+
+
+TD Texture Data Unit
+
+
+TG Thread Group
+
+
+TLB Translation Lookaside Buffer
+
+
+UC UnCachedUTC Unified TranslationINTERNALCache, also known as TLB
+
+
+UTCL1 Unified Translation Cache - Level 1
+
+
+UTCL2 Unified Translation Cache - Level 2
+
+
+Util UtilizationVALUAMDVector ALU
+
+                                 43

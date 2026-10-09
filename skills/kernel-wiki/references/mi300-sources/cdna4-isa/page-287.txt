@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+float formats determined by BLGP. The formats are selected via the following table:
+
+0 FP8 E4M3
+1 FP8 E5M2
+2 FP6 E2M3
+3 FP6 E3M2
+4 FP4 E2M1
+
+Matrices C and D are single-precision float format.
+
+Notes
+
+CBSZ and BLGP are overridden to control the A and B matrix formats. NEG[1:0] and ABS[1:0] must be zero.
+NEG[2] and ABS[2] may be used to control matrix C. CLAMP is not supported. Round toward nearest even
+semantics.
+
+Matrix size requirements:
+
+
+  A, B: (32*64) elements * 8 bits/element = 16384 bits, divide by 64 lanes * 32 bits/register-lane = 8
+  registers C, D: (32*32) elements * 32 bits/element = 32768 bits, divide by 64 lanes * 32 bits/register-
+  lane = 16 registers
+
+
+
+
+V_PK_FMA_F32                                                                           48
+
+Multiply two packed single-precision float inputs component-wise and add a third input component-wise using
+fused multiply add, and store the result into a vector register.
+
+
+  declare tmp : 64'B;
+  tmp[31 : 0].f32 = fma(S0[31 : 0].f32, S1[31 : 0].f32, S2[31 : 0].f32);
+  tmp[63 : 32].f32 = fma(S0[63 : 32].f32, S1[63 : 32].f32, S2[63 : 32].f32);
+  D0.b64 = tmp
+
+
+
+
+V_PK_MUL_F32                                                                           49
+
+Multiply two packed single-precision float inputs component-wise and store the result into a vector register.
+
+
+  declare tmp : 64'B;
+  tmp[31 : 0].f32 = S0[31 : 0].f32 * S1[31 : 0].f32;
+  tmp[63 : 32].f32 = S0[63 : 32].f32 * S1[63 : 32].f32;
+  D0.b64 = tmp
+
+
+
+
+V_PK_ADD_F32                                                                            50
+
+
+
+
+12.10. VOP3P Instructions                                                                              279 of 600

@@ -1,0 +1,57 @@
+CDNA4 Instruction Set Architecture
+
+
+ First Instruction                     Second Instruction             Wait   Notes
+VALU writes VGPR                VALU DPP reads that VGPR        2
+VALU writes EXEC                VALU DPP op                    5     ALU does not forward EXEC to
+                                                                        DPP.
+Mixed use of VCC: alias vs           VALU which reads VCC as a       1     VCC can be accessed by name or
+SGPR#                                  constant (not as a carry-in which is        by the logical SGPR which holds
+v_readlane, v_readfirstlane              0 wait states).                         VCC. The data dependency check
+v_cmp                                                                                    logic does not understand that
+v_add*i/u                                                                         these are the same register and do
+v_sub*_i/u                                                                      not prevent races.
+ v_div_scale* (writes vcc)
+S_SETREG TRAPSTS                   RFE, RFE_restore                1
+SALU writes M0                    LDS "add-TID" instruction,        1
+                                       buffer_store_LDS_dword, scratch
+                                        or global with LDS = 1
+SALU writes M0                   S_MOVEREL                     1
+VALU writes SGPR/VCC:             VALU reads SGPR as constant      2
+v_readlane, v_readfirstlane, v_cmp,     VALU reads SGPR as carry-in      0
+v_add*_i/u, v_sub*_i/u, v_div_scale*                                         v_readlane, v_writelane reads     4
+                                SGPR as lane-select
+v_cmpx                        VALU reads EXEC as constant     2
+                                        V_readlane, v_readfirstlane,       4
+                                         v_writelane
+                                      Other VALU                     0
+VALU writes VGPRn                     v_readlane vsrc0 reads VGPRn     1
+VALU op which uses OPSEL or SDWA    VALU op consumes result of that   1
+with changes the result’s bit position     op
+VALU Trans op                         Non-trans VALU op consumes     1
+                                             result of that op
+V_CMPX (writes exec)               V_PERMLANE*                  4
+VALU* writes vdst                  V_PERMLANE* reads vdst         2
+
+                                   Table 12. Trans Ops
+
+V_EXP_F32        V_LOG_F32        V_RCP_F32            V_RCP_IFLAG_F32
+V_RSQ_F32        V_RCP_F64        V_RSQ_F64            V_SQRT_F32
+V_SQRT_F64       V_SIN_F32         V_COS_F32            V_RCP_F16
+V_SQRT_F16       V_RSQ_F16        V_LOG_F16            V_EXP_F16
+V_SIN_F16         V_COS_F16        V_EXP_LEGACY_F32     V_LOG_LEGACY_F32
+
+4.6. Arbitrary Divergent Control Flow
+
+In the CDNA architecture, conditional branches are handled in one of the following ways.
+
+  1. S_CBRANCH This case is used for simple control flow, where the decision to take a branch is based on a
+    previous compare operation. This is the most common method for conditional branching.
+  2. S_CBRANCH_I/G_FORK and S_CBRANCH_JOIN This method, intended for complex, irreducible control
+    flow graphs, is described in the rest of this section. The performance of this method is lower than that for
+   S_CBRANCH on simple flow control; use it only when necessary.
+
+
+
+
+4.6. Arbitrary Divergent Control Flow                                                                     21 of 600

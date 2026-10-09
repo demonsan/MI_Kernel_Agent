@@ -1,0 +1,37 @@
+                      Table 4.7 – Continued from previous page
+Feature               ID                    Description
+MFMA Transpose Load                  New Instructions
+                                 DS READ B64 TR B16
+                                 DS READ B64 TR B8
+                                 DS READ B64 TR B4
+                                 DS READ B128 TR B6           ONLY
+Stochastic    Perfmon                     Only count the first set of issues for multi-cycle (re-
+sampling                                                ally: all) instructions Additionally count internal in-
+                                                    structions, with some exclusions (e.g., we likely want
+                                                 to avoid sampling the s trap instruction inserted by
+                                               the hardware to trigger the sampler
+(Bug fix) FP8 upscaling
+Remove GWS         DEGGIGX90-4478Perfmon Enhancement     USE
+
+
+
+
+   4.2.2. LDS
+
+    The MI350 increases the LDS capacity from 64KB per CU to 160KB. The LDS
+
+    Read bandwidth also doubles to 128 bytes/cycle per SIMD pair. In addition,
+
+      it also enables the asynchronous copy from the global memory to the LDS, via
+
+    the newly added instruction. Table 4.8 lists the delta features implemented on
+
+    MI350. Refer to [5] for the detailed descriptions.
+
+                             Table 4.8: MI350 Enhancement - LDS     INTERNAL      Feature               ID         Description
+    LDS Capacity increase               Increase to 160 KB LDS. MI300:64KB
+    LDS Read BW increase              Increase LDS data banks to 64
+                                           Increase LDS SP read bus width to 128B
+                                                                Continued on next page AMD
+
+                                     20

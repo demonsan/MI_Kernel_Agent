@@ -1,0 +1,53 @@
+CDNA4 Instruction Set Architecture
+
+12.7.1. VOP2 using VOP3 encoding
+
+Instructions in this format may also be encoded as VOP3. This allows access to the extra control bits (e.g. ABS,
+OMOD) in exchange for not being able to use a literal constant. The VOP3 opcode is: VOP2 opcode + 0x100.
+
+
+
+
+
+12.8. VOP1 Instructions
+
+
+
+
+Instructions in this format may use a 32-bit literal constant, DPP or SDWA which occurs immediately after the
+instruction.
+
+V_NOP                                                                                    0
+
+Do nothing.
+
+Notes
+
+This instruction can be used to insert a single-cycle bubble in the vector ALU pipeline. For multiple cycles
+repeat this opcode.
+
+
+
+V_MOV_B32                                                                                1
+
+Move 32-bit data from a vector input into a vector register.
+
+
+  D0.b32 = S0.b32
+
+
+Notes
+
+Floating-point modifiers are valid for this instruction if S0 is a 32-bit floating point value. This instruction is
+suitable for negating or taking the absolute value of a floating-point value.
+
+Functional examples:
+
+
+      v_mov_b32 v0, v1    // Move into v0 from v1
+      v_mov_b32 v0, -v1   // Set v0 to the negation of v1
+
+
+
+
+12.8. VOP1 Instructions                                                                                191 of 600

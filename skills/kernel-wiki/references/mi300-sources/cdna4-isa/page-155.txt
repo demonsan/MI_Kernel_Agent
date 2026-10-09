@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+0 is reserved for hardware use and should not be used in a shader-generated trap.
+
+
+  TrapID = SIMM16.u16[7 : 0];
+  "Wait for all instructions to complete";
+  // PC passed into trap handler points to S_TRAP itself,
+  // *not* to the next instruction.
+  { TTMP[1], TTMP[0] } = { 3'0, PCRewind[3 : 0], HT[0], TrapID[7 : 0], PC[47 : 0] };
+  PC = TBA.i64;
+  // trap base address
+  WAVE_STATUS.PRIV = 1'1U
+
+
+
+
+S_ICACHE_INV                                                                            19
+
+Invalidate entire first level instruction cache.
+
+There must be 16 separate S_NOP instructions or a jump/branch instruction after this instruction to ensure the
+internal instruction buffers are also invalidated.
+
+
+
+S_INCPERFLEVEL                                                                          20
+
+Increment performance counter specified in SIMM16[3:0] by 1.
+
+
+
+S_DECPERFLEVEL                                                                         21
+
+Decrement performance counter specified in SIMM16[3:0] by 1.
+
+
+
+S_TTRACEDATA                                                                           22
+
+Send M0 as user data to the thread trace stream.
+
+
+
+S_CBRANCH_CDBGSYS                                                                     23
+
+If the system debug flag is set then jump to a constant offset relative to the current PC.
+
+The literal argument is a signed DWORD offset relative to the PC of the next instruction.
+
+
+  if WAVE_STATUS.COND_DBG_SYS.u32 != 0U then
+      PC = PC + signext(SIMM16.i16 * 16'4) + 4LL
+  else
+      PC = PC + 4LL
+  endif
+
+
+
+
+12.5. SOPP Instructions                                                                                147 of 600

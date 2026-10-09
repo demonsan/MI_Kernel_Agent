@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Given a single-precision float value to scale in the first input, a denominator in the second input and a
+numerator in the third input, scale the first input for division if required to avoid subnormal terms appearing
+during application of the Newton-Raphson correction method. Store the scaled result into a vector register and
+set the vector condition code iff post-scaling is required.
+
+This operation is designed for use in a high precision division macro. The first input should be the same value
+as either the second or third input; other scale values produce predictable results but may not be
+mathematically useful. The vector condition code is used by V_DIV_FMAS_F32 to determine if the quotient
+requires post-scaling.
+
+
+  VCC = 0x0LL;
+  if ((64'F(S2.f32) == 0.0) || (64'F(S1.f32) == 0.0)) then
+      D0.f32 = NAN.f32
+  elsif exponent(S2.f32) - exponent(S1.f32) >= 96 then
+      // N/D near MAX_FLOAT_F32
+      VCC = 0x1LL;
+      if S0.f32 == S1.f32 then
+          // Only scale the denominator
+          D0.f32 = ldexp(S0.f32, 64)
+      endif
+  elsif S1.f32 == DENORM.f32 then
+      D0.f32 = ldexp(S0.f32, 64)
+  elsif ((1.0 / 64'F(S1.f32) == DENORM.f64) && (S2.f32 / S1.f32 == DENORM.f32)) then
+      VCC = 0x1LL;
+      if S0.f32 == S1.f32 then
+          // Only scale the denominator
+          D0.f32 = ldexp(S0.f32, 64)
+      endif
+  elsif 1.0 / 64'F(S1.f32) == DENORM.f64 then
+      D0.f32 = ldexp(S0.f32, -64)
+  elsif S2.f32 / S1.f32 == DENORM.f32 then
+      VCC = 0x1LL;
+      if S0.f32 == S2.f32 then
+          // Only scale the numerator
+          D0.f32 = ldexp(S0.f32, 64)
+      endif
+  elsif exponent(S2.f32) <= 23 then
+      // Numerator is tiny
+      D0.f32 = ldexp(S0.f32, 64)
+  endif
+
+
+Notes
+
+V_DIV_SCALE_F32, V_DIV_FMAS_F32 and V_DIV_FIXUP_F32 are all designed for use in a high precision
+division macro that utilizes V_RCP_F32 and V_MUL_F32 to compute the approximate result and then applies
+two steps of the Newton-Raphson method to converge to the quotient. If subnormal terms appear during this
+calculation then a loss of precision occurs. This loss of precision can be avoided by scaling the inputs and then
+post-scaling the quotient after Newton-Raphson is applied.
+
+
+
+V_DIV_SCALE_F64                                                                        481
+
+Given a double-precision float value to scale in the first input, a denominator in the second input and a
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     364 of 600

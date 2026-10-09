@@ -1,0 +1,46 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+Level Counting
+
+GPU performance analysis frequently requires checking latency and occupancy related metrics. Some examples are average wave-
+front occupancy and memory access latency. A generic mechanism, level counting, is designed on MI GPUs to allow measurement
+of these derived metrics.
+
+
+
+
+
+Figure 1. Level Counter measurement
+
+As shown in Figure 1, multiple occurrences of some perfmon event can happen at the same time, e.g., multiple outstanding LDS
+instructions are issued. Two interesting derived metrics about the perfmon event are:
+
+    • Average duration of an perfmon event (Latency).
+    • Average outstanding occurrences (Occupancy).
+
+For wavefront execution on CUs, the corresponding metrics are:
+
+    • Average wavefront life.
+    • Average number of active wavefronts on the Shader Engine.
+
+Level counters are designed for these purposes. A level counter measures the value of the event at a sampling instant. For example,
+SQ_LEVEL_WAVES measures the number of inflight wavefronts at sampling instant t. In Figure Figure 1, there are 3 active events
+at time t, hence the corresponding level counter value is 3.
+
+A separate hardware accumulator [1], SQ_ACCUM_PREV_HIRES, is always paired with the level counter.
+
+Assume the level counter value at time t is L(t), the final value of the accumulator is simply the occurrence-time integration of the
+profiled hardware event:
+
+
+
+
+where T is the profiling duration.
+
+When either the profiling duration T, or the total occurrences N, is known, then
+
+
+
+
+
+Ver. 0.2                                                                                 25 of 31

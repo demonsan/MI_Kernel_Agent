@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Field Name              Bits       Format or Description
+SSRC0                       [7:0]        Source 0. First operand for the instruction.
+                       0 - 101     SGPR0 to SGPR101: Scalar general-purpose registers.
+                       102       FLAT_SCRATCH_LO.
+                       103       FLAT_SCRATCH_HI.
+                       104       XNACK_MASK_LO.
+                       105       XNACK_MASK_HI.
+                       106       VCC_LO: vcc[31:0].
+                       107        VCC_HI: vcc[63:32].
+                         108-123    TTMP0 - TTMP15: Trap handler temporary register.
+                       124        M0. Memory register 0.
+                       125        Reserved
+                       126       EXEC_LO: exec[31:0].
+                       127        EXEC_HI: exec[63:32].
+                       128           0.
+                         129-192     Signed integer 1 to 64.
+                         193-208     Signed integer -1 to -16.
+                         209-234     Reserved.
+                       235       SHARED_BASE (Memory Aperture definition).
+                       236       SHARED_LIMIT (Memory Aperture definition).
+                       237       PRIVATE_BASE (Memory Aperture definition).
+                       238       PRIVATE_LIMIT (Memory Aperture definition).
+                       239       RESERVED .
+                       240           0.5.
+                       241           -0.5.
+                       242           1.0.
+                       243           -1.0.
+                       244           2.0.
+                       245           -2.0.
+                       246           4.0.
+                       247           -4.0.
+                       248          1/(2*PI).
+                       249 - 250    Reserved.
+                       251        VCCZ.
+                       252        EXECZ.
+                       253        SCC.
+                       254         Reserved.
+                       255          Literal constant.
+OP                         [15:8]       See Opcode table below.
+SDST                      [22:16]      Scalar destination.
+                             Same codes as SSRC0, above except only codes 0-127 are valid.
+ENCODING               [31:23]     Must be: 10_1111101
+
+                       Table 70. SOP1 Opcodes
+
+Opcode # Name            Opcode # Name
+0        S_MOV_B32         27        S_BITSET1_B64
+1        S_MOV_B64         28       S_GETPC_B64
+2        S_CMOV_B32        29        S_SETPC_B64
+3        S_CMOV_B64        30       S_SWAPPC_B64
+4        S_NOT_B32         31        S_RFE_B64
+5        S_NOT_B64         32       S_AND_SAVEEXEC_B64
+6       S_WQM_B32        33       S_OR_SAVEEXEC_B64
+7       S_WQM_B64        34       S_XOR_SAVEEXEC_B64
+
+
+
+
+13.1. Scalar ALU and Control Formats                                                                    563 of 600

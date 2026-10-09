@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].i64;
+  src = DATA.i64;
+  MEM[addr].i64 = src < tmp ? src : tmp;
+  RETURN_DATA.i64 = tmp
+
+
+
+
+S_BUFFER_ATOMIC_UMIN_X2                                                              101
+
+Select the minimum of two unsigned 64-bit integer inputs, given two values stored in the data register and a
+location in a scalar buffer surface. Update the scalar buffer with the selected value.
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = src < tmp ? src : tmp;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+S_BUFFER_ATOMIC_SMAX_X2                                                              102
+
+Select the maximum of two signed 64-bit integer inputs, given two values stored in the data register and a
+location in a scalar buffer surface. Update the scalar buffer with the selected value.
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].i64;
+  src = DATA.i64;
+  MEM[addr].i64 = src >= tmp ? src : tmp;
+  RETURN_DATA.i64 = tmp
+
+
+
+
+S_BUFFER_ATOMIC_UMAX_X2                                                             103
+
+Select the maximum of two unsigned 64-bit integer inputs, given two values stored in the data register and a
+location in a scalar buffer surface. Update the scalar buffer with the selected value.
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = src >= tmp ? src : tmp;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+S_BUFFER_ATOMIC_AND_X2                                                               104
+
+
+
+12.6. SMEM Instructions                                                                               164 of 600

@@ -1,0 +1,60 @@
+CDNA4 Instruction Set Architecture
+
+12.5. SOPP Instructions
+
+
+
+
+S_NOP                                                                                    0
+
+Do nothing. Delay issue of next instruction by a small, fixed amount.
+
+Insert 0..15 wait states based on SIMM16[3:0]. 0x0 means the next instruction can issue on the next clock, 0xf
+means the next instruction can issue 16 clocks later.
+
+
+  for i in 0U : SIMM16.u16[3 : 0].u32 do
+      nop()
+  endfor
+
+
+Notes
+
+Examples:
+
+
+      s_nop 0         // Wait 1 cycle.
+      s_nop 0xf       // Wait 16 cycles.
+
+
+
+
+S_ENDPGM                                                                                1
+
+End of program; terminate wavefront.
+
+The hardware implicitly executes S_WAITCNT 0 before executing this instruction. See S_ENDPGM_SAVED for
+the context-switch version of this instruction.
+
+
+
+S_BRANCH                                                                                 2
+
+Jump to a constant offset relative to the current PC.
+
+The literal argument is a signed DWORD offset relative to the PC of the next instruction.
+
+
+  PC = PC + signext(SIMM16.i16 * 16'4) + 4LL;
+  // short jump.
+
+
+Notes
+
+For a long jump or an indirect jump use S_SETPC_B64.
+
+Examples:
+
+
+
+12.5. SOPP Instructions                                                                                142 of 600

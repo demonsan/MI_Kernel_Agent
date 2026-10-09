@@ -1,0 +1,57 @@
+CDNA4 Instruction Set Architecture
+
+12.5.1. Send Message
+
+The S_SENDMSG instruction encodes the message type in M0, and can also send data from the SIMM16 field
+and in some cases from EXEC.
+
+Message       SIMM16[3:0]    SIMM16[6:4]    Payload
+none           0                        -                   illegal
+Interrupt       1                        -                M0[23:0] carries data payload
+Save wave       4                        -              used in context switching
+ Stall Wave Gen  5                        -                stop new wave generation
+Halt Waves      6                        -                 halt all running waves of this vmid
+Get Doorbell ID  10                      -               Returns doorbell into EXEC, with the doorbell physical address in bits
+                                                             [12:3].
+
+12.6. SMEM Instructions
+
+
+
+
+
+S_LOAD_DWORD                                                                           0
+
+Load 32 bits of data from the scalar memory into a scalar register.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  SDATA[31 : 0] = MEM[addr].b32
+
+
+Notes
+
+If the offset is specified as an SGPR, the SGPR contains an UNSIGNED BYTE offset (the 2 LSBs are ignored).
+
+If the offset is specified as an immediate 21-bit constant, the constant is a SIGNED BYTE offset.
+
+
+
+S_LOAD_DWORDX2                                                                         1
+
+Load 64 bits of data from the scalar memory into a scalar register.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  SDATA[31 : 0] = MEM[addr].b32;
+  SDATA[63 : 32] = MEM[addr + 4U].b32
+
+
+Notes
+
+If the offset is specified as an SGPR, the SGPR contains an UNSIGNED BYTE offset (the 2 LSBs are ignored).
+
+
+
+
+12.6. SMEM Instructions                                                                               150 of 600

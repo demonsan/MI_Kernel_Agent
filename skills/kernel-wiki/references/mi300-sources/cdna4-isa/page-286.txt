@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+V_MFMA_F32_16X16X128_F8F6F4                                                            45
+
+Multiply the 16x128 matrix in the first input by the 128x16 matrix in the second input and add the 16x16 matrix
+in the third input using fused multiply add. Store the resulting matrix into vector registers.
+
+
+  D = A (16x128) * B (128x16) + C (16x16)
+
+
+Each operand contains a single matrix whose elements are distributed across all lanes of the wave. A single
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+Matrix A may be one of several small float formats determined by CBSZ. Matrix B may be one of several small
+float formats determined by BLGP. The formats are selected via the following table:
+
+0 FP8 E4M3
+1 FP8 E5M2
+2 FP6 E2M3
+3 FP6 E3M2
+4 FP4 E2M1
+
+Matrices C and D are single-precision float format.
+
+Notes
+
+CBSZ and BLGP are overridden to control the A and B matrix formats. NEG[1:0] and ABS[1:0] must be zero.
+NEG[2] and ABS[2] may be used to control matrix C. CLAMP is not supported. Round toward nearest even
+semantics.
+
+Matrix size requirements:
+
+
+  A, B: (16*128) elements * 8 bits/element = 16384 bits, divide by 64 lanes * 32 bits/register-lane = 8
+  registers C, D: (16*16) elements * 32 bits/element = 8192 bits, divide by 64 lanes * 32 bits/register-
+  lane = 4 registers
+
+
+
+
+V_MFMA_F32_32X32X64_F8F6F4                                                             46
+
+Multiply the 32x64 matrix in the first input by the 64x32 matrix in the second input and add the 32x32 matrix in
+the third input using fused multiply add. Store the resulting matrix into vector registers.
+
+
+  D = A (32x64) * B (64x32) + C (32x32)
+
+
+Each operand contains a single matrix whose elements are distributed across all lanes of the wave. A single
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+Matrix A may be one of several small float formats determined by CBSZ. Matrix B may be one of several small
+
+
+
+12.10. VOP3P Instructions                                                                              278 of 600

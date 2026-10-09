@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Floating-point modifiers are valid for this instruction if S0 and S1 are 32-bit floating point values. This
+instruction is suitable for negating or taking the absolute value of a floating-point value.
+
+
+
+V_ADD_F32                                                                              257
+
+Add two floating point inputs and store the result into a vector register.
+
+
+  D0.f32 = S0.f32 + S1.f32
+
+
+Notes
+
+0.5ULP precision, denormals are supported.
+
+
+
+V_SUB_F32                                                                              258
+
+Subtract the second floating point input from the first input and store the result into a vector register.
+
+
+  D0.f32 = S0.f32 - S1.f32
+
+
+Notes
+
+0.5ULP precision, denormals are supported.
+
+
+
+V_SUBREV_F32                                                                           259
+
+Subtract the first floating point input from the second input and store the result into a vector register.
+
+
+  D0.f32 = S1.f32 - S0.f32
+
+
+Notes
+
+0.5ULP precision, denormals are supported.
+
+
+
+V_FMAC_F64                                                                             260
+
+Multiply two floating point inputs and accumulate the result into the destination register using fused multiply
+add.
+
+
+  D0.f64 = fma(S0.f64, S1.f64, D0.f64)
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     339 of 600

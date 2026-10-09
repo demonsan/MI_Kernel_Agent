@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Convert 32 bits of data from vector input registers into 2-component formatted data and store the data into a
+buffer surface. The instruction specifies the data format of the surface, overriding the resource descriptor.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  MEM[addr + ChannelOffsetX()] = ConvertToFormat(32'B(VDATA[15 : 0].b16));
+  // Mem access size depends on format
+  MEM[addr + ChannelOffsetY()] = ConvertToFormat(32'B(VDATA[31 : 16].b16))
+
+
+
+
+BUFFER_STORE_FORMAT_D16_XYZ                                                          14
+
+Convert 48 bits of data from vector input registers into 3-component formatted data and store the data into a
+buffer surface. The instruction specifies the data format of the surface, overriding the resource descriptor.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  MEM[addr + ChannelOffsetX()] = ConvertToFormat(32'B(VDATA[15 : 0].b16));
+  // Mem access size depends on format
+  MEM[addr + ChannelOffsetY()] = ConvertToFormat(32'B(VDATA[31 : 16].b16));
+  MEM[addr + ChannelOffsetZ()] = ConvertToFormat(32'B(VDATA[47 : 32].b16))
+
+
+
+
+BUFFER_STORE_FORMAT_D16_XYZW                                                        15
+
+Convert 64 bits of data from vector input registers into 4-component formatted data and store the data into a
+buffer surface. The instruction specifies the data format of the surface, overriding the resource descriptor.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  MEM[addr + ChannelOffsetX()] = ConvertToFormat(32'B(VDATA[15 : 0].b16));
+  // Mem access size depends on format
+  MEM[addr + ChannelOffsetY()] = ConvertToFormat(32'B(VDATA[31 : 16].b16));
+  MEM[addr + ChannelOffsetZ()] = ConvertToFormat(32'B(VDATA[47 : 32].b16));
+  MEM[addr + ChannelOffsetW()] = ConvertToFormat(32'B(VDATA[63 : 48].b16))
+
+
+
+
+BUFFER_LOAD_UBYTE                                                                     16
+
+Load 8 bits of unsigned data from a buffer surface, zero extend to 32 bits and store the result into a vector
+register.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA.u32 = 32'U({ 24'0U, MEM[addr].u8 })
+
+
+
+
+BUFFER_LOAD_SBYTE                                                                      17
+
+
+
+12.13. MUBUF Instructions                                                                             499 of 600

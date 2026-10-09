@@ -1,0 +1,54 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ ID     Event                          Unit             Definition
+ 38    SQ_INSTS_SMEM             #             # of SMEM instructions issued
+ 39    SQ_INSTS_BRANCH           #             # of Branch instructions issued
+ 40    SQ_INSTS_SENDMSG         #             # of Sendmsg instructions issued
+ 41    SQ_INSTS_GDS              #             # of GDS instructions issued
+ 42    SQ_INSTS_EXP               #             # of EXP instructions issued
+ 43    SQ_INSTS_EXP_GDS          #             # of EXP and GDS instructions issued
+ 44     SQ_INSTS_VSKIPPED         #             # of vector instructions skipped
+
+2.1.2. Wave Counting
+
+Table 2. SQ Perfmons: Wave Counting
+ ID     Event                          Unit             Definition
+ 45    SQ_WAVES                  #             # of waves sent to SQs
+ 46    SQ_WAVES_EQ_64            #             # of waves with exactly 64 active threads sent to SQs
+ 47    SQ_WAVES_LT_64            #             # waves with <64 active threads sent to SQs
+ 48    SQ_WAVES_LT_48            #             # of waves with <48 active threads sent to SQs
+ 49    SQ_WAVES_LT_32            #             # of waves sent <32 active threads sent to SQs
+ 50    SQ_WAVES_LT_16            #             # of waves sent <16 active threads sent to SQs
+ 51    SQ_ITEMS                   #             # of valid threads sent to SQs
+ 52    SQ_WAVES_SAVED           #             # context-saved waves
+ 53    SQ_WAVES_RESTORED       #             # of context-restored waves sent to SQs
+
+2.1.3. LDS Accesses
+
+Table 3. SQ Perfmons: LDS Accesses
+ ID     Event                          Unit             Definition
+ 54    SQ_INSTS_LDS_LOAD_BAND-  Bytes             Total amount of LDS load traffic in bytes divided by 64
+       WIDTH
+ 55    SQ_INSTS_LDS_STORE_BAND- Bytes             Total amount of LDS store traffic in bytes divided by 64
+       WIDTH
+ 56     SQ_INSTS_LD-                 Bytes             Total number of LDS atomic operation traffic in bytes divided by 64
+       S_ATOMIC_BANDWIDTH
+ 57    SQ_LDS_BANK_CONFLICT      Cycles         # of cycles LDS is stalled by bank conflicts
+ 58    SQ_LDS_ADDR_CONFLICT     Cycles         # of cycles LDS is stalled by address conflicts
+ 59    SQ_LDS_UNALIGNED_STALL    Cycles         # of cycles LDS is stalled by processing flat unaligned load/store
+                                                           operations
+ 60    SQ_LDS_MEM_VIOLATIONS    Threads       # of threads that have a memory violation in the LDS
+ 61    SQ_LDS_ATOMIC_RETURN     Cycles         # of LDS atomic return cycles
+ 62     SQ_LDS_IDX_ACTIVE           Cycles         # of LDS indexed operations cycles
+
+2.1.4. Floating Point and Integer Operation Counting
+
+Table 4. SQ Perfmons: FLOPs and IOPs Counting
+
+
+
+
+
+Ver. 0.2                                                                                  8 of 31

@@ -1,0 +1,58 @@
+CDNA4 Instruction Set Architecture
+
+
+Control            Behavior
+Clamp              Supported. uses the FP16_OVFL bit from MODE
+
+                            If set, F32 Result on overflow is clamped to +/- MAX, otherwise the overflow result is normalized to
+                       +/-INF.
+
+                            If set, I32 Result is clamped to +/-MAX on overflow/underflow, otherwise the carry out bits are
+                    dropped.
+Round Mode         ignores Round Mode from MODE and forces it to RNE.
+Exceptions         Not Supported
+Execution Mask      ignores exec mask from MODE and forces it to 1 for all threads
+Sources             Src0/1/2/VDST if VGPR need to be even aligned.
+
+                      Src0/1 can be only VGPR, SRC2 can be inline/constant
+Scale            No support for FP16, BF16,I8 MFMA Opcodes
+
+7.1.3. Usage examples
+
+7.1.3.1. V_MFMA_F32_32X32X1_2B_F32
+
+The first examples show MFMA usage in order to build an intuition for the general semantics of these
+instructions.
+
+Suppose the user wants do two matrix multiplications of 32 × 1 matrices A[b,:,:] by 1 × 32 matrices B[b,:,:],
+accumulating the results into 32 × 32 matrices D[b,:,:].
+
+The input register for A stores columns of A across successive lanes (that is, the i coordinate is the fastest-
+moving) and has the form
+
+                         Lane 0    Lane 1   …        Lane 31    Lane 32  …        Lane 63
+      Register 0               A[0,0,0]     A[0,1,0]  …           A[0,31,0]    A[1,0,0]  …           A[1,31,0]
+
+that is, lane l holds the value
+
+
+  A[l / 32, l % 32, 0]
+
+
+The layout for B holds rows of B in the same way that the A layout stores its columns. That is, B is stored with
+lane l holding
+
+
+  B[l / 32, 0, l % 32]
+
+
+                         Lane 0    Lane 1   …        Lane 31    Lane 32  …        Lane 63
+      Register 0               B[0,0,0]     B[0,0,1]  …           B[0,0,31]    B[1,0,0]  …           B[1,0,31]
+
+The core component of the output layout is the 4 × N (where N is 32 here) tile of values. (The use of 4 × N tiles,
+as opposed to a simpler layout, is a consequence of the matrix core’s internal structure). As many of these tiles
+as possible (here 2 of them) are packed into the lanes of each group of registers, going by row and then by
+
+
+
+7.1. Matrix fused-multiply-add (MFMA)                                                                   44 of 600

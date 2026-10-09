@@ -1,0 +1,65 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  elsif isNAN(64'F(S1.f32)) then
+      D0.f32 = S0.f32
+  elsif ((64'F(S0.f32) == +0.0) && (64'F(S1.f32) == -0.0)) then
+      D0.f32 = S1.f32
+  elsif ((64'F(S0.f32) == -0.0) && (64'F(S1.f32) == +0.0)) then
+      D0.f32 = S0.f32
+  else
+      // Note: there's no IEEE case here like there is for V_MAX_F32.
+      D0.f32 = S0.f32 < S1.f32 ? S0.f32 : S1.f32
+  endif
+
+
+
+
+V_MAX_F32                                                                               11
+
+Select the maximum of two single-precision float inputs and store the result into a vector register.
+
+
+  if (WAVE_MODE.IEEE && isSignalNAN(64'F(S0.f32))) then
+      D0.f32 = 32'F(cvtToQuietNAN(64'F(S0.f32)))
+  elsif (WAVE_MODE.IEEE && isSignalNAN(64'F(S1.f32))) then
+      D0.f32 = 32'F(cvtToQuietNAN(64'F(S1.f32)))
+  elsif isNAN(64'F(S0.f32)) then
+      D0.f32 = S1.f32
+  elsif isNAN(64'F(S1.f32)) then
+      D0.f32 = S0.f32
+  elsif ((64'F(S0.f32) == +0.0) && (64'F(S1.f32) == -0.0)) then
+      D0.f32 = S0.f32
+  elsif ((64'F(S0.f32) == -0.0) && (64'F(S1.f32) == +0.0)) then
+      D0.f32 = S1.f32
+  elsif WAVE_MODE.IEEE then
+      D0.f32 = S0.f32 >= S1.f32 ? S0.f32 : S1.f32
+  else
+      D0.f32 = S0.f32 > S1.f32 ? S0.f32 : S1.f32
+  endif
+
+
+
+
+V_MIN_I32                                                                               12
+
+Select the minimum of two signed 32-bit integer inputs and store the selected value into a vector register.
+
+
+  D0.i32 = S0.i32 < S1.i32 ? S0.i32 : S1.i32
+
+
+
+
+V_MAX_I32                                                                               13
+
+Select the maximum of two signed 32-bit integer inputs and store the selected value into a vector register.
+
+
+  D0.i32 = S0.i32 >= S1.i32 ? S0.i32 : S1.i32
+
+
+
+
+12.7. VOP2 Instructions                                                                                176 of 600

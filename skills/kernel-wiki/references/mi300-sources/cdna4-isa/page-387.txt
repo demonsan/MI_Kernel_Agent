@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  { OMOD[1:0], ABS[2:0], NEG[2:0] }
+
+
+Given the i'th bit of inputs S0, S1 and S2, the i'th bit of the result D0 can be determined by looking up a bit in
+TTBL:
+
+
+  D0[i] = TTBL[{S0[i], S1[i], S2[i]}]
+
+
+Equivalencies with other bitwise ops:
+
+Opcode S0 S1 S2 TTBL
+V_AND A B 0 0x40
+V_OR A B 0 0x54
+V_XOR A B 0 0x14
+V_XNOR A B 0 0x41
+V_NOT A 0 0 0x01
+V_AND_OR A B C 0xea
+V_OR3 A B C 0xfe
+V_XOR3 A B C 0x96
+
+
+
+V_BITOP3_B32                                                                           564
+
+Calculate the generic bitwise operation of three 32-bit vector inputs using a truth table encoded in the
+instruction and store the result into a vector register.
+
+
+  TTBL = { INST.OMOD[1 : 0], INST.ABS[2 : 0], INST.NEG[2 : 0] };
+  tmp = 0U;
+  tmp = (tmp | (32'I(TTBL.b32 & 0x1) != 0 ? 32'U(~S0.b32 & ~S1.b32 & ~S2.b32) : 0U));
+  tmp = (tmp | (32'I(TTBL.b32 & 0x2) != 0 ? 32'U(~S0.b32 & ~S1.b32 & S2.b32) : 0U));
+  tmp = (tmp | (32'I(TTBL.b32 & 0x4) != 0 ? 32'U(~S0.b32 & S1.b32 & ~S2.b32) : 0U));
+  tmp = (tmp | (32'I(TTBL.b32 & 0x8) != 0 ? 32'U(~S0.b32 & S1.b32 & S2.b32) : 0U));
+  tmp = (tmp | (32'I(TTBL.b32 & 0x10) != 0 ? 32'U(S0.b32 & ~S1.b32 & ~S2.b32) : 0U));
+  tmp = (tmp | (32'I(TTBL.b32 & 0x20) != 0 ? 32'U(S0.b32 & ~S1.b32 & S2.b32) : 0U));
+  tmp = (tmp | (32'I(TTBL.b32 & 0x40) != 0 ? 32'U(S0.b32 & S1.b32 & ~S2.b32) : 0U));
+  tmp = (tmp | (32'I(TTBL.b32 & 0x80) != 0 ? 32'U(S0.b32 & S1.b32 & S2.b32) : 0U));
+  D.b32 = tmp.b32
+
+
+Notes
+
+The truth table is encoded as a SIMM8 value overloading the OMOD, ABS and NEG fields of the instruction.
+Normal output modifier, absolute value and negation controls are disabled for this instruction. The truth table
+is encoded as
+
+
+  { OMOD[1:0], ABS[2:0], NEG[2:0] }
+
+
+Given the i'th bit of inputs S0, S1 and S2, the i'th bit of the result D0 can be determined by looking up a bit in
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     379 of 600

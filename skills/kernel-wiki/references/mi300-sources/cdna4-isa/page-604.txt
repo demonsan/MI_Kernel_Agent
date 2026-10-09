@@ -1,0 +1,58 @@
+CDNA4 Instruction Set Architecture
+
+
+                                     Table 98. MTBUF Opcodes
+
+Opcode # Name                           Opcode # Name
+0       TBUFFER_LOAD_FORMAT_X          8        TBUFFER_LOAD_FORMAT_D16_X
+1       TBUFFER_LOAD_FORMAT_XY         9        TBUFFER_LOAD_FORMAT_D16_XY
+2       TBUFFER_LOAD_FORMAT_XYZ        10       TBUFFER_LOAD_FORMAT_D16_XYZ
+3       TBUFFER_LOAD_FORMAT_XYZW      11       TBUFFER_LOAD_FORMAT_D16_XYZW
+4        TBUFFER_STORE_FORMAT_X          12       TBUFFER_STORE_FORMAT_D16_X
+5        TBUFFER_STORE_FORMAT_XY        13       TBUFFER_STORE_FORMAT_D16_XY
+6        TBUFFER_STORE_FORMAT_XYZ       14       TBUFFER_STORE_FORMAT_D16_XYZ
+7       TBUFFER_STORE_FORMAT_XYZW     15       TBUFFER_STORE_FORMAT_D16_XYZW
+
+13.5.2. MUBUF
+
+
+
+
+
+  Format      MUBUF
+
+  Description   Memory Untyped-Buffer Instructions
+
+                                            Table 99. MUBUF Fields
+
+Field Name              Bits       Format or Description
+OFFSET                    [11:0]       Address offset, unsigned byte.
+OFFEN                     [12]        1 = enable offset VGPR, 0 = use zero for address offset
+IDXEN                     [13]        1 = enable index VGPR, 0 = use zero for address index
+SC0                        [14]        Scope bit 0
+SC1                        [15]        Scope bit 1
+LDS                        [16]        0 = normal, 1 = transfer data between LDS and memory instead of VGPRs and
+                              memory.
+NT                         [17]        Non-Temporal
+OP                         [24:18]     Opcode. See table below.
+ENCODING               [31:26]     Must be: 111000
+VADDR                    [39:32]      Address of VGPR to supply first component of address (offset or index). When both
+                                   index and offset are used, index is in the first VGPR and offset in the second.
+VDATA                    [47:40]      Address of VGPR to supply first component of write data or receive first component
+                                       of read-data.
+SRSRC                     [52:48]     SGPR to supply V# (resource constant) in 4 or 8 consecutive SGPRs. It is missing 2
+                                     LSB’s of SGPR-address since must be aligned to 4.
+ACC                        [55]      VDATA is Accumulation VGPR
+SOFFSET                  [63:56]      Address offset, unsigned byte.
+
+                                     Table 100. MUBUF Opcodes
+
+Opcode # Name                              Opcode # Name
+0       BUFFER_LOAD_FORMAT_X               37       BUFFER_LOAD_SHORT_D16_HI
+1       BUFFER_LOAD_FORMAT_XY              38       BUFFER_LOAD_FORMAT_D16_HI_X
+2       BUFFER_LOAD_FORMAT_XYZ             39       BUFFER_STORE_FORMAT_D16_HI_X
+3       BUFFER_LOAD_FORMAT_XYZW           40       BUFFER_WBL2
+
+
+
+13.5. Vector Memory Buffer Formats                                                                    596 of 600

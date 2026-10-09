@@ -1,0 +1,48 @@
+26                                                                                         Xiaomin Lu
+
+
+
+
+
+                                       Fig. 11. Level Counter measurement
+
+
+REFERENCES
+
+[1] AMD. 2023. AMD CNDA3™Architecture - The All-New AMD GPU Architecture for the Modern Era of HPC and AI.  https:
+    //www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf
+[2] AMD. 2023. AMD Instinct MI300 Instruction Set Architecture Reference Guide.  https://www.amd.com/content/dam/
+    amd/en/documents/instinct-tech-docs/instruction-set-architectures/amd-instinct-mi300-cdna3-instruction-set-
+    architecture.pdf
+[3] AMD. 2024. MI300 and MI200 series performance counters and metrics. https://rocm.docs.amd.com/en/latest/conceptual/
+    gpu-arch/mi300-mi200-performance-counters.html
+[4] AMD. 2024. ROCProfiler Documentation. https://rocm.docs.amd.com/projects/rocprofiler/en/latest/
+[5] Jack Dongarra and AI Geist. 2022. Report on the Oak Ridge National Laboratory’s Frontier System. ICL-UT-22-05,
+    Knoxville, TN.
+[6] HPCWire.com. 2022. AMD’s MI300 APUs to Power Exascale El Capitan Supercomputer. https://www.hpcwire.com/2022/
+    06/21/amds-mi300-apus-to-power-exascale-el-capitan-supercomputer/
+[7] Xiaomin Lu and Noah Wolfe. 2023. Hierachical Roofline Performance Analysis on AMD Instinct MI200 GPU.  https:
+    //sc23.conference-program.com/presentation/?id=tut116&sess=sess224
+[8] Alan Smith and Norman James. 2022. AMD Instinct™MI200 Series Accelerator and Node Architectures. In 2022 IEEE
+    Hot Chips 34 Symposium (HCS). 1–23. https://doi.org/10.1109/HCS55958.2022.9895477
+[9] TOP500.org. 2023. TOP500, The list, June 2023. https://www.top500.org/lists/top500/2023/06/
+
+A PERFORMANCE EVENTS
+
+Many perfmon events are available on MI300 to diagnosis the HBM bandwidth attainment and to
+identify the related limiting factor. Table 12 lists the commonly used ones.
+
+B PERFORMANCE METRICS
+
+2.5pt
+
+C  LEVEL COUNTERS
+
+C.1  Design
+
+GPU performance analysis frequently requires checking latency and occupancy related metrics.
+Some examples are average wavefront occupancy and memory access latency. A generic mechanism,
+level counting, is designed on MI GPUs to allow measurement of these derived metrics.
+
+
+, Vol. 1, No. 1, Article . Publication date: June 2024.

@@ -191,7 +191,16 @@ Current run: 74 counters, 13 blocks, 0 errors, 0 warnings.
 | MI400_GLARBA_BW | GLARB | bytes |
 | MI400_GLARBA_ARB_EFFICIENCY | GLARB | percent |
 
-**Diagnosis**: New in MI430. XCD-side aggregation. GLARBA/GLARBC precise split not documented. Source: Perfmon P14.
+**Diagnosis**: New in MI430. XCD-side aggregation. Source: Perfmon P14.
+
+**GLARBA / GLARBC split — no prose definition, but the event names give the topology.**
+Neither the SPG (no `GLARB` match anywhere in the document) nor the Perfmon deck defines the two
+in words. The counter set does: `GLARBA_PERF_SEL_STALL_GLARBC0 … GLARBC9+` — the **A** block
+carries a per-**C** stall counter for each C instance, so **A sits upstream of multiple C's**.
+That matches `GLARBA` = **Arbiter** side, `GLARBC` = **Client** side (repo-confirmed).
+Perfmon P4 adds "**24 GLARB Buffers per XCC**"; P11 gives each block 4 perfmon counters.
+*Searched: SPG full text (`GLARB` — zero hits); Perfmon P2/P4/P8/P11/P12/P14; `config.yaml`
+`GLARBA_PERF_SEL_*` (54 events) and `GLARBC_PERF_SEL_*`.*
 
 ### GLARBC (4 counters, 2 records)
 | ID | Family | Desired Metric |

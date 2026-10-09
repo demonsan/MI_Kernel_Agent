@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+V_LSHRREV_B32                                                                         272
+
+Given a shift count in the first vector input, calculate the logical shift right of the second vector input and store
+the result into a vector register.
+
+
+  D0.u32 = (S1.u32 >> S0[4 : 0].u32)
+
+
+
+
+V_ASHRREV_I32                                                                          273
+
+Given a shift count in the first vector input, calculate the arithmetic shift right (preserving sign bit) of the second
+vector input and store the result into a vector register.
+
+
+  D0.i32 = (S1.i32 >> S0[4 : 0].u32)
+
+
+
+
+V_LSHLREV_B32                                                                          274
+
+Given a shift count in the first vector input, calculate the logical shift left of the second vector input and store the
+result into a vector register.
+
+
+  D0.u32 = (S1.u32 << S0[4 : 0].u32)
+
+
+
+
+V_AND_B32                                                                              275
+
+Calculate bitwise AND on two vector inputs and store the result into a vector register.
+
+
+  D0.u32 = (S0.u32 & S1.u32)
+
+
+Notes
+
+Input and output modifiers not supported.
+
+
+
+V_OR_B32                                                                               276
+
+Calculate bitwise OR on two vector inputs and store the result into a vector register.
+
+
+  D0.u32 = (S0.u32 | S1.u32)
+
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     343 of 600

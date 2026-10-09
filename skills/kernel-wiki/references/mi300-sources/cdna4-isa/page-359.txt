@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+V_MAX_U16                                                                             303
+
+Select the maximum of two unsigned 16-bit integer inputs and store the selected value into a vector register.
+
+
+  D0.u16 = S0.u16 >= S1.u16 ? S0.u16 : S1.u16
+
+
+
+
+V_MAX_I16                                                                              304
+
+Select the maximum of two signed 16-bit integer inputs and store the selected value into a vector register.
+
+
+  D0.i16 = S0.i16 >= S1.i16 ? S0.i16 : S1.i16
+
+
+
+
+V_MIN_U16                                                                              305
+
+Select the minimum of two unsigned 16-bit integer inputs and store the selected value into a vector register.
+
+
+  D0.u16 = S0.u16 < S1.u16 ? S0.u16 : S1.u16
+
+
+
+
+V_MIN_I16                                                                              306
+
+Select the minimum of two signed 16-bit integer inputs and store the selected value into a vector register.
+
+
+  D0.i16 = S0.i16 < S1.i16 ? S0.i16 : S1.i16
+
+
+
+
+V_LDEXP_F16                                                                            307
+
+Multiply the first input, a floating point value, by an integral power of 2 specified in the second input, a signed
+integer value, and store the floating point result into a vector register.
+
+
+  D0.f16 = S0.f16 * 16'F(2.0F ** 32'I(S1.i16))
+
+
+Notes
+
+Compare with the ldexp() function in C. Note that the S1 has a format of f16 since floating point literal
+constants are interpreted as 16 bit value for this opcode.
+
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     351 of 600

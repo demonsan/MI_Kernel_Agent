@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+S_CBRANCH_VCCZ                                                                          6
+
+If VCCZ is 1 then jump to a constant offset relative to the current PC.
+
+The literal argument is a signed DWORD offset relative to the PC of the next instruction.
+
+
+  if VCCZ.u1 == 1'1U then
+      PC = PC + signext(SIMM16.i16 * 16'4) + 4LL
+  else
+      PC = PC + 4LL
+  endif
+
+
+
+
+S_CBRANCH_VCCNZ                                                                        7
+
+If VCCZ is 0 then jump to a constant offset relative to the current PC.
+
+The literal argument is a signed DWORD offset relative to the PC of the next instruction.
+
+
+  if VCCZ.u1 == 1'0U then
+      PC = PC + signext(SIMM16.i16 * 16'4) + 4LL
+  else
+      PC = PC + 4LL
+  endif
+
+
+
+
+S_CBRANCH_EXECZ                                                                         8
+
+If EXECZ is 1 then jump to a constant offset relative to the current PC.
+
+The literal argument is a signed DWORD offset relative to the PC of the next instruction.
+
+
+  if EXECZ.u1 == 1'1U then
+      PC = PC + signext(SIMM16.i16 * 16'4) + 4LL
+  else
+      PC = PC + 4LL
+  endif
+
+
+
+
+S_CBRANCH_EXECNZ                                                                       9
+
+If EXECZ is 0 then jump to a constant offset relative to the current PC.
+
+The literal argument is a signed DWORD offset relative to the PC of the next instruction.
+
+
+  if EXECZ.u1 == 1'0U then
+
+
+
+12.5. SOPP Instructions                                                                                144 of 600

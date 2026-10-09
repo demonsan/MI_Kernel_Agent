@@ -1,0 +1,52 @@
+CDNA4 Instruction Set Architecture
+
+
+Opcode # Name                              Opcode # Name
+4        BUFFER_STORE_FORMAT_X              41       BUFFER_INV
+5        BUFFER_STORE_FORMAT_XY             64       BUFFER_ATOMIC_SWAP
+6        BUFFER_STORE_FORMAT_XYZ            65       BUFFER_ATOMIC_CMPSWAP
+7       BUFFER_STORE_FORMAT_XYZW          66       BUFFER_ATOMIC_ADD
+8        BUFFER_LOAD_FORMAT_D16_X           67       BUFFER_ATOMIC_SUB
+9        BUFFER_LOAD_FORMAT_D16_XY         68       BUFFER_ATOMIC_SMIN
+10       BUFFER_LOAD_FORMAT_D16_XYZ        69       BUFFER_ATOMIC_UMIN
+11       BUFFER_LOAD_FORMAT_D16_XYZW      70       BUFFER_ATOMIC_SMAX
+12       BUFFER_STORE_FORMAT_D16_X          71       BUFFER_ATOMIC_UMAX
+13       BUFFER_STORE_FORMAT_D16_XY         72       BUFFER_ATOMIC_AND
+14       BUFFER_STORE_FORMAT_D16_XYZ        73       BUFFER_ATOMIC_OR
+15       BUFFER_STORE_FORMAT_D16_XYZW      74       BUFFER_ATOMIC_XOR
+16       BUFFER_LOAD_UBYTE                   75       BUFFER_ATOMIC_INC
+17       BUFFER_LOAD_SBYTE                    76       BUFFER_ATOMIC_DEC
+18       BUFFER_LOAD_USHORT                  77       BUFFER_ATOMIC_ADD_F32
+19       BUFFER_LOAD_SSHORT                  78       BUFFER_ATOMIC_PK_ADD_F16
+20      BUFFER_LOAD_DWORD                  79       BUFFER_ATOMIC_ADD_F64
+21      BUFFER_LOAD_DWORDX2                80       BUFFER_ATOMIC_MIN_F64
+22      BUFFER_LOAD_DWORDX3                81       BUFFER_ATOMIC_MAX_F64
+23      BUFFER_LOAD_DWORDX4                82       BUFFER_ATOMIC_PK_ADD_BF16
+24       BUFFER_STORE_BYTE                    96       BUFFER_ATOMIC_SWAP_X2
+25       BUFFER_STORE_BYTE_D16_HI            97       BUFFER_ATOMIC_CMPSWAP_X2
+26       BUFFER_STORE_SHORT                  98       BUFFER_ATOMIC_ADD_X2
+27       BUFFER_STORE_SHORT_D16_HI           99       BUFFER_ATOMIC_SUB_X2
+28       BUFFER_STORE_DWORD                 100      BUFFER_ATOMIC_SMIN_X2
+29       BUFFER_STORE_DWORDX2               101      BUFFER_ATOMIC_UMIN_X2
+30       BUFFER_STORE_DWORDX3               102      BUFFER_ATOMIC_SMAX_X2
+31       BUFFER_STORE_DWORDX4               103      BUFFER_ATOMIC_UMAX_X2
+32       BUFFER_LOAD_UBYTE_D16               104      BUFFER_ATOMIC_AND_X2
+33       BUFFER_LOAD_UBYTE_D16_HI            105      BUFFER_ATOMIC_OR_X2
+34       BUFFER_LOAD_SBYTE_D16               106      BUFFER_ATOMIC_XOR_X2
+35       BUFFER_LOAD_SBYTE_D16_HI            107      BUFFER_ATOMIC_INC_X2
+36       BUFFER_LOAD_SHORT_D16               108      BUFFER_ATOMIC_DEC_X2
+
+13.6. Flat Formats
+
+Flat memory instructions come in three versions: FLAT:: memory address (per work-item) may be in global
+memory, scratch (private) memory or shared memory (LDS) GLOBAL:: same as FLAT, but assumes all memory
+addresses are global memory. SCRATCH:: same as FLAT, but assumes all memory addresses are scratch
+(private) memory.
+
+The microcode format is identical for each, and only the value of the SEG (segment) field differs.
+
+
+
+
+
+13.6. Flat Formats                                                                                     597 of 600

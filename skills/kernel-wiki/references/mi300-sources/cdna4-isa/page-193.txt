@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  D0.u16 = (S1.u16 << S0[3 : 0].u32)
+
+
+
+
+V_LSHRREV_B16                                                                          43
+
+Given a shift count in the first vector input, calculate the logical shift right of the second vector input and store
+the result into a vector register.
+
+
+  D0.u16 = (S1.u16 >> S0[3 : 0].u32)
+
+
+
+
+V_ASHRREV_I16                                                                           44
+
+Given a shift count in the first vector input, calculate the arithmetic shift right (preserving sign bit) of the second
+vector input and store the result into a vector register.
+
+
+  D0.i16 = (S1.i16 >> S0[3 : 0].u32)
+
+
+
+
+V_MAX_F16                                                                               45
+
+Select the maximum of two half-precision float inputs and store the result into a vector register.
+
+
+  if (WAVE_MODE.IEEE && isSignalNAN(64'F(S0.f16))) then
+      D0.f16 = 16'F(cvtToQuietNAN(64'F(S0.f16)))
+  elsif (WAVE_MODE.IEEE && isSignalNAN(64'F(S1.f16))) then
+      D0.f16 = 16'F(cvtToQuietNAN(64'F(S1.f16)))
+  elsif isNAN(64'F(S0.f16)) then
+      D0.f16 = S1.f16
+  elsif isNAN(64'F(S1.f16)) then
+      D0.f16 = S0.f16
+  elsif ((64'F(S0.f16) == +0.0) && (64'F(S1.f16) == -0.0)) then
+      D0.f16 = S0.f16
+  elsif ((64'F(S0.f16) == -0.0) && (64'F(S1.f16) == +0.0)) then
+      D0.f16 = S1.f16
+  elsif WAVE_MODE.IEEE then
+      D0.f16 = S0.f16 >= S1.f16 ? S0.f16 : S1.f16
+  else
+      D0.f16 = S0.f16 > S1.f16 ? S0.f16 : S1.f16
+  endif
+
+
+Notes
+
+IEEE compliant. Supports denormals, round mode, exception flags, saturation.
+
+
+
+
+12.7. VOP2 Instructions                                                                                185 of 600

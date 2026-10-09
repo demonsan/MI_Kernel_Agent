@@ -1,0 +1,55 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  RETURN_DATA.b64 = tmp
+
+
+
+
+S_ATOMIC_XOR_X2                                                                       170
+
+Calculate bitwise XOR given two unsigned 64-bit integer values stored in the data register and a location in the
+scalar memory.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].b64;
+  MEM[addr].b64 = (tmp ^ DATA.b64);
+  RETURN_DATA.b64 = tmp
+
+
+
+
+S_ATOMIC_INC_X2                                                                       171
+
+Increment an unsigned 64-bit integer value from a location in the scalar memory with wraparound to 0 if the
+value exceeds a value in the data register.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = tmp >= src ? 0ULL : tmp + 1ULL;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+S_ATOMIC_DEC_X2                                                                       172
+
+Decrement an unsigned 64-bit integer value from a location in the scalar memory with wraparound to a value
+in the data register if the decrement yields a negative value.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = ((tmp == 0ULL) || (tmp > src)) ? src : tmp - 1ULL;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+
+12.6. SMEM Instructions                                                                               172 of 600

@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  declare tmp : 32'B;
+  tmp[15 : 0].u16 = S0[15 : 0].u16 < S1[15 : 0].u16 ? S0[15 : 0].u16 : S1[15 : 0].u16;
+  tmp[31 : 16].u16 = S0[31 : 16].u16 < S1[31 : 16].u16 ? S0[31 : 16].u16 : S1[31 : 16].u16;
+  D0.b32 = tmp
+
+
+
+
+V_PK_FMA_F16                                                                           14
+
+Multiply two packed half-precision float inputs component-wise and add a third input component-wise using
+fused multiply add, and store the result into a vector register.
+
+
+  declare tmp : 32'B;
+  tmp[15 : 0].f16 = fma(S0[15 : 0].f16, S1[15 : 0].f16, S2[15 : 0].f16);
+  tmp[31 : 16].f16 = fma(S0[31 : 16].f16, S1[31 : 16].f16, S2[31 : 16].f16);
+  D0.b32 = tmp
+
+
+
+
+V_PK_ADD_F16                                                                            15
+
+Add two packed half-precision float inputs component-wise and store the result into a vector register. No carry-
+in or carry-out support.
+
+
+  declare tmp : 32'B;
+  tmp[15 : 0].f16 = S0[15 : 0].f16 + S1[15 : 0].f16;
+  tmp[31 : 16].f16 = S0[31 : 16].f16 + S1[31 : 16].f16;
+  D0.b32 = tmp
+
+
+
+
+V_PK_MUL_F16                                                                           16
+
+Multiply two packed half-precision float inputs component-wise and store the result into a vector register.
+
+
+  declare tmp : 32'B;
+  tmp[15 : 0].f16 = S0[15 : 0].f16 * S1[15 : 0].f16;
+  tmp[31 : 16].f16 = S0[31 : 16].f16 * S1[31 : 16].f16;
+  D0.b32 = tmp
+
+
+
+
+V_PK_MIN_F16                                                                            17
+
+Select the component-wise minimum of two packed half-precision float inputs and store the result into a vector
+register.
+
+
+
+
+
+12.10. VOP3P Instructions                                                                              272 of 600

@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+S_SET_GPR_IDX_IDX                                                                       50
+
+Set the index used in vector GPR indexing.
+
+S_SET_GPR_IDX_ON, S_SET_GPR_IDX_OFF, S_SET_GPR_IDX_MODE and S_SET_GPR_IDX_IDX are related
+instructions.
+
+
+  M0[7 : 0] = S0.u32[7 : 0].b8
+
+
+
+
+S_ANDN1_SAVEEXEC_B64                                                                   51
+
+Calculate bitwise AND on the EXEC mask and the negation of the scalar input, store the calculated result into
+the EXEC mask, set SCC iff the calculated result is nonzero and store the original value of the EXEC mask into
+the scalar destination register.
+
+The original EXEC mask is saved to the destination SGPRs before the bitwise operation is performed.
+
+
+  saveexec = EXEC.u64;
+  EXEC.u64 = (~S0.u64 & EXEC.u64);
+  D0.u64 = saveexec.u64;
+  SCC = EXEC.u64 != 0ULL
+
+
+
+
+S_ORN1_SAVEEXEC_B64                                                                    52
+
+Calculate bitwise OR on the EXEC mask and the negation of the scalar input, store the calculated result into the
+EXEC mask, set SCC iff the calculated result is nonzero and store the original value of the EXEC mask into the
+scalar destination register.
+
+The original EXEC mask is saved to the destination SGPRs before the bitwise operation is performed.
+
+
+  saveexec = EXEC.u64;
+  EXEC.u64 = (~S0.u64 | EXEC.u64);
+  D0.u64 = saveexec.u64;
+  SCC = EXEC.u64 != 0ULL
+
+
+
+
+S_ANDN1_WREXEC_B64                                                                    53
+
+Calculate bitwise AND on the EXEC mask and the negation of the scalar input, store the calculated result into
+the EXEC mask and also into the scalar destination register, and set SCC iff the calculated result is nonzero.
+
+Unlike the SAVEEXEC series of opcodes, the value written to destination SGPRs is the result of the bitwise-op
+result. EXEC and the destination SGPRs have the same value at the end of this instruction. This instruction is
+intended to help accelerate waterfalling.
+
+
+
+12.3. SOP1 Instructions                                                                                 134 of 600

@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+value in the second input and store the result into a vector register.
+
+In conjunction with V_MBCNT_LO_U32_B32 and with a vector condition code as input, this counts the number
+of lanes at or below the current lane number that have set their vector condition code bit.
+
+
+  ThreadMask = (1LL << laneId.u32) - 1LL;
+  MaskedValue = (S0.u32 & ThreadMask[63 : 32].u32);
+  tmp = S1.u32;
+  for i in 0 : 31 do
+      tmp += MaskedValue[i] == 1'1U ? 1U : 0U
+  endfor;
+  D0.u32 = tmp
+
+
+Notes
+
+Example to compute each lane's position in 0..63:
+
+
+      v_mbcnt_lo_u32_b32 v0, -1, 0
+      v_mbcnt_hi_u32_b32 v0, -1, v0
+      // v0 now contains laneId
+
+
+Example to compute each lane's position in a list of all lanes whose VCC bits are set, where the first lane with
+VCC set is assigned position 1, the second lane with VCC set is assigned position 2, etc.:
+
+
+      v_mbcnt_lo_u32_b32 v0, vcc_lo, 0
+      v_mbcnt_hi_u32_b32 v0, vcc_hi, v0 // Note vcc_hi is passed in for second instruction
+      // v0 now contains position among lanes with VCC=1
+
+
+See also V_MBCNT_LO_U32_B32.
+
+
+
+V_LSHLREV_B64                                                                          655
+
+Given a shift count in the first vector input, calculate the logical shift left of the second vector input and store the
+result into a vector register.
+
+
+  D0.u64 = (S1.u64 << S0[5 : 0].u32)
+
+
+
+
+V_LSHRREV_B64                                                                         656
+
+Given a shift count in the first vector input, calculate the logical shift right of the second vector input and store
+the result into a vector register.
+
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     402 of 600

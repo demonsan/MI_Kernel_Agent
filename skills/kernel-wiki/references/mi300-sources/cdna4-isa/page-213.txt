@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Reverse the order of bits in a vector input and store the result into a vector register.
+
+
+  D0.u32[31 : 0] = S0.u32[0 : 31]
+
+
+Notes
+
+Input and output modifiers not supported.
+
+
+
+V_FFBH_U32                                                                              45
+
+Count the number of leading "0" bits before the first "1" in a vector input and store the result into a vector
+register. Store -1 if there are no "1" bits.
+
+
+  D0.i32 = -1;
+  // Set if no ones are found
+  for i in 0 : 31 do
+      // Search from MSB
+      if S0.u32[31 - i] == 1'1U then
+          D0.i32 = i;
+          break
+      endif
+  endfor
+
+
+Notes
+
+Functional examples:
+
+
+  V_FFBH_U32(0x00000000) => 0xffffffff
+  V_FFBH_U32(0x800000ff) => 0
+  V_FFBH_U32(0x100000ff) => 3
+  V_FFBH_U32(0x0000ffff) => 16
+  V_FFBH_U32(0x00000001) => 31
+
+
+
+
+V_FFBL_B32                                                                              46
+
+Count the number of trailing "0" bits before the first "1" in a vector input and store the result into a vector
+register. Store -1 if there are no "1" bits in the input.
+
+
+  D0.i32 = -1;
+  // Set if no ones are found
+  for i in 0 : 31 do
+      // Search from LSB
+      if S0.u32[i] == 1'1U then
+          D0.i32 = i;
+          break
+      endif
+
+
+12.8. VOP1 Instructions                                                                                205 of 600

@@ -1,0 +1,36 @@
+AMD Instinct™MI300 GPU Memory Bandwidth                                                             21
+
+
+
+
+
+                                    Fig. 9. MI300 Bandwidth Diagnosis Chart
+
+
+
+
+4.2.2  GL2 Performance Analysis. The GL2 perfmon events allow characterizing incoming traffic on
+the GL1-GL2 interface, the GL2 cache dynamic behavior, and GL2-SoC interactions. It also allow
+measuring the traffic unbalancing among the 16 GL2 channel.
+  On the GL1-GL2 interface, one can measure the traffic breakdown based on traffic direction(Read,
+Write, Atomic), Cache policy type (LRU/Non-temporal), or traffic MType(UC/NC/CC/RW). The
+traffic breakdown provides a clear characterization of the workload and points to potential opti-
+mizations. For streaming type applications that little locality is expected, setting the cache policy
+to non-temporal could improve the performance due to the improved cacheline reuse. A key GL2
+metric, TCP_TCR_TCP_STALL_RATE, measures the percentage of time that GL2 stalls GL1 requests
+due to lack of buffer resources. A high GL2-GL1 stall rate, e.g., over 10%, could clearly indicate that
+GL2 is a potential bottleneck. For example, the GL2 arbitration network efficiency is 58% on MI300
+and 75% on MI350. The flooded write traffic from GL1 could result in the high GL2-GL1 stall, since
+the arbitration network cannot keep up with the incoming requests.
+   All GL2 requests are routed from clients, including GL1, instruction cache and scalar data cache,
+to one of the 16 GL2 channel. Uneven traffic distribution could incur GL2 channel hot spotting,
+hence the reduced performance. To identify the potential channel unbalancing, one can resort
+to per-channel perfmon events and metrics to analyze the per-channel requests, enabled by the
+per-channel hardware perfmon events. As a baseline, the aggregated traffic measurement provides
+the initial workload assessment.
+  The GL2 cache dynamic behavior includes cache hit/miss and cache utilization, measurable via
+TCC_HIT_RATE and TCC_UTIL, respectively. These metrics characterize workload’s memory
+access locality and the percentage of time the GL2 cache is busy working on cache requests. A high
+
+
+                                                                                                                                   , Vol. 1, No. 1, Article . Publication date: June 2024.

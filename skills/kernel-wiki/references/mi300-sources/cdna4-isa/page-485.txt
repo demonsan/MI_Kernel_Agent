@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  MEM[addr].u64 += DATA.u64;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+DS_SUB_U64                                                                              65
+
+Subtract an unsigned 64-bit integer value stored in the data register from a value stored in a location in a data
+share.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u64;
+  MEM[addr].u64 -= DATA.u64;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+DS_RSUB_U64                                                                             66
+
+Subtract an unsigned 64-bit integer value stored in a location in a data share from a value stored in the data
+register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u64;
+  MEM[addr].u64 = DATA.u64 - MEM[addr].u64;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+DS_INC_U64                                                                              67
+
+Increment an unsigned 64-bit integer value from a location in a data share with wraparound to 0 if the value
+exceeds a value in the data register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = tmp >= src ? 0ULL : tmp + 1ULL;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+DS_DEC_U64                                                                              68
+
+Decrement an unsigned 64-bit integer value from a location in a data share with wraparound to a value in the
+data register if the decrement yields a negative value.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+
+
+
+12.12. LDS Instructions                                                                                 477 of 600

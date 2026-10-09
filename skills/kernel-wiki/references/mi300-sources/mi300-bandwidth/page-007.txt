@@ -1,0 +1,49 @@
+AMD Instinct™MI300 GPU Memory Bandwidth                                                              7
+
+
+
+
+
+                                  Fig. 2. MI300 multi-die compute architecture
+
+
+  Both system occupancy and workload dwelling time are heavily affected by both software and
+hardware implementation. The optimized workload performance is the result of inter-play among
+the following factors:
+   • Software design and optimization,
+   • Frontend workgroupd and wavefront dipatch,
+   • Compute Unit instruction scheduling and issueing,
+   • Vector L1 cache,
+   • Vector L2 cache,
+   • SoC bandwidth-latency dynamics
+  The optimization for both queueing occupancy and workload dwelling time are detailed in
+following subsections.
+
+3.1  Frontend Workgroup and Wave Dispatch
+
+3.1.1  Workgroup Dispatch. The MI300 SoCs are built offmulti-die architecture, as shown in Figure
+2. Each XCD contains a CPC. It coordinates with CPCs on other XCDs to implement cooperative
+workgroup dispatch and to enforce ordered workgroup execution.
+  Kernels dispatched by the host are chopped into chunks of workgroups, each chunk consisting of
+𝐶workgroups. Each CPC "walks" through the stream of chunks and picks the chunks in round-robin.
+For example, CPC#0 takes chunk index 8𝑘,𝑘= 0, 1, 2, ..., in an 8-XCD MI300 SoC. The CPC walk
+rate is 1 workgroup/cycle. The period to select the candidate chunk, 𝐶𝑝, is
+                      𝐶𝑝= #XCD ∗𝐶(cycles)
+
+  The CPC also dispatches the assigned workgroups to the 4 SPIs in round-robin. From SPI
+perspective, the amount of work it receives from a chunk is 𝐶/#𝑆𝑃𝐼. Assuming the workgroup size
+is 𝑊𝐺waves, it takes a total of 𝐶𝑠cycles to finish the wave dispatch, where
+
+                              𝐶
+                         𝐶𝑠= #𝑆𝑃𝐼∗𝑊𝐺∗4,
+since the SPI’s wave dispatch rate is 4 cycles/wave. The multi-die system will result in workgroup
+dispatch bound when 𝐶𝑠< 𝐶𝑝, i.e., a CPC has idle time until the next chunk is available. Therefore,
+dispatch bottleneck condition is
+
+                        𝐶
+                     #𝑆𝑃𝐼∗𝑊𝐺∗4 < #XCD ∗𝐶,
+or
+                   𝑊𝐺< #XCD.
+
+
+                                                                                                                                   , Vol. 1, No. 1, Article . Publication date: June 2024.

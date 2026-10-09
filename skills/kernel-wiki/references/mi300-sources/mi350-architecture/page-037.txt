@@ -1,0 +1,32 @@
+Chapter 6          ONLYL2 Cache
+
+
+
+6.1. Micro Architecture        USE
+MI350 and MI300 share the same L2 cache architecture as shown in Figure
+
+6.1. Table 6.1 lists the main architectural parameters for the L2 cache.
+
+                      Table 6.1: MI350 configurtion - TCC
+
+
+ Component     Parameter            Value        Unit        Note
+ Client-TCC    Read Bus Width      128          Bytes
+ Interface     # Read Buses        16
+               Read BW            2048         Bytes/cycle
+                 Write Bus Width     64           Bytes
+          # Write Buses       16
+                 Write BW           1024         Bytes/cycle
+ TCC-EA       Read Bus Width      64           Bytes
+ Interface     # Read Buses        16
+           EA Read BW        1024         Bytes/cycle
+                 Write Bus Width     64           Bytes    INTERNAL# Write Buses       16
+           EA Write BW        1024         Bytes/cycle
+ Cache          Channels            16
+                  Sets                 128
+              Ways                16
+               Cache line           128          Bytes
+                  Total Capacity       4       MB
+                Latency FIFO        512AMD
+
+                                 29

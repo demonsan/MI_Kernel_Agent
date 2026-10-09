@@ -1,0 +1,13 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+Document History
+
+ Revision       Author        Date          Note
+ v0.1           Xiaomin Lu    Sep 22, 2024    Initial creation
+ v0.2           Xiaomin Lu    Jan 21, 2024   Add MI350 new perfmons list
+
+
+
+
+
+Ver. 0.2                                                                                  5 of 31

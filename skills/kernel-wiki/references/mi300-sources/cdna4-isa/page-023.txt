@@ -1,0 +1,57 @@
+CDNA4 Instruction Set Architecture
+
+
+                   Bit            Exception
+                 0                Invalid
+                 1               Input Denormal
+                 2               Divide by zero
+                 3              Overflow
+                 4              Underflow
+                 5               Inexact
+                 6                Integer divide by zero
+                 7              Address Watch - TC (L1) has witnessed a thread access to an 'address
+                                    of interest'
+
+3.10.1. Trap Status register
+
+The trap status register records previously seen traps or exceptions. It can be read and written by the kernel.
+
+                                          Table 5. Exception Field Bits
+
+Field                   Bits       Description
+EXCP                   8:0         Status bits of which exceptions have occurred. These bits are sticky and accumulate
+                                       results until the shader program clears them. These bits are accumulated regardless
+                                     of the setting of EXCP_EN. These can be read or written without shader privilege. Bit
+                                 Exception 0 invalid
+                                 1 Input Denormal
+                                 2 Divide by zero
+                                 3 overflow
+                                 4 underflow
+                                 5 inexact
+                                 6 integer divide by zero
+                                 7 address watch
+                                 8 memory violation
+SAVECTX             10       A bit set by the host command indicating that this wave must jump to its trap handler
+                              and save its context. This bit must be cleared by the trap handler using S_SETREG.
+                               Note - a shader can set this bit to 1 to cause a save-context trap, and due to hardware
+                                    latency the shader may execute up to 2 additional instructions before taking the trap.
+ILLEGAL_INST        11       An illegal instruction has been detected.
+ADDR_WATCH1-3      14:12       Indicates that address watch 1, 2, or 3 has been hit. Bit 12 is address watch 1; bit 13 is
+                                         2; bit 14 is 3.
+EXCP_CYCLE          21:16     When a float exception occurs, this tells the trap handler on which cycle the exception
+                                 occurred on. 0-3 for normal float operations, 0-7 for double float add, and 0-15 for
+                                double float muladd or transcendentals. This register records the cycle number of the
+                                             first occurrence of an enabled (unmasked) exception. EXCP_CYCLE[1:0] Phase:
+                                  threads 0-15 are in phase 0, 48-63 in phase 3.
+                               EXCP_CYCLE[3:2] Multi-slot pass.
+                               EXCP_CYCLE[5:4] Hybrid pass: used for machines running at lower rates.
+DP_RATE              31:29      Determines how the shader interprets the TRAP_STS.cycle. Different Vector Shader
+                                  Processors (VSP) process instructions at different rates.
+
+3.11. Memory Violations
+
+A Memory Violation is reported from:
+
+
+
+3.11. Memory Violations                                                                                15 of 600

@@ -1,0 +1,55 @@
+CDNA4 Instruction Set Architecture
+
+
+Instruction              Encoding        Sets SCC?       Operation
+S_MIN_I32              SOP2           y          D = (S0 < S1) ? S0 : S1. SCC = 1 if S0 was min.
+S_MIN_U32
+S_MAX_I32              SOP2           y          D = (S0 > S1) ? S0 : S1. SCC = 1 if S0 was max.
+S_MAX_U32
+S_MUL_I32              SOP2         n          D = S0 * S1. Low 32 bits of result.
+S_ADDK_I32            SOPK           y          D = D + simm16, SCC = overflow. Sign extended version of
+                                                     simm16.
+S_MULK_I32            SOPK         n          D = D * simm16. Return low 32bits. Sign extended version
+                                                                 of simm16.
+S_ABS_I32               SOP1           y                 D.i = abs (S0.i). SCC=result not zero.
+S_SEXT_I32_I8           SOP1         n          D = { 24{S0[7]}, S0[7:0] }.
+S_SEXT_I32_I16          SOP1         n          D = { 16{S0[15]}, S0[15:0] }.
+
+5.5. Conditional Instructions
+
+Conditional instructions use the SCC flag to determine whether to perform the operation, or (for CSELECT)
+which source operand to use.
+
+                     Table 15. Conditional Instructions
+
+Instruction            Encoding  Sets SCC?  Operation
+S_CSELECT_{B32, B64}   SOP2     n       D = SCC ? S0 : S1.
+S_CMOVK_I32         SOPK     n              if (SCC) D = signext(simm16).
+S_CMOV_{B32,B64}     SOP1     n              if (SCC) D = S0, else NOP.
+
+5.6. Comparison Instructions
+
+These instructions compare two values and set the SCC to 1 if the comparison yielded a TRUE result.
+
+                                       Table 16. Conditional Instructions
+
+Instruction                    Encoding    Sets SCC?    Operation
+S_CMP_EQ_U64, S_CMP_NE_U64  SOPC        y          Compare two 64-bit source values. SCC = S0 <cond> S1.
+S_CMP_{EQ,NE,GT,GE,LE,LT}_{I3 SOPC        y          Compare two source values. SCC = S0 <cond> S1.
+2,U32}
+S_CMPK_{EQ,NE,GT,GE,LE,LT}_{I SOPK        y          Compare Dest SGPR to a constant. SCC = DST <cond>
+32,U32}                                              simm16. simm16 is zero-extended (U32) or sign-extended
+                                                                          (I32).
+S_BITCMP0_{B32,B64}          SOPC        y             Test for "is a bit zero". SCC = !S0[S1].
+S_BITCMP1_{B32,B64}          SOPC        y             Test for "is a bit one". SCC = S0[S1].
+
+5.7. Bit-Wise Instructions
+
+Bit-wise instructions operate on 32- or 64-bit data without interpreting it has having a type. For bit-wise
+operations if noted in the table below, SCC is set if the result is nonzero.
+
+                                         Table 17. Bit-Wise Instructions
+
+
+
+5.5. Conditional Instructions                                                                             27 of 600

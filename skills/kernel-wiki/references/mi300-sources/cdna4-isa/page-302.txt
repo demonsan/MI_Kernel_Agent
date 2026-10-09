@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+V_MFMA_F32_32X32X16_F16                                                                85
+
+Multiply the 32x16 matrix in the first input by the 16x32 matrix in the second input and add the 32x32 matrix in
+the third input using fused multiply add. Store the resulting matrix into vector registers.
+
+
+  D = A (32x16) * B (16x32) + C (32x32)
+
+
+Each operand contains a single matrix whose elements are distributed across all lanes of the wave. A single
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+Matrices A and B are half-precision float format. Matrices C and D are single-precision float format.
+
+Notes
+
+This instruction performs 8 passes.
+
+
+
+V_MFMA_I32_32X32X16_I8                                                                 86
+
+Multiply the 32x16 matrix in the first input by the 16x32 matrix in the second input and add the 32x32 matrix in
+the third input using fused multiply add. Store the resulting matrix into vector registers.
+
+
+  D = A (32x16) * B (16x32) + C (32x32)
+
+
+Each operand contains a single matrix whose elements are distributed across all lanes of the wave. A single
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+Matrices A and B are signed 8-bit integer format. Matrices C and D are signed 32-bit integer format.
+
+Notes
+
+This instruction performs 8 passes.
+
+
+
+V_MFMA_I32_16X16X32_I8                                                                 87
+
+Multiply the 16x32 matrix in the first input by the 32x16 matrix in the second input and add the 16x16 matrix in
+the third input using fused multiply add. Store the resulting matrix into vector registers.
+
+
+  D = A (16x32) * B (32x16) + C (16x16)
+
+
+Each operand contains a single matrix whose elements are distributed across all lanes of the wave. A single
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+
+
+12.10. VOP3P Instructions                                                                              294 of 600

@@ -1,0 +1,46 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+
+7.2.1. MFMA with Block Exponent Scaling
+
+Scale values are set for MFMA with 4-dword instructions that combine a "Load-Scale factors" and MFMA
+functions into one instruction:
+V_MFMA_SCALE_F32_16X16X128_F8F6F4, V_MFMA_SCALE_F32_32X32X64_F8F6F4.
+
+The scale value is used just for one instruction and does not carry forward into non-"scale" MFMA ops.
+
+The 4-DWORD instruction is constructed in a manner that looks like two back-to-back VOP3P’s, where the first
+holds has the constant 0xD3AC across what is normally the ENCODING through OPCODE fields, and the second
+VOP3P has OP = V_MFMA_SCALE_F32_16X16X128_F8F6F4 or V_MFMA_SCALE_F32_32X32X64_F8F6F4.
+
+
+
+
+
+Operands of Load-Scale (first 2 DWORDs of "SCALE" ops):
+
+ENCODING       0xCC35 in bits [31:16]
+SRC0              Matrix A scale
+                 {OP_SEL_HI [0], OP_SEL[0]} defines which part of scale is used by the Matrix A of MFMA instruction.
+SRC1              Matrix B scale
+                 {OP_SEL_HI [1], OP_SEL[1]} defines which part of scale is used by the Matrix B of MFMA instruction.
+Scale for F4/6/8 matrix (2-bit OPSEL codes):
+ 00: Src[7:0] Lane 0-63 is the scale to be used
+ 01: Src[15:8] Lane 0-63 is the scale to be used
+ 10: Src[23:16] Lane 0-63 is the scale to be used
+ 11: Src[31:24] Lane 0-63 is the scale to be used
+
+Scale values (SRC0 and SRC1) can be either VGPRs or Inline constants (floats, using only the exponent portion).
+
+For the V_MFMA_F32_16x16x128_F8F6F4 op, the K dimension is 128. There is one scale value for every 32 K-
+dimension values: 128/32 = 4 scale values per matrix row. The M and N dimensions are 16, so there are 16 rows.
+This means in total the matrix needs 16 * 4 = 64 8-bit scale values. This comes from one-quarter of one VGPR
+across 64 lanes.
+
+See the next section for the list of MFMA operations which support SCALE.
+
+
+7.2. Block Scaled Matrices                                                                               56 of 600

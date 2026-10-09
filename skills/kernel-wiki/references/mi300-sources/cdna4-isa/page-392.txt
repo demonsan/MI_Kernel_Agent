@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  // Other destination bits are preserved
+
+
+
+
+V_CVT_SCALEF32_PK_BF8_F16                                                             577
+
+Scale a packed 2-component half-precision float input using the exponent provided by the second single-
+precision float input, then convert the values to a packed BF8 float value with round toward nearest even
+semantics. Store the result into 16 bits of a vector register using OPSEL.
+
+
+  scale = 32'U(exponent(S1.f32));
+  tmp0 = f16_to_bf8_scale(S0[15 : 0].f16, scale.u8);
+  tmp1 = f16_to_bf8_scale(S0[31 : 16].f16, scale.u8);
+  dstword = OPSEL[3].i32 * 16;
+  VGPR[laneId][VDST.u32][dstword + 15 : dstword].b16 = { tmp1, tmp0 };
+  // Other destination bits are preserved
+
+
+
+
+V_CVT_SCALEF32_SR_FP8_F16                                                             578
+
+Scale a half-precision float input using the exponent provided by the third single-precision float input, then
+convert the values to an FP8 float value with stochastic rounding using seed data from the second input. Store
+the result into 8 bits of a vector register using OPSEL[3:2] to determine which byte of the destination to
+overwrite.
+
+
+  scale = 32'U(exponent(S2.f32));
+  tmp = f16_to_fp8_sr_scale(S0.f16, S1.u32, scale.u8);
+  dstbyte = OPSEL[3 : 2].i32 * 8;
+  VGPR[laneId][VDST.u32][dstbyte + 7 : dstbyte].fp8 = tmp;
+  // Other destination bits are preserved
+
+
+
+
+V_CVT_SCALEF32_SR_BF8_F16                                                             579
+
+Scale a half-precision float input using the exponent provided by the third single-precision float input, then
+convert the values to a BF8 float value with stochastic rounding using seed data from the second input. Store
+the result into 8 bits of a vector register using OPSEL[3:2] to determine which byte of the destination to
+overwrite.
+
+
+  scale = 32'U(exponent(S2.f32));
+  tmp = f16_to_bf8_sr_scale(S0.f16, S1.u32, scale.u8);
+  dstbyte = OPSEL[3 : 2].i32 * 8;
+  VGPR[laneId][VDST.u32][dstbyte + 7 : dstbyte].bf8 = tmp;
+  // Other destination bits are preserved
+
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     384 of 600

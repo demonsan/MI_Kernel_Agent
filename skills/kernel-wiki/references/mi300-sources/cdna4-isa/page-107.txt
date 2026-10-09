@@ -1,0 +1,12 @@
+CDNA4 Instruction Set Architecture
+
+
+DS_READ_B96_TR_B6       Used for either column major matrix A or row major matrix B data load to 3 VGPRs.
+                          Element size is 6b. Two instruction load a complete matrix. The first loads K values (0..15,
+                                 32..47) into three VGPRs, and the next instruction loads the other K values.
+
+
+
+
+
+11.4. MFMA Transpose Load from LDS                                                                    99 of 600

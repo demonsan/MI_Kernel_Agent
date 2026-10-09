@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Set the per-lane condition code to 1 iff the first input is orderable to the second input. Store the result into the
+EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = (!isNAN(64'F(S0.f16)) && !isNAN(64'F(S1.f16)));
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_U_F16                                                                           56
+
+Set the per-lane condition code to 1 iff the first input is not orderable to the second input. Store the result into
+the EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = (isNAN(64'F(S0.f16)) || isNAN(64'F(S1.f16)));
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_NGE_F16                                                                         57
+
+Set the per-lane condition code to 1 iff the first input is not greater than or equal to the second input. Store the
+result into the EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = !(S0.f16 >= S1.f16);
+  // With NAN inputs this is not the same operation as <
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_NLG_F16                                                                         58
+
+Set the per-lane condition code to 1 iff the first input is not less than or greater than the second input. Store the
+result into the EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = !(S0.f16 <> S1.f16);
+  // With NAN inputs this is not the same operation as ==
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_NGT_F16                                                                         59
+
+Set the per-lane condition code to 1 iff the first input is not greater than the second input. Store the result into
+the EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = !(S0.f16 > S1.f16);
+  // With NAN inputs this is not the same operation as <=
+
+
+
+12.9. VOPC Instructions                                                                                232 of 600

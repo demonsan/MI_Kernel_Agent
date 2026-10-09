@@ -1,0 +1,28 @@
+CDNA4 Instruction Set Architecture
+
+13.3.4. VOP3A
+
+
+
+
+
+  Format      VOP3A
+
+  Description    Vector ALU format with three operands
+
+                                            Table 84. VOP3A Fields
+
+Field Name              Bits       Format or Description
+VDST                        [7:0]        Destination VGPR
+ABS                        [10:8]       Absolute value of input. [8] = src0, [9] = src1, [10] = src2
+OPSEL                     [14:11]     Operand select for 16-bit data. 0 = select low half, 1 = select high half. [11] = src0,
+                                           [12] = src1, [13] = src2, [14] = dest.
+CLMP                      [15]       Clamp output
+OP                         [25:16]     Opcode. See next table.
+ENCODING               [31:26]     Must be: 110100
+
+
+
+
+
+13.3. Vector ALU Formats                                                                              577 of 600

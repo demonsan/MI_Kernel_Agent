@@ -1,0 +1,4 @@
+pmc: SQWaitCountWavesPct SQWaitStateWavesPct SQReadyStateWavesPct SQInstIssueStallRate SQWaveLife
+pmc: XDLPipelineUtil CMACCPipelineUtil SMACCPipelineUtil WGPUtil ActiveWGPs
+pmc: GL2CLookupHitRate TCPLookupHitRate GL2C_EAHBMRdBW GL2C_EAHBMWrBW
+pmc: UTCL0LookupHitRate UTCL1LookupHitRate UTCL0ThrashStallRate UTCL1RequestLatency UTCL0LookupLatency

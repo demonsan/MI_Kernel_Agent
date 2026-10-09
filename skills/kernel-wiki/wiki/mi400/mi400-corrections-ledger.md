@@ -998,6 +998,118 @@ counting window exceeds the dispatch, so any PMC-derived fraction is a
 - **No new hardware claim beyond C32**, which rests on trace measurement whose full
   provenance stays in the private task records.
 
+## 44. Dynamic VGPR read as a per-wave ceiling — it is a different feature, and MI450 lacks it (2026-09-30)
+
+| Field | Content |
+|---|---|
+| **What the wiki asserted** | `mi400-occupancy-resources` §"Two hard constraints": *"a kernel may use up to 1024 VGPRs via `S_SET_VGPR_MSB`, **or** Dynamic VGPR allocation (≤256/wave), **but not both**"* — called a *"genuine occupancy fork"*. Unresolved question 7 was marked *"partly answered — Dynamic VGPR's ceiling is now known (256 per wave)"*. The stepping table read `Dynamic VGPR (≤256/wave) \| mentioned; MI450-specific support **not stated**`. |
+| **What contradicts it** | SPG **§1.1.1.1, printed 3** (physical 12), in the list of Navi4 features MI400 drops: *"• **Dynamic VGPRs are not supported**: `https://ontrack-internal.amd.com/browse/DEGFXMI400-6784`"*. |
+| **Two errors, compounding** | (1) *"not stated"* was wrong — the SPG states it plainly, on a page the earlier pass did not open. (2) **"Dynamic VGPR" was misread as "the per-wave VGPR ceiling".** It is SPI's ability to give **different waves in one workgroup different VGPR counts**; the 256 is that feature's own cap, inherited from Navi4. |
+| **Why the misreading was easy** | §3.3.2.3 printed 34 puts both numbers in one sentence, belonging to different mechanisms: *"Compute waves (wave32) may be allocated **up to 1024 VGPRs**. (Graphics waves are limited to 256 VGPRs), and **Dynamic-VGPR can still use at most 256 VGPRs per wave**."* The AMD-only note on printed 35 (*"Does not work with Dynamic VGPR Allocation"*) is **inherited Navi4 text** — same class as the wave64 text §5 tells the reader to ignore. |
+| **Correct statement** | `S_SET_VGPR_MSB` + VGPR-indexing raises **one wave's** addressable range to **1024** (replacing MI300's ACCUM_OFFSET) and **is supported**. Dynamic VGPR **is not supported on MI450**. There is no fork: one branch does not exist. Every wave in a workgroup gets the **same** allocation, which may be up to 1024. |
+| **Claims invalidated** | The "occupancy fork" row and paragraph (rewritten with the correction inline); unresolved question 7 (**closed as "feature absent"**, not "partly answered"); the stepping-table row. |
+| **Also corrected downstream** | `data/mi450_bottleneck_pmc.json` `runtime_variables.vgpr_per_simd` conflated two quantities that share the value 1024: the **per-SIMD physical pool** and the **per-wave addressable ceiling**. A wave using all 1024 occupies the SIMD alone. Allocation granularity added: 64 blocks, **8 wave32 VGPRs per block** on a 1024-VGPR part (§3.3.2.1 printed 33). The `register-pressure` bottleneck page gained the consequence: there is **no "give some waves fewer VGPRs to fit more"** path on MI450. |
+| **Sources searched** | SPG full text for `dynamic.{0,25}VGPR` / `VGPR.{0,25}dynamic` / `S_ALLOC_VGPR` / `VGPR_ALLOC` / `dealloc` (6 hits, each read in context); §1.1.1.1 printed 2–4 removal/addition lists read in full; §3.3.2.1 printed 32–33; §3.3.2.3 printed 34–35; §3.4.10 `GPR_ALLOC` printed 45. |
+| **Found by** | Corpus sweep for negative claims (`skills/kernel-wiki/scripts/bottleneck_pmc.py` `check_absence_claims` + a full-corpus scan), then human correction of the reviewer's own misreading of what Dynamic VGPR is. |
+| **Status** | **Resolved.** |
+
+> **Method note.** The sweep that surfaced this flagged the *wording* (`not stated`) but could not
+> have caught the second error: the page had **read** the right sentence and split it wrong. A
+> mechanical check tests whether a search was recorded, not whether it was understood.
+
+## 45. First on-machine capture — `BUSY_CYCLES` domain, `WAVE_CYCLES` unit, VMP prerequisite (2026-09-30)
+
+**Run:** `ctheliosr-rck-g02-g21-10.rck.dcgpu`, gfx1250 **A0**, ROCm 20260810 / clang 23.0.0git,
+rocprofv3 1.3.5, single GPU (`HIP_VISIBLE_DEVICES=0`), **VMP armed**.
+Kernel: serial dependent FMA chain via inline asm — **4096 VALU/wave, known analytically**.
+waves/WG swept 1 / 2 / 4 with per-wave work held constant (durations 36.3 / 35.7 / 37.1 µs,
+ratio 1.000 / 0.986 / 1.023 ⇒ the waves genuinely ran in parallel on 1/2/4 SIMDs).
+
+| w/WG | `INSTS_VALU` | ratio | `BUSY_CYCLES` | ratio | `WAVE_CYCLES` | ratio |
+|---|---|---|---|---|---|---|
+| 1 | 4,101 | 1.000 | 2,552,698 | 1.000 | 86,821 | 1.000 |
+| 2 | 8,202 | **2.000** | 2,670,848 | **1.046** | 170,337 | **1.962** |
+| 4 | 16,404 | **4.000** | 2,961,827 | **1.160** | 357,472 | **4.117** |
+
+Ground truth holds: `INSTS_VALU` 16,404 vs analytic 4 × 4096 = 16,384 (**ratio 1.001**; the
+extra ~20 are prologue/epilogue).
+
+| Field | Content |
+|---|---|
+| **What the wiki asserted** | `SQ_PERF_SEL_BUSY_CYCLES` is **per-SQ (one per SIMD)** — repo-judged from Perfmon P15's `SQ/SIMD0..3` diagram, with the stated risk "if it is per-WGP, occupancy ratios are off by 4×". |
+| **What contradicts it** | **Neither branch is right.** Per-SQ summation ⇒ 1:2:4. Flat SE-level "any SQ busy" ⇒ 1:1:1. Measured **1 : 1.046 : 1.160**. |
+| **Correct statement** | Approximately SE-level, but **grows ~16% with SIMD occupancy**. Worse than the 4× that was feared: **not a constant factor removable after the fact, but a drift that depends on waves/WG**. Metrics dividing a per-SQ numerator by it (`issue_stall_*`, `wmma_pipe_util`, `vmem_arb_full`) are comparable **only between runs with the same waves/WG**. |
+| **Confirmed, not refuted** | `SQ_PERF_SEL_WAVE_CYCLES` is a **wave·cycle** quantity: `WAVE_CYCLES / (waves × kernel_ns)` = **2.395 / 2.383 / 2.409** across the three points (≈ shader clock in GHz). The caveat added earlier from vendor text (*"Incremented by number of living (valid) waves each cycle"*) is now **measured**, not inferred. |
+| **New hazard** | **Without VMP arming, whole counter blocks read exactly `0`, with no error.** `INSTS_VALU`, `INST_CYCLES_VALU`, `WAVE_CYCLES`, `SQG_PERF_SEL_CYCLES` were all 0 while `WAVES`, `BUSY_CYCLES`, `GRBM_GUI_ACTIVE` carried plausible values — **a zero is indistinguishable from a measurement**. Arming (no umr present): as root write `0x400` to `0x3B120 + xcd*0x40000` for 8 XCDs via debugfs `amdgpu_regs`. ⚠ Arming **also changes `BUSY_CYCLES` itself** (same w=4: 1,100,897 → 2,961,827, 2.7×) ⇒ pre/post-arm data must never be mixed. |
+| **Toolchain finding** | **`gfx1250-strict` does not exist in this ROCm** (`unsupported HIP gpu architecture`; `--print-supported-cpus` lists only gfx1250 / gfx1251 / gfx12-5-generic). Upstream LLVM has `FeatureGFX1250_STRICT`; this release does not expose it. Recorded on `mi450-isa-a0-errata` — **"in the source" ≠ "on this machine"**. |
+| **Method finding** | The first kernel's serial FMA chain was **algebraically folded** by the compiler (4096 iterations → **one** `v_fma_f32`); `#pragma clang loop unroll(disable)` stops unrolling, not constant folding. Without reading the disassembly, the "analytic ground truth" would have been fiction. Fixed with an inline-asm barrier. |
+| **Operational finding** | rocprofv3 succeeds singly but **hangs from the 3rd consecutive invocation** (exit 137 under `timeout -s KILL`; plain `timeout` cannot kill it — SIGTERM is ignored inside `waitpid()`). `pkill -9 -f rocprofv3` before each call. **No MES/ring hang signature at any point**; GPUs idle and clean at handback. |
+| **Claims invalidated** | The per-SQ judgement in `mi450_bottleneck_pmc.json` (`SQ_VS_SQG`) and the open question framing the choice as per-SQ vs per-WGP. Both replaced. |
+| **Status** | **Resolved** for the unit/domain questions. The *cause* of the 16% drift stays open — needs waves/WG = 3 and a cross-WGP sweep to separate. |
+
+> **Why this run mattered more than its size.** Two of the four findings are not about a
+> counter's value but about **whether a number means anything at all**: an unarmed VMP yields
+> zeros that look like data, and a folded loop yields a ground truth that was never computed.
+> Both would have passed every mechanical check in this repo.
+
+## 46. "CU" is two sizes, and `SQ_BUSY_CYCLES` is per-WGP ×256 (2026-10-01, B0)
+
+**Run:** `heliosp-1b114-d07-2.mnb.dcgpu`, gfx1250 **B0**, ROCm 20260240 / HIP 7.16.26351,
+rocprofv3, VMP armed via **umr v1.0.11** (`-vmp 0` required; this host's debugfs `amdgpu_regs`
+is read-only, so the A0 host's write path does not transfer).
+
+### 46a. The CU/WGP hierarchy, corrected by the human
+
+```
+SIMD → CU (2 SIMD) → WGP (2 CU = 4 SIMD) → SA (8 WGP) → SE (2 SA = 16 WGP)
+     → XCD (2 SE = 32 WGP) → AID (4 XCD = 128 WGP) → socket (2 AID = 256 WGP)
+```
+⇒ **256 WGP / 512 CU / 1024 SIMD per socket.**
+
+| Field | Content |
+|---|---|
+| **What the wiki asserted** | Entry 44-era text on `mi400-soc-topology`: *"The `SIMD_ID` bitfield comment in SPG §3.4.10 (`[0] = CU within WGP`) is **legacy naming** — it labels a position bit inside the WGP and does not imply a separate cache scope."* |
+| **What contradicts it** | On MI400 a **CU is a SIMD pair = half a WGP**. The bitfield is literally accurate: `SIMD_ID[0]` selects the CU within the WGP, `SIMD_ID[1]` the SIMD within the CU (2 × 2 = 4). |
+| **How the error was made** | Earlier in the same session the reviewer inferred "1 WGP = 2 CUs, each with its own VMEM pipe ⇒ **two cache boundaries**". The human rebutted **only the cache-scope half**. The reviewer then retracted the *whole* inference and wrote the CU off as legacy naming — **treating a partial rebuttal as a total one**. The CU half was right all along. |
+| **What this explains** | Perfmon P7's pairing (`SIMD0+SIMD1 → TXA0`, `SIMD2+SIMD3 → TXA1`) is not arbitrary: **the pipe boundary is the CU boundary**. Each CU owns an Addresser/DMA, CL Coalesce and LFIFO(640); the two converge on one Tag Lookup, one Cache RAM, one LDS. It also explains the per-pipe direct-copy quota being shared by exactly 2 SIMDs (= 1 CU), and `waveid & 1` selecting the pipe. |
+| **"CU" is overloaded, both uses valid** | MI300-era rows (`34 physical / 32 enabled CUs per XCC`) use CU = **WGP**; the MI400 SPG uses CU = **SIMD pair**. Reading the former with the latter's meaning yields 17 WGP/XCD, contradicting the required 32 — a terminology clash, not a source defect. **Recorded as an overload rather than resolved in favour of one side.** |
+
+### 46b. `SQ_PERF_SEL_BUSY_CYCLES` quantified
+
+Three experiments, each with analytic ground truth (`INSTS_VALU` = waves × 4096, measured
+ratio **1.0015** at every point):
+
+| Swept | `BUSY_CYCLES` response |
+|---|---|
+| waves/WG 1 → 4 (1 → 4 SIMD busy) | **1 : 1.002 : 1.007** |
+| workgroups 1 → 256 (1 → 256 WGP busy) | **1 : 1.02** |
+| **duration** (iters 1k/4k/16k, occupancy fixed) | **linear**; increment method gives N = 251.2 / 251.6 |
+
+Least squares: **`BUSY_CYCLES` = 251.55 × kernel_cycles + 3.58e6**, three-point fit ±0.09%.
+**251.55 ≈ 256 = active WGPs per socket** (1.7% low; WGPs do not start/stop in lockstep).
+
+| Field | Content |
+|---|---|
+| **Correct statement** | One instance **per WGP**, already summed over all 256; **idle WGPs count too**. It measures elapsed time × instance count, not occupancy. |
+| **Vendor text is misleading** | *"Clock cycles while any SQs in **SE** reporting busy"*. Taken literally that implies 16 instances; the data says ~256. **Reading the word "SE" at face value is wrong by 16×.** |
+| **Consequence** | A per-SIMD numerator ÷ this ≈ true fraction / 256. `issue_stall_*`, `wmma_pipe_util`, `vmem_arb_full` are **not** "stall fractions". Use `WAVE_CYCLES` (wave·cycle, independently confirmed three times) or `kernel_cycles × active WGPs`. |
+| **Method note** | The first two sweeps changed **occupancy** — the one variable this counter ignores. Three sessions of occupancy sweeps could not have identified it. Only sweeping **duration** did. *When a counter will not move, change what it is made of, not more of what it ignores.* |
+| **Supersedes** | Ledger 45's "per-SQ, drifts 16% with occupancy" (taken on an A0 card already corrupted by an out-of-bounds kernel) **and** this session's intermediate "it is SE level" (the vendor's word, adopted without checking the magnitude — the arithmetic `BUSY/kernel_cycles = 292.6` matches neither 16 nor 1024). |
+
+### 46c. Also measured
+
+- **Noise floor** (5 identical launches): `INSTS_VALU` and `WAVES` **CV = 0.000%**;
+  `WAVE_CYCLES` **1.79%**; `BUSY_CYCLES` **2.45%**; duration **3.26%**.
+  ⇒ an A/B effect must exceed ~5% (2σ) on cycle-type counters to be readable.
+- **`WAVES` misreports intermittently.** One of five identical launches reported **16,672**
+  waves instead of 256 (`Grid_Size` unchanged at 8192); an A2 point reported 1,552. The
+  counter carries `{emulated}`. **Anything dividing by `WAVES` must cross-check against launch
+  parameters.**
+- **`gfx1250-strict` is absent on the B0 host too** — so its absence is a ROCm-version fact,
+  not a stepping fact.
+- **rocprofv3 stability differs sharply by host**: 11 consecutive collections succeeded here;
+  the A0 host hung after 2–3.
+
 ## Cross-links
 - Source registry: see `mi400-sources-registry`
 - SPG performance entry index: see `spg-performance-index`

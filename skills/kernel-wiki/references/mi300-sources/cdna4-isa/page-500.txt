@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  RETURN_DATA = tmp
+
+
+Notes
+
+Floating-point addition handles NAN/INF/denorm.
+
+
+
+DS_PK_ADD_RTN_BF16                                                                    184
+
+Add a packed 2-component BF16 float value in the data register to a location in a data share. Store the original
+value from data share into a vector register.
+
+
+  tmp = MEM[ADDR];
+  src = DATA;
+  dst[31 : 16].bf16 = tmp[31 : 16].bf16 + src[31 : 16].bf16;
+  dst[15 : 0].bf16 = tmp[15 : 0].bf16 + src[15 : 0].bf16;
+  MEM[ADDR] = dst.b32;
+  RETURN_DATA = tmp
+
+
+Notes
+
+Floating-point addition handles NAN/INF/denorm.
+
+
+
+DS_CONSUME                                                                            189
+
+Subtract (count_bits(exec_mask)) from the value stored in DS memory at (M0.base + instr_offset) if GDS, or at
+instr_offset if LDS. Return the pre-operation value to VGPRs.
+
+
+
+DS_APPEND                                                                              190
+
+Add (count_bits(exec_mask)) to the value stored in DS memory at (M0.base + instr_offset) if GDS, or at
+instr_offset if LDS. Return the pre-operation value to VGPRs.
+
+
+
+DS_WRITE_B96                                                                           222
+
+Store 96 bits of data from a vector input register into a data share.
+
+
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  MEM[addr + OFFSET.u32].b32 = DATA[31 : 0];
+  MEM[addr + OFFSET.u32 + 4U].b32 = DATA[63 : 32];
+  MEM[addr + OFFSET.u32 + 8U].b32 = DATA[95 : 64]
+
+
+
+
+
+12.12. LDS Instructions                                                                                 492 of 600

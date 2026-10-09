@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+V_CMP_NE_I16                                                                           165
+
+Set the per-lane condition code to 1 iff the first input is not equal to the second input. Store the result into VCC
+or a scalar register.
+
+
+  D0.u64[laneId] = S0.i16 <> S1.i16;
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMP_GE_I16                                                                           166
+
+Set the per-lane condition code to 1 iff the first input is greater than or equal to the second input. Store the
+result into VCC or a scalar register.
+
+
+  D0.u64[laneId] = S0.i16 >= S1.i16;
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMP_T_I16                                                                            167
+
+Set the per-lane condition code to 1. Store the result into VCC or a scalar register.
+
+
+  D0.u64[laneId] = 1'1U;
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMP_F_U16                                                                            168
+
+Set the per-lane condition code to 0. Store the result into VCC or a scalar register.
+
+
+  D0.u64[laneId] = 1'0U;
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMP_LT_U16                                                                          169
+
+Set the per-lane condition code to 1 iff the first input is less than the second input. Store the result into VCC or a
+scalar register.
+
+
+  D0.u64[laneId] = S0.u16 < S1.u16;
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     438 of 600

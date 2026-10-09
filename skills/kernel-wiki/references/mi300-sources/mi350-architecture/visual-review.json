@@ -1,0 +1,457 @@
+[
+  {
+    "page": 3,
+    "figures": [],
+    "observations": [
+      "已打开标题页；作者Xiaomin Lu与AMD GFXIP Architecture可见；封面拼作MACHINE INSTICT；有AMD INTERNAL USE ONLY水印。"
+    ],
+    "limitations": [
+      "非技术图表；不把封面拼写当成正式标题元数据。"
+    ]
+  },
+  {
+    "page": 4,
+    "figures": [],
+    "observations": [
+      "版权页明确Title AMD Instinct MI350 GFXIP Architecture、Version1.0、copyright2025；与文本核对。"
+    ],
+    "limitations": [
+      "未给单独发布日期；PDF元数据时间不自动当作发布日。"
+    ]
+  },
+  {
+    "page": 9,
+    "figures": [],
+    "observations": [
+      "正文明确CDNA3.5、4 AIDs、2 XCD/AID、4MB L2/XCD、36 physical/32 active CU/XCD；总256 active CU。"
+    ],
+    "limitations": [
+      "本页无技术图表；与物理11总览表的AID/XCD/SE层级有冲突。"
+    ]
+  },
+  {
+    "page": 10,
+    "figures": [
+      "Figure 1.1: MI350 Architecture"
+    ],
+    "observations": [
+      "已打开原整页及page-010-detail-200dpi.png。",
+      "平面布局左右近镜像，重复计算区域上下两排四列；上下边缘可辨UMC PHY条块，左右边缘reuse_wrapper_aid，中央纵向互连/PHY带。",
+      "该图没有事务方向箭头或cycle/bandwidth标注，正文声明baseline MI350x/MI300x。"
+    ],
+    "limitations": [
+      "微小模块标签并非全部可辨；不逐格认定AID/XCD/HBM映射，不从距离推时延。"
+    ]
+  },
+  {
+    "page": 11,
+    "figures": [
+      "Table 1.1: MI350 vs MI300 GFXIP Architecture (part 1)"
+    ],
+    "observations": [
+      "已视觉核对列：MI350X CDNA3.5/GFX9.5；2 AIDs/SoC、4 XCD/AID、2 SE/XCD确实如此印刷。",
+      "36 physical/32 active CU/XCD、288/256总CU；4SIMD/CU、16lane四阶段、Wave64、32slots/CU。",
+      "寄存器与LDS bank字段为vector表格，非嵌入图片也已审核。"
+    ],
+    "limitations": [
+      "表中的2SE×9CU不能得36CU；与物理9、19、38矛盾，不无声修正。"
+    ]
+  },
+  {
+    "page": 12,
+    "figures": [
+      "Table 1.1 (part 2)"
+    ],
+    "observations": [
+      "LDS160KB、粒度1280B、读128B/SP、写64B/SP；L1I/sL1D/vL1D和L2分别列出。",
+      "Compute Pipelines总览写DPMACC32、XDL128/SIMD且两代相同；vL1D associativity写Full。"
+    ],
+    "limitations": [
+      "计算计数与物理22表4.1冲突；cache组织单位保持源文KB/MB。"
+    ]
+  },
+  {
+    "page": 13,
+    "figures": [
+      "Table 1.1 (part 3)"
+    ],
+    "observations": [
+      "Client-L2读128B写64B；L2-EA读写64B。",
+      "HBM类型HBM3Gen2、DRAM BW8.0Gbps、容量288GB、Peak8192GB/s在不同表行。"
+    ],
+    "limitations": [
+      "Gbps与GB/s不得混用；与物理9概述8.0TB/s不强求精确等式。"
+    ]
+  },
+  {
+    "page": 16,
+    "figures": [
+      "Table 2.1: MI350 Enhancement - Command Processor"
+    ],
+    "observations": [
+      "CP LDS160KB、CPDMA FED RLC restore handling、fast skip SPX模式、ADC/CNDI perfmon四行已视觉核对。"
+    ],
+    "limitations": [
+      "未给寄存器地址或完整事件绑定；不扩成可运行配置。"
+    ]
+  },
+  {
+    "page": 18,
+    "figures": [
+      "Figure 3.1: SPI Micro Architecture",
+      "Table 3.1: SPI resource management (part 1)"
+    ],
+    "observations": [
+      "已打开原整页及page-018-detail-200dpi.png。",
+      "SPI右侧CP/其他SE的SPI/GRBM，上方SQ及SIMD0-3；Wave Controllers双向连Resource Allocation，资源分配向上连初始化与Wave Launch。",
+      "CPC_SPI_csdata进入SPI、tgalloc/eos/partial返回CPC；tgbaton与scratch_dealloc连接其他SE SPI；cmd/sdata到SQ，vdata到SIMD。",
+      "表SGPR Scope=SIMD Size112 Granularity16；LDS160KB/1280、8slots/SIMD、VGPR512/8。"
+    ],
+    "limitations": [
+      "Scope112与物理25不相容；不把112当已确认全SIMD容量。",
+      "图只有结构/方向，未给逐连线带宽与延迟。"
+    ]
+  },
+  {
+    "page": 19,
+    "figures": [
+      "Table 3.1 (part 2)",
+      "Table 3.2: MI350 Enhancement - SPI (part 1)"
+    ],
+    "observations": [
+      "barrier16/CU、bulky1/CU、scratch/ACE pipe分配；2×64B VGPR及1×16B SGPR初始化总线，≤16 SGPR时1wave/4cycles。",
+      "4SE/XCC、9CU/SE、最多2CU/SQC；LDS粒度变化与GWS/GDS删除。"
+    ],
+    "limitations": [
+      "启动峰值非每CU同时保证；与表1.1的2SE有冲突。"
+    ]
+  },
+  {
+    "page": 20,
+    "figures": [
+      "Table 3.2 (part 2)"
+    ],
+    "observations": [
+      "6个CSN聚合事件行编号47-52清晰；表说明聚合所有CS pipes。"
+    ],
+    "limitations": [
+      "只核对source字符串，不生成rocprof绑定或selector。"
+    ]
+  },
+  {
+    "page": 21,
+    "figures": [
+      "Table 4.1: Compute Configuration (part 1)"
+    ],
+    "observations": [
+      "FP16/BF16/F8/INT8/INT4两代Yes，F6/F4 MI300No MI350Yes；正文TF32/DGEMM pipeline删除。"
+    ],
+    "limitations": [
+      "没有完整dtype语义或编码。"
+    ]
+  },
+  {
+    "page": 22,
+    "figures": [
+      "Table 4.1 (part 2)",
+      "Table 4.2: Vector and Tensor Compute"
+    ],
+    "observations": [
+      "管线DPMACC16、DGEMM8→Removed、XDL32→64 DOT8；与总览有差异。",
+      "每CU吞吐FP16/BF164096、F8/INT8/INT48192、F6/F416384；vector FP32/FP16各256、FP64128；DGEMM256→128。",
+      "单位列FLOP与IOP按行区分；co-issue备注在FP32行。"
+    ],
+    "limitations": [
+      "不把每CU/cycle当SoC实测；不据co-issue备注推完整指令配对规则。"
+    ]
+  },
+  {
+    "page": 23,
+    "figures": [
+      "Table 4.3: Compute XDL execution cycles"
+    ],
+    "observations": [
+      "整张MFMA/SMFMAC表所有行与文本对齐核对；多数MI350周期减半。",
+      "FP64 4X4X4为16→16、16X16X4为32→64；F8F6F4行MI300也列周期。",
+      "原表维度标题确实M K K。"
+    ],
+    "limitations": [
+      "MI300周期列不能证明FP6/F4支持；execution cycles不等于依赖延迟。"
+    ]
+  },
+  {
+    "page": 24,
+    "figures": [
+      "Table 4.4: Transcendental",
+      "Table 4.5: VGPR and SGPR (part 1)"
+    ],
+    "observations": [
+      "F16与F32两组使用合并单元格，整组MI30016cycles/MI3508cycles，空白后续行非0。",
+      "寄存器VGPR128KB/SIMD、512KB/CU、512/SIMD，两代相同。"
+    ],
+    "limitations": [
+      "未提供吞吐/依赖延迟区分或完整register banking。"
+    ]
+  },
+  {
+    "page": 25,
+    "figures": [
+      "Table 4.5 (part 2)"
+    ],
+    "observations": [
+      "VGPR粒度8、bank width32DWord、depth128。",
+      "SGPR8KB/SIMD、1024/SIMD、128/wave；wave分类102+6+4+16。",
+      "LDS文字4cycle地址+4cycle dword×1数据、16threads/cycle、32B/cycle/pair。"
+    ],
+    "limitations": [
+      "SGPR8KB与1024×32bit字节数未解释；112范围也未解决。"
+    ]
+  },
+  {
+    "page": 26,
+    "figures": [
+      "Table 4.6: LDS architecture"
+    ],
+    "observations": [
+      "64banks、1DWord宽、depth512、160KB、1280B粒度，读128B/SP写64B/SP。",
+      "聚合读256B/cycle；写dword×1/2/4为64/85/102B/cycle。脚注明确读写地址和写数据共享总线；B128效率80%。"
+    ],
+    "limitations": [
+      "bank乘积131072B无法解释160KB；未猜深度640。"
+    ]
+  },
+  {
+    "page": 27,
+    "figures": [
+      "Table 4.7: SP enhancements (part 1)"
+    ],
+    "observations": [
+      "低精度scale、转换、V_PRNG、global-to-LDS、BF16与BITOP3条目核对。",
+      "LDS容量行确实印126KB；XDL Co-execution和2x DGEMM ALU Removal描述空白。"
+    ],
+    "limitations": [
+      "126KB与重复160KB冲突；不填空白描述；ISA细节不由此表推断。"
+    ]
+  },
+  {
+    "page": 28,
+    "figures": [
+      "Table 4.7 (part 2)",
+      "Table 4.8: LDS enhancements (part 1)"
+    ],
+    "observations": [
+      "transpose load列B64_TR_B16/B8/B4与B128_TR_B6；stochastic perfmon说明多周期只数首组issue。",
+      "LDS正文160KB/CU、128B/cycle/SIMD pair；表4.8再次160KB、64banks、读128B。"
+    ],
+    "limitations": [
+      "无transpose lane映射与随机采样完整协议。"
+    ]
+  },
+  {
+    "page": 29,
+    "figures": [
+      "Table 4.8 (part 2)"
+    ],
+    "observations": [
+      "memory-to-LDS由32bit扩到64bit、TD→LDS128B；DWORDX2以及DWORDX3/X4直接LDS条目存在。",
+      "Load Transpose行描述为空。"
+    ],
+    "limitations": [
+      "源箭头排版异常但TD到LDS语境明确；不补同步/对齐规则。"
+    ]
+  },
+  {
+    "page": 31,
+    "figures": [
+      "Table 5.1: TCP configuration (part 1)"
+    ],
+    "observations": [
+      "Client-TCP读写64B、各64B/cycle；TCP-TCR读宽128B。",
+      "正文说与MI300同宽度/lookup rate，改进集中于latency hiding与hash。"
+    ],
+    "limitations": [
+      "原文MI350 improves MI350自指笔误；不当作另一配置。"
+    ]
+  },
+  {
+    "page": 32,
+    "figures": [
+      "Table 5.1 (part 2)",
+      "MI300 tagram mapping pseudocode (part 1)"
+    ],
+    "observations": [
+      "TCP-TCR写64B；4tagrams、64ways、128B line、32KB、lookup4/cycle、latencyFIFO704。",
+      "§5.1.1标题后无内容；MI300 FLAT/cache_swizzle0取VA7/8翻位；BUFFER stride分支开始。"
+    ],
+    "limitations": [
+      "FIFO704单位空白，不是访问延迟；WBINV具体说明须到物理36。"
+    ]
+  },
+  {
+    "page": 33,
+    "figures": [
+      "MI300 tagram mapping pseudocode (part 2)"
+    ],
+    "observations": [
+      "256-8192B power-of-two stride分支与VA7异或逻辑核对；顺序setID0/2/1/3。",
+      "正文明确MI350增强至VA20:7混合。"
+    ],
+    "limitations": [
+      "旧算法段落属于MI300，不能直接当MI350当前配置。"
+    ]
+  },
+  {
+    "page": 34,
+    "figures": [
+      "Figure 5.1: Vector L1 Cache",
+      "MI350 tagram hash equations",
+      "Table 5.2: UTCL1 page sizes (part 1)"
+    ],
+    "observations": [
+      "TA→Input→Tagram/Cache mapping→Addr Translation→TagRam Lookup→Cache Ctrl→Latency Hiding；返回经Cache Read→Output→TD。",
+      "Cache Mem叠片、Cache Read双向连接、L2 Intf双向外部箭头核对。",
+      "Tag1/Tag0的XOR位与文本核对；4/16/32KB两代Yes。"
+    ],
+    "limitations": [
+      "图非物理floorplan且无逐级cycle数；叠片不确定完整bank映射。"
+    ]
+  },
+  {
+    "page": 35,
+    "figures": [
+      "Table 5.2 (part 2)",
+      "Table 5.3: TCP enhancement (part 1)"
+    ],
+    "observations": [
+      "UTCL1详细列表扩到128MB；MI350所有15种为Yes，MI300仅4/16/32/64KB和2MB。",
+      "新增LDS相关load与BF16 atomic条目。"
+    ],
+    "limitations": [
+      "与物理36简表子集不同；不外推OS实际页支持。"
+    ]
+  },
+  {
+    "page": 36,
+    "figures": [
+      "Table 5.3 (part 2)"
+    ],
+    "observations": [
+      "WBL2/INVL2两种策略：默认放行后续非同类请求，后一个同类等上一个TCC全部ack。",
+      "新hash可配置，UTCL1摘要只列8种；latency与TA/TCP perfmon增量核对。"
+    ],
+    "limitations": [
+      "完整内存模型/寄存器编码/事件绑定缺失。"
+    ]
+  },
+  {
+    "page": 37,
+    "figures": [
+      "Table 6.1: TCC configuration"
+    ],
+    "observations": [
+      "client侧读16×128B=2048B/cycle、写16×64B=1024；EA侧读写各16×64B=1024。",
+      "16channels、128sets、16ways、128B line、4MB、FIFO512。"
+    ],
+    "limitations": [
+      "FIFO单位未列；聚合BW不是单client速度或实测TB/s。"
+    ]
+  },
+  {
+    "page": 38,
+    "figures": [
+      "Figure 6.1: Level-2 cache architecture"
+    ],
+    "observations": [
+      "顶部SE0/1在TCR0-TCX0侧，SE2/3在TCR1-TCX1侧；底部分TCC/EA0-7与8-15。",
+      "TCX0↔TCX1双向各8×128B；上游返回8×128B、下行写8×64B；TCC-EA各方向8×64B。",
+      "TCA0/1方框在侧旁，无完整控制连线。"
+    ],
+    "limitations": [
+      "不能据左右分组断言只访问本侧；不添加未画出的TCA数据复制。"
+    ]
+  },
+  {
+    "page": 39,
+    "figures": [
+      "Table 6.2: TCC client IDs (part 1)"
+    ],
+    "observations": [
+      "表左右并排CG0/CG1；局部TCR ID0-17分别涵盖SE0/1 TCP与SE2/3 TCP；cache ID差34。",
+      "SE1TCP0局部ID9是Odd，不能看TCP后缀判断。"
+    ],
+    "limitations": [
+      "物理36CU不等于实际32active harvest位置。"
+    ]
+  },
+  {
+    "page": 40,
+    "figures": [
+      "Table 6.2 (part 2)",
+      "Channel interleaving equations (part 1)"
+    ],
+    "observations": [
+      "SQC、SQG、CPG/PBIST与RLC/TPI/CPF/UTCL2编号核对；CG0ID30名称空白。",
+      "16 TCC取PA11:8；8stack Chan/Die/Stack选择；7stack只NPS1。"
+    ],
+    "limitations": [
+      "不补空白client名；hashed未展开完整公式。"
+    ]
+  },
+  {
+    "page": 41,
+    "figures": [
+      "TCC set index equations",
+      "Dirty-bit SRAM description"
+    ],
+    "observations": [
+      "MOD7/MOD9定义后INDEX6:1却写未定义MOD；INDEX0的PA7/18/25/32/39/46异或已核对。",
+      "dirty SRAM512×4×64；每bit跟踪512KB/1MB/2MB/4MB segment；ADRAM_MODE控制。",
+      "本页开始hole输入近100% duty的源述调试情景。"
+    ],
+    "limitations": [
+      "宣称table below但无dirty mode编码表；不修补MOD或推运行时mode。"
+    ]
+  },
+  {
+    "page": 42,
+    "figures": [
+      "Figure 6.2: TCC hole arbitration"
+    ],
+    "observations": [
+      "已打开原整页及page-042-detail-200dpi.png。",
+      "左右标original/new，中间粗箭头表示方案变更；上下两路输入、反馈及合并结构保留；红虚线圈选择区域。",
+      "正文两级16选8 TCC、17RR arbiters、client0/9冲突和grant60%情景核对。"
+    ],
+    "limitations": [
+      "底图小信号标签200dpi仍模糊；不逐门还原实现。",
+      "client27/35与前例+9不一致；60%不是硬件测量或最终上限。"
+    ]
+  },
+  {
+    "page": 43,
+    "figures": [
+      "Table 6.3: TCC bug fixes",
+      "Table 6.4: TCC Perfmon (part 1)"
+    ],
+    "observations": [
+      "WBL2_NC stale read、同line不同way并发分配coherency、heterosync/rocFFT条目核对。",
+      "EA DRAM/GMI/IO及32B事件名在增量表，不认作已绑定。"
+    ],
+    "limitations": [
+      "修复摘要没有全部stepping/状态机适用范围。"
+    ]
+  },
+  {
+    "page": 44,
+    "figures": [
+      "Table 6.4 (part 2)"
+    ],
+    "observations": [
+      "client sector、bypass、128B read、credit stall条目与CC/RW语义变化已视觉核对。",
+      "原文MI300A1把CC_READ加入RW_REQ；MI350恢复RW/CC各自描述，称无RTL变化仅tcc.rdl描述修改。"
+    ],
+    "limitations": [
+      "不从名称推完整单位或rocprof selector；cross-generation event不得直接套用。"
+    ]
+  }
+]

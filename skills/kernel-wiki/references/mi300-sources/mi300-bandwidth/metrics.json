@@ -1,0 +1,343 @@
+{
+  "schema_version": 1,
+  "source": "mi300-bandwidth-source",
+  "note": "Verbatim source formula text; original typos/ambiguous denominators retained; not executable rules. Refer to source image and corrections ledger.",
+  "metrics": [
+    {
+      "source_row": 1,
+      "ip_block": "GRBM",
+      "source_metric_name": "GPU_WALL_CLK",
+      "source_unit_and_formula": "Cycles   GRBM_GUI_COUNT",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 2,
+      "ip_block": "GRBM",
+      "source_metric_name": "GPU_BUSY",
+      "source_unit_and_formula": "Cycles   GRBM_GUI_ACTIVE",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 3,
+      "ip_block": "SQ",
+      "source_metric_name": "SQ_WAVE_LIFE",
+      "source_unit_and_formula": "Cycles    4 * SQ_WAVE_CYCLES",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 4,
+      "ip_block": "SQ",
+      "source_metric_name": "SQ_VMEM_CMD_STALL_RATE",
+      "source_unit_and_formula": "SQ_VMEM_TA_CMD_FIFO_FULL / SQ_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 5,
+      "ip_block": "SQ",
+      "source_metric_name": "SQ_VMEM_ADDR_STALL_RATE",
+      "source_unit_and_formula": "SQ_VMEM_TA_ADDR_FIFO_FULL / SQ_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 6,
+      "ip_block": "SQ",
+      "source_metric_name": "SQ_VMEM_DATA_STALL_RATE",
+      "source_unit_and_formula": "SQ_VMEM_TA_DATA_FIFO_FULL / SQ_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 7,
+      "ip_block": "SQ",
+      "source_metric_name": "SQ_VMEM_WAIT_RATE",
+      "source_unit_and_formula": "SQ_WAIT_INST_VMEM / SQ_WAVE_CYCLES",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 8,
+      "ip_block": "SQ",
+      "source_metric_name": "SQ_VMEM_LATENCY",
+      "source_unit_and_formula": "Cycles   SQ_INST_LEVEL_VMEM / SQ_INSTS_VMEM",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 9,
+      "ip_block": "TA",
+      "source_metric_name": "TA_BUF_ADDR_COALESCE_RATE",
+      "source_unit_and_formula": "4 * TA_BUFFER_WAVEFRONTS / TA_BUFFER_TOTAL_CYCLES",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 10,
+      "ip_block": "TCP",
+      "source_metric_name": "TCP_BUSY",
+      "source_unit_and_formula": "Cycles   TCP_GATE_EN2",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 11,
+      "ip_block": "TCP",
+      "source_metric_name": "TCP_MISS",
+      "source_unit_and_formula": "#      TCP_TAGRAM0_REQ + TCP_TAGRAM1_REQ + TCP_TAGRAM2_REQ + TCP_TAGRAM3_REQ",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 12,
+      "ip_block": "TCP",
+      "source_metric_name": "TCP_HIT",
+      "source_unit_and_formula": "#       TCP_TOTAL_CACHE_ACCESSES - TCP_MISS",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 13,
+      "ip_block": "TCP",
+      "source_metric_name": "TCP_REQ_FORCE_MISS_EVICT_RATE",
+      "source_unit_and_formula": "#       (TCP_TOTAL_MISS_EVICT_READ + TCP_TOTAL_MISS_EVICT_WRITE  )  / TCP_TOTAL_ACCESSES",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 14,
+      "ip_block": "TCP",
+      "source_metric_name": "TCP_HIT_RATE",
+      "source_unit_and_formula": "TCP_HIT / TCP_TOTAL_CACHE_ACCESCES",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 15,
+      "ip_block": "TCP",
+      "source_metric_name": "TCP_TCC_RD_BW",
+      "source_unit_and_formula": "Bytes     128 * TCP_TCC_READ_REQ + 64 * TCP_TCC_ATOMIC_WITH_RET_REQ",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 16,
+      "ip_block": "TCP",
+      "source_metric_name": "TCP_TCC_WR_BW",
+      "source_unit_and_formula": "Bytes     64 * TCP_TCC_WRITE_REQ + 64 * TCP_TCC_ATOMIC_WITHOUT_RET_REQ",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 17,
+      "ip_block": "TCP",
+      "source_metric_name": "TCP_TCC_BW",
+      "source_unit_and_formula": "Bytes   TCP_TCC_RD_BW + TCP_TCC_WR_BW",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 18,
+      "ip_block": "TCP",
+      "source_metric_name": "TCP_TCC_REQ_RATE",
+      "source_unit_and_formula": "TCP_MISS / TCP_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 19,
+      "ip_block": "TCP",
+      "source_metric_name": "TCP_SET_FULL_STALL_RATE",
+      "source_unit_and_formula": "TCP_ALLOC_STALL_CYCLE / TCP_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 20,
+      "ip_block": "TCP",
+      "source_metric_name": "TCP_TCR_TCP_STALL_RATE",
+      "source_unit_and_formula": "TCP_TCR_TCP_STALL_CYCLES / TCP_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 21,
+      "ip_block": "TCP",
+      "source_metric_name": "TCP_TA_ADDR_STALL_RATE",
+      "source_unit_and_formula": "TCP_TCP_TA_ADDR_STALL_CYCLES / TCP_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 22,
+      "ip_block": "TCP",
+      "source_metric_name": "TCP_TA_DATA_STALL_RATE",
+      "source_unit_and_formula": "TCP_TCP_TA_DATA_STALL_CYCLES / TCP_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 23,
+      "ip_block": "TCP",
+      "source_metric_name": "TCP_LFIFO_STALL_RATE",
+      "source_unit_and_formula": "TCP_LFIFO_STALL_CYCLES / TCP_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 24,
+      "ip_block": "TCP",
+      "source_metric_name": "TCP_RFIFO_STALL_RATE",
+      "source_unit_and_formula": "TCP_RFIFO_STALL_CYCLES / TCP_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 25,
+      "ip_block": "TCP",
+      "source_metric_name": "TCP_TCP_TD_STALL_RATE",
+      "source_unit_and_formula": "TCP_TD_TCP_STALL_CYCLES / TCP_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 26,
+      "ip_block": "UTCL1",
+      "source_metric_name": "UTC1_MISS_RATE",
+      "source_unit_and_formula": "TCP_UTCL1_TRANSLATION_MISS / TCP_UTCL1_REQUEST",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 27,
+      "ip_block": "UTCL1",
+      "source_metric_name": "UTCL1_LATENCY",
+      "source_unit_and_formula": "Cycles   TCP_CLIENT_UTCL1_INFLIGHT / TCP_UTCl_REQUEST",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 28,
+      "ip_block": "UTCL1",
+      "source_metric_name": "UTCL1_UTCL2_LATENCY",
+      "source_unit_and_formula": "Cycles   TCP_UTCL1_UTCL2_INFLIGHT / TCP_UTCl_TRANSLATION_MISS",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 29,
+      "ip_block": "UTCL1",
+      "source_metric_name": "UTCL1_INFLIGHT_STALL_RATE",
+      "source_unit_and_formula": "TCP_UTCL1_STALL_INFLIGHT_MAX / TCP_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 30,
+      "ip_block": "UTCL1",
+      "source_metric_name": "UTCL1_LFIFO_FULL_STALL_RATE",
+      "source_unit_and_formula": "TCP_UTCL1_LFIFO_FULL / TCP_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 31,
+      "ip_block": "UTCL1",
+      "source_metric_name": "UTCL1_THRASH_STALL_RATE",
+      "source_unit_and_formula": "TCP_UTCL1_THRASHING_STALL / TCP_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 32,
+      "ip_block": "UTCL1",
+      "source_metric_name": "UTCL1_LFIFO_NOT_RES_STALL_RATE",
+      "source_unit_and_formula": "TCP_UTCL1_STALL_LFIFO_NOT_RES / TCP_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 33,
+      "ip_block": "TCC",
+      "source_metric_name": "TCC_STREAM_REQ",
+      "source_unit_and_formula": "#       TCC_STREAMING_REQ",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 34,
+      "ip_block": "TCC",
+      "source_metric_name": "TCC_LRU_REQ",
+      "source_unit_and_formula": "#      TCC_REQ - TCC_STREAMING_REQ5",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 35,
+      "ip_block": "TCC",
+      "source_metric_name": "TCC_EA_RDREQ_64B",
+      "source_unit_and_formula": "#       TCC_EA0_RDREQ - TCC_EA0_RDREQ_32B - TCC_BUBBLE",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 36,
+      "ip_block": "TCC",
+      "source_metric_name": "TCC_EA_RDREQ_BW",
+      "source_unit_and_formula": "Bytes    32*TCC_EA0_RDREQ_32B + 64*TCC_EA_RDREQ_64B + 128*TCC_BUBBLE",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 37,
+      "ip_block": "TCC",
+      "source_metric_name": "TCC_EA_WRREQ_BW",
+      "source_unit_and_formula": "Bytes    32*(TCC_EA0_WRREQ - TCC_EA0_WRREQ_64B) + 64*TCC_EA0_WRREQ_64B",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 38,
+      "ip_block": "TCC",
+      "source_metric_name": "TCC_TAG_STALL_RATE",
+      "source_unit_and_formula": "TCC_TAG_STALL / TCC_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 39,
+      "ip_block": "TCC",
+      "source_metric_name": "TCC_HIT_RATE",
+      "source_unit_and_formula": "TCC_HIT / (TCC_HIT + TCC_MISS)",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 40,
+      "ip_block": "TCC",
+      "source_metric_name": "TCC_EA_RD_LATENCY",
+      "source_unit_and_formula": "Cycles   TCC_EA0_RDREQ_LEVEL / (TCC_EA0_RDREQ + TCC_BUBBLE)",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 41,
+      "ip_block": "TCC",
+      "source_metric_name": "TCC_EA_WR_LATENCY",
+      "source_unit_and_formula": "Cycles   TCC_EA0_WRREQ_LEVEL / TCC_EA0_WRREQ",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    },
+    {
+      "source_row": 42,
+      "ip_block": "TCC",
+      "source_metric_name": "TCC_IB_STALL_RATE",
+      "source_unit_and_formula": "TCC_IB_STALL / TCC_BUSY",
+      "source_page": 28,
+      "execution_status": "not-validated"
+    }
+  ]
+}

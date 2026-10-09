@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  MEM[addr].b32 = VDATA[31 : 0];
+  MEM[addr + 4U].b32 = VDATA[63 : 32];
+  MEM[addr + 8U].b32 = VDATA[95 : 64];
+  MEM[addr + 12U].b32 = VDATA[127 : 96]
+
+
+
+
+BUFFER_LOAD_UBYTE_D16                                                                 32
+
+Load 8 bits of unsigned data from a buffer surface, zero extend to 16 bits and store the result into the low 16 bits
+of a 32-bit vector register.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[15 : 0].u16 = 16'U({ 8'0U, MEM[addr].u8 });
+  // VDATA[31:16] is preserved.
+
+
+
+
+BUFFER_LOAD_UBYTE_D16_HI                                                              33
+
+Load 8 bits of unsigned data from a buffer surface, zero extend to 16 bits and store the result into the high 16
+bits of a 32-bit vector register.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[31 : 16].u16 = 16'U({ 8'0U, MEM[addr].u8 });
+  // VDATA[15:0] is preserved.
+
+
+
+
+BUFFER_LOAD_SBYTE_D16                                                                 34
+
+Load 8 bits of signed data from a buffer surface, sign extend to 16 bits and store the result into the low 16 bits of
+a 32-bit vector register.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[15 : 0].i16 = 16'I(signext(MEM[addr].i8));
+  // VDATA[31:16] is preserved.
+
+
+
+
+BUFFER_LOAD_SBYTE_D16_HI                                                              35
+
+Load 8 bits of signed data from a buffer surface, sign extend to 16 bits and store the result into the high 16 bits
+of a 32-bit vector register.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+
+
+
+12.13. MUBUF Instructions                                                                             503 of 600

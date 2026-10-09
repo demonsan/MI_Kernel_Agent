@@ -1,0 +1,45 @@
+CDNA4 Instruction Set Architecture
+
+
+Conditional Branch (CBR) graphs are grouped into self-contained code blocks, denoted by FORK at the
+entrance point, and JOIN and the exit point. The shader compiler must add these instructions into the code.
+This method uses a six-deep stack and requires three SGPRs for each fork/join block. Fork/Join blocks can be
+hierarchically nested to any depth (subject to SGPR requirements); they also can coexist with other conditional
+flow control or computed jumps.
+
+
+
+
+
+                                Figure 3. Example of Complex Control Flow Graph
+
+The register requirements per wavefront are:
+
+   • CSP [2:0] - control stack pointer.
+   • Six stack entries of 128-bits each, stored in SGPRS: { exec[63:0], PC[47:2] }
+
+This method compares how many of the 64 threads go down the PASS path instead of the FAIL path; then, it
+selects the path with the fewer number of threads first. This means at most 50% of the threads are active, and
+this limits the necessary stack depth to Log264 = 6.
+
+The following pseudo-code shows the details of CBRANCH Fork and Join operations.
+
+
+  S_CBRANCH_G_FORK arg0, arg1
+      // arg1 is an sgpr-pair which holds 64bit (48bit) target address
+
+  S_CBRANCH_I_FORK arg0, #target_addr_offset[17:2]
+      // target_addr_offset: 16b signed immediate offset
+
+  // PC: in this pseudo-code is pointing to the cbranch_*_fork instruction
+  mask_pass = SGPR[arg0] & exec
+  mask_fail = ~SGPR[arg0] & exec
+
+  if (mask_pass == exec)
+      I_FORK : PC += 4 + target_addr_offset
+      G_FORK: PC = SGPR[arg1]
+  else if (mask_fail == exec)
+      PC += 4
+
+
+4.6. Arbitrary Divergent Control Flow                                                                     22 of 600

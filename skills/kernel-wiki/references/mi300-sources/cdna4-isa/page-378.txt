@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+If OPSEL[3] is 0 Result is written to 16 LSBs of destination VGPR and hi 16 bits are written as 0 (this is different
+from V_MAD_I16).
+
+If OPSEL[3] is 1 Result is written to 16 MSBs of destination VGPR and lo 16 bits are preserved.
+
+
+
+V_PERM_B32                                                                             493
+
+Permute a 64-bit value constructed from two vector inputs (most significant bits come from the first input)
+using a per-lane selector from the third input. The lane selector allows each byte of the result to choose from
+any of the 8 input bytes, perform sign extension or pad with 0/1 bits. Store the result into a vector register.
+
+
+  BYTE_PERMUTE = lambda(data, sel) (
+      declare in : 8'B[8];
+      for i in 0 : 7 do
+          in[i] = data[i * 8 + 7 : i * 8].b8
+      endfor;
+      if sel.u32 >= 13U then
+          return 8'0xff
+      elsif sel.u32 == 12U then
+          return 8'0x0
+      elsif sel.u32 == 11U then
+          return in[7][7].b8 * 8'0xff
+      elsif sel.u32 == 10U then
+          return in[5][7].b8 * 8'0xff
+      elsif sel.u32 == 9U then
+          return in[3][7].b8 * 8'0xff
+      elsif sel.u32 == 8U then
+          return in[1][7].b8 * 8'0xff
+      else
+          return in[sel]
+      endif);
+  D0[31 : 24] = BYTE_PERMUTE({ S0.u32, S1.u32 }, S2.u32[31 : 24]);
+  D0[23 : 16] = BYTE_PERMUTE({ S0.u32, S1.u32 }, S2.u32[23 : 16]);
+  D0[15 : 8] = BYTE_PERMUTE({ S0.u32, S1.u32 }, S2.u32[15 : 8]);
+  D0[7 : 0] = BYTE_PERMUTE({ S0.u32, S1.u32 }, S2.u32[7 : 0])
+
+
+Notes
+
+Selects 0 through 7 select the corresponding byte of the 64-bit input value.
+
+Selects 8 through 11 are useful in modeling sign extension of a smaller-precision signed integer to a larger-
+precision result by replicating the leading bit of a selected byte.
+
+Selects 12 and 13 return padding values of 0 and 1 bits respectively.
+
+Note the MSBs of the 64-bit value being selected are stored in S0. This is counterintuitive for a little-endian
+architecture.
+
+
+
+V_FMA_LEGACY_F16                                                                      494
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     370 of 600

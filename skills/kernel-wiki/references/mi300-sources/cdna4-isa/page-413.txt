@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+
+V_CVT_PK_U16_U32                                                                      663
+
+Convert from two unsigned 32-bit integer inputs to a packed unsigned 16-bit integer value and store the result
+into a vector register.
+
+
+  declare tmp : 32'B;
+  tmp[15 : 0].u16 = u32_to_u16(S0.u32);
+  tmp[31 : 16].u16 = u32_to_u16(S1.u32);
+  D0 = tmp.b32
+
+
+
+
+V_CVT_PK_I16_I32                                                                        664
+
+Convert from two signed 32-bit integer inputs to a packed signed 16-bit integer value and store the result into a
+vector register.
+
+
+  declare tmp : 32'B;
+  tmp[15 : 0].i16 = i32_to_i16(S0.i32);
+  tmp[31 : 16].i16 = i32_to_i16(S1.i32);
+  D0 = tmp.b32
+
+
+
+
+V_CVT_PKNORM_I16_F16                                                                  665
+
+Convert from two half-precision float inputs to a packed signed normalized short and store the result into a
+vector register.
+
+
+  declare tmp : 32'B;
+  tmp[15 : 0].i16 = f16_to_snorm(S0.f16);
+  tmp[31 : 16].i16 = f16_to_snorm(S1.f16);
+  D0 = tmp.b32
+
+
+
+
+V_CVT_PKNORM_U16_F16                                                                 666
+
+Convert from two half-precision float inputs to a packed unsigned normalized short and store the result into a
+vector register.
+
+
+  declare tmp : 32'B;
+  tmp[15 : 0].u16 = f16_to_unorm(S0.f16);
+  tmp[31 : 16].u16 = f16_to_unorm(S1.f16);
+  D0 = tmp.b32
+
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     405 of 600

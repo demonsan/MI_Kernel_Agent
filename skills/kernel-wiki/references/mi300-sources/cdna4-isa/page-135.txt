@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  D0.u32[S0.u32[4 : 0]] = 1'0U
+
+
+
+
+S_BITSET0_B64                                                                            25
+
+Given a bit offset in a scalar input, set the indicated bit in the destination scalar register to 0.
+
+
+  D0.u64[S0.u32[5 : 0]] = 1'0U
+
+
+
+
+S_BITSET1_B32                                                                            26
+
+Given a bit offset in a scalar input, set the indicated bit in the destination scalar register to 1.
+
+
+  D0.u32[S0.u32[4 : 0]] = 1'1U
+
+
+
+
+S_BITSET1_B64                                                                            27
+
+Given a bit offset in a scalar input, set the indicated bit in the destination scalar register to 1.
+
+
+  D0.u64[S0.u32[5 : 0]] = 1'1U
+
+
+
+
+S_GETPC_B64                                                                             28
+
+Store the address of the next instruction to a scalar register.
+
+The byte address of the instruction immediately following this instruction is saved to the destination.
+
+
+  D0.i64 = PC + 4LL
+
+
+Notes
+
+This instruction must be 4 bytes.
+
+
+
+S_SETPC_B64                                                                             29
+
+Jump to an address specified in a scalar register.
+
+
+
+
+12.3. SOP1 Instructions                                                                                 127 of 600

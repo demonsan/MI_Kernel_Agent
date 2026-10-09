@@ -1,0 +1,1 @@
+pmc: SQCIcacheHitRate SQCDcacheHitRate InstrFetchLatency SmemLatency

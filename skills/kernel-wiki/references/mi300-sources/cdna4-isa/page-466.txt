@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u32;
+  MEM[addr].u32 = DATA.u32 - MEM[addr].u32;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+DS_INC_U32                                                                               3
+
+Increment an unsigned 32-bit integer value from a location in a data share with wraparound to 0 if the value
+exceeds a value in the data register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u32;
+  src = DATA.u32;
+  MEM[addr].u32 = tmp >= src ? 0U : tmp + 1U;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+DS_DEC_U32                                                                               4
+
+Decrement an unsigned 32-bit integer value from a location in a data share with wraparound to a value in the
+data register if the decrement yields a negative value.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u32;
+  src = DATA.u32;
+  MEM[addr].u32 = ((tmp == 0U) || (tmp > src)) ? src : tmp - 1U;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+DS_MIN_I32                                                                               5
+
+Select the minimum of two signed 32-bit integer inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].i32;
+  src = DATA.i32;
+  MEM[addr].i32 = src < tmp ? src : tmp;
+  RETURN_DATA.i32 = tmp
+
+
+
+
+
+12.12. LDS Instructions                                                                                 458 of 600

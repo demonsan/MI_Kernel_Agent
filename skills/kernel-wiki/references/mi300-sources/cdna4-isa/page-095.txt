@@ -1,0 +1,18 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+
+9.2. Float Memory Atomics
+
+Floating point memory atomics are executed in LDS and in the L2 cache. They can be issued as LDS, Buffer,
+Flat, Global, and Scratch instructions.
+
+This chapter explains the rules for rounding, denormals and NaN for floating point atomics.
+
+
+
+
+
+9.2. Float Memory Atomics                                                                              87 of 600

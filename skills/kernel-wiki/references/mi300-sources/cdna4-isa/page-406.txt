@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+V_MUL_F64                                                                              641
+
+Multiply two floating point inputs and store the result into a vector register.
+
+
+  D0.f64 = S0.f64 * S1.f64
+
+
+Notes
+
+0.5ULP precision, denormals are supported.
+
+
+
+V_MIN_F64                                                                              642
+
+Select the minimum of two double-precision float inputs and store the result into a vector register.
+
+
+  if (WAVE_MODE.IEEE && isSignalNAN(S0.f64)) then
+      D0.f64 = cvtToQuietNAN(S0.f64)
+  elsif (WAVE_MODE.IEEE && isSignalNAN(S1.f64)) then
+      D0.f64 = cvtToQuietNAN(S1.f64)
+  elsif isNAN(S0.f64) then
+      D0.f64 = S1.f64
+  elsif isNAN(S1.f64) then
+      D0.f64 = S0.f64
+  elsif ((S0.f64 == +0.0) && (S1.f64 == -0.0)) then
+      D0.f64 = S1.f64
+  elsif ((S0.f64 == -0.0) && (S1.f64 == +0.0)) then
+      D0.f64 = S0.f64
+  else
+      // Note: there's no IEEE case here like there is for V_MAX_F64.
+      D0.f64 = S0.f64 < S1.f64 ? S0.f64 : S1.f64
+  endif
+
+
+
+
+V_MAX_F64                                                                              643
+
+Select the maximum of two double-precision float inputs and store the result into a vector register.
+
+
+  if (WAVE_MODE.IEEE && isSignalNAN(S0.f64)) then
+      D0.f64 = cvtToQuietNAN(S0.f64)
+  elsif (WAVE_MODE.IEEE && isSignalNAN(S1.f64)) then
+      D0.f64 = cvtToQuietNAN(S1.f64)
+  elsif isNAN(S0.f64) then
+      D0.f64 = S1.f64
+  elsif isNAN(S1.f64) then
+      D0.f64 = S0.f64
+  elsif ((S0.f64 == +0.0) && (S1.f64 == -0.0)) then
+      D0.f64 = S0.f64
+  elsif ((S0.f64 == -0.0) && (S1.f64 == +0.0)) then
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     398 of 600

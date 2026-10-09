@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+V_CVT_I32_F32                                                                             8
+
+Convert from a single-precision float input to a signed 32-bit integer value and store the result into a vector
+register.
+
+
+  D0.i32 = f32_to_i32(S0.f32)
+
+
+Notes
+
+1ULP accuracy, out-of-range floating point values (including infinity) saturate. NAN is converted to 0.
+
+Generation of the INEXACT exception is controlled by the CLAMP bit. INEXACT exceptions are enabled for this
+conversion iff CLAMP == 1.
+
+
+
+V_CVT_F16_F32                                                                           10
+
+Convert from a single-precision float input to a half-precision float value and store the result into a vector
+register.
+
+
+  D0.f16 = f32_to_f16(S0.f32)
+
+
+Notes
+
+0.5ULP accuracy, supports input modifiers and creates FP16 denormals when appropriate. Flush denorms on
+output if specified based on DP denorm mode. Output rounding based on DP rounding mode.
+
+
+
+V_CVT_F32_F16                                                                           11
+
+Convert from a half-precision float input to a single-precision float value and store the result into a vector
+register.
+
+
+  D0.f32 = f16_to_f32(S0.f16)
+
+
+Notes
+
+0ULP accuracy, FP16 denormal inputs are accepted. Flush denorms on input if specified based on DP denorm
+mode.
+
+
+
+V_CVT_RPI_I32_F32                                                                       12
+
+Convert from a single-precision float input to a signed 32-bit integer value using round to nearest integer
+semantics (ignore the default rounding mode) and store the result into a vector register.
+
+
+
+12.8. VOP1 Instructions                                                                                194 of 600

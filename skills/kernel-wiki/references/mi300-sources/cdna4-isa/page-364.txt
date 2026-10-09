@@ -1,0 +1,65 @@
+CDNA4 Instruction Set Architecture
+
+
+
+          D0.f32 = -S2.f32
+      endif
+  endif
+
+
+
+
+V_CUBETC_F32                                                                           454
+
+Compute the cubemap T coordinate of a 3D coordinate specified as three single-precision float inputs. Store
+the result in single-precision float format into a vector register.
+
+
+  // D0.f = cubemap T coordinate.
+  // XYZ coordinate is given in (S0.f, S1.f, S2.f).
+  // S0.f = x
+  // S1.f = y
+  // S2.f = z
+  if ((abs(S2.f32) >= abs(S0.f32)) && (abs(S2.f32) >= abs(S1.f32))) then
+      D0.f32 = -S1.f32
+  elsif abs(S1.f32) >= abs(S0.f32) then
+      if S1.f32 < 0.0F then
+          D0.f32 = -S2.f32
+      else
+          D0.f32 = S2.f32
+      endif
+  else
+      D0.f32 = -S1.f32
+  endif
+
+
+
+
+V_CUBEMA_F32                                                                          455
+
+Compute the cubemap major axis of a 3D coordinate specified as three single-precision float inputs. Store the
+result in single-precision float format into a vector register.
+
+
+  // D0.f = 2.0 * cubemap major axis.
+  // XYZ coordinate is given in (S0.f, S1.f, S2.f).
+  // S0.f = x
+  // S1.f = y
+  // S2.f = z
+  if ((abs(S2.f32) >= abs(S0.f32)) && (abs(S2.f32) >= abs(S1.f32))) then
+      D0.f32 = S2.f32 * 2.0F
+  elsif abs(S1.f32) >= abs(S0.f32) then
+      D0.f32 = S1.f32 * 2.0F
+  else
+      D0.f32 = S0.f32 * 2.0F
+  endif
+
+
+
+
+V_BFE_U32                                                                              456
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     356 of 600

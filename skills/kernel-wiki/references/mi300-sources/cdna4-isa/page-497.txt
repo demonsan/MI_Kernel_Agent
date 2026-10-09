@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+modify the memory location with a value in the data source register if the comparison is equal.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].f64;
+  src = DATA2.f64;
+  cmp = DATA.f64;
+  MEM[addr].f64 = tmp == cmp ? src : tmp;
+  RETURN_DATA.f64 = tmp
+
+
+Notes
+
+Caution, the order of src and cmp are the opposite of the BUFFER_ATOMIC_CMPSWAP opcode.
+
+
+
+DS_MIN_RTN_F64                                                                        114
+
+Select the minimum of two double-precision float inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value. Store the original value from data share
+into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].f64;
+  src = DATA.f64;
+  MEM[addr].f64 = src < tmp ? src : tmp;
+  RETURN_DATA.f64 = tmp
+
+
+Notes
+
+Floating-point compare handles NAN/INF/denorm.
+
+
+
+DS_MAX_RTN_F64                                                                        115
+
+Select the maximum of two double-precision float inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value. Store the original value from data share
+into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].f64;
+  src = DATA.f64;
+  MEM[addr].f64 = src > tmp ? src : tmp;
+  RETURN_DATA.f64 = tmp
+
+
+Notes
+
+Floating-point compare handles NAN/INF/denorm.
+
+
+
+
+
+12.12. LDS Instructions                                                                                 489 of 600

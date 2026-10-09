@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  D0.u64 = (S1.u64 >> S0[5 : 0].u32)
+
+
+
+
+V_ASHRREV_I64                                                                          657
+
+Given a shift count in the first vector input, calculate the arithmetic shift right (preserving sign bit) of the second
+vector input and store the result into a vector register.
+
+
+  D0.i64 = (S1.i64 >> S0[5 : 0].u32)
+
+
+
+
+V_TRIG_PREOP_F64                                                                       658
+
+Look up a 53-bit segment of 2/PI using an integer segment select in the second input. Scale the intermediate
+result by the exponent from the first double-precision float input and store the double-precision float result
+into a vector register.
+
+This operation returns an aligned, double precision segment of 2/PI needed to do trigonometric argument
+reduction on the floating point input. Multiple segments can be accessed using the first input. Rounding is
+toward zero. Large floating point inputs (with an exponent > 1968) are scaled to avoid loss of precision through
+denormalization.
+
+
+  shift = 32'I(S1[4 : 0].u32) * 53;
+  if exponent(S0.f64) > 1077 then
+      shift += exponent(S0.f64) - 1077
+  endif;
+  // (2.0/PI) == 0.{b_1200, b_1199, b_1198, ..., b_1, b_0}
+  // b_1200 is the MSB of the fractional part of 2.0/PI
+  // Left shift operation indicates which bits are brought
+  // into the whole part of the number.
+  // Only whole part of result is kept.
+  result = 64'F((1201'B(2.0 / PI)[1200 : 0] << shift.u32) & 1201'0x1fffffffffffff);
+  scale = -53 - shift;
+  if exponent(S0.f64) >= 1968 then
+      scale += 128
+  endif;
+  D0.f64 = ldexp(result, scale)
+
+
+Notes
+
+For a more complete treatment of trigonometric argument reduction refer to Argument Reduction for Huge
+Arguments: Good to the Last Bit, K. C. Ng et.al., March 1992, available online.
+
+
+
+V_BFM_B32                                                                              659
+
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     403 of 600

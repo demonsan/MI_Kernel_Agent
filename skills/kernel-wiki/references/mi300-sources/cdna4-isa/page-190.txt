@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Notes
+
+0.5ULP precision. Supports denormals, round mode, exception flags and saturation.
+
+
+
+V_SUB_F16                                                                               32
+
+Subtract the second floating point input from the first input and store the result into a vector register.
+
+
+  D0.f16 = S0.f16 - S1.f16
+
+
+Notes
+
+0.5ULP precision. Supports denormals, round mode, exception flags and saturation.
+
+
+
+V_SUBREV_F16                                                                            33
+
+Subtract the first floating point input from the second input and store the result into a vector register.
+
+
+  D0.f16 = S1.f16 - S0.f16
+
+
+Notes
+
+0.5ULP precision. Supports denormals, round mode, exception flags and saturation.
+
+
+
+V_MUL_F16                                                                               34
+
+Multiply two floating point inputs and store the result into a vector register.
+
+
+  D0.f16 = S0.f16 * S1.f16
+
+
+Notes
+
+0.5ULP precision. Supports denormals, round mode, exception flags and saturation.
+
+
+
+V_MAC_F16                                                                               35
+
+Multiply two floating point inputs and accumulate the result into the destination register. Implements IEEE
+rules and non-standard rule for OPSEL.
+
+
+  tmp = S0.f16 * S1.f16 + D0.f16;
+
+
+
+12.7. VOP2 Instructions                                                                                182 of 600

@@ -1,0 +1,51 @@
+CDNA4 Instruction Set Architecture
+
+
+Opcode # Name           Opcode # Name
+8        S_CMP_GT_U32   18       S_CMP_EQ_U64
+9        S_CMP_GE_U32   19       S_CMP_LG_U64
+
+13.1.5. SOPP
+
+
+
+
+  Format       SOPP
+
+  Description    This is a scalar instruction with one 16-bit signed immediate (SIMM16) input.
+
+                Table 73. SOPP Fields
+
+Field Name  Bits   Format or Description
+SIMM16      [15:0]   Signed immediate 16-bit value.
+OP            [22:16]  See Opcode table below.
+ENCODING   [31:23] Must be: 10_1111111
+
+                              Table 74. SOPP Opcodes
+
+Opcode # Name                Opcode # Name
+0        S_NOP                  15       S_SETPRIO
+1       S_ENDPGM              16       S_SENDMSG
+2       S_BRANCH              17       S_SENDMSGHALT
+3       S_WAKEUP              18       S_TRAP
+4        S_CBRANCH_SCC0       19       S_ICACHE_INV
+5        S_CBRANCH_SCC1       20       S_INCPERFLEVEL
+6        S_CBRANCH_VCCZ       21       S_DECPERFLEVEL
+7       S_CBRANCH_VCCNZ     22       S_TTRACEDATA
+8        S_CBRANCH_EXECZ     23       S_CBRANCH_CDBGSYS
+9        S_CBRANCH_EXECNZ    24       S_CBRANCH_CDBGUSER
+10       S_BARRIER              25       S_CBRANCH_CDBGSYS_OR_USER
+11        S_SETKILL              26       S_CBRANCH_CDBGSYS_AND_USER
+12       S_WAITCNT             27       S_ENDPGM_SAVED
+13       S_SETHALT             28       S_SET_GPR_IDX_OFF
+14        S_SLEEP                29       S_SET_GPR_IDX_MODE
+
+13.2. Scalar Memory Format
+
+13.2.1. SMEM
+
+
+
+
+
+13.2. Scalar Memory Format                                                                            566 of 600

@@ -1,0 +1,34 @@
+                       Table 5.2 – Continued from previous page
+UTCL1 Page Sizes      MI300             MI350
+64KB                  Yes                 Yes
+128KB              No                  Yes
+256KB              No                  Yes
+512KB              No                  Yes1MB               No                  Yes  ONLY
+2MB                   Yes                 Yes
+4MB               No                  Yes
+8MB               No                  Yes
+16MB              No                  Yes
+32MB              No                  Yes
+64MB              No                  Yes         USE
+128MB             No                  Yes
+
+
+
+
+    5.2. Delta Features
+
+       Table 5.3 lists the new TA,TD, and TCP features incorporated on MI350.
+
+       Refer to [12][10][13]for details.
+
+                              Table 5.3: MI350 Enhancement - TCP
+
+Feature               ID                    Description
+New  Instruction  Sup-  GFXIPARCH-1333   Add support for
+port                                               buffer load lds dwordx4     INTERNAL
+                                                  global load dwordx4
+                   GFXIPARCH-1076    Support BUFFER ATOMIC PK ADD BF16
+                                                                        Continued on next page
+ AMD
+
+                                        27

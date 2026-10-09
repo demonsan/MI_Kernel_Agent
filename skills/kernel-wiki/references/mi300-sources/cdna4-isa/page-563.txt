@@ -1,0 +1,46 @@
+CDNA4 Instruction Set Architecture
+
+
+the SC0 bit is set.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = tmp >= src ? 0ULL : tmp + 1ULL;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+GLOBAL_ATOMIC_DEC_X2                                                                 108
+
+Decrement an unsigned 64-bit integer value from a location in the global aperture with wraparound to a value
+in the data register if the decrement yields a negative value. Store the original value from global aperture into a
+vector register iff the SC0 bit is set.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = ((tmp == 0ULL) || (tmp > src)) ? src : tmp - 1ULL;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+GLOBAL_LOAD_LDS_DWORDX4                                                             125
+
+Untyped buffer load 4 dwords, store result into data share.
+
+
+
+GLOBAL_LOAD_LDS_DWORDX3                                                             126
+
+Untyped buffer load 3 dwords, store result into data share.
+
+
+
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             555 of 600

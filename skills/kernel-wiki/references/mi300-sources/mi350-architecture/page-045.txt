@@ -1,0 +1,42 @@
+Bibliography          ONLY
+ [1] MI300 SPI Micro-Architecture Specification , 2024. URL //gfxip/gfx9/
+
+    doc/mi300/design/SIO/SPI/MI300 SPI MAS.docx.
+
+
+ [2] MI300 GFX Micro Architecture Specification, 2024. URL //gfxip/gfx9/
+
+    doc/mi300/MI300A GFX MAS.docx.        USE
+ [3] MI350 CP Delta Specification, 2024.  URL //gfxip/gfx9/doc/mi350/
+
+    design/CP/MI350 CP Delta Mas.docx.
+
+
+ [4] MI350 Dispatch Prewalk Fast Skip, 2024. URL //gfxip/gfx9/doc/mi350/
+
+    design/CP/MI350 Dispatch Prewalk Fast Skip MAS.docx.
+
+
+ [5] MI350 LDS Changes, 2024. URL //gfxip/gfx9/doc/mi350/design/SH/
+
+    MI350 LDS.docx.
+
+
+ [6] MI350 Shader Features, 2024. URL //gfxip/gfx9/doc/mi350/design/SH/
+
+    MI350 SH features.docx.
+
+
+ [7] MI350 SP Changes, 2024.  URL //gfxip/gfx9/doc/mi350/design/SH/    MI350 SP Changes.docx.INTERNAL
+
+
+ [8] MI350 SIO Delta Specification, 2024. URL //gfxip/gfx9/doc/mi350/
+
+    design/SIO/MI350 SIO delta.docx.
+
+
+ [9] MI-350 SQ Delta Design Specification, 2024. URL //gfxip/gfx9/doc/
+
+    mi350/design/SH/MI350 SQ Delta Design Spec.docx.AMD
+
+                                 37

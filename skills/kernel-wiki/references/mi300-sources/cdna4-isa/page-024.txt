@@ -1,0 +1,56 @@
+CDNA4 Instruction Set Architecture
+
+
+   • LDS alignment error.
+   • Memory read/write/atomic alignment error.
+   • Flat access where the address is invalid (does not fall in any aperture).
+   • Write to a read-only memory address.
+
+Memory violations are not reported for instruction or scalar-data accesses.
+
+Memory Buffer to LDS does NOT return a memory violation if the LDS address is out of range, but masks off
+EXEC bits of threads that would go out of range.
+
+When a memory access is in violation, the appropriate memory (LDS or TC) returns MEM_VIOL to the wave.
+This is stored in the wave’s TRAPSTS.mem_viol bit. This bit is sticky, so once set to 1, it remains at 1 until the
+user clears it.
+
+There is a corresponding exception enable bit (EXCP_EN.mem_viol). If this bit is set when the memory returns
+with a violation, the wave jumps to the trap handler.
+
+Memory violations are not precise. The violation is reported when the LDS or TC processes the address; during
+this time, the wave may have processed many more instructions. When a mem_viol is reported, the Program
+Counter saved is that of the next instruction to execute; it has no relationship the faulting instruction.
+
+3.12. Hardware ID Registers
+
+The values below indicate where a wave is currently execution. It is not safe to rely on these values as they may
+change over the lifetime of a wave.
+
+                                        Table 6. Hardware ID (HW_ID)
+
+Field                   Bits       Description
+WAVE_ID               3:0       Wave buffer slot number
+SIMD_ID                5:4       SIMD which the wave is assigned to within the CU
+PIPE_ID                7:6         Pipeline from which the wave was dispatched
+CU_ID                  11:8      Compute Unit the wave is assigned to
+SH_ID                12         Shader Array (within an SE) the wave is assigned to. Is set to zero.
+SE_ID                  15:13      Shader Engine the wave is assigned to
+TG_ID                 19:16      Thread-group ID
+VM_ID                 23:20       Virtual Memory ID
+QUEUE_ID             26:24     Queue from which this wave was dispatched
+STATE_ID              29:27       State ID (UNUSED)
+ME_ID                 31:30      Micro-engine ID
+
+                                           Table 7. XCC ID (XCC_ID)
+
+Field                   Bits       Description
+XCC_ID                 3:0        ID of this XCC
+
+3.13. GPR Initialization
+
+When a compute shader wave is launched VGPR0 and a number of SGPRs are initialized.
+
+
+
+3.12. Hardware ID Registers                                                                             16 of 600

@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+If multiple sources map to the same destination lane, standard LDS arbitration rules determine which write
+wins.
+
+See also DS_BPERMUTE_B32.
+
+
+  // VGPR[laneId][index] is the VGPR RAM
+  // VDST, ADDR and DATA0 are from the microcode DS encoding
+  declare tmp : 32'B[64];
+  declare OFFSET : 16'U;
+  declare DATA0 : 32'U;
+  declare VDST : 32'U;
+  for i in 0 : 63 do
+      tmp[i] = 0x0
+  endfor;
+  for i in 0 : 63 do
+      // If a source thread is disabled, it does not propagate data.
+      if EXEC[i].u1 then
+          // ADDR needs to be divided by 4.
+          // High-order bits are ignored.
+          dst_lane = (VGPR[i][ADDR].u32 + OFFSET.u32) / 4U % 64U;
+          tmp[dst_lane] = VGPR[i][DATA0]
+      endif
+  endfor;
+  // Copy data into destination VGPRs. If multiple sources
+  // select the same destination thread, the highest-numbered
+  // source thread wins.
+  for i in 0 : 63 do
+      if EXEC[i].u1 then
+          VGPR[i][VDST] = tmp[i]
+      endif
+  endfor
+
+
+Notes
+
+Examples (simplified 4-thread wavefronts):
+
+VGPR[SRC0] = { A, B, C, D }
+VGPR[ADDR] = { 0, 0, 12, 4 }
+EXEC = 0xF, OFFSET = 0
+VGPR[VDST] = { B, D, 0, C }
+
+VGPR[SRC0] = { A, B, C, D }
+VGPR[ADDR] = { 0, 0, 12, 4 }
+EXEC = 0xA, OFFSET = 0
+VGPR[VDST] = { -, D, -, 0 }
+
+
+
+DS_BPERMUTE_B32                                                                        63
+
+Backward permute. This does not access LDS memory and may be called even if no LDS memory is allocated to
+the wave. It uses LDS hardware to implement an arbitrary swizzle across threads in a wavefront.
+
+Note the address passed in is the thread ID multiplied by 4.
+
+
+12.12. LDS Instructions                                                                                 475 of 600

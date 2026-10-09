@@ -1,0 +1,16 @@
+CDNA4 Instruction Set Architecture
+
+
+First Instruction                Second Instruction       Required Comments
+                                                        Waits
+XDL/SMFMA Read VGPR SrcC     VALU write VGPR (WAR),  1       XDL and VALU could access arch VGPR, need
+                                 Co-Execution Anti-         3          to resolve WAR, XDL read at S11, VALU write
+                              Dependency for over-                   at S11, so needs 1 wait for this case                                                           7
+                                  lapping with 1st SrcC
+                                                           15
+
+
+
+
+
+7.6. Dependency Resolution: Required Independent Instructions                                             69 of 600

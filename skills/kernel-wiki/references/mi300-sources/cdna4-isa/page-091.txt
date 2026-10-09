@@ -1,0 +1,52 @@
+CDNA4 Instruction Set Architecture
+
+
+Bits           Size     Name               Description
+47:0          48        Base address         Byte address.
+61:48         14          Stride               Bytes 0 to 16383
+62           1         Cache swizzle        Buffer access. Optionally, swizzle texture cache TC L1 cache banks.
+63           1          Swizzle enable       Swizzle AOS according to stride, index_stride, and element_size, else
+                                                  linear (stride * index + offset).
+95:64         32        Num_records        In units of stride or bytes.
+98:96         3          Dst_sel_x            Destination channel select:
+101:99        3          Dst_sel_y             0=0, 1=1, 4=R, 5=G, 6=B, 7=A
+104:102       3          Dst_sel_z
+107:105       3          Dst_sel_w
+110:108       3       Num format        Numeric data type (float, int, …). See instruction encoding for values.
+114:111       4         Data format       Number of fields and size of each field. See instruction encoding for
+                                                 values. For MUBUF instructions with ADD_TID_EN = 1. This field holds
+                                                  Stride [17:14].
+115          1         User VM Enable     Resource is mapped via tiled pool / heap.
+116          1         User VM mode     Unmapped behavior: 0: null (return 0 / drop write); 1:invalid (results in
+                                                  error)
+118:117       2         Index stride            8, 16, 32, or 64. Used for swizzled buffer addressing.
+119          1        Add tid enable      Add thread ID to the index for to calculate the address.
+122:120       3        RSVD               Reserved. Must be set to zero.
+123          1       NV                   Non-volatile (0=volatile)
+125:124       2        RSVD               Reserved. Must be set to zero.
+127:126       2         Type               Value == 0 for buffer. Overlaps upper two bits of four-bit TYPE field in
+                                                    128-bit T# resource.
+
+A resource set to all zeros acts as an unbound texture or buffer (return 0,0,0,0).
+
+9.1.9. Memory Buffer Load to LDS
+
+The MUBUF instruction format allows reading data from a memory buffer directly into LDS without passing
+through VGPRs. This is supported for the following subset of MUBUF instructions.
+
+   • BUFFER_LOAD_{ubyte, sbyte, ushort, sshort, dword, dwordX3, dwordX4, format_x}.
+
+
+  LDS_offset = 18-bit unsigned byte offset from M0[17:0].
+  Mem_offset = 32-bit unsigned byte offset from an SGPR (the SOFFSET SGPR).
+  idx_vgpr = index value from a VGPR (located at VADDR). (Zero if idxen=0.)
+   off_vgpr = offset value from a VGPR (located at VADDR or VADDR+1). (Zero if offen=0.)
+
+
+The figure below shows the components of the LDS and memory address calculation:
+
+
+
+
+
+9.1. Vector Memory Buffer Instructions                                                                   83 of 600

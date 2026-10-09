@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+back-to-back in the destination vector registers.
+
+Matrices A and B are double-precision float format. Matrices C and D are double-precision float format.
+
+Notes
+
+This instruction performs 4 passes.
+
+
+
+V_MFMA_F32_16X16X32_BF8_BF8                                                          112
+
+Multiply the 16x32 matrix in the first input by the 32x16 matrix in the second input and add the 16x16 matrix in
+the third input using fused multiply add. Store the resulting matrix into vector registers.
+
+
+  D = A (16x32) * B (32x16) + C (16x16)
+
+
+Each operand contains a single matrix whose elements are distributed across all lanes of the wave. A single
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+Matrix A is BF8 float format. Matrix B is BF8 float format. Matrices C and D are single-precision float format.
+
+Notes
+
+This instruction performs 4 passes.
+
+
+
+V_MFMA_F32_16X16X32_BF8_FP8                                                          113
+
+Multiply the 16x32 matrix in the first input by the 32x16 matrix in the second input and add the 16x16 matrix in
+the third input using fused multiply add. Store the resulting matrix into vector registers.
+
+
+  D = A (16x32) * B (32x16) + C (16x16)
+
+
+Each operand contains a single matrix whose elements are distributed across all lanes of the wave. A single
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+Matrix A is BF8 float format. Matrix B is FP8 float format. Matrices C and D are single-precision float format.
+
+Notes
+
+This instruction performs 4 passes.
+
+
+
+V_MFMA_F32_16X16X32_FP8_BF8                                                          114
+
+
+
+
+12.10. VOP3P Instructions                                                                              302 of 600

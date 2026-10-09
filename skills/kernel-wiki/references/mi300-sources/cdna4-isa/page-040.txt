@@ -1,0 +1,52 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+
+VOP3P-MAI is a variation of the VOP3P format for use with the Matrix Arithmetic Instructions (MAI).
+
+
+
+
+6.2. Operands
+
+All VALU instructions take at least one input operand (except V_NOP and V_CLREXCP). The data-size of the
+operands is explicitly defined in the name of the instruction. For example, V_MUL_F32 operates on 32-bit
+floating point data.
+
+6.2.1. Instruction Inputs
+
+VALU instructions can use any of the following sources for input, subject to restrictions listed below:
+
+   • VGPRs.
+   • SGPRs.
+   • Inline constants - constant selected by a specific VSRC value.
+   • Literal constant - 32-bit value in the instruction stream. When a literal constant is used with a 64bit
+    instruction, the literal is expanded to 64 bits by: padding the LSBs with zeros for floats, padding the MSBs
+    with zeros for unsigned ints, and by sign-extending signed ints.
+   • M0.
+   • EXEC mask.
+
+Limitations
+
+   • At most one SGPR can be read per instruction, but the value can be used for more than one operand.
+   • At most one literal constant can be used, and only when an SGPR or M0 is not used as a source.
+
+    Limitations for Constants
+     VALU "ADDC", "SUBB" and CNDMASK all implicitly use an
+     SGPR value (VCC), so these instructions cannot use an additional SGPR or literal constant.
+
+Instructions using the VOP3 form and also using floating-point inputs have the option of applying absolute
+value (ABS field) or negate (NEG field) to any of the input operands.
+
+Limitations for SDWA and OPSEL
+  DOT instructions must not use SDWA or OPSEL.
+  VALU ops which use SDWA or OPSEL must not consume the result of that instruction in the next VALU
+   instruction - there must be at least on independent instruction or V_NOP between them.
+
+
+
+
+
+6.2. Operands                                                                                          32 of 600

@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Field Name              Bits       Format or Description
+SRC0                      [40:32]      Source 0. First operand for the instruction.
+                       0 - 101     SGPR0 to SGPR101: Scalar general-purpose registers.
+                       102       FLAT_SCRATCH_LO.
+                       103       FLAT_SCRATCH_HI.
+                       104       XNACK_MASK_LO.
+                       105       XNACK_MASK_HI.
+                       106       VCC_LO: vcc[31:0].
+                       107        VCC_HI: vcc[63:32].
+                         108-123    TTMP0 - TTMP15: Trap handler temporary register.
+                       124        M0. Memory register 0.
+                       125        Reserved
+                       126       EXEC_LO: exec[31:0].
+                       127        EXEC_HI: exec[63:32].
+                       128           0.
+                         129-192     Signed integer 1 to 64.
+                         193-208     Signed integer -1 to -16.
+                         209-234     Reserved.
+                       235       SHARED_BASE (Memory Aperture definition).
+                       236       SHARED_LIMIT (Memory Aperture definition).
+                       237       PRIVATE_BASE (Memory Aperture definition).
+                       238       PRIVATE_LIMIT (Memory Aperture definition).
+                       239         Reserved.
+                       240           0.5.
+                       241           -0.5.
+                       242           1.0.
+                       243           -1.0.
+                       244           2.0.
+                       245           -2.0.
+                       246           4.0.
+                       247           -4.0.
+                       248          1/(2*PI).
+                       249      SDWA
+                       250       DPP
+                       251        VCCZ.
+                       252        EXECZ.
+                       253        SCC.
+                       254         Reserved.
+                       255          Literal constant.
+                       256 - 511   VGPR 0 - 255
+SRC1                      [49:41]     Second input operand. Same options as SRC0.
+SRC2                      [58:50]      Third input operand. Same options as SRC0.
+OMOD                    [60:59]      Output Modifier: 0=none, 1=*2, 2=*4, 3=div-2
+NEG                       [63:61]      Negate input. [61] = src0, [62] = src1, [63] = src2
+
+                    Table 87. VOP3B Opcodes
+
+Opcode # Name              Opcode # Name
+281      V_ADD_CO_U32       286      V_SUBBREV_CO_U32
+282      V_SUB_CO_U32        480       V_DIV_SCALE_F32
+283      V_SUBREV_CO_U32    481       V_DIV_SCALE_F64
+284      V_ADDC_CO_U32      488      V_MAD_U64_U32
+285      V_SUBB_CO_U32      489       V_MAD_I64_I32
+
+
+
+
+
+13.3. Vector ALU Formats                                                                              585 of 600

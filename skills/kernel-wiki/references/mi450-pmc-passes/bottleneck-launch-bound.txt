@@ -1,0 +1,6 @@
+pmc: SQWaitCountWavesPct SQWaitStateWavesPct SQReadyStateWavesPct SQInstIssueStallRate SQWaveLife
+pmc: XDLPipelineUtil CMACCPipelineUtil SMACCPipelineUtil WGPUtil ActiveWGPs
+pmc: GL2CLookupHitRate TCPLookupHitRate GL2C_EAHBMRdBW GL2C_EAHBMWrBW
+pmc: CPCUtilization SPIThreadDispatchRate SPI_CPCPreAllocReqStallRate
+pmc: CPCMicroEngineBusyWorkgroups
+pmc: SPI_PERF_CSN_WAVE_IN_FLIGHT SPI_PERF_CSN_WAVE SPI_PERF_RA_GOG_REWIND

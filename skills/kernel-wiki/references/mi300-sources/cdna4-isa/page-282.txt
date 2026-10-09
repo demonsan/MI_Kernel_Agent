@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+DX10_CLAMP forces a NAN to zero. The IEEE mode bit is ignored (hardware forces it to 1 for this operation).
+
+
+
+V_PK_MAXIMUM3_F16                                                                     28
+
+Select the component-wise IEEE maximum() of three half-precision float inputs and store the result into a
+vector register.
+
+A signaling NaN in either argument is propagated to the result.
+
+
+  tmp[31 : 16].f16 = 16'F(v_maximum3_f16(S0[31 : 16].f16, S1[31 : 16].f16, S2[31 : 16].f16));
+  tmp[15 : 0].f16 = 16'F(v_maximum3_f16(S0[15 : 0].f16, S1[15 : 0].f16, S2[15 : 0].f16));
+  D0.b32 = tmp.b32
+
+
+Notes
+
+DX10_CLAMP forces a NAN to zero. The IEEE mode bit is ignored (hardware forces it to 1 for this operation).
+
+
+
+V_MAD_MIX_F32                                                                          32
+
+Multiply two inputs and add a third input where the inputs are a mix of half-precision float and single-
+precision float values. Store the result into a vector register.
+
+Size and location of the three inputs are controlled by { OPSEL_HI[i], OPSEL[i] }: 0=src[31:0], 1=src[31:0],
+2=src[15:0], 3=src[31:16]. For MIX opcodes the NEG_HI instruction field acts as an absolute-value modifier
+for the three inputs.
+
+
+  declare in : 32'F[3];
+  declare S : 32'B[3];
+  for i in 0 : 2 do
+      if !OPSEL_HI.u3[i] then
+          in[i] = S[i].f32
+      elsif OPSEL.u3[i] then
+          in[i] = f16_to_f32(S[i][31 : 16].f16)
+      else
+          in[i] = f16_to_f32(S[i][15 : 0].f16)
+      endif
+  endfor;
+  D0[31 : 0].f32 = in[0] * in[1] + in[2]
+
+
+Notes
+
+
+
+V_MAD_MIXLO_F16                                                                        33
+
+Multiply two inputs and add a third input where the inputs are a mix of half-precision float and single-
+precision float values. Convert the result to a half-precision float. Store the result into the low bits of a vector
+
+
+
+12.10. VOP3P Instructions                                                                              274 of 600

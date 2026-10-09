@@ -1,0 +1,38 @@
+               Table 1.1 – Continued from previous page
+              Architecture                 CDNA3     CDNA3.5
+         GPU IP                     GFX9      GFX9.5
+         GPU Chip             Unit    MI300X   MI350X
+              Process Size                 TSMC N5  TSMC N3p
+(LDS)          Capacity            KB        64           160                 Allocation Granularity      Bytes      512 ONLY1280
+             SP-LDS Read Bus Width    Bytes/SP  64           128
+             SP-LDS Write Bus Width   Bytes/SP  64           64
+Compute     CMACC              #/SIMD   16           16
+Piplines      SMACC              #/SIMD   16           16
+          DPMACC             #/SIMD   32           32
+          TMACC              #/SIMD   4            4        USE           XDL                 #/SIMD   128          128
+L1I             Capacity            KB        64           64
+Cache           Cacheline                  Bytes      128          128
+              Banks                               4            4
+                 Associativity             Ways      4            4
+                 Sets                                 16           16
+             SQs per Cache                        4            4
+sL1D           Cacheline                  Bytes      64           64
+Cache          Capacity            KB        16           16
+                 Associativity             Ways      4            4
+              Banks                               32           32
+             SQs per Cache                        2            2
+vL1D           Cacheline                  Bytes      128          128
+Cache         Tagrams                             4            4
+               Tags per Bank                        64           64
+                Capacity            KB        32           32
+                 Associativity             Ways       Full           Full     INTERNAL
+            SP-TCP Read Bus Width   Bytes      64           64
+            SP-TCP Write Bus Width   Bytes      64           64
+L2              Cacheline                  Bytes      128          128
+Cache          Channels                             16           16
+                 Sets                                 128          128
+                 Associativity             Ways      16           16
+                Capacity           MB       4            4
+                                                      Continued on next page AMD
+
+                                      4

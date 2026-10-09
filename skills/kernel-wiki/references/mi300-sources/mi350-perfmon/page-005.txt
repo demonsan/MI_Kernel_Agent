@@ -1,0 +1,36 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+List of Figures
+
+Figure 1. Level Counter measurement
+
+List of Tables
+
+Table 1. SQ Perfmons: Instruction Mix
+Table 2. SQ Perfmons: Wave Counting
+Table 3. SQ Perfmons: LDS Accesses
+Table 4. SQ Perfmons: FLOPs and IOPs Counting
+Table 5. SQ Perfmons: Pipeline Activities
+Table 6. SQ Perfmons: Instruction Cache and Scalar Data Cache
+Table 7. SQ Perfmons: Level Counting
+Table 8. SQ Perfmons: Compute Unit Activities
+Table 9. Texture Addresser Perfmon Events List
+Table 10. Texture Data Perfmon Events List
+Table 11. TCP Perfmon Events List
+Table 12. UTCL1 Perfmon Events List
+Table 13. TCA Perfmon Events List
+Table 14. TCC Perfmon Events List
+Table 15. SPI Perfmon Events List
+Table 16. Command Processor Perfmon Events List
+Table 17. GRBM Perfmon Events List
+Table 18. New Perfmon Events in MI350: CPC
+Table 19. New Perfmon Events in MI350: SPI
+Table 20. New Perfmon Events in MI350: SQ
+Table 21. New Perfmon Events in MI350: TA/TD/TCP
+Table 22. New Perfmon Events in MI350: TCC
+
+
+
+
+
+Ver. 0.2                                                                                  4 of 31

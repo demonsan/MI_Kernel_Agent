@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+This operation is designed for use in floating point division macros and relies on V_DIV_SCALE_F32 to set the
+vector condition code iff the quotient requires post-scaling.
+
+
+  if VCC.u64[laneId] then
+      D0.f32 = 2.0F ** 32 * fma(S0.f32, S1.f32, S2.f32)
+  else
+      D0.f32 = fma(S0.f32, S1.f32, S2.f32)
+  endif
+
+
+Notes
+
+Input denormals are not flushed but output flushing is allowed.
+
+V_DIV_SCALE_F32, V_DIV_FMAS_F32 and V_DIV_FIXUP_F32 are all designed for use in a high precision
+division macro that utilizes V_RCP_F32 and V_MUL_F32 to compute the approximate result and then applies
+two steps of the Newton-Raphson method to converge to the quotient. If subnormal terms appear during this
+calculation then a loss of precision occurs. This loss of precision can be avoided by scaling the inputs and then
+post-scaling the quotient after Newton-Raphson is applied.
+
+
+
+V_DIV_FMAS_F64                                                                         483
+
+Multiply two double-precision float inputs and add a third input using fused multiply add, then scale the
+exponent of the result by a fixed factor if the vector condition code is set. Store the result into a vector register.
+
+This operation is designed for use in floating point division macros and relies on V_DIV_SCALE_F64 to set the
+vector condition code iff the quotient requires post-scaling.
+
+
+  if VCC.u64[laneId] then
+      D0.f64 = 2.0 ** 64 * fma(S0.f64, S1.f64, S2.f64)
+  else
+      D0.f64 = fma(S0.f64, S1.f64, S2.f64)
+  endif
+
+
+Notes
+
+Input denormals are not flushed but output flushing is allowed.
+
+V_DIV_SCALE_F64, V_DIV_FMAS_F64 and V_DIV_FIXUP_F64 are all designed for use in a high precision
+division macro that utilizes V_RCP_F64 and V_MUL_F64 to compute the approximate result and then applies
+two steps of the Newton-Raphson method to converge to the quotient. If subnormal terms appear during this
+calculation then a loss of precision occurs. This loss of precision can be avoided by scaling the inputs and then
+post-scaling the quotient after Newton-Raphson is applied.
+
+
+
+V_MSAD_U8                                                                             484
+
+Calculate the sum of absolute differences of elements in two packed 4-component unsigned 8-bit integer
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     366 of 600

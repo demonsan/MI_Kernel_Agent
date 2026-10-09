@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+V_SAT_PK_U8_I16                                                                         79
+
+Given 2 signed 16-bit integer inputs, saturate each input over an unsigned 8-bit integer range, pack the
+resulting values into a packed 16-bit value and store the result into a vector register.
+
+
+  SAT8 = lambda(n) (
+      if n <= 16'0 then
+          return 8'0U
+      elsif n >= 16'255 then
+          return 8'255U
+      else
+          return n[7 : 0].u8
+      endif);
+  tmp = 16'0;
+  tmp[7 : 0].u8 = SAT8(S0[15 : 0].i16);
+  tmp[15 : 8].u8 = SAT8(S0[31 : 16].i16);
+  D0.b16 = tmp.b16
+
+
+Notes
+
+Used for 4x16bit data packed as 4x8bit data.
+
+
+
+V_SWAP_B32                                                                              81
+
+Swap the values in two vector registers.
+
+
+  tmp = D0.b32;
+  D0.b32 = S0.b32;
+  S0.b32 = tmp
+
+
+Notes
+
+Input and output modifiers not supported; this is an untyped operation.
+
+
+
+V_ACCVGPR_MOV_B32                                                                     82
+
+Move data from one accumulator register to another accumulator register.
+
+
+
+V_CVT_F32_FP8                                                                           84
+
+Convert from an FP8 float input to a single-precision float value and store the result into a vector register.
+
+
+  if SDWA_SRC0_SEL == BYTE1.b3 then
+      D0.f32 = fp8_to_f32(S0[15 : 8].fp8)
+  elsif SDWA_SRC0_SEL == BYTE2.b3 then
+
+
+
+12.8. VOP1 Instructions                                                                                216 of 600

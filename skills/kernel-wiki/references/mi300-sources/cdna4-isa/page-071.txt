@@ -1,0 +1,59 @@
+CDNA4 Instruction Set Architecture
+
+
+Lane ID    0        1     … 3        4     … 31       32    … 63
+Vn[29:28]                                           set3, V1[15:0]
+Vn[27:26]                                          set3, V0[31:16]
+Vn[25:24]                                           set3, V0[15:0]
+…                          …
+Vn[9:8]                                             set1, V0[15:0]
+Vn[7:6]                                            set0, V1[31:16]
+Vn[5:4]                                             set0, V1[15:0]
+Vn[3:2]                                            set0, V0[31:16]
+Vn[1:0]                                             set0, V0[15:0]
+
+"Vn" is the SRC-C VGPR holding the index values.
+
+
+7.5.1.2. 8-bit A/B Matrix
+
+When the A and B matrices consist of 8-bit data (I8, FP8, BF8), the rules below apply.
+
+                     Table 36. Matrix B Layout
+
+16x16x64 Row0       Row1       Row2       Row3
+v0          k=0,1,2,3       k=16,17,18,19  k=32,33,34,35  k=48,49,50,51
+v1          k=4,5,6,7       k=20,21,22,23  k=36,37,38,39  k=52,53,54,55
+v2         k=8,9.10,11     k=24,25,26,27  k=40,41,42,43  k=56,57,58,59
+v3         k=12,13,14,15  k=28,29,30,31  k=44,45,46,47  k=60,61,62,63
+
+32x32x32  Row0        Row1        Row2        Row3
+v0          k=0,1,2,3       k=0,1,2,3       k=16,17,18,19  k=16,17,18,19
+v1          k=4,5,6,7       k=4,5,6,7       k=20,21,23,23  k=20,21,23,23
+v2         k=8,9,10,11     k=8,9,10,11     k=24,25,26,27  k=24,25,26,27
+v3         k=12,13,14,15  k=12,13,14,15  k=28,29,30,31  k=28,29,30,31
+
+Each lane has K=16 values which requires 8 indices per lane (16 bits), so each SRC2 VGPR holds 2 sets of
+indices.
+
+                                            Table 37. Index Layout
+
+Lane ID       0          1      …  3          4      …  31         32      …  63
+Vn[31:30]                                                         set1, V1[31:24]
+Vn[29:28]                                                         set1, V1[23:16]
+Vn[27:26]                                                          set1, V1[15:8]
+Vn[25:24]                                                          set1, V1[7:0]
+Vn[23:22]                                                         set1, V0[31:24]
+Vn[21:20]                                                         set1, V0[23:16]
+Vn[19:19]                                                          set1, V0[15:8]
+Vn[17:16]                                                          set1, V0[7:0]
+Vn[15:14]                                                         set0, V1[31:24]
+…                                 …
+Vn[3:2]                                                            set0, V0[15:8]
+Vn[1:0]                                                             set0, V0[7:0]
+
+
+
+
+
+7.5. Sparse Matrices                                                                                    63 of 600

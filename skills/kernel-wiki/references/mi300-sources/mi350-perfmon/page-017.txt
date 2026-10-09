@@ -1,0 +1,55 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+2.4. SPI Perfmon Events
+
+Table 15. SPI Perfmon Events List
+ ID     Event                                   Unit    Definition
+ 281    SPI_CS0_WINDOW_VALID              Cycles  # of cycles enabled by perfcounter_start event of pipe0.
+ 282    SPI_CS0_BUSY                        Cycles  # of cycles pipe0 contains outstanding waves
+ 283   SPI_CS0_NUM_THREADGROUPS      #      # of workgroups launched by pipe0
+ 284    SPI_CS0_CRAWLER_STALL             Cycles  # of cycles pipe0’s wave/event ordering FIFO is full
+ 285    SPI_CS0_EVENT_WAVE               #      # of events and waves processed by pipe0
+ 286    SPI_CS0_WAVE                      #      # of waves launched by pipe0
+ 287    SPI_CS1_WINDOW_VALID              Cycles  # of cycles enabled by perfcounter_start event of pipe1.
+ 288    SPI_CS1_BUSY                        Cycles  # of cycles pipe1 contains outstanding waves
+ 289   SPI_CS1_NUM_THREADGROUPS      #      # of workgroups launched by pipe1
+ 290    SPI_CS1_CRAWLER_STALL             Cycles  # of cycles pipe1’s wave/event ordering FIFO is full
+ 291    SPI_CS1_EVENT_WAVE               #      # of events and waves processed by pipe1
+ 292    SPI_CS1_WAVE                      #      # of waves launched by pipe1
+ 293    SPI_CS2_WINDOW_VALID              Cycles  # of cycles enabled by perfcounter_start event of pipe2.
+ 294    SPI_CS2_BUSY                        Cycles  # of cycles pipe2 contains outstanding waves
+ 295   SPI_CS2_NUM_THREADGROUPS      #      # of workgroups launched by pipe2
+ 296    SPI_CS2_CRAWLER_STALL             Cycles  # of cycles pipe2’s wave/event ordering FIFO is full
+ 297    SPI_CS2_EVENT_WAVE               #      # of events and waves processed by pipe2
+ 298    SPI_CS2_WAVE                      #      # of waves launched by pipe2
+ 299    SPI_CS3_WINDOW_VALID              Cycles  # of cycles enabled by perfcounter_start event of pipe3.
+ 300    SPI_CS3_BUSY                        Cycles  # of cycles pipe3 contains outstanding waves
+ 301   SPI_CS3_NUM_THREADGROUPS      #      # of workgroups launched by pipe3
+ 302    SPI_CS3_CRAWLER_STALL             Cycles  # of cycles pipe3’s wave/event ordering FIFO is full
+ 303    SPI_CS3_EVENT_WAVE               #      # of events and waves processed by pipe3
+ 304    SPI_CS3_WAVE                      #      # of waves launched by pipe3
+ 305    SPI_CSN_WINDOW_VALID              Cycles  # of cycles enabled by perfcounter_start event of a configured pipe.
+                                                                   (default pipe:0)
+ 306    SPI_CSN_BUSY                        Cycles  #of cycles with outstanding waves in a configured pipe. (default
+                                                               pipe:0)
+ 307   SPI_CSN_NUM_THREADGROUPS      #      # of workgroups launched by a configured pipe. (default pipe:0)
+ 308   SPI_CSN_WAVE                     #      # of waves launched by a configured pipe. (default pipe:0)
+ 309   SPI_RA_REQ_NO_ALLOC               Cycles  # of cycles resource allocation requests fail to allocate resources
+ 310   SPI_RA_REQ_NO_ALLOC_CSN         Cycles  # of cycles resource requests in a pipe fail to allocate resources,
+                                                                 default pipe:0
+ 311    SPI_RA_RES_STALL_CSN              Cycles  # of cycles resource requests in a pipe has no resource fit, default
+                                                             pipe:0
+ 312    SPI_RA_TMP_STALL_CSN              Cycles  # of cycles resource request in pipe fail to allocate temp space,
+                                                                 default pipe:0
+ 313    SPI_RA_WAVE_SIMD_FULL_CSN      SIMDs  Accumulated # of SIMDs resource requests in a pipe fail to allocate
+                                                 wave slots, default pipe:0
+ 314    SPI_RA_VGPR_SIMD_FULL_CSN      SIMDs  Accumulated # of SIMDs resource requests in a pipe fail to allocate
+                                               VGPRs, default pipe:0
+ 315    SPI_RA_SGPR_SIMD_FULL_CSN      SIMDs  Accumulated # of SIMDs resource requests in a pipe fail to allocate
+                                              SGPRs, default pipe:0
+
+
+
+
+
+Ver. 0.2                                                                                 16 of 31

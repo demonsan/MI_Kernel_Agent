@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Notes
+
+Supports saturation (unsigned 16-bit integer domain).
+
+
+
+V_SUB_U16                                                                               39
+
+Subtract the second unsigned 16-bit integer input from the first input and store the result into a vector register.
+No carry-in or carry-out support.
+
+
+  D0.u16 = S0.u16 - S1.u16
+
+
+Notes
+
+Supports saturation (unsigned 16-bit integer domain).
+
+
+
+V_SUBREV_U16                                                                           40
+
+Subtract the first unsigned 16-bit integer input from the second input and store the result into a vector register.
+No carry-in or carry-out support.
+
+
+  D0.u16 = S1.u16 - S0.u16
+
+
+Notes
+
+Supports saturation (unsigned 16-bit integer domain).
+
+
+
+V_MUL_LO_U16                                                                           41
+
+Multiply two unsigned 16-bit integer inputs and store the low bits of the result into a vector register.
+
+
+  D0.u16 = S0.u16 * S1.u16
+
+
+Notes
+
+Supports saturation (unsigned 16-bit integer domain).
+
+
+
+V_LSHLREV_B16                                                                           42
+
+Given a shift count in the first vector input, calculate the logical shift left of the second vector input and store the
+result into a vector register.
+
+
+
+
+12.7. VOP2 Instructions                                                                                184 of 600

@@ -1,0 +1,29 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  tmp = S0.u32;
+  for i in 0 : 31 do
+      D0.u64[i * 2] = tmp[i];
+      D0.u64[i * 2 + 1] = tmp[i]
+  endfor
+
+
+Notes
+
+This opcode can be used to convert a quad mask into a pixel mask; given quad mask in s0, the following
+sequence produces a pixel mask in s2:
+
+
+      s_bitreplicate_b64 s2, s0
+      s_bitreplicate_b64 s2, s2
+
+
+To perform the inverse operation see S_QUADMASK_B64.
+
+
+
+
+
+12.3. SOP1 Instructions                                                                                 136 of 600

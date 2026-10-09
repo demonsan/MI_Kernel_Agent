@@ -1,0 +1,57 @@
+AMD Instinct™MI300 GPU Memory Bandwidth                                                             19
+
+
+                                    Table 10. MI300 L2 Bandwidth
+
+
+           Metric               Unit       MI300A  MI300X  MI308  MI350
+
+         #CUs/XCD                       38       38       20      32
+          Read Bus            Bytes       128      128      128     128
+           Write Bus            Bytes       64       64       64      64
+          Read Arb Efficiency             90%     90%     90%    90%
+           Write Arb Efficiency             58%     58%     58%    75%
+          L2 Read BW (peak)    Bytes/cycle  2048     2048     2048    2048
+          L2 Read BW (eff)      Bytes/cycle  1843     1843     1843    1843
+          L2 Read BW/CU      Bytes/cycle  48.5      48.5      92.2     57.6
+          L2 Write BW (peak)   Bytes/cycle  1024     1024     1024    1024
+          L2 Write BW (eff)     Bytes/cycle  594      594      594     768
+          L2 Write BW/CU      Bytes/cycle  15.6      15.6      29.7    24
+
+
+is depleted, slowing down the GL2 operation. A workload can be categorized as memory bandwidth
+bound when significant SoC side stall is encountered.
+
+4  MI300 BANDWIDTH ATTAINMENT ANALYSIS
+
+4.1  Perfmons and Performance Metrics
+
+The MI300 performance analysis heavily relies on the ROCProfiler tool[4] and the hardware
+performance events/metrics[3]. The comprehensive profiling allows thorough understanding of
+the workload characteristics and the possible bottlenecks. Each silicon supports hundreds perfmon
+events to provide visibility into each IP block’s dynamic behavior. At first glance, the large number
+of provided events and metric could be daunting to new users and a brief tutorial is needed. The
+available events are grouped into several categories, including
+   (1) Clocking
+   (2) Workload characterization
+   (3) IP architectural performance
+   (4) IP micro architecture performance
+  The clocking related perfmon events count the elapsed cycles at IP and SoC level. Both free
+running cycles and busy cycles are supported. The free running cycles measure the duration when
+an IP is enabled, while the busy cycles measure the duration when an IP is busy processing at least
+one request. The clocking events provide good "wall clock" to derive various performance metrics.
+They also indicate the utilization of an IP or the GPU as a whole, i.e., the percentage time the IP is
+busy processing requests. For example, GRBM_GUI_COUNT is a free running clock when the GPU
+is enabled, while GRBM_GUI_ACTIVE counts the number of cycle the GPU is occupied with at
+leave on wave.
+  The events for workload characterization provide (mostly) deterministic measurement of the
+workload execution. This set of events include instruction mix counting, requests counting at
+each IP interface. The instruction mix measurement reveals the workload characteristics, whether
+dominantly compute or memory accesses, without checking the disassembly. The request counting,
+e.g., number of 32-byte/64-byte/128-byte requests, enable clear view of traffic flow between IP
+blocks. They can be also used to derive the bandwidth on the IP interfaces.
+  The IP architecture performance related events and metrics allow evaluation of the IP performance
+and possible bottlenecks. The cache hit/miss rates at each memory heirarchy and the stall events
+
+
+                                                                                                                                   , Vol. 1, No. 1, Article . Publication date: June 2024.

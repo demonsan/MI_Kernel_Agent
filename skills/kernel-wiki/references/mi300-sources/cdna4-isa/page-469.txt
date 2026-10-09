@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Store 32 bits of data from one vector input register and then 32 bits of data from a second vector input register
+into a data share.
+
+
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  MEM[addr + OFFSET0.u32 * 4U].b32 = DATA[31 : 0];
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  MEM[addr + OFFSET1.u32 * 4U].b32 = DATA2[31 : 0]
+
+
+
+
+DS_WRITE2ST64_B32                                                                      15
+
+Store 32 bits of data from one vector input register and then 32 bits of data from a second vector input register
+into a data share. Treat each offset as an index and multiply by a stride of 64 elements (256 bytes) to generate
+an offset for each DS address.
+
+
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  MEM[addr + OFFSET0.u32 * 256U].b32 = DATA[31 : 0];
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  MEM[addr + OFFSET1.u32 * 256U].b32 = DATA2[31 : 0]
+
+
+
+
+DS_CMPST_B32                                                                            16
+
+Compare an unsigned 32-bit integer value in the data comparison register with a location in a data share, and
+modify the memory location with a value in the data source register if the comparison is equal.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].b32;
+  src = DATA2.b32;
+  cmp = DATA.b32;
+  MEM[addr].b32 = tmp == cmp ? src : tmp;
+  RETURN_DATA.b32 = tmp
+
+
+Notes
+
+Caution, the order of src and cmp are the opposite of the BUFFER_ATOMIC_CMPSWAP opcode.
+
+
+
+DS_CMPST_F32                                                                            17
+
+Compare a single-precision float value in the data comparison register with a location in a data share, and
+modify the memory location with a value in the data source register if the comparison is equal.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].f32;
+  src = DATA2.f32;
+
+
+
+12.12. LDS Instructions                                                                                 461 of 600

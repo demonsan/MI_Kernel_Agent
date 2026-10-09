@@ -1,0 +1,59 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+Glossary
+
+  CU         Compute Unit
+
+  HPC         High Performance Computing
+
+  AI                Artificial Intelligence
+
+  ML          Machine Learning
+
+  CU         Compute Unit
+
+  SIMD         Single Instruction Multiple Data
+
+  SP         SIMD Pair
+
+  SQ         SeQuencer
+
+  SQC        Sequencer Cache
+
+  LDS          Local Data Share
+
+  GDS         Global Data Share
+
+  SE          Shader Engine
+
+  SA          Shader Array
+
+  SPI         Shader Processor Input
+
+  CP        Command Processor
+
+  CPC       Command Processor - Compute
+
+  CPF       Command Processor - Fetcher
+
+  ALU          Arithmetic Logic Unit
+
+  VALU         Vector ALU
+
+  SALU        Scalar ALU
+
+  GPR         General Purpose Register
+
+  VGPR        Vector GPR
+
+  SGPR        Scalar GPR
+
+  MOP          Matrix math OPerations
+
+  MFMA        Matrix Fused Multiply Add
+
+
+
+
+
+Ver. 0.2                                                                                 28 of 31

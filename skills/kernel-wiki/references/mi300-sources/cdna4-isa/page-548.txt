@@ -1,0 +1,33 @@
+CDNA4 Instruction Set Architecture
+
+
+SCRATCH_LOAD_LDS_SBYTE                                                                39
+
+Load 8 bits of untyped data from the scratch aperture, sign extend to 32 bits and store the result into a data
+share.
+
+
+
+SCRATCH_LOAD_LDS_USHORT                                                              40
+
+Load 16 bits of untyped data from the scratch aperture, zero extend to 32 bits and store the result into a data
+share.
+
+
+
+SCRATCH_LOAD_LDS_SSHORT                                                              41
+
+Load 16 bits of untyped data from the scratch aperture, sign extend to 32 bits and store the result into a data
+share.
+
+
+
+SCRATCH_LOAD_LDS_DWORD                                                              42
+
+Load 32 bits of untyped data from the scratch aperture and store the result into a data share.
+
+
+
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             540 of 600

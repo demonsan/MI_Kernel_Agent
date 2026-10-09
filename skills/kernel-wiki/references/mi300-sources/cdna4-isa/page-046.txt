@@ -1,0 +1,55 @@
+CDNA4 Instruction Set Architecture
+
+
+Instruction                 Encoding     Sets SCC? Operation
+S_SET_GPR_IDX_MODE      SOPP      N        Change the VGPR indexing mode, which is stored in
+                                                         M0[15:12].
+                                                       M0[15:12] = SIMM4
+
+Indexing is enabled and disabled by a bit in the MODE register: gpr_idx_en. When enabled, two fields from M0
+are used to determine the index value and what it applies to:
+
+   • M0[7:0] holds the unsigned index value, added to selected source or destination VGPR addresses.
+   • M0[15:12] holds a four-bit mask indicating to which source or destination the index is applied.
+     ◦M0[15] = dest_enable.
+     ◦M0[14] = src2_enable.
+     ◦M0[13] = src1_enable.
+     ◦M0[12] = src0_enable.
+
+Indexing only works on VGPR source and destinations, not on inline constants or SGPRs. It is illegal for the
+index attempt to address VGPRs that are out of range.
+
+6.6.2. VGPR Indexing Details
+
+This section describes how VGPR indexing is applied to instructions that use source and destination registers in
+unusual ways. The table below shows which M0 bits control indexing of the sources and destination registers
+for these specific instructions.
+
+Instruction            Microcode Encodes     VALU Receives         M0[15]   M0[15]   M0[15]   M0[12]
+                                                                                    (dst)      (s2)       (s1)       (s0)
+v_readlane                sdst = src0, SS1                                 x        x        x         src0
+v_readfirstlane            sdst = func(src0)                                x        x        x         src0
+v_writelane               dst = func(ss0, ss1)                                    dst       x        x        x
+v_mac_*                  dst = src0 * src1 + dst     mad: dst, src0, src1, src2   dst, s2    x         src1      src0
+v_madak                  dst = src0 * src1 + imm   mad: dst, src0, src1, src2  dst       x         src1      src0
+v_madmk                 dst = S0 * imm + src1     mad: dst, src0, src1, src2  dst        src2      x         src0
+v_*sh*_rev                dst = S1 << S0              <shift> (src1, src0)         dst       x         src1      src0
+v_cvt_pkaccum          uses dst as src2                                          dst, s2    x         src1      src0
+SDWA (dest preserve,     uses dst as src2 for read-                                            dst, s2
+sub-Dword mask)        mod-write
+
+where:
+src= vector source
+SS = scalar source
+dst = vector destination
+sdst = scalar destination
+
+6.7. Packed Math
+
+CDNA supports packed math, which performs operations on two 16-bit values within a Dword as if they were
+separate elements. For example, a packed add of V0=V1+V2 is really two separate adds: adding the low 16 bits
+of each Dword and storing the result in the low 16 bits of V0, and adding the high halves.
+
+
+
+6.7. Packed Math                                                                                       38 of 600

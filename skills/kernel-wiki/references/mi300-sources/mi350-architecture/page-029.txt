@@ -1,0 +1,20 @@
+                 Table 4.8 – Continued from previous page
+Feature               ID         Description
+Async copy from Global           Expand memory-to-LDS transfer sizes from 32bits to
+to LDS                                also include 64 bits, and doubles the TD-¿LDS bus to
+                                 128B.
+                          New instructions:
+                       GLOBAL LOAD LDS DWORDX2          ONLY
+                        BUFFER LOAD DWORDX2, with “LDS=1”
+Load   Transpose   for
+mixed  precision  data
+types
+Support dwordx4 load         GLOBAL LOAD LDS DWORDX3 new instruction
+                       GLOBAL LOAD LDS DWORDX4 new instruction
+                        BUFFER LOAD DWORDX4 with LDS=1 new sup-                                   port (addUSEflag)
+                        BUFFER LOAD DWORDX3 with LDS=1 new sup-
+                                   port (add flag)
+   INTERNAL
+AMD
+
+                                21

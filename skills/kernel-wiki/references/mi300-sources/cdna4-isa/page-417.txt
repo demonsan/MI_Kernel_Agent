@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Convert from a single-precision float input to a BF8 value with stochastic rounding using seed data from the
+second input. Store the result into 8 bits of a vector register using OPSEL to determine which byte of the
+destination to overwrite.
+
+
+  prev_mode = ROUND_MODE;
+  ROUND_MODE = ROUND_NEAREST_EVEN;
+  s = sign(S0.f32);
+  e = exponent(S0.f32);
+  m = 23'U(32'U(23'B(mantissa(S0.f32))) + S1[31 : 11].u32);
+  tmp = float32(s, e, m);
+  // Add stochastic value to mantissa, wrap around on overflow
+  if OPSEL[3 : 2].u2 == 2'0U then
+      VGPR[laneId][VDST.u32][7 : 0].bf8 = f32_to_bf8(tmp.f32)
+  elsif OPSEL[3 : 2].u2 == 2'1U then
+      VGPR[laneId][VDST.u32][15 : 8].bf8 = f32_to_bf8(tmp.f32)
+  elsif OPSEL[3 : 2].u2 == 2'2U then
+      VGPR[laneId][VDST.u32][23 : 16].bf8 = f32_to_bf8(tmp.f32)
+  else
+      VGPR[laneId][VDST.u32][31 : 24].bf8 = f32_to_bf8(tmp.f32)
+  endif;
+  // Unwritten bytes of D are preserved.
+  ROUND_MODE = prev_mode
+
+
+Notes
+
+Stochastic rounding. Ignores OMOD and clamp.
+
+
+
+V_CVT_SR_F16_F32                                                                       678
+
+Convert from a single-precision float input to a half-precision value with stochastic rounding using seed data
+from the second input. Store the result into 16 bits of a vector register using OPSEL to determine which word of
+the destination to overwrite.
+
+
+  prev_mode = ROUND_MODE;
+  ROUND_MODE = ROUND_NEAREST_EVEN;
+  if OPSEL[3].u2 == 2'0U then
+      VGPR[laneId][VDST.u32][15 : 0].f16 = 16'F(f32_to_f16_SR(S0.f32, S1.u32))
+  else
+      VGPR[laneId][VDST.u32][31 : 16].f16 = 16'F(f32_to_f16_sr(S0.f32, S1.u32))
+  endif;
+  // Unwritten bytes of D are preserved.
+  ROUND_MODE = prev_mode
+
+
+Notes
+
+Stochastic rounding. Ignores OMOD and clamp.
+
+
+
+V_CVT_SR_BF16_F32                                                                      679
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     409 of 600

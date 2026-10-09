@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+      D0.f16 = sign_out ? -abs(S0.f16) : abs(S0.f16)
+  endif
+
+
+Notes
+
+This operation is the final step of a high precision division macro and handles all exceptional cases of division.
+
+If OPSEL[3] is 0 Result is written to 16 LSBs of destination VGPR and hi 16 bits are preserved.
+
+If OPSEL[3] is 1 Result is written to 16 MSBs of destination VGPR and lo 16 bits are preserved.
+
+
+
+V_LSHL_ADD_U64                                                                        520
+
+Given a shift count in the second input, calculate the logical shift left of the first input, then add the third input
+to the intermediate result, then store the final result into a vector register.
+
+For this opcode the shift count must be between 0 and 4, higher shift counts are unsupported.
+
+
+  D0.u64 = (S0.u64 << S1.u32[2 : 0].u32) + S2.u64
+
+
+Notes
+
+The design treats unsupported shift counts as a shift of zero.
+
+
+
+V_BITOP3_B16                                                                           563
+
+Calculate the generic bitwise operation of three 16-bit vector inputs using a truth table encoded in the
+instruction and store the result into a vector register.
+
+
+  TTBL = { INST.OMOD[1 : 0], INST.ABS[2 : 0], INST.NEG[2 : 0] };
+  tmp = 16'0U;
+  tmp = (tmp | (32'I(TTBL.b32 & 0x1) != 0 ? 16'U(~S0.b16 & ~S1.b16 & ~S2.b16) : 16'0U));
+  tmp = (tmp | (32'I(TTBL.b32 & 0x2) != 0 ? 16'U(~S0.b16 & ~S1.b16 & S2.b16) : 16'0U));
+  tmp = (tmp | (32'I(TTBL.b32 & 0x4) != 0 ? 16'U(~S0.b16 & S1.b16 & ~S2.b16) : 16'0U));
+  tmp = (tmp | (32'I(TTBL.b32 & 0x8) != 0 ? 16'U(~S0.b16 & S1.b16 & S2.b16) : 16'0U));
+  tmp = (tmp | (32'I(TTBL.b32 & 0x10) != 0 ? 16'U(S0.b16 & ~S1.b16 & ~S2.b16) : 16'0U));
+  tmp = (tmp | (32'I(TTBL.b32 & 0x20) != 0 ? 16'U(S0.b16 & ~S1.b16 & S2.b16) : 16'0U));
+  tmp = (tmp | (32'I(TTBL.b32 & 0x40) != 0 ? 16'U(S0.b16 & S1.b16 & ~S2.b16) : 16'0U));
+  tmp = (tmp | (32'I(TTBL.b32 & 0x80) != 0 ? 16'U(S0.b16 & S1.b16 & S2.b16) : 16'0U));
+  D.b16 = tmp.b16
+
+
+Notes
+
+The truth table is encoded as a SIMM8 value overloading the OMOD, ABS and NEG fields of the instruction.
+Normal output modifier, absolute value and negation controls are disabled for this instruction. The truth table
+is encoded as
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     378 of 600

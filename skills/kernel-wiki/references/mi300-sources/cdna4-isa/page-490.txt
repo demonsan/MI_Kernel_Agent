@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+DS_MAX_F64                                                                              83
+
+Select the maximum of two double-precision float inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].f64;
+  src = DATA.f64;
+  MEM[addr].f64 = src > tmp ? src : tmp;
+  RETURN_DATA.f64 = tmp
+
+
+Notes
+
+Floating-point compare handles NAN/INF/denorm.
+
+
+
+DS_WRITE_B8_D16_HI                                                                     84
+
+Store 8 bits of data from the high bits of a vector register into a data share.
+
+
+  MEM[ADDR].b8 = DATA[23 : 16]
+
+
+
+
+DS_WRITE_B16_D16_HI                                                                    85
+
+Store 16 bits of data from the high bits of a vector register into a data share.
+
+
+  MEM[ADDR].b16 = DATA[31 : 16]
+
+
+
+
+DS_READ_U8_D16                                                                         86
+
+Load 8 bits of unsigned data from a data share, zero extend to 16 bits and store the result into the low 16 bits of
+a vector register.
+
+
+  RETURN_DATA[15 : 0].u16 = 16'U({ 8'0U, MEM[ADDR].u8 });
+  // RETURN_DATA[31:16] is preserved.
+
+
+
+
+DS_READ_U8_D16_HI                                                                      87
+
+
+
+
+
+12.12. LDS Instructions                                                                                 482 of 600

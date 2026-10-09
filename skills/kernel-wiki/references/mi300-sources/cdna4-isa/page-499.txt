@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Notes
+
+Floating-point addition handles NAN/INF/denorm.
+
+
+
+DS_CONDXCHG32_RTN_B64                                                                126
+
+Perform 2 conditional write exchanges, where each conditional write exchange writes a 32 bit value from a
+data register to a location in data share iff the most significant bit of the data value is set.
+
+
+  declare OFFSET0 : 8'U;
+  declare OFFSET1 : 8'U;
+  declare RETURN_DATA : 32'U[2];
+  ADDR = S0.u32;
+  DATA = S1.u64;
+  offset = { OFFSET1, OFFSET0 };
+  ADDR0 = ((ADDR + offset.u32) & 0xfff8U);
+  ADDR1 = ADDR0 + 4U;
+  RETURN_DATA[0] = LDS[ADDR0].u32;
+  if DATA[31] then
+      LDS[ADDR0] = { 1'0, DATA[30 : 0] }
+  endif;
+  RETURN_DATA[1] = LDS[ADDR1].u32;
+  if DATA[63] then
+      LDS[ADDR1] = { 1'0, DATA[62 : 32] }
+  endif
+
+
+
+
+DS_READ_ADDTID_B32                                                                    182
+
+Load 32 bits of data from a data share into a vector register. The memory base address is provided as an
+immediate value and the lane ID is used as an offset.
+
+
+  declare OFFSET0 : 8'U;
+  declare OFFSET1 : 8'U;
+  RETURN_DATA.u32 = MEM[32'I({ OFFSET1, OFFSET0 } + M0[15 : 0]) + laneID.i32 * 4].u32
+
+
+
+
+DS_PK_ADD_RTN_F16                                                                     183
+
+Add a packed 2-component half-precision float value in the data register to a location in a data share. Store the
+original value from data share into a vector register.
+
+
+  tmp = MEM[ADDR];
+  src = DATA;
+  dst[31 : 16].f16 = tmp[31 : 16].f16 + src[31 : 16].f16;
+  dst[15 : 0].f16 = tmp[15 : 0].f16 + src[15 : 0].f16;
+  MEM[ADDR] = dst.b32;
+
+
+
+12.12. LDS Instructions                                                                                 491 of 600

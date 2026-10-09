@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Fused half precision multiply add. Implements IEEE rules and non-standard rule for OPSEL.
+
+
+  tmp = fma(S0.f16, S1.f16, S2.f16);
+  if OPSEL.u4[3] then
+      D0 = { tmp.f16, D0[15 : 0] }
+  else
+      D0 = { 16'0, tmp.f16 }
+  endif
+
+
+
+
+V_DIV_FIXUP_LEGACY_F16                                                                495
+
+Half precision division fixup. Has non-standard rule for OPSEL.
+
+S0 = Quotient, S1 = Denominator, S2 = Numerator.
+
+Given a numerator, denominator, and quotient from a divide, this opcode detects and applies specific case
+numerics, touching up the quotient if necessary. This opcode also generates invalid, denorm and divide by
+zero exceptions caused by the division.
+
+
+  sign_out = (sign(S1.f16) ^ sign(S2.f16));
+  if isNAN(64'F(S2.f16)) then
+      tmp = cvtToQuietNAN(64'F(S2.f16))
+  elsif isNAN(64'F(S1.f16)) then
+      tmp = cvtToQuietNAN(64'F(S1.f16))
+  elsif ((64'F(S1.f16) == 0.0) && (64'F(S2.f16) == 0.0)) then
+      // 0/0
+      tmp = 16'F(0xfe00)
+  elsif ((64'F(abs(S1.f16)) == +INF) && (64'F(abs(S2.f16)) == +INF)) then
+      // inf/inf
+      tmp = 16'F(0xfe00)
+  elsif ((64'F(S1.f16) == 0.0) || (64'F(abs(S2.f16)) == +INF)) then
+      // x/0, or inf/y
+      tmp = sign_out ? -INF : +INF
+  elsif ((64'F(abs(S1.f16)) == +INF) || (64'F(S2.f16) == 0.0)) then
+      // x/inf, 0/y
+      tmp = sign_out ? -0.0 : 0.0
+  else
+      tmp = sign_out ? -abs(S0.f16) : abs(S0.f16)
+  endif;
+  if OPSEL.u4[3] then
+      D0 = { tmp.f16, D0[15 : 0] }
+  else
+      D0 = { 16'0, tmp.f16 }
+  endif
+
+
+
+
+V_CVT_PKACCUM_U8_F32                                                                 496
+
+Convert a single-precision float value in the first input to an unsigned 8-bit integer value and store the result
+into one byte of the destination register using the second input as a byte select.
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     371 of 600

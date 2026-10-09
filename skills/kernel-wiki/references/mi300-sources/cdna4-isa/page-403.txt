@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+      dOffset = pass * 16;
+      sOffset = pass * 6;
+      tmp[dOffset + 15 : dOffset].bf16 = fp6_to_bf16_scale(S0[sOffset + 5 : sOffset].fp6, scale.u8)
+  endfor;
+  D0[511 : 0] = tmp.b512
+
+
+
+
+V_CVT_SCALEF32_PK32_F16_BF6                                                           610
+
+Convert from a packed 32-component BF6 float input to a packed half-precision float value, then scale the
+packed values using the exponent provided by the second single-precision float input. Store the result into a
+vector register.
+
+
+  scale = 32'U(exponent(S1.f32));
+  declare tmp : 512'B;
+  for pass in 0 : 31 do
+      dOffset = pass * 16;
+      sOffset = pass * 6;
+      tmp[dOffset + 15 : dOffset].f16 = bf6_to_f16_scale(S0[sOffset + 5 : sOffset].bf6, scale.u8)
+  endfor;
+  D0[511 : 0] = tmp.b512
+
+
+
+
+V_CVT_SCALEF32_PK32_BF16_BF6                                                          611
+
+Convert from a packed 32-component BF6 float input to a packed BF16 float value, then scale the packed values
+using the exponent provided by the second single-precision float input. Store the result into a vector register.
+
+
+  scale = 32'U(exponent(S1.f32));
+  declare tmp : 512'B;
+  for pass in 0 : 31 do
+      dOffset = pass * 16;
+      sOffset = pass * 6;
+      tmp[dOffset + 15 : dOffset].bf16 = bf6_to_bf16_scale(S0[sOffset + 5 : sOffset].bf6, scale.u8)
+  endfor;
+  D0[511 : 0] = tmp.b512
+
+
+
+
+V_ASHR_PK_I8_I32                                                                       613
+
+Given two signed 32-bit integers and a shift count, calculate the arithmetic shift right (preserving sign bit) of the
+two integers, saturate the two results in the signed 8-bit interval [-128, 127], pack the bytes and store the result
+into a vector register.
+
+
+  SAT8 = lambda(n) (
+      if n <= -128 then
+          return 8'0x80
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     395 of 600

@@ -1,0 +1,58 @@
+AMD Instinct™MI300 GPU Memory Bandwidth                                                             29
+
+
+                                       Table 14. Level Counters
+
+   ID  Metric          Counter             Level Count        Accumulator
+   0    instrFetchLatency   sq_ifetch               sq_ifetch_level        sq_accum_hires
+   1   vmemLatency     sq_insts_vmem        sq_insts_level_vmem  sq_accum_hires
+   2   smemLatency      sq_insts_smem_norm  sq_insts_level_smem  sq_accum_hires
+   3    ldsLatency          sq_insts_lds            sq_insts_level_lds     sq_accum_hires
+   4    waveLife          sq_waves             sq_level_waves       sq_accum_hires
+
+
+  Assume the level counter value at time t is L(t), the final value of the accumulator is simply the
+occurrence-time integration of the profiled hardware event:
+
+                        ∫T
+                                             I(T) =      L(t) dt,
+                                                         0
+  Where T is the profiling duration.
+  When either the profiling duration T, or the total occurrences N are known, which are usually
+available from separate performance counters, then
+   • Average wavefront life = L(T)/N
+   • Average wavefront occupancy = L(T)/T
+  The same mechanism is employed to acquire other performance metrics, e.g., memory latency.
+
+C.2  Usage
+
+On AMD Instinct™GPUs, the level counter must be supplied in pair with the corresponding
+accumulator counter during the profiling to get the proper measurement. Either accumulator
+counter, SQ_ACCUM_PREV or SQ_ACCUM_PREV_HIRES, can be used. For example, in order to
+measure SQ’s instruction fetch latency, the following line shall be specified in the configuration
+file:
+
+
+   pmc: SQ_IFETCH              SQ_IFETCH_LEVEL              SQ_ACCUM_HIRES
+  The average instruction fetch latency, in Cycles, can then be calculated as
+
+   instrFetchLatency = SQ_ACCUM_HIRESSQ_IFETCH
+
+
+
+  Table 14 lists all the level counters and the corresponding accumulators used to profile the
+Compute Unit related performance metrics.
+
+D  MULTI-INSTANCE COUNTERS
+
+A general note on multi-instance aggregated counter using the underlying hardware counters is as
+follows.
+  The vector L1 cache subsystem and L2 cache consist of multiple instances and/or multiple chan-
+nels. Each Compute Unit has a dedicated vector L1 cache subsystem, including Texture Addressing
+Unit, Texture Data Unit and Vector L1D cache. Each vector L1D cache related performance counter
+aggregates values across all eight shader engines with the same CU ID, creating a total of 16
+instances. Meanwhile, the L2 cache consists of 32 physical channels, each collecting performance
+values independently, hence 32 performance monitor instances.
+
+
+                                                                                                                                   , Vol. 1, No. 1, Article . Publication date: June 2024.

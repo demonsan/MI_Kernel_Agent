@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  addr1 = ADDR_BASE.u32 + OFFSET0.u32 * 8U;
+  addr2 = ADDR_BASE.u32 + OFFSET1.u32 * 8U;
+  tmp1 = MEM[addr1].b64;
+  tmp2 = MEM[addr2].b64;
+  MEM[addr1].b64 = DATA.b64;
+  MEM[addr2].b64 = DATA2.b64;
+  // Note DATA2 can be any other register
+  RETURN_DATA[63 : 0] = tmp1;
+  RETURN_DATA[127 : 64] = tmp2
+
+
+
+
+DS_WRXCHG2ST64_RTN_B64                                                               111
+
+Swap two unsigned 64-bit integer values in the data registers with two locations in a data share. Treat each
+offset as an index and multiply by a stride of 64 elements (256 bytes) to generate an offset for each DS address.
+
+
+  addr1 = ADDR_BASE.u32 + OFFSET0.u32 * 512U;
+  addr2 = ADDR_BASE.u32 + OFFSET1.u32 * 512U;
+  tmp1 = MEM[addr1].b64;
+  tmp2 = MEM[addr2].b64;
+  MEM[addr1].b64 = DATA.b64;
+  MEM[addr2].b64 = DATA2.b64;
+  // Note DATA2 can be any other register
+  RETURN_DATA[63 : 0] = tmp1;
+  RETURN_DATA[127 : 64] = tmp2
+
+
+
+
+DS_CMPST_RTN_B64                                                                      112
+
+Compare an unsigned 64-bit integer value in the data comparison register with a location in a data share, and
+modify the memory location with a value in the data source register if the comparison is equal.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].b64;
+  src = DATA2.b64;
+  cmp = DATA.b64;
+  MEM[addr].b64 = tmp == cmp ? src : tmp;
+  RETURN_DATA.b64 = tmp
+
+
+Notes
+
+Caution, the order of src and cmp are the opposite of the BUFFER_ATOMIC_CMPSWAP opcode.
+
+
+
+DS_CMPST_RTN_F64                                                                      113
+
+Compare a double-precision float value in the data comparison register with a location in a data share, and
+
+
+
+12.12. LDS Instructions                                                                                 488 of 600

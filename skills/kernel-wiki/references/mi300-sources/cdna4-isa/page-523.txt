@@ -1,0 +1,59 @@
+CDNA4 Instruction Set Architecture
+
+12.14. MTBUF Instructions
+
+The bitfield map of the MTBUF format is:
+
+
+
+
+
+      where:
+
+      OFFSET  = Unsigned immediate byte offset.
+      OFFEN   = Send offset either as VADDR or as zero.
+      IDXEN   = Send index either as VADDR or as zero.
+      LDS     = Data is transferred between LDS and Memory, not VGPRs.
+      OP      = Instruction Opcode.
+      DFMT    = Data format for typed buffer.
+      NFMT    = Number format for typed buffer.
+      VADDR   = VGPR address source.
+      VDATA   = Vector GPR for read/write result.
+      SRSRC   = Scalar GPR that specifies resource constant.
+      SOFFSET = Unsigned byte offset from an SGPR.
+      SC      = Scope
+      NT      = Non-Temporal
+      ACC     = Return to ACC VGPRs
+
+
+TBUFFER_LOAD_FORMAT_X                                                                 0
+
+Load 1-component formatted data from a buffer surface, convert the data to 32 bit integral or floating point
+format, then store the result into a vector register. The instruction specifies the data format of the surface,
+overriding the resource descriptor.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[31 : 0].b32 = ConvertFromFormat(MEM[addr + ChannelOffsetX()]);
+  // Mem access size depends on format
+
+
+
+
+TBUFFER_LOAD_FORMAT_XY                                                                1
+
+Load 2-component formatted data from a buffer surface, convert the data to 32 bit integral or floating point
+format, then store the result into a vector register. The instruction specifies the data format of the surface,
+overriding the resource descriptor.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[31 : 0].b32 = ConvertFromFormat(MEM[addr + ChannelOffsetX()]);
+  // Mem access size depends on format
+  VDATA[63 : 32].b32 = ConvertFromFormat(MEM[addr + ChannelOffsetY()])
+
+
+
+
+
+12.14. MTBUF Instructions                                                                             515 of 600

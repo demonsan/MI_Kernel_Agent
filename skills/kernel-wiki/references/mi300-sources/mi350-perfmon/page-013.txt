@@ -1,0 +1,56 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ ID     Event                                   Unit    Definition
+ 146    TA_FLAT_COALESCEABLE_WAVE-      #      # of coalesceale flat instructions
+      FRONTS
+ 147   TA_BUFFER_READ_LDS_WAVEFRONTS #      # of buffer read instructions destined for LDS
+ 148   TA_FLAT_READ_LDS_WAVEFRONTS    #      # of flat read instructions destined for LDS
+
+2.2.2. Texture Data Perfmon Events
+
+Table 10. Texture Data Perfmon Events List
+ ID     Event                                   Unit    Definition
+ 149   TD_TD_BUSY                          Cycles  # of cycles TD is processing or waiting for data.
+ 150    TD_TC_STALL                          Cycles  # of cycles TD is stalled waiting for TC data.
+ 151    TD_SPI_STALL                         Cycles  # of cycles TD is stalled due to SPI access to VGPRs
+ 152   TD_LOAD_WAVEFRONT               #      # of instructions, including load/store/atomic
+ 153   TD_ATOMIC_WAVEFRONT             #      # of atomic instructions
+ 154   TD_STORE_WAVEFRONT             #      # of sore instructions
+ 155   TD_COALESCABLE_WAVEFRONT      #      # of coalescable instrutions
+ 156   TD_WRITE_ACKT_WAVEFRONT        #      # of ACK returned to SQ for store instructions.
+
+2.2.3. TCP Perfmon Events
+
+Table 11. TCP Perfmon Events List
+ ID     Event                                   Unit    Definition
+ 157   TCP_GATE_EN1                        Cycles  # of free running cycles
+ 158   TCP_GATE_EN2                        Cycles  # of cycles TCP is processing pending requests
+ 159    TCP_TD_TCP_STALL_CYCLES          Cycles  # of cycles TCP is stalled by TD
+ 160    TCP_TCR_TCP_STALL_CYCLES         Cycles  # of cycles TCP is stalled by TCR
+ 161    TCP_READ_TAGCONFLICT_STALL_CY-  Cycles  # of cycles Tagram read operations are stalled due to conflict
+       CLES
+ 162    TCP_WRITE_TAGCONFLICT_STALL_CY- Cycles  # of cycles Tagram write operations are stalled due to conflict
+       CLES
+ 163    TCP_ATOMIC_TAGCONFLICT_STALL_-   Cycles  # of cycles Tagram atomic operations are stalled due to conflict
+      CYCLES
+ 164    TCP_LFIFO_STALL_CYCLES            Cycles  # of cycles Latency FIFO is full
+ 165    TCP_RFIFO_STALL_CYCLES            Cycles  # of cycles TCP requests to TCC are stalled by Request FIFO
+ 166    TCP_TCR_RDRET_STALL               Cycles  # of cycles cache writes are stalled by read return from TCR
+ 167    TCP_PENDING_STALL_CYCLES         Cycles  # of cycles a tagram is stalled waiting for data from TCC
+ 168    TCP_TA_TCP_STATE_READ           #      # of memory access instructions processed by TCP
+ 169    TCP_VOLATILE                      #      # of volatile instructions processed by TCP
+ 170   TCP_TOTAL_ACCESSES              #      # of memory requests received from TA
+ 171    TCP_TOTAL_READ                   #      # of memory read requests received from TA
+ 172    TCP_TOTAL_WRITE                  #      # of memory write requests received from TA
+ 173    TCP_TOTAL_ATOMIC_WITH_RET       #      # of memory atomic with return requests received from TA
+ 174    TCP_TOTAL_ATOMIC_WITHOUT_RET   #      # of memory atomic without return requests received from TA
+ 175    TCP_TOTAL_WBINVL1_VOL            #      # of volatile wbinvl1 transactions from shader
+ 176    TCP_SQ_TCP_INVALIDATE_VOL        #      # of volatile cache invalidates from shader
+ 177    TCP_CP_TCP_INVALIDATE_VOL        #      # of volatile cache invalidates from the CP
+
+
+
+
+Ver. 0.2                                                                                 12 of 31

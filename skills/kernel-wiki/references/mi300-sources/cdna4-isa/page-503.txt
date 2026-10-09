@@ -1,0 +1,60 @@
+CDNA4 Instruction Set Architecture
+
+12.13. MUBUF Instructions
+
+The bitfield map of the MUBUF format is:
+
+
+
+
+
+      where:
+
+      OFFSET  = Unsigned immediate byte offset.
+      OFFEN   = Send offset either as VADDR or as zero..
+      IDXEN   = Send index either as VADDR or as zero.
+      LDS     = Data read from/written to LDS or VGPR.
+      OP      = Instruction Opcode.
+      VADDR   = VGPR address source.
+      VDATA   = Destination vector GPR.
+      SRSRC   = Scalar GPR that specifies resource constant.
+      ACC     = Return to ACC VGPRs
+      SC      = Scope
+      NT      = Non-Temporal
+      SOFFSET = Byte offset added to the memory address of an SGPR.
+
+
+BUFFER_LOAD_FORMAT_X                                                                  0
+
+Load 1-component formatted data from a buffer surface, convert the data to 32 bit integral or floating point
+format, then store the result into a vector register. The resource descriptor specifies the data format of the
+surface.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[31 : 0].b32 = ConvertFromFormat(MEM[addr + ChannelOffsetX()]);
+  // Mem access size depends on format
+
+
+
+
+BUFFER_LOAD_FORMAT_XY                                                                 1
+
+Load 2-component formatted data from a buffer surface, convert the data to 32 bit integral or floating point
+format, then store the result into a vector register. The resource descriptor specifies the data format of the
+surface.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[31 : 0].b32 = ConvertFromFormat(MEM[addr + ChannelOffsetX()]);
+  // Mem access size depends on format
+  VDATA[63 : 32].b32 = ConvertFromFormat(MEM[addr + ChannelOffsetY()])
+
+
+
+
+BUFFER_LOAD_FORMAT_XYZ                                                                2
+
+
+
+12.13. MUBUF Instructions                                                                             495 of 600

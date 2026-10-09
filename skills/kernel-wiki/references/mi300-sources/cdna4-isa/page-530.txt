@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  VDATA[95 : 64] = MEM[addr + 8U].b32
+
+
+
+
+FLAT_LOAD_DWORDX4                                                                    23
+
+Load 128 bits of data from the flat aperture into a vector register.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  VDATA[31 : 0] = MEM[addr].b32;
+  VDATA[63 : 32] = MEM[addr + 4U].b32;
+  VDATA[95 : 64] = MEM[addr + 8U].b32;
+  VDATA[127 : 96] = MEM[addr + 12U].b32
+
+
+
+
+FLAT_STORE_BYTE                                                                        24
+
+Store 8 bits of data from a vector register into the flat aperture.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  MEM[addr].b8 = VDATA[7 : 0]
+
+
+
+
+FLAT_STORE_BYTE_D16_HI                                                                 25
+
+Store 8 bits of data from the high 16 bits of a 32-bit vector register into the flat aperture.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  MEM[addr].b8 = VDATA[23 : 16]
+
+
+
+
+FLAT_STORE_SHORT                                                                       26
+
+Store 16 bits of data from a vector register into the flat aperture.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  MEM[addr].b16 = VDATA[15 : 0]
+
+
+
+
+FLAT_STORE_SHORT_D16_HI                                                               27
+
+Store 16 bits of data from the high 16 bits of a 32-bit vector register into the flat aperture.
+
+
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             522 of 600

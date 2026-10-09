@@ -1,0 +1,55 @@
+CDNA4 Instruction Set Architecture
+
+
+Greater than max FP8 magnitude      ±max_E4M3      NaN            ±max_E5M2        ±Inf
+
+The register SH_MEM_CONFIG, bit[8] must be set to 1 to produce the correct results for BF8 and FP8
+operations.
+
+7.4. Floating-point handling details and formats
+
+The handling of denormal numbers varies depending on the datatypes the instruction takes and, in some
+cases, the MODE flags.
+
+   • V_MFMA_F32_*_F32 instructions, which take 32-bit inputs, honor the denormal-handling flags in MODE
+   • Matrix-C input and result-matrix output ignore MODE.denorm and do not flush denormals
+   • All instructions that take floats whose size is less than 32-bits (F16, BF16, BF8, FP8) ignore MODE.denorm
+   and do not flush denormals
+   • The V_MFMA_F64_*_F64 instructions, which take 64-bit inputs and outputs ignores MODE and rounds to
+    nearest even and allows denorms in the input and output
+   • The V_MFMA_I32_*_I8 perform integer multiply-add and thus do not respect the MODE bits. The 16-bit
+    results of multiplying the I8 input values are sign-extended to 32 bits before multiplication, and the 16-bit
+    result of the multiplication is sign extended to 32 bits prior to being added to the 32-bit result
+
+The matrix core unit does not support arithmetic exceptions, except for DGEMM matrix operation which does
+support exceptions.
+
+7.5. Sparse Matrices
+
+The V_SMFMAC family of instructions perform matrix multiply-accumulate operations on a 4:2 structurally-
+sparse matrix A and dense matrices B, C, and D: D = C + A × B.
+
+The A matrix is represented using 4:2 structured sparsity which means that two out of every 4 elements along
+the matrix K-dimension are zero. These zeros are not stored directly but instead are described in a separate
+VGPR which holds pairs of 2-bit index values. The index values indicate which two values out of each group of
+4 are non-zero and are used to reconstruct full A-matrix. Non-zero samples are tightly packed resulting in 2:1
+compression. Only the A-matrix may be sparse.
+
+These SMFMAC instructions are all "accumulate" ops, where the C and D matrices are identical, referenced by
+the instruction’s VDST field (D-matrix). The C operand input is repurposed to hold the index data offset.
+
+                                       Table 33. SMFMA VALU Opcodes:
+
+Instruction                           Variants      Blocks   Cycles   Description
+V_SMFMAC_F32_{*}_F16              16x16x32      1        16       Sparse Matrix multiply of F16 data
+                                     32x32x16      1        32
+V_SMFMAC_F32_{*}_BF16             16x16x32      1        16       Sparse Matrix multiply of BF16 data
+                                     32x32x16      1        32
+V_SMFMAC_I32_{*}_I8                16x16x64      1        16       Sparse Matrix multiply of I8 data
+                                     32x32x32      1        32
+
+
+
+
+
+7.4. Floating-point handling details and formats                                                            60 of 600

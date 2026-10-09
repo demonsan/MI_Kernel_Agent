@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+RCP_IFLAG_F32
+MUL_F32 (2**31 - 1)
+CVT_I32_F32
+
+
+
+V_RSQ_F32                                                                               36
+
+Calculate the reciprocal of the square root of the single-precision float input using IEEE rules and store the
+result into a vector register.
+
+
+  D0.f32 = 1.0F / sqrt(S0.f32)
+
+
+Notes
+
+1ULP accuracy, denormals are flushed.
+
+Functional examples:
+
+
+  V_RSQ_F32(0xff800000) => 0xffc00000     // rsq(-INF) = NAN
+  V_RSQ_F32(0x80000000) => 0xff800000     // rsq(-0.0) = -INF
+  V_RSQ_F32(0x00000000) => 0x7f800000     // rsq(+0.0) = +INF
+  V_RSQ_F32(0x40800000) => 0x3f000000     // rsq(+4.0) = +0.5
+  V_RSQ_F32(0x7f800000) => 0x00000000     // rsq(+INF) = +0
+
+
+
+
+V_RCP_F64                                                                               37
+
+Calculate the reciprocal of the double-precision float input using IEEE rules and store the result into a vector
+register.
+
+
+  D0.f64 = 1.0 / S0.f64
+
+
+Notes
+
+This opcode has (2**29)ULP accuracy and supports denormals.
+
+
+
+V_RSQ_F64                                                                               38
+
+Calculate the reciprocal of the square root of the double-precision float input using IEEE rules and store the
+result into a vector register.
+
+
+  D0.f64 = 1.0 / sqrt(S0.f64)
+
+
+
+
+
+12.8. VOP1 Instructions                                                                                202 of 600

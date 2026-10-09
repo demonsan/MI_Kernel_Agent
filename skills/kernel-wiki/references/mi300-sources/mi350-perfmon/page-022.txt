@@ -1,0 +1,56 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+35                    SPI                SPI_CS2_WAVE
+36                    SPI                SPI_CS3_WINDOW_VALID
+37                    SPI                SPI_CS3_BUSY
+38                    SPI               SPI_CS3_NUM_THREADGROUPS
+39                    SPI                SPI_CS3_CRAWLER_STALL
+40                    SPI                SPI_CS3_EVENT_WAVE
+41                    SPI                SPI_CS3_WAVE
+42                    SPI                SPI_CSQ_P0_Q0_OCCUPANCY
+43                    SPI                SPI_CSQ_P0_Q1_OCCUPANCY
+44                    SPI                SPI_CSQ_P0_Q2_OCCUPANCY
+45                    SPI                SPI_CSQ_P0_Q3_OCCUPANCY
+46                    SPI                SPI_CSQ_P0_Q4_OCCUPANCY
+47                    SPI                SPI_CSQ_P0_Q5_OCCUPANCY
+48                    SPI                SPI_CSQ_P0_Q6_OCCUPANCY
+49                    SPI                SPI_CSQ_P0_Q7_OCCUPANCY
+50                    SPI                SPI_CSQ_P1_Q0_OCCUPANCY
+51                    SPI                SPI_CSQ_P1_Q1_OCCUPANCY
+52                    SPI                SPI_CSQ_P1_Q2_OCCUPANCY
+53                    SPI                SPI_CSQ_P1_Q3_OCCUPANCY
+54                    SPI                SPI_CSQ_P1_Q4_OCCUPANCY
+55                    SPI                SPI_CSQ_P1_Q5_OCCUPANCY
+56                    SPI                SPI_CSQ_P1_Q6_OCCUPANCY
+57                    SPI                SPI_CSQ_P1_Q7_OCCUPANCY
+58                    SPI                SPI_CSQ_P2_Q0_OCCUPANCY
+59                    SPI                SPI_CSQ_P2_Q1_OCCUPANCY
+60                    SPI                SPI_CSQ_P2_Q2_OCCUPANCY
+61                    SPI                SPI_CSQ_P2_Q3_OCCUPANCY
+62                    SPI                SPI_CSQ_P2_Q4_OCCUPANCY
+63                    SPI                SPI_CSQ_P2_Q5_OCCUPANCY
+64                    SPI                SPI_CSQ_P2_Q6_OCCUPANCY
+65                    SPI                SPI_CSQ_P2_Q7_OCCUPANCY
+66                    SPI                SPI_CSQ_P3_Q0_OCCUPANCY
+67                    SPI                SPI_CSQ_P3_Q1_OCCUPANCY
+68                    SPI                SPI_CSQ_P3_Q2_OCCUPANCY
+69                    SPI                SPI_CSQ_P3_Q3_OCCUPANCY
+70                    SPI                SPI_CSQ_P3_Q4_OCCUPANCY
+71                    SPI                SPI_CSQ_P3_Q5_OCCUPANCY
+72                    SPI                SPI_CSQ_P3_Q6_OCCUPANCY
+73                    SPI                SPI_CSQ_P3_Q7_OCCUPANCY
+74                    SPI                SPI_CSQ_P0_OCCUPANCY
+75                    SPI                SPI_CSQ_P1_OCCUPANCY
+76                    SPI                SPI_CSQ_P2_OCCUPANCY
+77                    SPI                SPI_CSQ_P3_OCCUPANCY
+78                    SPI                SPI_VWC0_VDATA_VALID_WR
+79                    SPI                SPI_VWC1_VDATA_VALID_WR
+80                    SPI                SPI_CSC_WAVE_CNT_BUSY
+
+
+
+
+
+Ver. 0.2                                                                                 21 of 31

@@ -1,0 +1,42 @@
+List of Tables
+
+
+
+
+
+    1.1  MI350 vs. MI300 GFXIP Architecture  .  .  .  .  .  .  .  .  .  .  .  .  .    3           ONLY
+
+    2.1  MI350 Enhancement - Commnad Procesor  .  .  .  .  .  .  .  .  .  .    8
+
+
+    3.1  SPI resource management .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   10
+
+    3.2  MI350 Enhancement - SPI   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   11        USE
+
+
+    4.1  MI350 Performance - Compute Configuration )   .  .  .  .  .  .  .   13
+
+    4.2  MI350 Performance - Compute (Vector and Tensor) )   .  .  .   14
+
+    4.3  MI350 Performance - Compute (XDL)    .  .  .  .  .  .  .  .  .  .  .  .   15
+
+    4.4  MI350 Performance - Compute (Transcendental)   .  .  .  .  .  .   16
+
+    4.5  MI350 Architecture - VGPR and SGPR  .  .  .  .  .  .  .  .  .  .  .  .   16
+
+    4.6  MI350 GFXIP Architecture - LDS   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   18
+
+    4.7  MI350 Enhancement - SP  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   19
+
+    4.8  MI350 Enhancement - LDS  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   20     INTERNAL
+
+    5.1  MI350 configurtion - TCP .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   23
+
+    5.2  MI350 Enhancement - UTCL1 Page Sizes   .  .  .  .  .  .  .  .  .  .   26
+
+    5.3  MI350 Enhancement - TCP  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   27    6.1AMDMI350 configurtion - TCC .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   29
+
+    6.2  MI350 TCC client IDs  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   31
+
+
+                                              vii

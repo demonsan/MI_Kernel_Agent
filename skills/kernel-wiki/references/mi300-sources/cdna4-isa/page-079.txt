@@ -1,0 +1,56 @@
+CDNA4 Instruction Set Architecture
+
+8.2. Operations
+
+8.2.1. S_LOAD_DWORD, S_STORE_DWORD
+
+These instructions load 1-16 Dwords or store 1-4 Dwords between SGPRs and memory. The data in SGPRs is
+specified in SDATA, and the address is composed of the SBASE, OFFSET, and SOFFSET fields.
+
+
+8.2.1.1. Scalar Memory Addressing
+
+S_LOAD / S_STORE / S_DCACHE_DISCARD:
+
+
+  ADDR = SGPR[base] + inst_offset + { M0 or SGPR[offset] or zero }
+
+
+S_SCRATCH_LOAD / S_SCRATCH_STORE:
+
+
+  ADDR = SGPR[base] + inst_offset + { M0 or SGPR[offset] or zero } * 64
+
+
+Use of offset fields:
+
+IMM SOFFSET_EN (SOE)   Address
+0     0                   SGPR[base] + (SGPR[offset] or M0)
+0     1                   SGPR[base] + (SGPR[soffset] or M0)
+1     0                   SGPR[base] + inst_offset
+1     1                   SGPR[base] + inst_offset + (SGPR[soffset] or M0)
+
+All components of the address (base, offset, inst_offset, M0) are in bytes, but the two LSBs are ignored and
+treated as if they were zero. S_DCACHE_DISCARD ignores the six LSBs to make the address 64-byte-aligned.
+
+It is illegal and undefined if the inst_offset is negative and the resulting
+(inst_offset + (M0 or SGPR[offset])) is negative.
+
+Scalar access to private space must either use a buffer constant or manually convert the address:
+
+
+  Addr = Addr - private_base + private_base_addr + scratch_baseOffset_for_this_wave
+
+
+"Hidden private base" is not available to the shader through hardware: It must be preloaded into an SGPR or
+made available through a constant buffer. This is equivalent to what the driver must do to calculate the base
+address from scratch for buffer constants.
+
+A scalar instruction must not overwrite its own source registers because the possibility of the instruction being
+replayed due to an ATC XNACK. Similarly, instructions in scalar memory clauses must not overwrite the
+sources of any of the instructions in the clause. A clause is defined as a string of memory instructions of the
+same type. A clause is broken by any non-memory instruction. One exception to this rule is a single SMEM
+instruction in a clause by itself which loads a single DWORD may legally overwrite its own source SGPRs. (This
+
+
+8.2. Operations                                                                                         71 of 600

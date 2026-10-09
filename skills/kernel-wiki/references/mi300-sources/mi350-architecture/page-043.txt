@@ -1,0 +1,39 @@
+     6.2.5. MI300 Bug Fixes
+
+       Table 6.3 lists the MI300 bugs that are fixed on MI350
+
+                          Table 6.3: MI350 Enhancement - TCC Bug Fixes
+
+       JIRA                       Description       DEGGIGX90-4452        MI300 silicon testing discoversONLYthat TCC is returning stale
+                                  data to a read after WBL2 NC.
+        MI350: DEGGIGX90-4461  Concurrent TCC Allocations to the same GPU Cache Line
+        MI300: DEMI300-4531      address from the Same GC slice with different Way IDs
+                                    breaks HW coherency.
+       DEGGIGX90-4325         Coherency Test Failure - Heterosync fetchadd mutex test
+                                 hangs on SOC lite LSD.       DEGGIGX90-4490        rocFFT test failuresUSEin MI300 A1
+
+
+
+
+     6.2.6. Perfmon Enhancement
+
+       Table 6.4 lists the new features incorporated on MI350. Refer to [11] for details.
+
+                         Table 6.4: MI350 Enhancement - TCC Perfmon
+
+Perfmon           JIRA              Description
+TCC-EA Bandwidth  GFXIPARCH-   TCC PERF SEL EA0 RDREQ DRAM
+                    1155          TCC PERF SEL EA0 WRREQ WRITE DRAM
+                          TCC PERF SEL EA0 WRREQ ATOMIC DRAM
+                          TCC PERF SEL EA0 RDREQ DRAM 32B
+                          TCC PERF SEL EA0 WRREQ WRITE DRAM 32B
+                          TCC PERF SEL EA0 WRREQ ATOMIC DRAM 32B     INTERNAL
+                          TCC PERF SEL EA0 RDREQ GMI 32B
+                          TCC PERF SEL EA0 WRREQ WRITE GMI 32B
+                          TCC PERF SEL EA0 WRREQ ATOMIC GMI 32B
+                          TCC PERF SEL EA0 RDREQ IO 32B
+                          TCC PERF SEL EA0 WRREQ WRITE IO 32B
+                          TCC PERF SEL EA0 WRREQ ATOMIC IO 32B
+                                                                     Continued on next page AMD
+
+                                        35

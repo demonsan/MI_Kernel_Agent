@@ -1,0 +1,42 @@
+                    Table 6.2 – Continued from previous page
+#CG  TCR     Cache     Client    Odd  #CG  TCR     Cache     Client    Odd
+       ClientID  ClientID  Name     Even          ClientID  ClientID  Name     Even
+       18        18      SE0SQC0  Even         18        52      SE2SQC0  Even
+       19        19      SE0SQC1  Odd          19        53      SE2SQC1  Odd
+       20        20      SE0SQC2  Even         20        54      SE2SQC2  Even
+       21        21      SE0SQC3  Odd          21        55      SE2SQC3  Odd
+       22        22      SE0SQC4  Even         22        56      SE2SQC4  Even
+       23        23      SE1SQC0  Odd          23        57      SE3SQC0  Odd
+       24        24      SE1SQC1  Even         24        58      SE3SQC1  Even              ONLY       25        25      SE1SQC2  Odd          25        59      SE3SQC2  Odd
+       26        26      SE1SQC3  Even         26        60      SE3SQC3  Even
+       27        27      SE1SQC4  Odd          27        61      SE3SQC4  Odd
+       28        28      SQG0     Even         28        62      SQG2     Even
+       29        29      SQG1     Odd          29        63      SQG3     Odd           USE
+       30        30                 Even         30        64      RLC      Even
+       31        31     CPG     Odd          31        65       TPI      Odd
+       32        32       PBIST0    Even         32        66      CPF      Even
+       33        33       PBIST1   Odd          33        67      UTCL2   Odd
+
+
+
+
+   6.2.2. Channel Interleaving         INTERNAL
+    The MI350 TCC supports both 7-stack and 8-stack HBM configurations. The
+
+    corresponding channel interleaving equations are set to the following. 4K-hash
+
+    can also be optionally enabled.    AMD
+       1. 16 TCC interleave: PA[11:8]
+
+       2. Memory Interleave 8 stacks
+
+          a) ChanSel[3:0] = Addr[11:8] hashed
+
+          b) DieSel[1:0] = Addr[13:12] hashed
+
+          c) StackSel = Addr[14] hashed
+
+       3. 7 HBM stacks: only support NPS1 mode (harvest specific location)
+
+
+                                     32

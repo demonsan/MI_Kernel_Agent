@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+Instruction                Dst      Src0     Src1     Encoding   Control                Notes
+CVT_PK_F32_FP8          F32      FP8          -       VOP1      SDWA, Op_Sel[0],         dst must be even
+                                                                            dst,dst+1
+                                                                          ignores: abs, neg, sext
+CVT_PK_F32_BF8          F32      BF8          -       VOP1      SDWA, Op_Sel[0],         dst must be even
+                                                                            dst,dst+1
+                                                                          ignores: abs, neg, sext
+CVT_F32_FP8             F32      FP8          -       VOP1      SDWA, Op_Sel                  -
+                                                                          ignores: abs, neg, sext
+CVT_F32_BF8             F32      BF8          -       VOP1      SDWA, Op_Sel                  -
+                                                                          ignores: abs, neg, sext
+
+                          Table 32. Small Float Data Format Conversion ops with SCALE
+
+ 4-Bit                                     6-Bit                                     8-Bit
+CVT_SCALE_PK_FP4_F32            CVT_SCALE_PK_FP6_F32            CVT_SCALE_PK_FP8_F32
+CVT_SCALE_SR_PK_FP4_F32         CVT_SCALE_PK_BF6_F32            CVT_SCALE_PK_BF8_F32
+CVT_SCALE_PK_F32_FP4            CVT_SCALE_SR_PK_FP6_F32         CVT_SCALE_SR_FP8_F32
+                                CVT_SCALE_SR_PK_BF6_F32         CVT_SCALE_SR_BF8_F32
+                                CVT_SCALE_PK_F32_FP6            CVT_SCALE_PK_F32_FP8
+                                CVT_SCALE_PK_F32_BF6            CVT_SCALE_PK_F32_BF8
+                                                                 CVT_SCALE_F32_FP8
+                                                                 CVT_SCALE_F32_BF8
+CVT_SCALE_PK_FP4_F16            CVT_SCALE_PK_FP6_F16            CVT_SCALE_PK_FP8_F16
+CVT_SCALE_PK_FP4_BF16           CVT_SCALE_PK_FP6_FB16           CVT_SCALE_PK_BF8_F16
+CVT_SCALE_SR_PK_FP4_F16         CVT_SCALE_PK_BF6_F16            CVT_SCALE_PK_FP8_BF16
+CVT_SCALE_SR_PK_FP4_BF16        CVT_SCALE_PK_BF6_BF16           CVT_SCALE_PK_BF8_BF16
+CVT_SCALE_PK_F16_FP4            CVT_SCALE_SR_PK_FP6_F16         CVT_SCALE_SR_FP8_F16
+CVT_SCALE_PK_BF16_FP4           CVT_SCALE_SR_PK_FP6_BF16        CVT_SCALE_SR_BF8_F16
+                                CVT_SCALE_SR_PK_BF6_F16         CVT_SCALE_SR_FP8_BF16
+                                CVT_SCALE_SR_PK_BF6_BF16        CVT_SCALE_SR_BF8_BF16
+                                CVT_SCALE_PK_F16_FP6            CVT_SCALE_PK_F16_FP8
+                                CVT_SCALE_PK_F16_BF6            CVT_SCALE_PK_F16_BF8
+                                CVT_SCALE_PK_BF16_FP6           CVT_SCALE_F16_FP8
+                                CVT_SCALE_PK_BF16_BF6           CVT_SCALE_F16_BF8
+
+16-Bit                                 Integer-8
+CVT_PK_F16_F32                   ASHR_PK_I8_I32
+CVT_PK_BF16_F32                 ASHR_PK_U8_I32
+CVT_F32_BF16
+
+All of the instructions in the table above use VOP3.
+
+Note: VOP3 instructions may not use SDWA.
+
+In the above table, the CVT_*_F32 instructions do not support 4-cycle forwarding on these operations. The user
+must insert a NOP or instruction writing some other destination VREG between the conversions writing the
+low/high half or bytes of the same destination register.
+
+Convert instructions come in two types:
+   • Packed – convert two 8-bit values into 32-bit values per instruction
+   • Stochastic Round – one source has the number to convert and the other has a random number used in
+   rounding
+    ◦These ops add a random value from the specified VGPR and then truncate to the smaller result data
+
+
+
+7.3. BF8 / FP8 and Smaller Formats and Conversions                                                        58 of 600

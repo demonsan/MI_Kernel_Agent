@@ -1,0 +1,54 @@
+16                                                                                          Xiaomin Lu
+
+
+rate from vL1D to the L2 cache is limited to 1 request per cycle. The cache controller block interfaces
+with a latency hiding First In First Out (FIFO) buffer (LFIFO) to hide the round-trip latency from the
+L2 cache. Enough outstanding L2 requests can be buffered in the FIFO to avoid vL1D being stalled.
+The cache controller also ensures that the LFIFO has available buffer before sending requests to
+the L2 interface. The cache controller is also responsible for writing data from the incoming write
+requests into the cache RAM.
+  Once the return cache lines from L2 is written to the cache RAM, the corresponding pending
+requests in the Latency hiding FIFO (LFIFO) is popped out to the cache read block. The cache
+read block resolves cache RAM bank conflicts and issues read requests. For global memory reads,
+the cache RAM read responses are passed to TD for format change and transfer to shader side
+VGPRs accordingly. For global memory writes, the cache read block transfers the read data to the
+L2 interface, instead.
+
+3.4.6  Cache Controller. TCP controller is responsible for accumulating LFIFO entries and pushing
+them into LFIFO. For write and atomic operations, it performs write combining into cache lines
+and sends the write requests to TCP memory blocks. All tag ram lookup misses are forwarded to
+RFIFO in the memif block.
+  The TCP controller is stalled when one of the following conditions is asserted:
+
+   (1) LFIFO is full
+   (2) RFIFO is full
+   (3) TCP memory block write is stalled due to read data return from TCR
+   (4) TCP memory block write is stalled due to empty write data FIFO on the input side
+
+  The controller stall will further back pressure the tag RAM block.
+
+3.4.7  Latency FIFO. TCP is equipped with a 704-deep LFIFO to hide memory access latency. Both
+TCP lookup hit and lookup miss requests are buffered in the LFIFO, until the return data is ready. For
+memory write operations, each entry stores 13-16 cache lines to implement instruction level write
+combinations. An LFIFO entry is consumed when 13 cache lines have already been accumulated.
+This is to avoid entry overflow, since we have 4 tag lookups per cycle and waiting for another cycle
+may result in 17 cache lines in total. An LFIFO entry can accommodate a maximum of 16 cache
+lines for write operation.
+  The LFIFO entry accumulates differently for memory read operations. The LFIFO occupancy is
+closely related to TA buffer coalescing and memory access granularity. Each entry accumulates
+up to 16 DW worth of data. Note that TA does not coalesce DWORDx2 and DWORDx4 read. It
+processes 4 threads per cycle and send them to TCP. All DWord worth data request in a cycle will
+be store in LFIFO. Each memory read instruction consumes 16 LFIFO entries. For DWordx4 read,
+each cycle requests 16 DWord data, hence each LFIFO entry represents 16 "lanes." Similarly, each
+LFIFO entry buffers 8 "lanes" for DWordx2, and 4 "lanes" for Dwordx1, respectively. Table 8 lists
+the LFIFO sizing and the maximum number of cache lines it can accommodate for various memory
+access types. A perfmon event of perf_tcp_lfifo_stall_cycles will increment when the LFIFO is full.
+
+3.4.8  L2 Interface. TCP interfaces with L2 using a 64-deep Request FIFO (RFIFO). It can buffer
+up to 4 TCP miss requests per cycles while the request rate to L2 is 1 request per cycle. The L2
+read and write request sizes are 128-byte and 64-byte, respectively. The backpressure from L2 to
+TCP can be measured using TCP_TCR_TCP_STALL_CYCLES, which is a good indicator of TCP
+saturating the L2 cache. A high L2-TCP backpressure rate could result in lower per-CU bandwidth.
+
+
+, Vol. 1, No. 1, Article . Publication date: June 2024.

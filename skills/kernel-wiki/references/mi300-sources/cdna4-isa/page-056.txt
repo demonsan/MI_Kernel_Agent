@@ -1,0 +1,60 @@
+CDNA4 Instruction Set Architecture
+
+
+   • For 32-bit quantities, each item corresponds to a distinct register
+   • For 16-bit quantities, an item is half of a register, with the odd-numbered items taking up bits 31-16 and the
+   even ones in bits 0-15
+   • For 8-bit quantities, four items are packed into a register, analogously to the 16-bit case
+   • For 4-bit quantities, eight items are packed into a register analogously to the 16- and 8-bit cases. That is,
+    item 0 lives in bits 3-0 of the first register, item 1 is in bits 7-4 of the same register, and so on, until item 8 is
+    placed in bits 3-0 of the following register.”
+   • 6-bit quantities, like fp6 and bf6 values, are also densely packed into the registers that contain them.
+   Because 6-bit quantities cannot be evenly packed into one 32-bit register, all instructions that take 6-bit
+    inputs from lanes require them to be placed into six contiguous registers, and thus will require each lane to
+    provide 32 values across those registers. If that group of 6 registers is treated as one 192-bit register, we can
+    then describe item 0 as residing in bits 5-0 of that register, item 1 as being stored in bits 11-6, item 4 in bits
+    35-30 (note the crossing of the 32-bit register boundary) and so on.”
+
+
+7.1.4.1. Input layout
+
+To define the input layout for the matrix A, first define the auxiliary constant
+
+
+  K_L = K / (64 / (M * B))
+
+
+which is the number of consecutive values of K that each lane holds in its registers.
+
+For example, for the instruction V_MFMA_F32_32X32X1_2B_F32:
+
+
+  K_L = 1 / (64 / (32 * 2)) = 1 / 1 = 1
+
+
+and for V_MFMA_F32_32X32X2_F32:
+
+
+  K_L = 2 / (64 / (32 * 1)) = 2 / 2 = 1
+
+
+These both show that the one input register holds one value in the K dimension, but for
+V_MFMA_F32_4X4X4_16B_F16:
+
+
+  K_L = 4 / (64 / (4 * 16)) = 4 / 1 = 4
+
+
+representing the fact that, for each lane, the two input registers hold four values in the K dimension. These
+input values are packed little-endian. For example, the third value in each row (which has k = 2 zero-indexed),
+is in bits 15:0 of the second input register for both A and B across all lanes. That 16-bit region is "item 2" in the
+layout computed below for V_MFMA_F32_4X4X4_16B_F16.
+
+Note that, in all MFMA instructions, the products M * B and N * B are less than 64, that is, the values of a single
+column of A or row of B, considered over all blocks, fit within a single input item.
+
+With this layout defined, a given input value A[b,i,k] is placed in the item
+
+
+
+7.1. Matrix fused-multiply-add (MFMA)                                                                   48 of 600

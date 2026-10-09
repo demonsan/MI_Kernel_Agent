@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+FLAT_LOAD_USHORT                                                                      18
+
+Load 16 bits of unsigned data from the flat aperture, zero extend to 32 bits and store the result into a vector
+register.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  VDATA.u32 = 32'U({ 16'0U, MEM[addr].u16 })
+
+
+
+
+FLAT_LOAD_SSHORT                                                                       19
+
+Load 16 bits of signed data from the flat aperture, sign extend to 32 bits and store the result into a vector
+register.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  VDATA.i32 = 32'I(signext(MEM[addr].i16))
+
+
+
+
+FLAT_LOAD_DWORD                                                                       20
+
+Load 32 bits of data from the flat aperture into a vector register.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  VDATA[31 : 0] = MEM[addr].b32
+
+
+
+
+FLAT_LOAD_DWORDX2                                                                    21
+
+Load 64 bits of data from the flat aperture into a vector register.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  VDATA[31 : 0] = MEM[addr].b32;
+  VDATA[63 : 32] = MEM[addr + 4U].b32
+
+
+
+
+FLAT_LOAD_DWORDX3                                                                    22
+
+Load 96 bits of data from the flat aperture into a vector register.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  VDATA[31 : 0] = MEM[addr].b32;
+  VDATA[63 : 32] = MEM[addr + 4U].b32;
+
+
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             521 of 600

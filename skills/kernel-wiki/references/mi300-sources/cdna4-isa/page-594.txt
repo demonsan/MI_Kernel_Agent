@@ -1,0 +1,29 @@
+CDNA4 Instruction Set Architecture
+
+13.3.6. VOP3P
+
+
+
+
+
+  Format       VOP3P
+
+  Description    Vector ALU format taking one, two or three pairs of 16 bit inputs and producing two 16-bit
+                 outputs (packed into 1 dword).
+
+                                            Table 88. VOP3P Fields
+
+Field Name              Bits       Format or Description
+VDST                        [7:0]        Destination VGPR
+NEG_HI                   [10:8]       Negate sources 0,1,2 of the high 16-bits.
+OPSEL                     [13:11]       Select low or high for low sources 0=[11], 1=[12], 2=[13].
+OPSEL_HI2                [14]         Select low or high for high sources 0=[14], 1=[60], 2=[59].
+CLMP                      [15]        1 = clamp result.
+OP                         [22:16]     Opcode. see next table.
+ENCODING               [31:24]     Must be: 110100111
+
+
+
+
+
+13.3. Vector ALU Formats                                                                              586 of 600

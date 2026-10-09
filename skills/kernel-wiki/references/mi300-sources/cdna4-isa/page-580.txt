@@ -1,0 +1,52 @@
+CDNA4 Instruction Set Architecture
+
+
+Opcode # Name                  Opcode # Name
+8         V_CVT_I32_F32             52       V_FREXP_MANT_F32
+10        V_CVT_F16_F32            53       V_CLREXCP
+11        V_CVT_F32_F16            56       V_MOV_B64
+12        V_CVT_RPI_I32_F32        57       V_CVT_F16_U16
+13        V_CVT_FLR_I32_F32        58        V_CVT_F16_I16
+14        V_CVT_OFF_F32_I4         59       V_CVT_U16_F16
+15        V_CVT_F32_F64            60        V_CVT_I16_F16
+16        V_CVT_F64_F32            61       V_RCP_F16
+17       V_CVT_F32_UBYTE0        62       V_SQRT_F16
+18       V_CVT_F32_UBYTE1        63       V_RSQ_F16
+19       V_CVT_F32_UBYTE2        64       V_LOG_F16
+20       V_CVT_F32_UBYTE3        65       V_EXP_F16
+21       V_CVT_U32_F64            66       V_FREXP_MANT_F16
+22       V_CVT_F64_U32            67        V_FREXP_EXP_I16_F16
+23       V_TRUNC_F64              68       V_FLOOR_F16
+24        V_CEIL_F64                69        V_CEIL_F16
+25       V_RNDNE_F64             70       V_TRUNC_F16
+26       V_FLOOR_F64              71       V_RNDNE_F16
+27       V_FRACT_F32              72       V_FRACT_F16
+28       V_TRUNC_F32              73        V_SIN_F16
+29        V_CEIL_F32                74       V_COS_F16
+30       V_RNDNE_F32             77       V_CVT_NORM_I16_F16
+31       V_FLOOR_F32              78       V_CVT_NORM_U16_F16
+32       V_EXP_F32                 79        V_SAT_PK_U8_I16
+33       V_LOG_F32                81       V_SWAP_B32
+34       V_RCP_F32                 82       V_ACCVGPR_MOV_B32
+35       V_RCP_IFLAG_F32          84       V_CVT_F32_FP8
+36       V_RSQ_F32                 85       V_CVT_F32_BF8
+37       V_RCP_F64                 86       V_CVT_PK_F32_FP8
+38       V_RSQ_F64                 87       V_CVT_PK_F32_BF8
+39       V_SQRT_F32               88       V_PRNG_B32
+40       V_SQRT_F64               89       V_PERMLANE16_SWAP_B32
+41        V_SIN_F32                 90       V_PERMLANE32_SWAP_B32
+42       V_COS_F32                 91       V_CVT_F32_BF16
+43       V_NOT_B32
+
+13.3.3. VOPC
+
+
+
+
+  Format      VOPC
+
+
+
+
+
+13.3. Vector ALU Formats                                                                              572 of 600

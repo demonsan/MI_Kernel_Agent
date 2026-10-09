@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+inputs, except that elements where the second input (known as the reference input) is zero are not included in
+the sum. Add an unsigned 32-bit integer value from the third input and store the result into a vector register.
+
+
+  ABSDIFF = lambda(x, y) (
+      x > y ? x - y : y - x);
+  // UNSIGNED comparison
+  tmp = S2.u32;
+  tmp += S1.u32[7 : 0] == 8'0U ? 0U : 32'U(ABSDIFF(S0.u32[7 : 0], S1.u32[7 : 0]));
+  tmp += S1.u32[15 : 8] == 8'0U ? 0U : 32'U(ABSDIFF(S0.u32[15 : 8], S1.u32[15 : 8]));
+  tmp += S1.u32[23 : 16] == 8'0U ? 0U : 32'U(ABSDIFF(S0.u32[23 : 16], S1.u32[23 : 16]));
+  tmp += S1.u32[31 : 24] == 8'0U ? 0U : 32'U(ABSDIFF(S0.u32[31 : 24], S1.u32[31 : 24]));
+  D0.u32 = tmp
+
+
+Notes
+
+Overflow into the upper bits is allowed.
+
+
+
+V_QSAD_PK_U16_U8                                                                      485
+
+Perform the V_SAD_U8 operation four times using different slices of the first array, all entries of the second
+array and each entry of the third array. Truncate each result to 16 bits, pack the values into a 4-entry array and
+store the array into a vector register. The first input is an 8-entry array of unsigned 8-bit integers, the second
+input is a 4-entry array of unsigned 8-bit integers and the third input is a 4-entry array of unsigned 16-bit
+integers.
+
+
+  tmp[63 : 48] = 16'B(v_sad_u8(S0[55 : 24], S1[31 : 0], S2[63 : 48].u32));
+  tmp[47 : 32] = 16'B(v_sad_u8(S0[47 : 16], S1[31 : 0], S2[47 : 32].u32));
+  tmp[31 : 16] = 16'B(v_sad_u8(S0[39 : 8], S1[31 : 0], S2[31 : 16].u32));
+  tmp[15 : 0] = 16'B(v_sad_u8(S0[31 : 0], S1[31 : 0], S2[15 : 0].u32));
+  D0.b64 = tmp.b64
+
+
+
+
+V_MQSAD_PK_U16_U8                                                                    486
+
+Perform the V_MSAD_U8 operation four times using different slices of the first array, all entries of the second
+array and each entry of the third array. Truncate each result to 16 bits, pack the values into a 4-entry array and
+store the array into a vector register. The first input is an 8-entry array of unsigned 8-bit integers, the second
+input is a 4-entry array of unsigned 8-bit integers and the third input is a 4-entry array of unsigned 16-bit
+integers.
+
+
+  tmp[63 : 48] = 16'B(v_msad_u8(S0[55 : 24], S1[31 : 0], S2[63 : 48].u32));
+  tmp[47 : 32] = 16'B(v_msad_u8(S0[47 : 16], S1[31 : 0], S2[47 : 32].u32));
+  tmp[31 : 16] = 16'B(v_msad_u8(S0[39 : 8], S1[31 : 0], S2[31 : 16].u32));
+  tmp[15 : 0] = 16'B(v_msad_u8(S0[31 : 0], S1[31 : 0], S2[15 : 0].u32));
+  D0.b64 = tmp.b64
+
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     367 of 600

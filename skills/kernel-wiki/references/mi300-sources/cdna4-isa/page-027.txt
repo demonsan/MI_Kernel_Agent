@@ -1,0 +1,55 @@
+CDNA4 Instruction Set Architecture
+
+
+Instructions                        Description
+S_CALL_B64                   Jump to a subroutine, and save return address. SGPR_pair = PC+4; PC =
+                                PC+4+SIMM16*4.
+
+For conditional branches, the branch condition can be determined by either scalar or vector operations. A
+scalar compare operation sets the Scalar Condition Code (SCC), which then can be used as a conditional branch
+condition. Vector compare operations set the VCC mask, and VCCZ or VCCNZ then can be used to determine
+branching.
+
+4.3. Workgroups
+
+Work-groups are collections of wavefronts running on the same compute unit which can synchronize and
+share data. Up to 16 wavefronts (1024 work-items) can be combined into a work-group. When multiple
+wavefronts are in a workgroup, the S_BARRIER instruction can be used to force each wavefront to wait until all
+other wavefronts reach the same instruction; then, all wavefronts continue. Any wavefront can terminate early
+using S_ENDPGM, and the barrier is considered satisfied when the remaining live waves reach their barrier
+instruction.
+
+4.4. Data Dependency Resolution
+
+Shader hardware resolves most data dependencies, but a few cases must be explicitly handled by the shader
+program. In these cases, the program must insert S_WAITCNT instructions to ensure that previous operations
+have completed before continuing.
+
+The shader has three counters that track the progress of issued instructions. S_WAITCNT waits for the values
+of these counters to be at, or below, specified values before continuing.
+
+These allow the shader writer to schedule long-latency instructions, execute unrelated work, and specify when
+results of long-latency operations are needed.
+
+Instructions of a given type return in order, but instructions of different types can complete out-of-order.
+
+   • VM_CNT: Vector memory count.
+   Determines when memory reads have returned data to VGPRs, or memory writes have completed.
+     ◦Incremented every time a vector-memory read or write (MUBUF, MTBUF, or FLAT format) instruction
+          is issued.
+     ◦Decremented for reads when the data has been written back to the VGPRs, and for writes when the
+        data has been written to the L2 cache. Ordering: Memory reads and writes return in the order they
+       were issued, including mixing reads and writes.
+   • LGKM_CNT: (LDS, (K)constant, (M)essage) Determines when one of these low-latency instructions have
+    completed.
+     ◦Incremented by 1 for every LDS instruction issued, as well as by Dword-count for scalar-memory reads
+         (1 for 1-dword loads, 2 for 2-dword or larger loads). S_memtime counts the same as an
+       s_load_dwordx2.
+     ◦Incremented by 1 for every FLAT instruction issued.
+     ◦Decremented by 1 for LDS reads or atomic-with-return when the data has been returned to VGPRs.
+     ◦Incremented by 1 for each S_SENDMSG issued. Decremented by 1 when message is sent out.
+      ◦
+
+
+
+4.3. Workgroups                                                                                       19 of 600

@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+dot products are distributed across the vector ALU for higher performance. The result matrices are stored
+back-to-back in the destination vector registers.
+
+Matrices A and B are half-precision float format. Matrices C and D are single-precision float format.
+
+Notes
+
+This instruction performs 8 passes.
+
+
+
+V_MFMA_F32_4X4X4_16B_F16                                                               74
+
+Multiply the 4x4 matrix in the first input by the 4x4 matrix in the second input and add the 4x4 matrix in the
+third input using fused multiply add. Store the resulting matrix into vector registers.
+
+
+  D = A (4x4) * B (4x4) + C (4x4)
+
+
+This instruction performs 16 matrix multiplies. Each operand contains 16 matrices back to back, and each
+matrix has elements distributed across all lanes of the wave. Each matrix multiple is computed and the row-
+column dot products are distributed across the vector ALU for higher performance. The result matrices are
+stored back-to-back in the destination vector registers.
+
+Matrices A and B are half-precision float format. Matrices C and D are single-precision float format.
+
+Notes
+
+This instruction performs 2 passes.
+
+
+
+V_SMFMAC_F32_32X32X64_BF8_BF8                                                         75
+
+Multiply the 32x64 sparse matrix in the first input by the 64x32 matrix in the second input and accumulate the
+result into the 32x32 matrix stored in the destination registers using fused multiply add. Sparse indexes for the
+first matrix are given in the third input.
+
+
+  D = A (sparse 32x64) * B (64x32) + D (32x32)
+
+
+Each operand contains a single matrix whose elements are distributed across all lanes of the wave. A single
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+Matrix A is a sparse matrix in BF8 float format, consuming half the physical storage of a dense matrix with
+same dimensions. Matrix B is a dense matrix in BF8 float format. Matrix D is single-precision float format and
+is both the output and the accumulate input.
+
+2 out of every 4 elements on the K axis of matrix A are zero. The sparse indexes are used to determine which 2
+elements are zero.
+
+
+
+
+12.10. VOP3P Instructions                                                                              289 of 600

@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].f32;
+  src = DATA.f32;
+  MEM[addr].f32 = src > tmp ? src : tmp;
+  RETURN_DATA.f32 = tmp
+
+
+Notes
+
+Floating-point compare handles NAN/INF/denorm.
+
+
+
+DS_WRAP_RTN_B32                                                                       52
+
+Given a minuend from a location in data share and a subtrahend from a vector register, subtract the two values
+iff the result is nonnegative; otherwise add a value from a second vector register to the memory location.
+
+This calculation provides flexible wraparound semantics for subtraction.
+
+
+  tmp = MEM[ADDR].u32;
+  MEM[ADDR].u32 = tmp >= DATA.u32 ? tmp - DATA.u32 : tmp + DATA2.u32;
+  RETURN_DATA = tmp
+
+
+Notes
+
+This instruction is designed to for use in ring buffer management.
+
+
+
+DS_ADD_RTN_F32                                                                         53
+
+Add two single-precision float values stored in the data register and a location in a data share. Store the original
+value from data share into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].f32;
+  MEM[addr].f32 += DATA.f32;
+  RETURN_DATA.f32 = tmp
+
+
+Notes
+
+Floating-point addition handles NAN/INF/denorm.
+
+
+
+DS_READ_B32                                                                             54
+
+
+
+
+
+12.12. LDS Instructions                                                                                 470 of 600

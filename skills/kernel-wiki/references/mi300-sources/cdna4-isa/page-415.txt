@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+V_PACK_B32_F16                                                                         672
+
+Pack two half-precision float values into a single 32-bit value and store the result into a vector register.
+
+
+  D0[31 : 16].f16 = S1.f16;
+  D0[15 : 0].f16 = S0.f16
+
+
+
+
+V_MUL_LEGACY_F32                                                                      673
+
+Multiply two floating point inputs and store the result into a vector register. Follows DX9 rules where 0.0 times
+anything produces 0.0 (this differs from other APIs when the other input is infinity or NaN).
+
+
+  if ((64'F(S0.f32) == 0.0) || (64'F(S1.f32) == 0.0)) then
+      // DX9 rules, 0.0 * x = 0.0
+      D0.f32 = 0.0F
+  else
+      D0.f32 = S0.f32 * S1.f32
+  endif
+
+
+
+
+V_CVT_PK_FP8_F32                                                                       674
+
+Convert from two single-precision float inputs to a packed FP8 float value with round to nearest even semantics
+and store the result into 16 bits of a vector register using OPSEL.
+
+
+  prev_mode = ROUND_MODE;
+  ROUND_MODE = ROUND_NEAREST_EVEN;
+  if OPSEL[3].u32 == 0U then
+      VGPR[laneId][VDST.u32][15 : 0].b16 = { f32_to_fp8(S1.f32), f32_to_fp8(S0.f32) };
+      // D0[31:16] are preserved
+  else
+      VGPR[laneId][VDST.u32][31 : 16].b16 = { f32_to_fp8(S1.f32), f32_to_fp8(S0.f32) };
+      // D0[15:0] are preserved
+  endif;
+  ROUND_MODE = prev_mode
+
+
+Notes
+
+Round to nearest even. Ignores OMOD and clamp.
+
+
+
+V_CVT_PK_BF8_F32                                                                       675
+
+Convert from two single-precision float inputs to a packed BF8 float value with round to nearest even
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     407 of 600
