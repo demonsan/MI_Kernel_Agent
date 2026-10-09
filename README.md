@@ -3,7 +3,7 @@
 > **Public subset.** The hardware knowledge base, the collection skills, and
 > the internal workflow documents are not published here — they carry internal
 > material and live in a separate internal repository. What remains is the
-> agent's own design: its loop, roles, policies, method, and evaluation.
+> agent's design and an opt-in, uninstalled continuity-guard prototype.
 
 An agent that improves GPU kernels, and whose own knowledge, skills, and
 workflows improve from the evidence its runs produce.
@@ -49,7 +49,7 @@ itself.
 ## Layout
 
 ```
-├── agent/                 ← the agent: loop, roles, policies, method
+├── agent/                 ← the agent: loop, roles, policies, method, opt-in continuity prototype
 ├── evaluation/            ← is the agent getting better?    [cases only]
 ├── improvements/          ← changes to the agent, and what was admitted [reserved]
 ├── evidence/              ← run and capture records                    [reserved]

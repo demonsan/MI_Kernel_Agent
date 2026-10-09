@@ -14,6 +14,7 @@ wrong place.
 | [`roles/`](roles/README.md) | Who owns what, and what each may not do |
 | [`policies/`](policies/README.md) | What bounds a run: approval classes, fan-out, isolation |
 | [`method/`](method/README.md) | How results are judged: measurement protocol, design space |
+| [`runtime/`](runtime/README.md) | Opt-in continuity guard prototype for a dedicated approved task; not installed |
 
 The loop that drives a single kernel task lives here. The loop that changes
 the agent itself lives in [`improvements/`](../improvements/README.md) and is
@@ -23,9 +24,11 @@ described in [docs/rsi-loop.md](../docs/rsi-loop.md).
 
 Design, not runtime. The [Planner checkpoint](loop/checkpoints.md),
 [Lead branch ledger](loop/branches.md) and [private corpus](loop/corpus.md)
-contracts are documented, **not installed**. Nothing here creates agents,
-jobs, leases, hooks, or approvals. Adapt it for a target runtime before
-installing; internal wiki sources and real run evidence are not published.
+contracts are documented, **not installed**. The optional
+[continuity guard](runtime/README.md) provides a CPU-tested project-local
+prototype, not an enabled hook, GPU lease or human approval mechanism. It
+has not been validated against a live Web session. Internal wiki sources
+and real run evidence are not published.
 
 Related paths: launch prompts in [`prompts/`](../prompts/), evaluation cases
 in [`evaluation/cases/`](../evaluation/cases/).

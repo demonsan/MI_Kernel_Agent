@@ -1,0 +1,9 @@
+# Example ONLY; all paths below are placeholders, NOT a runnable config.
+# Complete approved intake, create the private task files, seal the state,
+# then adapt and mount in a dedicated profile. Never mount globally.
+- insert:
+    - id: mi-kernel-continuity-guard
+      name: '/ABSOLUTE/PATH/TO/agent/runtime/dsh-plugin.mjs'
+      config:
+        taskRoot: '/ABSOLUTE/PRIVATE/TASK_ROOT'
+        sessionWorkspace: '/ABSOLUTE/SESSION_WORKSPACE'
