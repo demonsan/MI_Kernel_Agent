@@ -22,13 +22,12 @@ described in [docs/rsi-loop.md](../docs/rsi-loop.md).
 
 ## Status
 
-Design, not runtime. The [Planner checkpoint](loop/checkpoints.md),
-[Lead branch ledger](loop/branches.md) and [private corpus](loop/corpus.md)
-contracts are documented, **not installed**. The optional
-[continuity guard](runtime/README.md) provides a CPU-tested project-local
-prototype, not an enabled hook, GPU lease or human approval mechanism. It
-has not been validated against a live Web session. Internal wiki sources
-and real run evidence are not published.
+Design, not installed runtime. With DSH 0.2.1 the Team task board is the work
+ledger and the [mi-kernel-team plugin](../dsh_plugin/README.md) (installed in the
+local `web` profile, live-checked, not independently evaluated) auto-assigns
+ready tagged tasks and injects per-member work context; `runtime/` holds the
+legacy 0.1.x continuity/seal prototype. Nothing in these documents creates
+agents, GPU leases or approvals.
 
 Related paths: launch prompts in [`prompts/`](../prompts/), evaluation cases
 in [`evaluation/cases/`](../evaluation/cases/).

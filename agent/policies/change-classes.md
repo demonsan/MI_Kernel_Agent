@@ -67,12 +67,7 @@ occupancy 掉档。这些一旦发生，它就不是 Class A。
 2. 必须证明**既有 `P0` 路径未受影响**（见第 4 节）
 3. Architect 出具设计说明：tile 形状与数据搬运设计如何交互，为何这样切分
 
-**这是唯一需要两个测试 worker 同时介入的区域**：
-
-- Prototype Verification Worker：新分支的数值正确性（它的灵敏度倾向正是这里需要的）
-- Integration Verification Worker：覆盖矩阵、dispatch、全支持面回归
-
-两个 worker 的职责在灰色地带**刻意重叠**，因为这里同时具有「新算法代码」和「框架扩展」两重属性。
+**Class B 同时要求两类不同证据，而非两个重复测试 worker**：aiter Integration Owner 负责新路径的 bring-up（编译通过、能在 GPU 上运行；扩展域 golden 确立后移交前必须对其公开 golden 用例完成初步 debug 并记录 golden revision；gate FAIL 退回后用公开 golden 用例初步 debug），不判定正确性；同一 Independent Evidence Owner 确立扩展域 golden，对冻结的新增结构路径跑扩展域隐藏 gate 判定数值正确性，同时出具框架选择/fallback、支持面覆盖、P0 全桶回归及有效未插桩/端到端测量（见 [bring-up-and-triage](bring-up-and-triage.md)）。Reviewer 在该 checkpoint 的**一次**独立审查核对两类证据是否足以覆盖新代码与扩展范围，不能替代其中任何测试。
 
 ### Class C — 算法性改动（红色，回流阶段一）
 
@@ -107,13 +102,13 @@ T3 这条规则专门用来抓一类隐蔽问题：
 |---|---|---|---|
 | 执行者 | aiter Integration Owner | aiter Integration Owner | 回流阶段一 Implementation Owner |
 | 设计输入 | 不需要 | **需要 Architect 设计说明** | 完整阶段一设计 |
-| 正确性验证 | Integration Verification Worker | **两个 worker 同时介入** | Prototype Verification Worker |
+| 正确性/覆盖证据 | Evidence Owner 的阶段二 V0–V6 与 P0 回归 | Integration Owner bring-up；Evidence Owner 提供新路径 gate 和扩展覆盖/回归测量 | Evidence Owner 重新建立阶段一正确性与测量；适用 checkpoint 做一次 Reviewer 审查 |
 | 人类批准 | 不需要（阶段二预算内） | 不需要，但须落 extension 记录 | **需要新的 G5 或 G5 修订** |
 | `P0` 回归 | 必须 | 必须 | 必须 |
 
-## 6. 预声明扩展包线：把灰色地带前移到 G5
+## 6. 预声明扩展包线：把灰色地带前移到阶段二授权
 
-为了避免每次都临时协商边界，`integration-brief.md` 在 G5 时应**预先声明扩展包线**：
+为了避免每次都临时协商边界，`integration-brief.md` 在申请可选阶段二授权时应**预先声明扩展包线**；阶段一独立 G5 原型或语料出口不要求预先定义 aiter 包线：
 
 - 预期会扩展的 tile / 模板轴，及其取值范围
 - 这些扩展预期落在 Class A 还是 Class B
@@ -125,7 +120,7 @@ T3 这条规则专门用来抓一类隐蔽问题：
 - 包线**之内**的扩展 → 按 Class A/B 预授权，阶段二自主推进
 - 包线**之外**的扩展 → 需要显式批准，即使技术上只是「再加一个 tile」
 
-这把一次性的边界判断，从每次改动时的临时争论，变成 G5 时的一次明确约定。
+这把一次性的边界判断，从每次改动时的临时争论，变成**阶段二授权时**的一次明确约定。
 
 ## 7. 几个具体情形
 
@@ -136,7 +131,7 @@ T3 这条规则专门用来抓一类隐蔽问题：
 修复会动到**共享路径** → 技术上属于 Class C。但为一个小缺陷跑完整阶段一优化循环不成比例。
 
 **快速通道**：共享路径的缺陷修复需要
-（a）Prototype Verification Worker 重新验证全部已验收桶，
+（a）Independent Evidence Owner 重新验证全部已验收桶并另出未插桩测量证据，
 （b）对 G5 批准记录追加修订，说明修复内容与失效范围。
 **不需要**完整的新优化循环，但**必须**有人类可见的修订记录。
 
@@ -164,15 +159,15 @@ T3 这条规则专门用来抓一类隐蔽问题：
 
 > tile 名与第 4 节的证据档位 T1/T2/T3、变更等级 Class A/B/C 是三套独立记号，不要混用。
 
-1. G5 时在 brief 中声明包线：tile 轴取值集合、预期 Class、容量约束。
+1. 可选阶段二授权时在 brief 中声明包线：tile 轴取值集合、预期 Class、容量约束。
 2. 新增 `tile-1`、`tile-2`，仅为配置表与模板实例 → 预判 Class A。
 3. 编译后对 `P0` 做 code object 比对：
    - 逐字节一致 → T1 档，按 Class A 推进
    - 有差异但 `P0` 数值与性能不变 → T2 档，记录差异原因
    - `P0` 性能回退（如 VGPR 上升导致 occupancy 掉档）→ **T3 档，转 Class C**
-4. 某个 shape 需要新的尾部分支 → Class B：Architect 设计说明 + 两个 worker 同时验证。
+4. 某个 shape 需要新的尾部分支 → Class B：Architect 设计说明 + Integration Owner bring-up + Evidence Owner 的新路径 gate 与全支持面两类报告，checkpoint Reviewer 只作一次综合审查。
 5. 全程每次改动后对 `P0` 重跑正确性与性能回归。
-6. 最后由 Integration Verification Worker 建立覆盖矩阵、dispatch 双向正确性与全支持面回归证据。
+6. 最后由 Evidence Owner 建立覆盖矩阵、dispatch 双向正确性与全支持面回归/端到端测量证据，Reviewer 在 G6 checkpoint 一次审查。
 
 ## 9. 反模式
 

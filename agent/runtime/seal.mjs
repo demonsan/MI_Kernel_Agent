@@ -1,4 +1,5 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
+// LEGACY (DSH 0.1.x). Targets APIs removed in DSH 0.2.1; do not mount. See dsh_plugin/README.md.
 // Explicit Lead-owned commit of task state before new dispatch. This tool
 // seals files; it cannot grant human approval or certify a child job is alive.
 import { closeSync, existsSync, fsyncSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -102,11 +103,18 @@ export function seal(taskRoot, args) {
   // Reject stale checkpoint bindings and malformed branch DAG before writing.
   // Live-job observations cannot be forged here: the DSH runtime guard checks
   // the real jobs independently before allowing the next model/tool action.
-  const running = branches.filter(branch => ['running', 'downstream-running'].includes(branch.status))
+  const running = branches.filter(branch => ['running', 'downstream-running'].includes(branch.status)
+    && branch.executionMode !== 'continuable')
     .map(branch => ({ id: branch.jobId, owner: branch.ownerSessionId, status: 'running' }));
-  verifyContinuity(root, state, { liveJobs: running });
+  const childCatalog = branches.filter(branch => branch.executionMode === 'continuable'
+    && branch.childSessionId !== undefined)
+    .map(branch => ({ id: branch.childSessionId, owner: branch.ownerSessionId,
+      mode: 'continuable', activity: 'running' }));
+  // These observations are ONLY structural stand-ins for sealing. The mounted
+  // plugin checks the real DSH child catalog and jobs before any dispatch.
+  verifyContinuity(root, state, { liveJobs: running, childCatalog });
   writeAtomic(target, JSON.stringify(state, null, 2) + '\n');
-  return loadContinuity(root, { liveJobs: running });
+  return loadContinuity(root, { liveJobs: running, childCatalog });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

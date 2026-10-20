@@ -1,3 +1,4 @@
+﻿// LEGACY (DSH 0.1.x). Targets APIs removed in DSH 0.2.1; do not mount. See dsh_plugin/README.md.
 // Private, project-local state validation. DSH compaction changes conversation
 // history, not these task-root files. Reject unknown or torn state rather than
 // reconstructing it from a model summary.
@@ -24,7 +25,7 @@ function requireField(value, label) {
   return value;
 }
 
-function safeFile(root, item, label) {
+export function safeFile(root, item, label) {
   const spec = requireField(item?.path, `${label}.path`);
   if (isAbsolute(spec) || spec.includes('\\') || spec.split('/').some(part => !part || part === '.' || part === '..')) {
     throw new ContinuityError('UNSAFE_PATH', `${label}: ${spec}`);
@@ -60,10 +61,21 @@ function verifyFile(root, item, label, requiredPath) {
   if (actual !== item.sha256) throw new ContinuityError('STALE_FILE', `${label}: expected ${item.sha256}, found ${actual}`);
 }
 
-function assertBranches(state, root, liveJobs) {
+export function assertBranches(state, root, liveJobs, childCatalog) {
   if (!Array.isArray(state.branches)) throw new ContinuityError('INVALID_STATE', 'branches must be an array');
   const seen = new Set();
   const live = new Map();
+  const children = new Map();
+  if (childCatalog !== undefined) {
+    for (const child of childCatalog) {
+      if (typeof child.id !== 'string' || typeof child.owner !== 'string'
+        || child.mode !== 'continuable' || !['running', 'inactive'].includes(child.activity)
+        || children.has(child.id)) {
+        throw new ContinuityError('UNKNOWN_CHILD', 'malformed, duplicate or unsupported direct-child observation');
+      }
+      children.set(child.id, child);
+    }
+  }
   if (liveJobs !== undefined) {
     for (const job of liveJobs) {
       if (typeof job.id !== 'string' || typeof job.owner !== 'string' || typeof job.status !== 'string') {
@@ -74,6 +86,7 @@ function assertBranches(state, root, liveJobs) {
     }
   }
   const tracked = new Set();
+  const trackedChildren = new Set();
   for (const branch of state.branches) {
     const id = requireField(branch?.id, 'branch.id');
     if (seen.has(id)) throw new ContinuityError('INVALID_STATE', `duplicate branch ${id}`);
@@ -92,18 +105,56 @@ function assertBranches(state, root, liveJobs) {
       throw new ContinuityError('INVALID_STATE', `branch ${id}: invalid dependencies`);
     }
     if (branch.record) verifyFile(root, branch.record, `branch ${id} record`, `records/branches/${id}.md`);
+    if (id.includes('/') && (branch.status === 'ready-for-downstream' || TERMINAL.has(branch.status))
+      && !branch.roleLedger) {
+      throw new ContinuityError('MISSING_FILE', `branch ${id}: owner role ledger hash required at handoff/terminal status`);
+    }
+    if (branch.roleLedger) {
+      const owner = requireField(branch.ownerSessionId, `branch ${id}.ownerSessionId`);
+      if (!/^[A-Za-z0-9_-]{1,100}$/.test(owner)) throw new ContinuityError('UNSAFE_PATH', `branch ${id}: unsafe role owner`);
+      verifyFile(root, branch.roleLedger, `branch ${id} role ledger`, `records/roles/${owner}/branch-ledger.md`);
+      if (!readFileSync(safeFile(root, branch.roleLedger, `branch ${id} role ledger`), 'utf8').includes(id)) {
+        throw new ContinuityError('STALE_BRANCH', `role ledger does not mention global branch ${id}`);
+      }
+    }
     if (branch.status === 'ready-for-downstream' || TERMINAL.has(branch.status)) {
       if (!branch.record) throw new ContinuityError('MISSING_FILE', `branch ${id}: signed record required`);
     }
-    if (RUNNING.has(branch.status)) {
-      const jobId = requireField(branch.jobId, `branch ${id}.jobId`);
+    if (branch.executionMode !== undefined && !['job', 'continuable'].includes(branch.executionMode)) {
+      throw new ContinuityError('INVALID_STATE', `branch ${id}: unknown executionMode`);
+    }
+    if (branch.executionMode === 'continuable' && branch.jobId !== undefined) {
+      throw new ContinuityError('INVALID_STATE', `branch ${id}: continuable child cannot masquerade as a jobs Task`);
+    }
+    if (branch.executionMode !== 'continuable' && branch.childSessionId !== undefined) {
+      throw new ContinuityError('INVALID_STATE', `branch ${id}: one-shot job cannot masquerade as a continuable child`);
+    }
+    if (branch.executionMode === 'continuable' && branch.childSessionId !== undefined) {
+      const childId = requireField(branch.childSessionId, `branch ${id}.childSessionId`);
       const owner = requireField(branch.ownerSessionId, `branch ${id}.ownerSessionId`);
-      if (tracked.has(jobId)) throw new ContinuityError('INVALID_STATE', `job ${jobId} belongs to two branches`);
-      tracked.add(jobId);
-      if (liveJobs === undefined) throw new ContinuityError('UNKNOWN_JOB', `branch ${id}: no runtime job observation`);
-      const observed = live.get(jobId);
-      if (!observed || observed.owner !== owner || !LIVE.has(observed.status)) {
-        throw new ContinuityError('UNKNOWN_JOB', `branch ${id}: runtime job ${jobId} is absent or not live under ${owner}`);
+      if (trackedChildren.has(childId)) throw new ContinuityError('INVALID_STATE', `child ${childId} belongs to two branches`);
+      trackedChildren.add(childId);
+      if (childCatalog === undefined) throw new ContinuityError('UNKNOWN_CHILD', `branch ${id}: direct-child catalog unavailable`);
+      const observed = children.get(childId);
+      if (!observed || observed.owner !== owner) {
+        throw new ContinuityError('UNKNOWN_CHILD', `branch ${id}: continuable child ${childId} is not a direct child of ${owner}`);
+      }
+      // Inactive means no current turn, not a completion verdict. Ready and
+      // terminal branches also keep the durable child id for recovery.
+    }
+    if (RUNNING.has(branch.status)) {
+      const owner = requireField(branch.ownerSessionId, `branch ${id}.ownerSessionId`);
+      if (branch.executionMode === 'continuable') {
+        requireField(branch.childSessionId, `branch ${id}.childSessionId`);
+      } else {
+        const jobId = requireField(branch.jobId, `branch ${id}.jobId`);
+        if (tracked.has(jobId)) throw new ContinuityError('INVALID_STATE', `job ${jobId} belongs to two branches`);
+        tracked.add(jobId);
+        if (liveJobs === undefined) throw new ContinuityError('UNKNOWN_JOB', `branch ${id}: no runtime job observation`);
+        const observed = live.get(jobId);
+        if (!observed || observed.owner !== owner || !LIVE.has(observed.status)) {
+          throw new ContinuityError('UNKNOWN_JOB', `branch ${id}: runtime job ${jobId} is absent or not live under ${owner}`);
+        }
       }
     }
   }
@@ -129,9 +180,16 @@ function assertBranches(state, root, liveJobs) {
       }
     }
   }
+  if (childCatalog !== undefined) {
+    for (const child of children.values()) {
+      if (!trackedChildren.has(child.id)) {
+        throw new ContinuityError('UNTRACKED_CHILD', `continuable child ${child.id} owned by ${child.owner} is absent from the ledger`);
+      }
+    }
+  }
 }
 
-export function verifyContinuity(taskRoot, state, { liveJobs, goalObjective } = {}) {
+export function verifyContinuity(taskRoot, state, { liveJobs, childCatalog, goalObjective } = {}) {
   const root = resolve(taskRoot);
   if (state?.format !== 1 || !Number.isSafeInteger(state.revision) || state.revision < 1
     || !requireField(state.runId, 'runId')) throw new ContinuityError('INVALID_STATE', 'invalid manifest header');
@@ -173,7 +231,7 @@ export function verifyContinuity(taskRoot, state, { liveJobs, goalObjective } = 
     throw new ContinuityError('GOAL_MISMATCH', 'runtime goal differs from approved manifest objective');
   }
   requireField(state.objective, 'objective');
-  assertBranches(state, root, liveJobs);
+  assertBranches(state, root, liveJobs, childCatalog);
   return state;
 }
 

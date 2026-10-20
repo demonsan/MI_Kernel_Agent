@@ -99,11 +99,55 @@ plausible-looking conclusion turns out to be unsupported. The full list lives in
 
 ## Multi-role runs
 
-Larger efforts split into two phases with different owners and deliberately
-different verification biases: prototype optimization judged on sensitivity,
-then integration judged on coverage and regression. Phase boundaries are
-approval gates bound to exact revisions and hashes rather than to
-conversation state.
+Phase 1 is a standalone kernel exploration: an approved prototype and/or a
+private kernel-generation corpus assembled by the Corpus Collector from
+preserved trajectories and verified results. Corpus admission is separate
+from prototype G5 acceptance, and either can complete Phase 1 without aiter.
+Only when separately authorized does Phase 2 integrate an exact G5 prototype,
+with a different implementation owner. A run starts with intake only: until
+the human approves G0/G1 bound to exact revisions
+(`MI-G0G1-APPROVED: …` in a session launched with `MI-INTAKE`), the team
+plugin denies the Lead team building, tasks, delegation and worktrees
+([task loop §1](../agent/loop/task-loop.md#1-intake-first)). After the G2
+baseline, each optimization round starts with a
+design-space round: the Architect fans out one subagent per mechanism
+family/axis plus a red-team into a plugin-gated map of considered (including
+rejected) families, and the Lead selects candidates from that map, whose
+sketches are then promoted to full D1–D3 cards
+([kernel design](../agent/method/kernel-design.md)). The implementation owner brings each
+candidate up itself until it compiles and runs on the GPU and, once the
+golden is established, until it has debugged the public golden cases
+(recording the golden revision), on its own per-card reservation, without
+judging correctness. The one Independent
+Evidence Owner owns correctness judgment and the performance stage: it
+establishes the golden (reference, comparator, tolerance, legal domain,
+V0–V6 suite; public golden cases + hidden gate set) once per frozen spec
+revision, runs a hidden pre-timing gate once on each frozen binary without
+debugging failures, reports a gate failure with a public reproducer to the
+Lead, which returns it to the implementation owner (same worktree) through
+`mi_correctness_debug_round` for preliminary debugging — only what that owner cannot
+fix goes to the Lead, who decides whether the Architect (design) needs to be
+involved — and keeps that correctness record separate from
+its measurement report, rebuilding coverage and regression evidence on the
+Phase-2 framework path ([bring-up and triage](../agent/policies/bring-up-and-triage.md)); a fresh Checkpoint
+Reviewer challenges each proposed exit **once**, without repeating GPU tests
+or replacing G5/G7 human approvals. See [checkpoint review](../agent/loop/checkpoint-review.md).
+All boundaries bind to exact revisions and hashes rather than conversation
+state. The DSH Team [task board](../agent/loop/branches.md) tracks
+cross-role dependencies, owners and decisions; the
+[mi-kernel-team plugin](../dsh_plugin/README.md) auto-assigns ready
+tagged tasks and injects **each member's own tasks and live children** as
+runtime context so compaction cannot substitute a chat summary for its actual
+unfinished work. It also enforces that only the Lead creates and assigns
+tasks (a teammate completes its own tasks, messages only the Lead and
+dispatches only to its own subagents), and confines the file writes of a
+teammate and its subagents to its task's write scope: one git worktree per
+candidate for the writer, records-only for design, ideation and Evidence. The role hands off a branch with its signed record path/hash
+and child agent ID, which Lead checks before downstream work. Independent branches hand off early while
+dependent gates wait. [GPU scheduling](../agent/policies/gpu-scheduling.md)
+permits independent single-card tests on separately reserved idle GPUs, but
+rocprofv3 and multi-GPU jobs are node-exclusive; this is a proposed policy,
+not evidence that per-device locks are already installed.
 
 Two properties keep the gates meaningful. Implementation never certifies
 itself. And independent review runs in a fresh context on a different model

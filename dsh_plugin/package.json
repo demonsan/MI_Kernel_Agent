@@ -1,0 +1,11 @@
+{
+  "name": "mi-kernel-team-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.mjs",
+  "description": "MI Kernel Agent team glue for DSH 0.2.1 Agent Teams: ready-task auto-dispatch, per-member work context, candidate pipeline tasks.",
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0"
+  }
+}
