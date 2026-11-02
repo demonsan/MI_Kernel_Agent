@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Convert from an FP8 float input to a single-precision float value and store the result into a vector register.
+
+
+  if SDWA_SRC0_SEL == BYTE1.b3 then
+      D0.f32 = fp8_to_f32(S0[15 : 8].fp8)
+  elsif SDWA_SRC0_SEL == BYTE2.b3 then
+      D0.f32 = fp8_to_f32(S0[23 : 16].fp8)
+  elsif SDWA_SRC0_SEL == BYTE3.b3 then
+      D0.f32 = fp8_to_f32(S0[31 : 24].fp8)
+  else
+      // BYTE0 implied
+      D0.f32 = fp8_to_f32(S0[7 : 0].fp8)
+  endif
+
+
+Notes
+
+SDWA encoding allows SRC0_SEL to control which byte of S0 is converted. Only the BYTE selects of SRC0_SEL
+are legal. If this instruction is not encoded in SDWA then BYTE0 is implied.
+
+
+
+V_CVT_F32_BF8                                                                          469
+
+Convert from a BF8 float input to a single-precision float value and store the result into a vector register.
+
+
+  if SDWA_SRC0_SEL == BYTE1.b3 then
+      D0.f32 = bf8_to_f32(S0[15 : 8].bf8)
+  elsif SDWA_SRC0_SEL == BYTE2.b3 then
+      D0.f32 = bf8_to_f32(S0[23 : 16].bf8)
+  elsif SDWA_SRC0_SEL == BYTE3.b3 then
+      D0.f32 = bf8_to_f32(S0[31 : 24].bf8)
+  else
+      // BYTE0 implied
+      D0.f32 = bf8_to_f32(S0[7 : 0].bf8)
+  endif
+
+
+Notes
+
+SDWA encoding allows SRC0_SEL to control which byte of S0 is converted. Only the BYTE selects of SRC0_SEL
+are legal. If this instruction is not encoded in SDWA then BYTE0 is implied.
+
+
+
+V_CVT_PK_F32_FP8                                                                       470
+
+Convert from a packed 2-component FP8 float input to a packed single-precision float value and store the result
+into a vector register.
+
+
+  tmp = SDWA_SRC0_SEL[1 : 0] == WORD1.b2 ? S0[31 : 16] : S0[15 : 0];
+  D0[31 : 0].f32 = fp8_to_f32(tmp[7 : 0].fp8);
+  D0[63 : 32].f32 = fp8_to_f32(tmp[15 : 8].fp8)
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     336 of 600

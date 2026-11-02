@@ -1,0 +1,56 @@
+CDNA4 Instruction Set Architecture
+
+Chapter 10. Flat Memory Instructions
+
+Flat Memory instructions read, or write, one piece of data into, or out of, VGPRs; they do this separately for
+each work-item in a wavefront. Unlike buffer or image instructions, Flat instructions do not use a resource
+constant to define the base address of a surface. Instead, Flat instructions use a single flat address from the
+VGPR; this addresses memory as a single flat memory space. This memory space includes video memory,
+system memory, LDS memory, and scratch (private) memory. Parts of the flat memory space may not map to
+any real memory, and accessing these regions generates a memory-violation error. The determination of the
+memory space to which an address maps is controlled by a set of "memory aperture" base and size registers.
+
+10.1. Flat Memory Instruction
+
+Flat memory instructions let the kernel read or write data in memory, or perform atomic operations on data
+already in memory. These operations occur through the texture L2 cache. The instruction declares which
+VGPR holds the address (either 32- or 64-bit, depending on the memory configuration), the VGPR which sends
+and the VGPR which receives data. Flat instructions also use M0 as described in the table below:
+
+                              Table 54. Flat, Global and Scratch Microcode Formats
+
+Field    Bit Size Description
+OP     7      Opcode. Can be Flat, Scratch or Global instruction. See next table.
+ADDR  8     VGPR which holds the address. For 64-bit addresses, ADDR has the LSBs, and ADDR+1 has the MSBs.
+DATA   8     VGPR which holds the first Dword of data. Instructions can use 0-4 Dwords.
+VDST   8     VGPR destination for data returned to the kernel, either from LOADs or Atomics with SC[0]=1 (return pre-
+              op value).
+SC      2     Memory Scope
+NT     1      Non-Temporal
+ACC    1     DATA is Accumulation VGPR
+SEG    2     Memory Segment: 0=FLAT, 1=SCRATCH, 2=GLOBAL, 3=reserved.
+SVE    1       Scratch VGPR Enable - indicates if a VGPR contributes to calculating scratch memory addresses.
+NV     1       Non-volatile. When set, the read/write is operating on non-volatile memory.
+OFFSET 13     Address offset.
+                  Scratch, Global: 13-bit signed byte offset.
+                    Flat: 12-bit unsigned offset (MSB is ignored).
+SADDR 7       Scalar SGPR that provides an offset address. To disable, set this field to 0x7F. Meaning of this field is
+                  different for Scratch and Global:
+                    Flat: Unused.
+                  Scratch: Use an SGPR (instead of VGPR) for the address.
+                 Global: Use the SGPR to provide a base address; the VGPR provides a 32-bit offset.
+M0     16      Implied use of M0 for SCRATCH and GLOBAL only when LDS=1. Provides the LDS address-offset.
+
+                               Table 55. Flat, Global and Scratch Opcodes
+
+Flat Opcodes                    Global Opcodes                    Scratch Opcodes
+FLAT                     GLOBAL                     SCRATCH
+FLAT_LOAD_UBYTE          GLOBAL_LOAD_UBYTE           SCRATCH_LOAD_UBYTE
+FLAT_LOAD_UBYTE_D16       GLOBAL_LOAD_UBYTE_D16       SCRATCH_LOAD_UBYTE_D16
+FLAT_LOAD_UBYTE_D16_HI    GLOBAL_LOAD_UBYTE_D16_HI     SCRATCH_LOAD_UBYTE_D16_HI
+FLAT_LOAD_SBYTE           GLOBAL_LOAD_SBYTE           SCRATCH_LOAD_SBYTE
+FLAT_LOAD_SBYTE_D16       GLOBAL_LOAD_SBYTE_D16        SCRATCH_LOAD_SBYTE_D16
+
+
+
+10.1. Flat Memory Instruction                                                                            90 of 600

@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  // Mem access size depends on format
+  VDATA[31 : 16].b16 = 16'B(ConvertFromFormat(MEM[addr + ChannelOffsetY()]))
+
+
+
+
+BUFFER_LOAD_FORMAT_D16_XYZ                                                           10
+
+Load 3-component formatted data from a buffer surface, convert the data to packed 16 bit integral or floating
+point format, then store the result into a vector register. The resource descriptor specifies the data format of
+the surface.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[15 : 0].b16 = 16'B(ConvertFromFormat(MEM[addr + ChannelOffsetX()]));
+  // Mem access size depends on format
+  VDATA[31 : 16].b16 = 16'B(ConvertFromFormat(MEM[addr + ChannelOffsetY()]));
+  VDATA[47 : 32].b16 = 16'B(ConvertFromFormat(MEM[addr + ChannelOffsetZ()]));
+  // VDATA[63:48].b16 is preserved.
+
+
+
+
+BUFFER_LOAD_FORMAT_D16_XYZW                                                         11
+
+Load 4-component formatted data from a buffer surface, convert the data to packed 16 bit integral or floating
+point format, then store the result into a vector register. The resource descriptor specifies the data format of
+the surface.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[15 : 0].b16 = 16'B(ConvertFromFormat(MEM[addr + ChannelOffsetX()]));
+  // Mem access size depends on format
+  VDATA[31 : 16].b16 = 16'B(ConvertFromFormat(MEM[addr + ChannelOffsetY()]));
+  VDATA[47 : 32].b16 = 16'B(ConvertFromFormat(MEM[addr + ChannelOffsetZ()]));
+  VDATA[63 : 48].b16 = 16'B(ConvertFromFormat(MEM[addr + ChannelOffsetW()]))
+
+
+
+
+BUFFER_STORE_FORMAT_D16_X                                                            12
+
+Convert 16 bits of data from the low 16 bits of a 32-bit vector input register into 1-component formatted data
+and store the data into a buffer surface. The instruction specifies the data format of the surface, overriding the
+resource descriptor.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  MEM[addr + ChannelOffsetX()] = ConvertToFormat(32'B(VDATA[15 : 0].b16));
+  // Mem access size depends on format
+
+
+
+
+BUFFER_STORE_FORMAT_D16_XY                                                           13
+
+
+
+
+12.13. MUBUF Instructions                                                                             498 of 600

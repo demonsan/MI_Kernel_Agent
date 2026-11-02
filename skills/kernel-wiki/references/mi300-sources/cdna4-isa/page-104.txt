@@ -1,0 +1,41 @@
+CDNA4 Instruction Set Architecture
+
+
+turning them into serial accesses. This can decrease the effective bandwidth of the LDS. To help achieve
+optimal throughput (optimal efficiency), therefore, it is important to avoid bank conflicts. A knowledge of
+request scheduling and address mapping can be key to help achieving this.
+
+11.2. Dataflow in Memory Hierarchy
+
+The figure below is a conceptual diagram of the dataflow within the memory structure.
+
+
+
+
+
+To load data into LDS from global memory, it is read from global memory and placed into the work-item’s
+registers; then, a store is performed to LDS. Similarly, to store data into global memory, data is read from LDS
+and placed into the workitem’s registers, then placed into global memory. To make effective use of the LDS, a
+kernel must perform many operations on what is transferred between global memory and LDS. It also is
+possible to load data from a memory buffer directly into LDS, bypassing VGPRs.
+
+LDS atomics are performed in the LDS hardware. (Thus, although ALUs are not directly used for these
+operations, latency is incurred by the LDS executing this function.)
+
+11.3. LDS Access
+
+The LDS is accessed via indexed or atomic instructions.
+
+11.3.1. Data Share Indexed and Atomic Access
+
+Indexed and atomic operations supply a unique address per work-item from the VGPRs to the LDS, and supply
+or return unique data per work-item back to VGPRs. Due to the internal banked structure of LDS, operations
+can complete in as little as two cycles, or take as many 64 cycles, depending upon the number of bank conflicts
+(addresses that map to the same memory bank).
+
+Indexed operations are simple LDS load and store operations that read data from, and return data to, VGPRs.
+
+
+
+
+11.2. Dataflow in Memory Hierarchy                                                                      96 of 600

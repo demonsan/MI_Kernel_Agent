@@ -1,0 +1,43 @@
+CDNA4 Instruction Set Architecture
+
+Chapter 5. Scalar ALU Operations
+
+Scalar ALU (SALU) instructions operate on a single value per wavefront. These operations consist of 32-bit
+integer arithmetic and 32- or 64-bit bit-wise operations. The SALU also can perform operations directly on the
+Program Counter, allowing the program to create a call stack in SGPRs. Many operations also set the Scalar
+Condition Code bit (SCC) to indicate the result of a comparison, a carry-out, or whether the instruction result
+was zero.
+
+5.1. SALU Instruction Formats
+
+SALU instructions are encoded in one of five microcode formats, shown below:
+
+
+
+
+
+Each of these instruction formats uses some of these fields:
+
+Field                   Description
+OP                   Opcode: instruction to be executed.
+SDST                    Destination SGPR.
+SSRC0                     First source operand.
+SSRC1                Second source operand.
+SIMM16                Signed immediate 16-bit integer constant.
+
+The lists of similar instructions sometimes use a condensed form using curly braces { } to express a list of
+possible names. For example, S_AND_{B32, B64} defines two legal instructions: S_AND_B32 and S_AND_B64.
+
+5.2. Scalar ALU Operands
+
+Valid operands of SALU instructions are:
+
+   • SGPRs, including trap temporary SGPRs.
+   • Mode register.
+   • Status register (read-only).
+   • M0 register.
+   • TrapSts register.
+
+
+
+5.1. SALU Instruction Formats                                                                           24 of 600

@@ -1,0 +1,58 @@
+CDNA4 Instruction Set Architecture
+
+
+Instruction                           Encoding   Sets SCC? Operation
+S_MOVRELS_{B32,B64}                SOP1      n       Move a value into an SGPR relative to the value in M0.
+S_MOVRELD_{B32,B64}                                MOVERELS: D = SGPR[S0+M0]
+                                                MOVERELD: SGPR[D+M0] = S0
+                                                            Index must be even for 64. M0 is an unsigned index.
+
+5.8. Access Instructions
+
+These instructions access hardware internal registers.
+
+                                     Table 18. Hardware Internal Registers
+
+Instruction               Encoding    Sets      Operation
+                                    SCC?
+S_GETREG_B32           SOPK*     n        Read a hardware register into the LSBs of D.
+S_SETREG_B32           SOPK*     n         Write the LSBs of D into a hardware register. (Note that D is a
+                                                  source SGPR.) Must add an S_NOP between two consecutive
+                                          S_SETREG to the same register.
+S_SETREG_IMM32_B32     SOPK*     n       S_SETREG where 32-bit data comes from a literal constant (so this is
+                                                 a 64-bit instruction format).
+
+The hardware register is specified in the DEST field of the instruction, using the values in the table above.
+Some bits of the DEST specify which register to read/write, but additional bits specify which bits in the register
+to read/write:
+
+
+  SIMM16 = {size[4:0], offset[4:0], hwRegId[5:0]}; offset is 0..31, size is 1..32.
+
+
+                            Table 19. Hardware Register Values
+
+Code Register                   Description
+0     reserved
+1   MODE                   R/W.
+2    STATUS                  Read only.
+3    TRAPSTS                 R/W.
+4    HW_ID                  Read only. Debug only.
+5    GPR_ALLOC              Read only. {sgpr_size, sgpr_base, vgpr_size, vgpr_base }.
+6    LDS_ALLOC              Read only. {lds_size, lds_base}.
+7     IB_STS                  Read only. {lgkm_cnt, exp_cnt, vm_cnt}.
+8 - 15                              reserved.
+16   TBA_LO                  Trap base address register [31:0].
+17   TBA_HI                   Trap base address register [47:32].
+18   TMA_LO                  Trap memory address register [31:0].
+19   TMA_HI                  Trap memory address register [47:32].
+20   XCC_ID                  ID of the XCC this wave is running on
+21   PERF_SNAPSHOT_DATA     Stochastic Performance sampling data
+22   PERF_SNAPSHOT_DATA1    Stochastic Performance sampling data1
+23   PERF_SNAPSHOT_PC_LO    Stochastic Performance sampling program counter
+24   PERF_SNAPSHOT_PC_HI    Stochastic Performance sampling program counter
+
+
+
+
+5.8. Access Instructions                                                                                 29 of 600

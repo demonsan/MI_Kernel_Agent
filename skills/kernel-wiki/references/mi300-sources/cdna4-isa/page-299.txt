@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  D = A (sparse 32x64) * B (64x32) + D (32x32)
+
+
+Each operand contains a single matrix whose elements are distributed across all lanes of the wave. A single
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+Matrix A is a sparse matrix in BF8 float format, consuming half the physical storage of a dense matrix with
+same dimensions. Matrix B is a dense matrix in FP8 float format. Matrix D is single-precision float format and
+is both the output and the accumulate input.
+
+2 out of every 4 elements on the K axis of matrix A are zero. The sparse indexes are used to determine which 2
+elements are zero.
+
+Notes
+
+NEG[1:0] and ABS[1:0] must be zero. CLAMP is not supported. Round toward nearest even semantics.
+
+
+
+V_SMFMAC_F32_32X32X64_FP8_BF8                                                         79
+
+Multiply the 32x64 sparse matrix in the first input by the 64x32 matrix in the second input and accumulate the
+result into the 32x32 matrix stored in the destination registers using fused multiply add. Sparse indexes for the
+first matrix are given in the third input.
+
+
+  D = A (sparse 32x64) * B (64x32) + D (32x32)
+
+
+Each operand contains a single matrix whose elements are distributed across all lanes of the wave. A single
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+Matrix A is a sparse matrix in FP8 float format, consuming half the physical storage of a dense matrix with
+same dimensions. Matrix B is a dense matrix in BF8 float format. Matrix D is single-precision float format and
+is both the output and the accumulate input.
+
+2 out of every 4 elements on the K axis of matrix A are zero. The sparse indexes are used to determine which 2
+elements are zero.
+
+Notes
+
+NEG[1:0] and ABS[1:0] must be zero. CLAMP is not supported. Round toward nearest even semantics.
+
+
+
+V_MFMA_I32_32X32X4_2B_I8                                                               80
+
+Multiply the 32x4 matrix in the first input by the 4x32 matrix in the second input and add the 32x32 matrix in
+the third input using fused multiply add. Store the resulting matrix into vector registers.
+
+
+
+
+
+12.10. VOP3P Instructions                                                                              291 of 600

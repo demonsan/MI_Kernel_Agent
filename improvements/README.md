@@ -3,7 +3,7 @@
 Changes to the agent itself — its knowledge, its skills, its workflows, its
 policies — and the record of which were admitted.
 
-Reserved. Nothing here is wired up yet.
+First entry admitted 2026-09-29 (see `ledger.md`); the process is still manual.
 
 | Path | Holds |
 |---|---|

@@ -1,0 +1,34 @@
+AMD Instinct™MI300 GPU Memory Bandwidth                                                              3
+
+
+
+
+
+                                     Fig. 1. MI300 Performance Architecture
+
+
+5 pipelines execute Vector ALU (VALU), SALU/Scalar Memory (SMEM), LDS, branch/control, and
+Vector Memory (VMEM) instructions in parallel . The instruction issue rates for SALU/SMEM and
+branch instructions are 1 cycle/instruction, compared to 4 cycles, or Quad Cycle (QCYCLE), for
+VALU and VMEM instructions. The VMEM pipeline is shared by all 4 SIMDs to enable all external
+memory accesses, including HBM, I/O, and host memory.
+  On the frontend, each XCD contains a Command Processor - Compute (CPC). The CPC commu-
+nicates with CPCs on other XCDs to implement coordinated workgroup dispatch at granularity of
+configurable chunk sized of workgroups. The kernel dispatched from the host side is broken into
+chunks of workgroups, which are allocated to XCD in round-robin fashion. CPC is responsible for
+unrolling the chunks of workgroups and dispatching them to all 4 SEs on the same XCD, also in
+round-robin. The workgroup dispatch rate to an SE is 4 cycles/workgroup.
+  Each SE contains an SPI to manages wave dispatch, wave state and resource tracking, and wave
+retirement. Upon receiving workgroups from CPC, it tries to unroll them into waves, considering
+the available resources and the incoming workgroup’s resource requirements. A workgroup’s
+execution resources include wave slot, VGPR, SGPR, LDS, barriers, etc. A workgroup is ready to be
+unrolled and dispatched to CU when the resource requirements for all waves in the workgroup are
+satisfied. The peak wave dispatch rate is 4 cycles/wave. In addition to the workgroup unrolling and
+wave dispatch, SPI also tracks wave states and events to ensure orderly execution.
+  Table 2 lists the key architectural parameters for existing MI300 family SoCs.
+
+
+
+
+
+                                                                                                                                   , Vol. 1, No. 1, Article . Publication date: June 2024.

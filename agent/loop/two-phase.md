@@ -1,11 +1,11 @@
-# 两阶段工作流与两个独立测试 Worker — DRAFT
+# 阶段一独立收尾；按需进入阶段二，同一 Evidence Owner 的两种验收侧重 — DRAFT
 
 > INTERNAL-ONLY。供 [task-loop.md](./task-loop.md) 按需加载。
 > 角色权限与产物所有权见 [contracts.md](../roles/contracts.md)；测量方法见 [performance.md](../method/performance.md)。
 
-## 1. 为什么要拆成两个阶段
+## 1. 阶段一能独立完成；选择集成时才进入第二阶段
 
-原型阶段与集成阶段解决的**不是同一个问题**，失败代价也不同：
+阶段一可交付获批原型、私有 kernel 生成语料或两者，无需 aiter 目标或第二阶段人员；语料的负面与待定样本可在没有加速原型时按独立规则接纳（见 [corpus.md](./corpus.md)）。只有用户另行批准集成时，才进入解决不同问题的第二阶段。原型与集成的失败代价也不同：
 
 | | 阶段一：Kernel 优化与原型 | 阶段二：Kernel 扩展与 aiter 集成 |
 |---|---|---|
@@ -16,30 +16,30 @@
 | 失败代价 | 浪费优化预算 | **破坏生产** |
 | 典型缺陷 | 数值错误、虚假加速、尾部越界 | dispatch 选错、fallback 失效、其他 shape 回退、tuning config 不可移植 |
 
-因此两个阶段各自配备**独立的实现负责人**与**独立的测试 worker**，测试倾向刻意不同。
+两个阶段仍有不同的实现负责人；**一个独立 Evidence Owner** 在阶段一侧重数值与候选有效性，在阶段二侧重框架覆盖与回归。它保留两种分离的正确性/计量产物，不用增加两个常驻测试 worker 或第二个 Reviewer。每次提议通过 checkpoint 时由同一个按需 Checkpoint Reviewer 综合审查，见 [checkpoint-review.md](./checkpoint-review.md)。
 
 ## 2. 阶段一：Kernel 优化与原型
 
-**实现负责人**：Kernel Implementation Owner（及其 writer workers，每个实验 worktree 一个写入者）。
+**实现负责人**：Kernel Implementation Owner（及其 writer workers，每个实验 worktree 一个写入者）。任何实际候选实施前，Architect 先交 [D1–D3 设计卡](../method/kernel-design.md)，Lead 只核完整性/批准范围；实现方在编译后回填设计估算与实际 code-object/执行路径的差异，并[端到端负责 bring-up](../policies/bring-up-and-triage.md)（测试须保证编译通过且能在 GPU 上运行，用自己的逐卡预留，在 bring-up 预算内；golden 确立后还必须在该预留上跑公开 golden 用例、修好失败项并记录所对照的 golden revision，才冻结移交——这是初步 debug，不自判正确性；golden 确立前已冻结或对照旧 revision 的候选退回实现方补做后重新冻结），以 `FROZEN / NEEDS_TRIAGE / FAILED` 退出；golden 确立后 gate FAIL 带公开复现用例先退回实现方初步 debug，在每候选 debug 轮次内调不通的才提交 triage-request 报告 Lead，由 Lead 决定（仅疑似设计问题时才咨询 Architect）。独立 Evidence Owner 而非设计作者出具计时前隐藏 gate 正确性判定与分离的有效计量报告。仅收集现有记录的语料任务不必虚构新 kernel 设计。
 
-**关键设计交付物**：阶段一不只产出一个「跑得快的 kernel」，还必须产出**参数化设计**——
-可支持的 tile 范围、哪些流水行为由模板参数调节、哪些是结构不变量、
-以及 tuning 搜索空间的剪枝算法。目的是让阶段二的扩展工作**天生落在 Class A**。
-规范见 [parameterization.md](../method/parameterization.md)。
+**阶段一独立交付物**：原型应提供可复现的正确性与性能证据；语料模式由 Corpus Collector 保真采集并整理原型、失败尝试和适用范围，单独复核并获人类接纳。可只交付其中一类，或两类都交付；不以 aiter 集成成功作为阶段一完成条件。
 
-**测试 worker：Prototype Verification Worker**
+**选择进入阶段二时追加的设计交付物**：阶段一不只产出一个「跑得快的 kernel」，还需产出**参数化设计**——可支持的 tile 范围、哪些流水行为由模板参数调节、哪些是结构不变量、以及 tuning 搜索空间的剪枝算法，使阶段二扩展尽可能落在 Class A。可以在已接受的阶段一原型之后补齐并验证，但在阶段二授权前必须完成。规范见 [parameterization.md](../method/parameterization.md)。
+
+**独立 Evidence Owner：阶段一执行模式（灵敏度优先）**
 
 - **目标倾向：灵敏度优先。** 宁可多报可疑点，也不放过数值错误与虚假加速。
+- **负责正确性判定（golden 确立一次 + 逐候选隐藏 gate）与性能阶段**（见 [bring-up-and-triage](../policies/bring-up-and-triage.md)）：不为每个候选准备测试，不调试或归因正确性失败。
 - 负责：
-  - 与冻结参考实现对拍，覆盖边界、尾部、非对齐、masked、in-place/aliasing、NaN/Inf 等
-  - 确认被测的是**冻结的代码与二进制**，不是改动中的工作副本
-  - 检查 writer 是否通过放宽容差、缩小测试范围或修改参考来「通过」
-  - 用未插桩 benchmark 复核加速是否真实（离散度、held-out 复跑、同环境 baseline）
-- **不负责**：框架 API、dispatch 逻辑、构建系统集成、其他 kernel 的回归。这些不属于本阶段，报告中应明确写「未覆盖」。
+  - 每个冻结 spec revision **确立一次** golden（参考/oracle、比较器、冻结容差、合法域与 V0–V6 套件；公开 golden 用例（原 dev 子集）+ 隐藏 gate 集），与冻结参考实现对拍，覆盖边界、尾部、非对齐、masked、in-place/aliasing、NaN/Inf 等
+  - 对每个所记 golden revision 与当前一致的 `FROZEN` 候选在**将被计时的同一冻结代码与二进制**上跑一次隐藏 gate，不是改动中的工作副本；只记 PASS/FAIL 与用例 ID，FAIL 带用例 ID、V 家族、误差类别和公开复现用例（已有公开用例，或经版本化 golden revision 新增的公开用例；不含隐藏值）退回 Implementor，不调查；计时会话内的计时后替换输入（V4）失败同样作废计时并退回 Implementor
+  - 防止 writer 通过放宽容差、缩小测试范围或修改参考来「通过」；按 [通用 V0–V6 测试构建标准](../method/verifier-test-construction.md) 在套件中独立控制换盐、分布/layout/动态元数据、压力输入、全部输出元素与计时后替换输入（Graph 路径额外 replay）；实测是否闭合每项，缺项标未验证
+  - 用未插桩 benchmark 复核加速是否真实（离散度、held-out 复跑、同环境 baseline）；真实端到端数据不可取得时限制适用范围，不冒充生产验证
+- **本阶段不声称已验证**框架 API、dispatch、打包与全支持面回归；正确性与测量分别出证据，若真实端到端输入不可得明确缩小声明范围。
 
-**阶段一出口**：G5 — 人类批准**精确的 prototype revision/hash**，并批准进入集成的范围。
+**阶段一出口**：原型路径以 G5 人类批准**精确的 prototype revision/hash**收尾；语料路径以独立抽验后的人类**私有语料接纳**收尾（允许真实负例且不假装有原型加速）。两者均可独立完成；若在 intake 同时承诺两者，缺一项就不能宣称全部完成。
 
-在 G5 之前不得修改 aiter。
+修改 aiter 必须同时具备 G5 原型批准与**针对精确目的地/分支/范围的额外人类集成授权**。单有语料接纳或单有 G5 都不够。
 
 ## 3. 阶段二：Kernel 扩展与 aiter 集成
 
@@ -57,48 +57,40 @@
 
 约束：
 
-- 属于实现角色家族，可编辑 kernel；但**不能认证自己的集成**
+- 属于实现角色家族，可编辑 kernel；在 aiter 中负责 bring-up（同 [bring-up-and-triage](../policies/bring-up-and-triage.md)）；但**不能认证自己的集成**
 - 为扩展 shape 支持而修改 kernel（增加 tile、模板参数、特化分支）属于预期内的工作，
   但必须按 [change-classes.md](../policies/change-classes.md) 分级处理
 - 发现原型本身需要实质性改动（Class C）时，不得静默修改：回到阶段一开新实验，或请求对新 revision 的 G5 批准
 
-**测试 worker：Integration Verification Worker**
+**独立 Evidence Owner：阶段二执行模式（覆盖与回归优先）**
 
 - **目标倾向：覆盖与回归优先。** 关注「在整个支持面上是否安全」，而不是单点是否最快。
 - 负责：
   - **调用测试**：从上层框架真实调用路径进入，而不是直接调 kernel
   - **Dispatch 正确性**：在应当选中时选中，在不应当选中时**不**选中；边界条件不落进未定义分支
   - **Fallback 路径**：不支持的 shape/dtype 能正确退回且结果正确
-  - **覆盖矩阵**：shape × dtype × layout × 对齐，含框架已声明支持但原型未覆盖的组合
+  - **覆盖矩阵**：shape × dtype × layout × 对齐，含框架已声明支持但原型未覆盖的组合；按 [V0–V6](../method/verifier-test-construction.md) 针对实际执行的框架路径重建独立的输入/输出/数值/状态/Graph（适用时）/真实数据证据矩阵，不继承原型旧 seed 或 PASS
   - **回归**：与框架现有实现逐桶比较，确认没有任何桶出现未批准的性能或精度回退
   - **端到端性能**：包含 launch、dispatch 判定、host 侧开销在内的测量
   - **Tuning config 有效性**：config 与其生成环境绑定，换 SKU / 编译器 / runtime 后是否仍然有效
 - **不负责**：重新设计 kernel 算法。发现算法级问题应作为发现上报，回流阶段一。
 
-**阶段二出口**：G6 独立生产评审 → G7 单独的发布/合并授权。
+**阶段二出口**：Evidence Owner 的阶段二新正确性与端到端测量证据 → G6 的单次 Checkpoint Reviewer 综合审查 → G7 单独的人类发布/合并授权。
 
-## 4. 两个测试 worker 的对照
+## 4. 同一 Evidence Owner 的分阶段证据矩阵
 
-| | Prototype Verification Worker | Integration Verification Worker |
+| | 阶段一：原型、灵敏度优先 | 阶段二：框架集成、覆盖与回归优先 |
 |---|---|---|
-| 提问 | 这个 kernel 对吗、快吗 | 它在框架里安全吗、有没有拖累别人 |
-| 基准 | 冻结参考实现、microbenchmark | 框架现有实现、现网基线 |
-| 计时范围 | kernel/device time，未插桩 | 端到端，含调用与 dispatch 开销 |
-| 覆盖重点 | 数值边界与尾部 | 支持面矩阵与 fallback |
-| 偏好 | 灵敏度（宁可误报） | 覆盖与回归（宁可多测） |
-| 明确不管 | 框架集成、dispatch、打包 | kernel 算法重设计 |
-| 失败含义 | 候选不可晋级 | 集成不可发布 |
+| 正确性记录 | 冻结参考/私有输入、数值极值/尾部、V0–V6、实际 code object 和符号 | 对新增支持面**重新**跑 V0–V6，通过真实调用路径、双向 dispatch、fallback 与 P0 回归 |
+| 测量记录 | 同一 baseline 下的未插桩 kernel/device A/A–A/B、噪声与 held-out | 端到端及全支持面回归，launch/dispatch/host 开销、配置失效范围 |
+| 不可宣称 | kernel 结果不代表框架部署已正确 | 不能沿用阶段一旧 seed/PASS，不能以框架调用测试替代新分支的数值验收 |
+| 失败含义 | 不可晋级该候选 | 集成不可发布；发现算法变化回流阶段一 |
 
-两者都必须独立于**各自阶段**的实现负责人。阶段二的验证者不继承阶段一的结论：原型正确性证据可作为输入引用，但**不替代**框架层验收。
-
-**例外：灰色地带需要两者同时介入。** 当阶段二为扩展 shape 而新增结构性分支（Class B）时，
-该代码同时具有「新算法代码」与「框架扩展」两重属性：由 Prototype Verification Worker
-负责新分支的数值正确性，Integration Verification Worker 负责覆盖矩阵与全支持面回归。
-分级规则见 [change-classes.md](../policies/change-classes.md)。
+Evidence Owner 在每个阶段必须独立于**该阶段**的实现者，始终分别提交正确性和测量报告。阶段二可引用阶段一原型证据作为背景，**不能继承验收结论**。阶段二新增结构性分支（Class B）同时需要新分支数值正确性、扩展面覆盖/dispatch 及 P0 回归；由该 Evidence Owner 在一个方案下出具这些不同证据，而非呼叫两个重复测试 worker。Reviewer 对该 checkpoint 的一次综合审查质疑证据充分性与性能归因，但不重复 GPU 工作；见 [change-classes.md](../policies/change-classes.md)。
 
 ## 5. 阶段交接产物
 
-G5 批准时，阶段一向阶段二交付 **integration brief**，至少包含：
+若后续另行申请阶段二授权，阶段一向阶段二交付 **integration brief**，不要求在仅有独立 G5/语料接纳时就存在；该 brief 至少包含：
 
 - 已验收 prototype 的精确 revision / build / code-object 哈希
 - 冻结的语义契约与数值容差
@@ -113,6 +105,10 @@ G5 批准时，阶段一向阶段二交付 **integration brief**，至少包含�
 - **tuning 过滤算法**及其假设、实例化数量上限与编译体积预算
 
 阶段二不得假设 brief 之外的任何保证。**brief 里写「未覆盖」的组合，就是阶段二必须自己建立证据的地方。**
+
+### Phase-2 接手签收（另行授权之后、首次 aiter 编辑之前）
+
+Lead 冻结 `records/integration-handoff.md`：精确 G5 人类接受与**单独**阶段二授权哈希、playground 原型源码/二进制/每轮 source+prompt+log manifest、aiter destination/base/branch、旧 worktree 释放与新唯一写入者、已验收与未覆盖矩阵、P0 baseline/回归容忍度、参数化包线、Class B/C 回流界限、配置/模型路由/GPU 准入。**Integration Owner** 对 exact brief 与权限返回 `ACK/REQUEST_CHANGE/BLOCKED`，明确接手代码范围、待测新增路径与工作树所有权；**Evidence Owner** 分开返回 `ACK/REQUEST_CHANGE/BLOCKED`，明确阶段二新的 V0–V6、dispatch/fallback/P0、端到端协议及是否能取得批准的真实数据。Lead 在两份具名 session/hash 回执、旧 writer 释放和实际资源对账后才发首个 aiter 编辑包。角色替换需新的回执；Phase-1 PASS 只能作为背景而不能被阶段二继承。Collector 若保留 Phase-1 训练语料，应独立冻结最终 prompt/log/kernel 源码版本，不因进入 Phase-2 丢失负例。
 
 ## 6. 阶段二特有的陷阱
 
@@ -142,7 +138,7 @@ G5 批准时，阶段一向阶段二交付 **integration brief**，至少包含�
 
 无论哪个阶段：
 
-- 同一 GPU 上的可比测量由 Measurement & Profiling Owner 统一串行调度，**两个阶段的测试 worker 共用同一 gate 与监控口径**；正确性与功能测试过 idle gate 后可执行
+- 两阶段共用 Evidence Owner 的 GPU/host 资源调度，实现方 bring-up 从同一逐卡调度器取自己的预留：不同已预留空闲 GPU 上的单卡正确性/功能与普通未插桩 benchmark 可并行，同卡串行；**rocprofv3 与多卡测试按节点独占串行**。采集执行者用相同逐设备/节点准入和监控；旧 idle gate 只是节点级探针，不能替代单卡锁
 - 实现者不认证自己；正式性能分析需要跨 backend 反驳评审
 - 所有性能主张标明代码、二进制、workload、环境、协议与证据
 - 预算、停止条件与人类批准门同样适用于阶段二

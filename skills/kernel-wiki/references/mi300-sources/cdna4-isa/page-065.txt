@@ -1,0 +1,59 @@
+CDNA4 Instruction Set Architecture
+
+
+Scale data layout for 16x16 Output Matrices (K=128):
+
+Lane 0        Lane 1     …  Lane 15        Lane 16     …  Lane 32     …  Lane 63
+M=0, K=0..31   M=1, K=0..31  …  M=15, K=0..31   M=0, K=32..63  …  M=0, K=64..95  …  M=15, K=96..127
+
+Scale data layout for 32x32 Output Matrices (K=64):
+
+Lane 0        Lane 1     …  Lane 15        Lane 16     …  Lane 32     …  Lane 63
+M=0, K=0..31   M=1, K=0..31  …   M=15, K=0..31   M=16, K=0..31  …  M=0, K=32..63  …   M=31, K=32..63
+
+7.3. BF8 / FP8 and Smaller Formats and Conversions
+
+                                      Table 30. Small Float Data Formats
+
+Fmt     Sign-Exp-   Bias    +0          INF,       NaN,        Max       Min         Min (denorm)
+        Mant                  -0          -INF       -NaN                    (norm)
+FP16    E5M10      15       0x0000      0x7C00      (normal)       65504        6.10352E-05     5.96046E-08
+                              0x8000      0xFC00
+FP8    E4M3       7         +: 0x00     N/A           +: 0x7F        448           +/-2.0^(-6)       +/-2.0^(-9)
+                                                 -: 0x80                               -: 0xFF
+BF8    E5M2       15        +: 0x00       +: 0x7C       +: 0x7D-7F     57344         +/-2^(-14)       2.0^(-16)
+                                                 -: 0x80           -: 0xFC          -: 0xFD-FF
+FP6    E2M3       1        0          N/A        N/A            S.11.111 = +/- S.01.000 = +/-   S.00.001 = +/-
+                                                                                7.5           1.0             0.125
+BF6    E3M2       3        0          N/A        N/A            S.111.11 = +/- S.001.00 = +/-   S.000.11 = +/-
+                                                                             28.0          0.25            0.0675
+FP4    E2M1       1        0          N/A        N/A             S.11.1 = +/-   S01.0 = +/-1.0    S.0.01 = +/- 0.5
+                                                                                6.0
+
+                                Table 31. Small Float Data Format Conversion ops
+
+Instruction                Dst      Src0     Src1     Encoding   Control                Notes
+CVT_PK_FP8_F32         FP8      FP32     FP32    VOP3       Op_Sel[3]            RNE
+                                                                          ignores: clamp, omod
+                                                                        supports: neg, abs
+CVT_PK_BF8_F32         BF8      FP32     FP32    VOP3       Op_Sel[3]            RNE
+                                                                          ignores: clamp, omod
+                                                                        supports: neg, abs
+CVT_SR_FP8_F32          FP8      FP32     U32     VOP3        Op_Sel[3:2]               Stochastic Rounding
+                                                                          ignores: clamp, omod
+                                                                        supports: neg, abs
+CVT_SR_BF8_F32         BF8      FP32     U32     VOP3        Op_Sel[3:2]               Stochastic Rounding
+                                                                          ignores: clamp, omod
+                                                                        supports: neg, abs
+CVT_SR_FP16_F32         FP16     FP32     U32     VOP3       Op_Sel[3]                 Stochastic Rounding
+                                                                          ignores: clamp, omod
+                                                                        supports: neg, abs
+CVT_SR_BF16_F32         BF16     FP32     U32     VOP3       Op_Sel[3]                 Stochastic Rounding
+                                                                          ignores: clamp, omod
+                                                                        supports: neg, abs
+
+
+
+
+
+7.3. BF8 / FP8 and Smaller Formats and Conversions                                                        57 of 600

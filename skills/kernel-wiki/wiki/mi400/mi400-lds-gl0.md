@@ -191,6 +191,10 @@ rates and the **1-atomic-unit-per-CU** `DS_ADD_F32` cliff), `mi400-async-multica
 
 *Verify TDM/async traffic is actually issued and quantify its local DMA path utilization.*
 
+## D165 measured scope update
+
+[Measured validation](mi450-pmc-measured-validation.md) separates source bank/segment geometry from actual counter-row mapping. D126R7 checked full owned LDS outputs/input/guards and actual endpoint metadata; RAW-address hazard and bank-conflict counters behaved differently. This does **not** turn workgroup wave parity into a universal physical ROW/SIMD binding, or establish continuous residency. Read every TX selector's full row qualification: unsuffixed LFIFO_STALL is Row0 in the spec, while some bank-conflict base selectors describe LDS0+LDS1. No uniform no-suffix-sum rule; source geometry/2KiB allocation facts above remain unchanged.
+
 ## Cross-links
 - TDM addressing and destination padding: see `mi400-tdm-programming`
 - GL1 request path: see `mi400-gl1a-gl1c`

@@ -1,0 +1,56 @@
+CDNA4 Instruction Set Architecture
+
+
+Field                      Bit         Description
+                          Position
+DEBUG                 11          Forces the wavefront to jump to the exception handler after each instruction is
+                                    executed (but not after ENDPGM). Only works if TRAP_EN = 1.
+EXCP_EN                 18:12       Enable mask for exceptions. Enabled means if the exception occurs and
+                                TRAP_EN==1, a trap is taken.
+                                            [12] : invalid.
+                                            [13] : inputDenormal.
+                                            [14] : float_div0.
+                                            [15] : overflow.
+                                            [16] : underflow.
+                                            [17] : inexact.
+                                            [18] : int_div0.
+                                            [19] : address watch
+                                            [20] : memory violation
+                                            [20] : trap on wave end
+FP16_OVFL             23              If set, an overflowed FP16 result is clamped to +/- MAX_FP16, regardless of round
+                                mode, while still preserving true INF values.
+DISABLE_PERF          26          1 = disable performance counting for this wave
+GPR_IDX_EN            27        GPR index enable.
+VSKIP                  28          0 = normal operation. 1 = skip (do not execute) any vector instructions: valu,
+                             vmem, lds. "Skipping" instructions occurs at high-speed (10 wavefronts per clock
+                                       cycle can skip one instruction). This is much faster than issuing and discarding
+                                          instructions.
+CSP                      31:29        Conditional branch stack pointer.
+
+3.6. GPRs and LDS
+
+This section describes how GPR and LDS space is allocated to a wavefront, as well as how out-of-range and
+misaligned accesses are handled.
+
+3.6.1. Out-of-Range behavior
+
+This section defines the behavior when a source or destination GPR or memory address is outside the legal
+range for a wavefront.
+
+Out-of-range can occur through GPR-indexing or bad programming. It is illegal to index from one register type
+into another (for example: SGPRs into trap registers or inline constants). It is also illegal to index within inline
+constants.
+
+The following describe the out-of-range behavior for various storage types.
+
+   • SGPRs
+     ◦Source or destination out-of-range = (sgpr < 0 || (sgpr >= sgpr_size)).
+     ◦Source out-of-range: returns the value of SGPR0 (not the value 0).
+     ◦Destination out-of-range: instruction writes no SGPR result.
+   • VGPRs
+     ◦Similar to SGPRs. It is illegal to index from SGPRs into VGPRs, or vice versa.
+     ◦Out-of-range = (vgpr < 0 || (vgpr >= vgpr_size))
+
+
+
+3.6. GPRs and LDS                                                                                      11 of 600

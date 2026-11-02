@@ -1,0 +1,13 @@
+                     Table 3.2 – Continued from previous page
+Feature            ID                    Description
+Perfmon   Enhance-  MI350.gfx.046      Add perfmon event aggregations over all CS pipes,
+ment             GFXIPARCH-1157    47 - SPI PERF CSN WINDOW VALID
+                                         48 - SPI PERF CSN BUSY
+                                         49 - SPI PERF CSN NUM THREADGROUPS                                         50 - SPI PERF CSNONLYCRAWLER STALL
+                                         51 - SPI PERF CSN EVENT WAVE
+                                         52 - SPI PERF CSN WAVE
+         USE
+     INTERNAL
+ AMD
+
+                                        12

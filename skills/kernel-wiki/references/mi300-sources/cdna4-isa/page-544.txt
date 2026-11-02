@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  addr = CalcScratchAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  VDATA[31 : 0] = MEM[addr].b32
+
+
+
+
+SCRATCH_LOAD_DWORDX2                                                                 21
+
+Load 64 bits of data from the scratch aperture into a vector register.
+
+
+  addr = CalcScratchAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  VDATA[31 : 0] = MEM[addr].b32;
+  VDATA[63 : 32] = MEM[addr + 4U].b32
+
+
+
+
+SCRATCH_LOAD_DWORDX3                                                                 22
+
+Load 96 bits of data from the scratch aperture into a vector register.
+
+
+  addr = CalcScratchAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  VDATA[31 : 0] = MEM[addr].b32;
+  VDATA[63 : 32] = MEM[addr + 4U].b32;
+  VDATA[95 : 64] = MEM[addr + 8U].b32
+
+
+
+
+SCRATCH_LOAD_DWORDX4                                                                 23
+
+Load 128 bits of data from the scratch aperture into a vector register.
+
+
+  addr = CalcScratchAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  VDATA[31 : 0] = MEM[addr].b32;
+  VDATA[63 : 32] = MEM[addr + 4U].b32;
+  VDATA[95 : 64] = MEM[addr + 8U].b32;
+  VDATA[127 : 96] = MEM[addr + 12U].b32
+
+
+
+
+SCRATCH_STORE_BYTE                                                                    24
+
+Store 8 bits of data from a vector register into the scratch aperture.
+
+
+  addr = CalcScratchAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  MEM[addr].b8 = VDATA[7 : 0]
+
+
+
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             536 of 600

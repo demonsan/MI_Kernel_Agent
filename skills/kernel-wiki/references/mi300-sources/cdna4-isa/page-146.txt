@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+S_CMP_LT_I32                                                                             4
+
+Set SCC to 1 iff the first scalar input is less than the second scalar input.
+
+
+  SCC = S0.i32 < S1.i32
+
+
+
+
+S_CMP_LE_I32                                                                             5
+
+Set SCC to 1 iff the first scalar input is less than or equal to the second scalar input.
+
+
+  SCC = S0.i32 <= S1.i32
+
+
+
+
+S_CMP_EQ_U32                                                                            6
+
+Set SCC to 1 iff the first scalar input is equal to the second scalar input.
+
+
+  SCC = S0.u32 == S1.u32
+
+
+Notes
+
+Note that S_CMP_EQ_I32 and S_CMP_EQ_U32 are identical opcodes, but both are provided for symmetry.
+
+
+
+S_CMP_LG_U32                                                                             7
+
+Set SCC to 1 iff the first scalar input is less than or greater than the second scalar input.
+
+
+  SCC = S0.u32 <> S1.u32
+
+
+Notes
+
+Note that S_CMP_LG_I32 and S_CMP_LG_U32 are identical opcodes, but both are provided for symmetry.
+
+
+
+S_CMP_GT_U32                                                                            8
+
+Set SCC to 1 iff the first scalar input is greater than the second scalar input.
+
+
+  SCC = S0.u32 > S1.u32
+
+
+
+
+12.4. SOPC Instructions                                                                                138 of 600

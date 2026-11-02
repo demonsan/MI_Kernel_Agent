@@ -1,0 +1,31 @@
+Chapter 2          ONLYCommand Processor
+
+
+
+2.1. Micro Architecture        USE
+2.1.1. Dispatch Prewalk Fast Skip
+
+In MI300, under multi-xcc mode, prewalker can only skip one invalid TG per
+
+cycle, ADC can’t send one TG to SPI per cycle per XCC. This may render
+
+the command processor as the bottleneck when small kernels, e.g., out-of-box
+
+Babel Stream, are exercised.
+
+   MI350 improves the CP’s workgroup dispatch performance by providing
+
+fast skip feature. With this feature enabled, the prewalker can skip NUM XCC
+
+* TG CHUNK SIZE TG per cycle, ADC can send one TG to SPI per cycle
+
+per XCC, eventually SPI wave launch rate is improved.
+
+   This feature can be disabled by chicken bit register CP CPC DEBUG.CPC SKIP CHUNKINTERNALGROUP DISABLE, by default this feature is enabled,
+
+CPC SKIP CHUNK GROUP DISABLE==1 will disable this feature.
+
+   Refer to [4] for the detailed design
+AMD
+
+                                 7

@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+V_MED3_F32                                                                             470
+
+Select the median of three single-precision float values and store the selected value into a vector register.
+
+
+  if (isNAN(64'F(S0.f32)) || isNAN(64'F(S1.f32)) || isNAN(64'F(S2.f32))) then
+      D0.f32 = v_min3_f32(S0.f32, S1.f32, S2.f32)
+  elsif v_max3_f32(S0.f32, S1.f32, S2.f32) == S0.f32 then
+      D0.f32 = v_max_f32(S1.f32, S2.f32)
+  elsif v_max3_f32(S0.f32, S1.f32, S2.f32) == S1.f32 then
+      D0.f32 = v_max_f32(S0.f32, S2.f32)
+  else
+      D0.f32 = v_max_f32(S0.f32, S1.f32)
+  endif
+
+
+
+
+V_MED3_I32                                                                             471
+
+Select the median of three signed 32-bit integer values and store the selected value into a vector register.
+
+
+  if v_max3_i32(S0.i32, S1.i32, S2.i32) == S0.i32 then
+      D0.i32 = v_max_i32(S1.i32, S2.i32)
+  elsif v_max3_i32(S0.i32, S1.i32, S2.i32) == S1.i32 then
+      D0.i32 = v_max_i32(S0.i32, S2.i32)
+  else
+      D0.i32 = v_max_i32(S0.i32, S1.i32)
+  endif
+
+
+
+
+V_MED3_U32                                                                            472
+
+Select the median of three unsigned 32-bit integer values and store the selected value into a vector register.
+
+
+  if v_max3_u32(S0.u32, S1.u32, S2.u32) == S0.u32 then
+      D0.u32 = v_max_u32(S1.u32, S2.u32)
+  elsif v_max3_u32(S0.u32, S1.u32, S2.u32) == S1.u32 then
+      D0.u32 = v_max_u32(S0.u32, S2.u32)
+  else
+      D0.u32 = v_max_u32(S0.u32, S1.u32)
+  endif
+
+
+
+
+V_SAD_U8                                                                               473
+
+Calculate the sum of absolute differences of elements in two packed 4-component unsigned 8-bit integer
+inputs, add an unsigned 32-bit integer value from the third input and store the result into a vector register.
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     360 of 600

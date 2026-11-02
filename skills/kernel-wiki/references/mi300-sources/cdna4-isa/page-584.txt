@@ -1,0 +1,54 @@
+CDNA4 Instruction Set Architecture
+
+
+Opcode # Name               Opcode # Name
+81       V_CMPX_LT_F32       212      V_CMPX_GT_I32
+82       V_CMPX_EQ_F32       213      V_CMPX_NE_I32
+83       V_CMPX_LE_F32       214      V_CMPX_GE_I32
+84       V_CMPX_GT_F32       215      V_CMPX_T_I32
+85       V_CMPX_LG_F32       216      V_CMPX_F_U32
+86       V_CMPX_GE_F32       217      V_CMPX_LT_U32
+87       V_CMPX_O_F32        218      V_CMPX_EQ_U32
+88       V_CMPX_U_F32        219      V_CMPX_LE_U32
+89       V_CMPX_NGE_F32      220      V_CMPX_GT_U32
+90       V_CMPX_NLG_F32      221      V_CMPX_NE_U32
+91       V_CMPX_NGT_F32      222      V_CMPX_GE_U32
+92       V_CMPX_NLE_F32      223      V_CMPX_T_U32
+93       V_CMPX_NEQ_F32      224      V_CMP_F_I64
+94       V_CMPX_NLT_F32      225      V_CMP_LT_I64
+95       V_CMPX_TRU_F32      226      V_CMP_EQ_I64
+96       V_CMP_F_F64          227      V_CMP_LE_I64
+97       V_CMP_LT_F64         228      V_CMP_GT_I64
+98       V_CMP_EQ_F64        229      V_CMP_NE_I64
+99       V_CMP_LE_F64         230      V_CMP_GE_I64
+100      V_CMP_GT_F64        231      V_CMP_T_I64
+101      V_CMP_LG_F64        232      V_CMP_F_U64
+102      V_CMP_GE_F64        233      V_CMP_LT_U64
+103      V_CMP_O_F64          234      V_CMP_EQ_U64
+104      V_CMP_U_F64          235      V_CMP_LE_U64
+105      V_CMP_NGE_F64       236      V_CMP_GT_U64
+106      V_CMP_NLG_F64       237      V_CMP_NE_U64
+107      V_CMP_NGT_F64       238      V_CMP_GE_U64
+108      V_CMP_NLE_F64       239      V_CMP_T_U64
+109      V_CMP_NEQ_F64       240      V_CMPX_F_I64
+110      V_CMP_NLT_F64       241      V_CMPX_LT_I64
+111      V_CMP_TRU_F64       242      V_CMPX_EQ_I64
+112      V_CMPX_F_F64         243      V_CMPX_LE_I64
+113      V_CMPX_LT_F64       244      V_CMPX_GT_I64
+114      V_CMPX_EQ_F64       245      V_CMPX_NE_I64
+115      V_CMPX_LE_F64       246      V_CMPX_GE_I64
+116      V_CMPX_GT_F64       247      V_CMPX_T_I64
+117      V_CMPX_LG_F64       248      V_CMPX_F_U64
+118      V_CMPX_GE_F64       249      V_CMPX_LT_U64
+119      V_CMPX_O_F64        250      V_CMPX_EQ_U64
+120      V_CMPX_U_F64        251      V_CMPX_LE_U64
+121      V_CMPX_NGE_F64      252      V_CMPX_GT_U64
+122      V_CMPX_NLG_F64      253      V_CMPX_NE_U64
+123      V_CMPX_NGT_F64      254      V_CMPX_GE_U64
+124      V_CMPX_NLE_F64      255      V_CMPX_T_U64
+
+
+
+
+
+13.3. Vector ALU Formats                                                                              576 of 600

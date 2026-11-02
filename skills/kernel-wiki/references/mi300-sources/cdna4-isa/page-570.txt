@@ -1,0 +1,35 @@
+CDNA4 Instruction Set Architecture
+
+
+                     Table 68. SOPK Opcodes
+
+Opcode # Name            Opcode # Name
+0        S_MOVK_I32        11       S_CMPK_GE_U32
+1        S_CMOVK_I32      12       S_CMPK_LT_U32
+2        S_CMPK_EQ_I32    13       S_CMPK_LE_U32
+3        S_CMPK_LG_I32    14       S_ADDK_I32
+4        S_CMPK_GT_I32    15       S_MULK_I32
+5        S_CMPK_GE_I32    16       S_CBRANCH_I_FORK
+6        S_CMPK_LT_I32    17       S_GETREG_B32
+7        S_CMPK_LE_I32    18       S_SETREG_B32
+8        S_CMPK_EQ_U32    20       S_SETREG_IMM32_B32
+9        S_CMPK_LG_U32    21       S_CALL_B64
+10       S_CMPK_GT_U32
+
+13.1.3. SOP1
+
+
+
+
+  Format       SOP1
+
+  Description    This is a scalar instruction with two inputs and one output. Can be followed by a 32-bit
+                      literal constant.
+
+                                             Table 69. SOP1 Fields
+
+
+
+
+
+13.1. Scalar ALU and Control Formats                                                                    562 of 600

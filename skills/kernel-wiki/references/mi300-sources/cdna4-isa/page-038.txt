@@ -1,0 +1,30 @@
+CDNA4 Instruction Set Architecture
+
+
+                                            Table 20. IB_STS
+
+Code        Register  Description
+VM_CNT     23:22,   Number of VMEM instructions issued but not yet returned.
+               3:0
+LGKM_CNT  11:8      LDS, Constant-memory and Message instructions issued-but-not-completed count.
+
+                                         Table 21. GPR_ALLOC
+
+Code         Register  Description
+VGPR_BASE  5:0       Physical address of first VGPR assigned to this wavefront, as [7:2]
+VGPR_SIZE   11:6     Number of VGPRs assigned to this wavefront, as [7:2]. 0=4 VGPRs, 1=8 VGPRs, etc.
+ACCV_OFF   17:12     Accumulation VGPR offset from VGPR_BASE, in units of 4 VGPRs.
+SGPR_BASE   23:18     Physical address of first SGPR assigned to this wavefront, as [8:3].
+SGPR_SIZE   27:24    Number of SGPRs assigned to this wave, as [7:4]. 0=16 SGPRs, 1=32 SGPRs, etc.
+
+                                           Table 22. LDS_ALLOC
+
+Code       Register  Description
+LDS_BASE  8:0       Physical address of first LDS location assigned to this wavefront, in units of 64 Dwords.
+LDS_SIZE   21:12    Amount of LDS space assigned to this wavefront, in units of 64 Dwords.
+
+
+
+
+
+5.8. Access Instructions                                                                                 30 of 600

@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+V_MQSAD_U32_U8                                                                        487
+
+Perform the V_MSAD_U8 operation four times using different slices of the first array, all entries of the second
+array and each entry of the third array. Pack each 32-bit value into a 4-entry array and store the array into a
+vector register. The first input is an 8-entry array of unsigned 8-bit integers, the second input is a 4-entry array
+of unsigned 8-bit integers and the third input is a 4-entry array of unsigned 32-bit integers.
+
+
+  tmp[127 : 96] = 32'B(v_msad_u8(S0[55 : 24], S1[31 : 0], S2[127 : 96].u32));
+  tmp[95 : 64] = 32'B(v_msad_u8(S0[47 : 16], S1[31 : 0], S2[95 : 64].u32));
+  tmp[63 : 32] = 32'B(v_msad_u8(S0[39 : 8], S1[31 : 0], S2[63 : 32].u32));
+  tmp[31 : 0] = 32'B(v_msad_u8(S0[31 : 0], S1[31 : 0], S2[31 : 0].u32));
+  D0.b128 = tmp.b128
+
+
+
+
+V_MAD_U64_U32                                                                         488
+
+Multiply two unsigned integer inputs, add a third unsigned integer input, store the result into a 64-bit vector
+register and store the overflow/carryout into a scalar mask register.
+
+
+  { D1.u1, D0.u64 } = 65'B(65'U(S0.u32) * 65'U(S1.u32) + 65'U(S2.u64))
+
+
+Notes
+
+In VOP3 the VCC destination may be an arbitrary SGPR-pair.
+
+
+
+V_MAD_I64_I32                                                                          489
+
+Multiply two signed integer inputs, add a third signed integer input, store the result into a 64-bit vector register
+and store the overflow/carryout into a scalar mask register.
+
+
+  { D1.i1, D0.i64 } = 65'B(65'I(S0.i32) * 65'I(S1.i32) + 65'I(S2.i64))
+
+
+Notes
+
+In VOP3 the VCC destination may be an arbitrary SGPR-pair.
+
+
+
+V_MAD_LEGACY_F16                                                                      490
+
+Multiply add of FP16 values. Implements IEEE rules and non-standard rule for OPSEL.
+
+
+  tmp = S0.f16 * S1.f16 + S2.f16;
+  if OPSEL.u4[3] then
+      D0 = { tmp.f16, D0[15 : 0] }
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     368 of 600

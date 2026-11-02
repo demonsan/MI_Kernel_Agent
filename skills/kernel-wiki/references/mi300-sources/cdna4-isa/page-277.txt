@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+V_PK_MUL_LO_U16                                                                         1
+
+Multiply two packed unsigned 16-bit integer inputs component-wise and store the low bits of each resulting
+component into a vector register.
+
+
+  tmp[31 : 16].u16 = S0[31 : 16].u16 * S1[31 : 16].u16;
+  tmp[15 : 0].u16 = S0[15 : 0].u16 * S1[15 : 0].u16;
+  D0.b32 = tmp.b32
+
+
+
+
+V_PK_ADD_I16                                                                             2
+
+Add two packed signed 16-bit integer inputs component-wise and store the result into a vector register. No
+carry-in or carry-out support.
+
+
+  declare tmp : 32'B;
+  tmp[15 : 0].i16 = S0[15 : 0].i16 + S1[15 : 0].i16;
+  tmp[31 : 16].i16 = S0[31 : 16].i16 + S1[31 : 16].i16;
+  D0.b32 = tmp
+
+
+
+
+V_PK_SUB_I16                                                                             3
+
+Subtract the second packed signed 16-bit integer input from the first input component-wise and store the result
+into a vector register. No carry-in or carry-out support.
+
+
+  declare tmp : 32'B;
+  tmp[15 : 0].i16 = S0[15 : 0].i16 - S1[15 : 0].i16;
+  tmp[31 : 16].i16 = S0[31 : 16].i16 - S1[31 : 16].i16;
+  D0.b32 = tmp
+
+
+
+
+V_PK_LSHLREV_B16                                                                        4
+
+Given a packed shift count in the first vector input, calculate the component-wise logical shift left of the second
+packed vector input and store the result into a vector register.
+
+
+  tmp[31 : 16].u16 = (S1[31 : 16].u16 << S0.u32[19 : 16].u32);
+  tmp[15 : 0].u16 = (S1[15 : 0].u16 << S0.u32[3 : 0].u32);
+  D0.b32 = tmp.b32
+
+
+
+
+V_PK_LSHRREV_B16                                                                        5
+
+
+
+
+12.10. VOP3P Instructions                                                                              269 of 600

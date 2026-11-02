@@ -1,0 +1,31 @@
+          ONLY
+        USE
+
+
+
+
+
+Figure 3.1: MI350 Micro Architecture - SPI
+
+
+
+resources, together with their scope, total capacity and allocation granularity.
+
+The resource scope specifies its ownership level. Note that the MI350 instan-
+
+tiates 160KB LDS per CU, compared to 64KB on MI300. Its LDS allocation
+
+granularity also increases to 1280 bytes to maintain the same number of track-
+
+ing entries.
+
+                     Table 3.1: SPI resource management    INTERNAL
+ Resource  Scope     Size       Granularity  Size       Granularity
+                        (MI300)    (MI300)       (MI350)    (MI350)
+ VGPR     SIMD      512         8             512         8
+ SGPR     SIMD      112         16            112         16
+ Wave Slots  SIMD      8           1             8           1
+ LDS     CU       64KB       512         160KB      1280
+                                                    Continued on next pageAMD
+
+                                 10

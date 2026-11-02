@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Decrement an unsigned 64-bit integer value from a location in a scalar buffer surface with wraparound to a
+value in the data register if the decrement yields a negative value.
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = ((tmp == 0ULL) || (tmp > src)) ? src : tmp - 1ULL;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+S_ATOMIC_SWAP                                                                         128
+
+Swap an unsigned 32-bit integer value in the data register with a location in the scalar memory.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].b32;
+  MEM[addr].b32 = DATA.b32;
+  RETURN_DATA.b32 = tmp
+
+
+
+
+S_ATOMIC_CMPSWAP                                                                     129
+
+Compare two unsigned 32-bit integer values stored in the data comparison register and a location in the scalar
+memory. Modify the memory location with a value in the data source register iff the comparison is equal.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u32;
+  src = DATA[31 : 0].u32;
+  cmp = DATA[63 : 32].u32;
+  MEM[addr].u32 = tmp == cmp ? src : tmp;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+S_ATOMIC_ADD                                                                          130
+
+Add two unsigned 32-bit integer values stored in the data register and a location in the scalar memory.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u32;
+  MEM[addr].u32 += DATA.u32;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+S_ATOMIC_SUB                                                                          131
+
+
+
+12.6. SMEM Instructions                                                                               166 of 600

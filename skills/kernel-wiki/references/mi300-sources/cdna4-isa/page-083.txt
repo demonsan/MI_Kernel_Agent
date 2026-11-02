@@ -1,0 +1,52 @@
+CDNA4 Instruction Set Architecture
+
+9.1.1. Simplified Buffer Addressing
+
+The equation below shows how the hardware calculates the memory address for a buffer access.
+
+
+
+
+
+9.1.2. Buffer Instructions
+
+Buffer instructions (MTBUF and MUBUF) allow the shader program to read from, and write to, linear buffers
+in memory. These operations can operate on data as small as one byte, and up to four Dwords per work-item.
+Atomic arithmetic operations are provided that can operate on the data values in memory and, optionally,
+return the value that was in memory before the arithmetic operation was performed.
+
+The D16 instruction variants convert the results to packed 16-bit values. For example,
+BUFFER_LOAD_FORMAT_D16_XYZW writes two VGPRs.
+
+                                          Table 40. Buffer Instructions
+
+Instruction                                   Description
+MTBUF Instructions
+TBUFFER_LOAD_FORMAT_{x,xy,xyz,xyzw}      Read from, or write to, a typed buffer object. Also used for a vertex
+TBUFFER_STORE_FORMAT_{x,xy,xyz,xyzw}      fetch.
+MUBUF Instructions
+BUFFER_LOAD_FORMAT_{x,xy,xyz,xyzw}       Read to, or write from, an untyped buffer object.
+BUFFER_STORE_FORMAT_{x,xy,xyz,xyzw}       <size> = byte, ubyte, short, ushort, Dword, Dwordx2, Dwordx3,
+BUFFER_LOAD_<size>                      Dwordx4
+BUFFER_STORE_<size>
+BUFFER_ATOMIC_<op>                         Buffer object atomic operation. Globally coherent. Operates on 32-bit or
+BUFFER_ATOMIC_<op>_ x2                        64-bit values (x2 = 64 bits).
+
+                                         Table 41. Microcode Formats
+
+Field     Bit Size Description
+OP      4     MTBUF: Opcode for Typed buffer instructions.
+         7     MUBUF: Opcode for Untyped buffer instructions.
+VADDR  8      Address of VGPR to supply first component of address (offset or index). When both index and offset are
+                  used, index is in the first VGPR, offset in the second.
+VDATA  8      Address of VGPR to supply first component of write data or receive first component of read-data.
+SOFFSET 8     SGPR to supply unsigned byte offset. Must be an SGPR, M0, or inline constant.
+SRSRC   5       Specifies which SGPR supplies T# (resource constant) in four or eight consecutive SGPRs. This field is
+                 missing the two LSBs of the SGPR address, since this address must be aligned to a multiple of four
+                SGPRs.
+
+
+
+
+
+9.1. Vector Memory Buffer Instructions                                                                   75 of 600

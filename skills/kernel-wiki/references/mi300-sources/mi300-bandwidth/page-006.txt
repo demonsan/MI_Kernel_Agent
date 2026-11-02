@@ -1,0 +1,57 @@
+6                                                                                          Xiaomin Lu
+
+
+                                Table 3. MI300 Theoretical Bandwidths
+
+
+                Hierarchy    Interface BW  MI300X   MI308    MI350
+                 Unit         Bytes/cycle    GB/s     GB/s     GB/s
+
+             SCLK                         1.3 GHz    1.42 GHz   1.0 GHz
+            UCLK                        1.25 GHz  1.25 GHz   1.0 GHz
+             #CU                      304       80        256
+            #XCD                     8         4         8
+
+               per-CU      64              83.2        90.9       64
+              per-XCD     1,024          1,331      1,452      1,024
+           CU (aggr)                   25,293     7,270      16,384
+           XCD (aggr)                 10,650     5,816      8,192
+          HBM       32             5,120      5,120      8,192
+
+
+
+
+             SoC_BW = 𝑚𝑖𝑛{CU_BW, XCD_BW, LLC_BW, HBM_BW}                   (1)
+
+
+3  MI300 ATTAINABLE BANDWIDTH
+
+Compared to micro-benchmark workloads, which are purposely designed to stress HBM or a
+cache hierarchy and are relatively easy to analyze, real-world workload performance is a complex
+topic requiring systematic exploration. The achieved figure of merit is the result of interplay
+among software design and optimization, hardware architecture configurations, micro-architecture
+constraints, and even dynamic power management. There are always bottlenecks for a workload
+under test on a platform, except that the bottlenecks move around as optimizations proceed further.
+The systematic coverage of performance analysis deserves a book to thoroughly expose every
+area, this document merely focuses on the graphics compute side topics related to the bandwidth
+attainment. The SoC side bandwidth-latency dynamics is treated as a "black box." In addition, the
+document assumes fixed frequency, leaving power management related topics to other discussions.
+  At high level, the GPU subsystem, including compute and memory, can be roughly viewed as
+an open queueing network. The system is interconnected by a network of frontends, compute
+units, cache instances at each hierarchy, data fabrics, memory controllers, and the memory device.
+A rigorous mathematical modeling and analysis of such complex network is probably beyond
+being feasible, except for academic importance. Nevertheless, a queueing model based performance
+analysis methodology provides insight into the impact of various IP components on the system
+performance. It provides guidance to fine tune software and hardware parameters, e.g., FIFO sizing,
+workgroup sizing, etc. The queueing model approach is also the basis to systematically define
+hardware perfmon events.
+  The key to achieving high memory bandwidth is memory latency hiding. This demands the
+workload to issue enough memory request to fill the deep "memory pipe." At the highest level, the
+intriguing bandwidth optimization can be explained by Little’s Law in queueing theory, namely,
+𝑁= 𝜆𝑇, where 𝑁is the system occupancy, 𝜆is the throughput, and 𝑇is the workload dwelling
+time. In order to achieve higher throughput, one should drive up the system occupancy, or lower
+the wavefront life. For GPU compute, the queueing occupancy is not just the wave occupancy, but
+the aggregated number of memory requests dwelling in the system.
+
+
+, Vol. 1, No. 1, Article . Publication date: June 2024.

@@ -1,0 +1,51 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+2. MI350 Perfmon Events
+2.1. Compute Unit Perfmon Events
+
+2.1.1. Instruction Mix
+
+Table 1. SQ Perfmons: Instruction Mix
+ ID     Event                          Unit             Definition
+ 1     SQ_INSTS                   #                 Total number of issued instructions
+ 2     SQ_INSTS_VALU              #             # of VALU instructions issued
+ 3     SQ_INSTS_VALU_ADD_F16     #             # of VALU ADD/SUB instructions on float16
+ 4     SQ_INSTS_VALU_MUL_F16     #             # of VALU MUL instructions on float16
+ 5     SQ_INSTS_VALU_FMA_F16     #             # of VALU FMA/MAD instructions on float16
+ 6     SQ_INSTS_VALU_TRANS_F16  #             # of VALU transcendental instructions on float16
+ 7     SQ_INSTS_VALU_ADD_F32     #             # of VALU ADD/SUB instructions on float32
+ 8     SQ_INSTS_VALU_MUL_F32     #             # of VALU MUL instructions on float32
+ 9     SQ_INSTS_VALU_FMA_F32     #             # of VALU FMA/MAD instructions on float32
+ 10    SQ_INSTS_VALU_TRANS_F32  #             # of VALU transcendental instructions on float32
+ 11     SQ_INSTS_VALU_ADD_F64     #             # of VALU ADD/SUB instructions on float64
+ 12     SQ_INSTS_VALU_MUL_F64     #             # of VALU MUL instructions on float64
+ 13     SQ_INSTS_VALU_FMA_F64     #             # of VALU FMA/MAD instructions on float64
+ 14    SQ_INSTS_VALU_TRANS_F64  #             # of VALU transcendental instructions on float64
+ 15     SQ_INSTS_VALU_INT32        #             # of VALU 32-bit integer (signed or unsigned) instructions
+ 16     SQ_INSTS_VALU_INT64        #             # of VALU 64-bit integer (signed or unsigned) instructions
+ 17    SQ_INSTS_VALU_CVT         #             # of VALU data conversion instructions
+ 18    SQ_INSTS_VALU_MFMA       #             # of MFMA instructions issued
+ 19     SQ_INSTS_VALU_MFMA_I8     #             # of MFMA instructions on I8
+ 20    SQ_INSTS_VALU_MFMA_F6F4  #             # of MFMA instructions on F6F4
+ 21    SQ_INSTS_VALU_MFMA_F8    #             # of MFMA instructions on F8
+ 22    SQ_INSTS_VALU_MFMA_F16   #             # of MFMA instructions on F16
+ 23    SQ_INSTS_VALU_MFMA_BF16  #             # of MFMA instructions on BF16
+ 24    SQ_INSTS_VALU_MFMA_F32   #             # of MFMA instructions on F32
+ 25    SQ_INSTS_VALU_MFMA_XF32  #             # of MFMA instructions on XF32
+ 26    SQ_INSTS_VALU_MFMA_F64   #             # of MFMA instructions on F64
+ 27    SQ_INSTS_VMEM             #             # of VMEM instructions issued
+ 28    SQ_INSTS_VMEM_RD         #             # of VMEM read instructions issued (including FLAT)
+ 29    SQ_INSTS_VMEM_WR         #             # of VMEM write instructions issued (including FLAT)
+ 30    SQ_INSTS_LDS               #             # of LDS instructions issued
+ 31    SQ_INSTS_LDS_LOAD         #             # of LDS load instructions issued
+ 32    SQ_INSTS_LDS_STORE        #             # of LDS store instructions issued
+ 33     SQ_INSTS_LDS_ATOMIC       #             # of LDS atomic instructions issued
+ 34     SQ_INSTS_FLAT              #             # of FLAT instructions issued
+ 35     SQ_INSTS_FLAT_FLATSEG     #             # of FLAT-FLAT instructions issued
+ 36     SQ_INSTS_FLAT_NO_LDS      #             # of FLAT instructions issued with no LDS threads
+ 37    SQ_INSTS_SALU             #             # of SALU instructions issued
+
+
+
+
+Ver. 0.2                                                                                  7 of 31

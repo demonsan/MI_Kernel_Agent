@@ -1,0 +1,60 @@
+CDNA4 Instruction Set Architecture
+
+
+For example, if CBSZ is 1, then one block of 32 lanes provides the inputs to both groups of 32 lanes in the
+wavefront, while CBSZ being 3 means that a the values from a block of 8 lanes are replicated.
+
+The largest legal value of CBSZ is 4.
+
+The 4-bit ABID field controls which block of S lanes is used as the broadcast source. The possible blocks are
+numbered in order, with lanes S-1:0 being selected by ABID=0, 2S-1:S corresponding to ABID=1, and so on.
+For example, if CBSZ=2, then ABID=1 means the values from lanes 16 to 31 are broadcast, to the three other
+blocks of lanes, while ABID=3 means that lanes 48 to 63 serve as the source of their inputs.
+
+It is not legal to set ABID such that ABID >= (1 << CBSZ), as such values do not refer to a potential source block.
+
+Put differently, the CBSZ and ABID bits cause lane l_a to read thir inputs from the lane given by the
+permutation
+
+
+  p_a(l_a) = (l_a % S) + (S * ABID)
+
+
+As a full example, if CBSZ=1 and ABID=1 when using the instruction V_MFMA_F32_32X32X1_2B_F32, both 1 ×
+32 blocks of B are multiplied by the values in the second 32 × 1 block of A, which is stored by the first 32 lanes.
+That is, the operation becomes:
+
+
+  D[b,i,j] = C[b,i,j] + A[1,i,0] * B[b,0,j]
+
+
+which is a 32 × 1 by 1 × 64 matrix multiplication if the two blocks of B are treated as one matrix with 64 rows.
+
+
+7.1.6.2. Alternate meaning of CBSZ field for F8F6F4 instructions
+
+V_MFMA_F32_*_F8F6F4 use CBSZ to indicate the data type, and behave as if BLGP==0 in terms of data
+broadcasting.
+
+
+7.1.6.3. BLGP
+
+The 3-bit BLGP field selects how the lane from which values in matrix B are read is permuted. Once it is
+determined that some value B[b,k,j] is in item r on lane l_b, using the defined input layout, the lane to be
+accessed l_b is permuted depending on the BLGP field as shown in Table Permutations corresponding to BLGP
+values.
+
+                              Table 29. Permutations corresponding to BLGP values
+
+           Value      Description                               Expression
+           0        No broadcast                             l_b
+           1          Broadcast first 32 lanes                     l_b % 32
+           2          Broadcast second 32 lanes                   l_b % 32 + 32
+           3          Rotate 16 lanes left                         (l_b + 16) % 64
+           4          Broadcast first 16 lanes                     l_b % 16
+           5          Broadcast second 16 lanes                   l_b %16 + 16
+           6          Broadcast third 16 lanes                    l_b % 16 + 32
+
+
+
+7.1. Matrix fused-multiply-add (MFMA)                                                                   54 of 600

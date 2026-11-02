@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Notes
+
+This opcode is expected to be as efficient as basic single-precision opcodes since it utilizes the single-precision
+floating point multiplier. See also V_MUL_HI_U32_U24.
+
+
+
+V_MUL_HI_U32_U24                                                                      265
+
+Multiply two unsigned 24-bit integer inputs and store the high 32 bits of the result as an unsigned 32-bit integer
+into a vector register.
+
+
+  D0.u32 = 32'U((64'U(S0.u24) * 64'U(S1.u24)) >> 32U)
+
+
+Notes
+
+See also V_MUL_U32_U24.
+
+
+
+V_MIN_F32                                                                              266
+
+Select the minimum of two single-precision float inputs and store the result into a vector register.
+
+
+  if (WAVE_MODE.IEEE && isSignalNAN(64'F(S0.f32))) then
+      D0.f32 = 32'F(cvtToQuietNAN(64'F(S0.f32)))
+  elsif (WAVE_MODE.IEEE && isSignalNAN(64'F(S1.f32))) then
+      D0.f32 = 32'F(cvtToQuietNAN(64'F(S1.f32)))
+  elsif isNAN(64'F(S0.f32)) then
+      D0.f32 = S1.f32
+  elsif isNAN(64'F(S1.f32)) then
+      D0.f32 = S0.f32
+  elsif ((64'F(S0.f32) == +0.0) && (64'F(S1.f32) == -0.0)) then
+      D0.f32 = S1.f32
+  elsif ((64'F(S0.f32) == -0.0) && (64'F(S1.f32) == +0.0)) then
+      D0.f32 = S0.f32
+  else
+      // Note: there's no IEEE case here like there is for V_MAX_F32.
+      D0.f32 = S0.f32 < S1.f32 ? S0.f32 : S1.f32
+  endif
+
+
+
+
+V_MAX_F32                                                                              267
+
+Select the maximum of two single-precision float inputs and store the result into a vector register.
+
+
+  if (WAVE_MODE.IEEE && isSignalNAN(64'F(S0.f32))) then
+      D0.f32 = 32'F(cvtToQuietNAN(64'F(S0.f32)))
+  elsif (WAVE_MODE.IEEE && isSignalNAN(64'F(S1.f32))) then
+      D0.f32 = 32'F(cvtToQuietNAN(64'F(S1.f32)))
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     341 of 600

@@ -1,0 +1,36 @@
+                       Table 5.3 – Continued from previous page
+Feature               ID                    Description
+TCP latency hiding for  GFXIPARCH-1179     If the opcode  is WBL2/INVL2, we have two options
+WBINVL2                                   with a register bit to decide:
+
+
+                                      The 1st one  is to stop sending following requests to                                              L2, until all the ONLYacknowledgements from L2 have been
+                                                    received.
+
+
+                                      The 2nd one, as the default behavior, is to continue send-
+                                                 ing following requests to L2 as long as the opcodes of
+                                                 these requests are not WBL2/INVL2. If a request with
+                                  WBL2/INVL2 opcodes is detected, it is stalled until the         USE                                                previous WBL2/INVL2 opcode has received all the ac-
+                                           knowledgements from TCCs.
+TCP Tagram Hash     DEGGIGX90-4873   Added new tagram hash algorithm to avoid tagram hot-
+                                                  spotting. Allow register configurable setting.
+More  UTCL1  Pages  GFXIPARCH-1228    Support 4KB, 32KB, 64KB, 256KB, 2MB, 4MB, 8MB,
+Sizes                               128MB
+Perfmon Enhancement   GFXIPARCH-1184    Reenable  latency  measurement  events  (removed  in
+                                         MI300)
+                               TCP PERF SEL TCC READ REQ LATENCY
+                               TCP PERF SEL TCC WRITE REQ HOLE LATENCY
+                               TCP PERF SEL TCC WRITE REQ LATENCY
+                               TCP PERF SEL TCP LATENCY
+                   GFXIPARCH-1197   TA Perfmon enhancement:
+                               TA PERF SEL buffer read LDS wavefronts
+                               TA PERF SEL flat read LDS wavefronts
+                   GFXIPARCH-1154   TCP Perfmon enhancement:
+                               TCP PERF SEL CACHE MISS     INTERNAL
+                   GFXIPARCH-1193   TCP perfmon reduction/rename for “ vol” volatile events
+                   GFXIPARCH-1194   TA perfmon:  fix  ta buffer/flat coalesceable wavefronts
+                                              counting
+ AMD
+
+                                        28

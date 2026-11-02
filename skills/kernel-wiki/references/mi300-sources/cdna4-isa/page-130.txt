@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  D0.i32 = tmp;
+  SCC = D0.u64 != 0ULL
+
+
+
+
+S_BCNT1_I32_B32                                                                         12
+
+Count the number of "1" bits in a scalar input, store the result into a scalar register and set SCC iff the result is
+nonzero.
+
+
+  tmp = 0;
+  for i in 0 : 31 do
+      tmp += S0.u32[i] == 1'1U ? 1 : 0
+  endfor;
+  D0.i32 = tmp;
+  SCC = D0.u32 != 0U
+
+
+Notes
+
+Functional examples:
+
+
+  S_BCNT1_I32_B32(0x00000000) => 0
+  S_BCNT1_I32_B32(0xcccccccc) => 16
+  S_BCNT1_I32_B32(0xffffffff) => 32
+
+
+
+
+S_BCNT1_I32_B64                                                                         13
+
+Count the number of "1" bits in a scalar input, store the result into a scalar register and set SCC iff the result is
+nonzero.
+
+
+  tmp = 0;
+  for i in 0 : 63 do
+      tmp += S0.u64[i] == 1'1U ? 1 : 0
+  endfor;
+  D0.i32 = tmp;
+  SCC = D0.u64 != 0ULL
+
+
+
+
+S_FF0_I32_B32                                                                            14
+
+Count the number of trailing "1" bits before the first "0" in a scalar input and store the result into a scalar
+register. Store -1 if there are no "0" bits in the input.
+
+
+  tmp = -1;
+  // Set if no zeros are found
+
+
+
+12.3. SOP1 Instructions                                                                                 122 of 600

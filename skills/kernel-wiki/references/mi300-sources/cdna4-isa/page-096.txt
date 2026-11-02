@@ -1,0 +1,54 @@
+CDNA4 Instruction Set Architecture
+
+9.2.1. Rounding of Float Atomics
+
+All float atomic ADD opcodes use "Round to Nearest-Even" rounding.
+
+9.2.2. Denormal (Subnormal) Handling
+
+When atomics operate on floating point data, there is the possibility of the data containing denormal numbers,
+or the operation producing a denormal.
+
+Denormals: The floating point atomic instructions have the option of passing denormal values through, or
+flushing them to zero. This is controlled with the MODE.denorm bits which also control VALU denormal
+behavior. As with VALU ops, “denorm_single” affects F32 ops and “denorm_double” affects F64 and F16. Some
+atomics have fixed denormal handling behavior.
+
+LDS instructions allows denormals to be passed through or flushed to zero based on the MODE.denormal wave-
+state register.
+   • Float 16 and 32 bit Adder uses both input and output denorm flush controls from MODE
+   • Float 64 bit adder does not flush denorms
+   • Float CMP, MIN and MAX use only the “input denormal” flushing control
+    ◦Each input to the comparisons flushes the mantissa of both operands to zero before the compare if the
+       exponent is zero and the flush denorm control is active. For Min and Max the actual result returned is
+        the selected non-flushed input.
+     ◦CompareStore (“compare swap”) flushes the result when input denormal flushing occurs.
+
+               Table 53. Denorm Handling Rules for Memory Ops
+
+Atomic type           LDS Handling            L2 Cache Handling
+PK_ADD_F16 / BF16     Mode                 Do not Flush Denorms
+ADD_F32             Mode                      Flush Denorms
+Min/MAX_F32         Mode                   N/A
+CMPST_F32           Mode                   N/A
+MIN/MAX_F64         Mode                 Do not Flush Denorms
+CMPST_F64           Mode                   N/A
+ADD_F64             Do not Flush Denorms     Do not Flush Denorms
+
+   • “Flush Denorms” = flush all input denorm
+   • “Do not Flush” = don’t flush input denorm
+   • “Mode” = denormal flush controlled by bit from shader’s “MODE . fp_denorm” register
+   • “Mode + reg” = “Mode” from above, but there exists an override register to flush output or not.
+
+Note that MIN and MAX when flushing denormals only do it for the comparison, but the result is an
+unmodified copy of one of the sources. CompareStore (“compare swap”) flushes the result when input
+denormal flushing occurs.
+
+9.2.3. NaN Handling
+
+Not A Number (“NaN”) is a IEEE-754 value representing a result which cannot be computed.
+
+
+
+
+9.2. Float Memory Atomics                                                                              88 of 600

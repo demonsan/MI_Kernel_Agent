@@ -1,0 +1,37 @@
+CDNA4 Instruction Set Architecture
+
+Chapter 11. Data Share Operations
+
+Local data share (LDS) is a very low-latency, RAM scratchpad for temporary data with at least one order of
+magnitude higher effective bandwidth than direct, uncached global memory. It permits sharing of data
+between work-items in a work-group. Unlike read-only caches, the LDS permits high-speed write-to-read re-
+use of the memory space (full gather/read/load and scatter/write/store operations).
+
+11.1. Overview
+
+The figure below shows the conceptual framework of the LDS is integration into the memory of AMD
+Accelerators using OpenCL.
+
+
+
+
+
+                                   Figure 6. High-Level Memory Configuration
+
+Physically located on-chip, directly next to the ALUs, the LDS can be approximately one order of magnitude
+faster than global memory (assuming no bank conflicts).
+
+There are 160 kB memory per compute unit, segmented into 64 banks of 640 Dwords, each bank being 32bits
+wide. Dwords are placed in the banks serially, but all banks can execute a store or load simultaneously. One
+work-group can request up to 160 kB memory. Reads across wavefront are dispatched over four cycles in
+waterfall.
+
+The high bandwidth of the LDS memory is achieved not only through its proximity to the ALUs, but also
+through simultaneous access to its memory banks. Thus, it is possible to concurrently execute 32 write or read
+instructions, each nominally 32-bits; extended instructions, read2/write2, can be 64-bits each. If, however,
+more than one access attempt is made to the same bank at the same time, a bank conflict occurs. In this case,
+for indexed and atomic operations, hardware prevents the attempted concurrent accesses to the same bank by
+
+
+
+11.1. Overview                                                                                         95 of 600

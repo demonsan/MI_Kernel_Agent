@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Load 3-component formatted data from a buffer surface, convert the data to 32 bit integral or floating point
+format, then store the result into a vector register. The resource descriptor specifies the data format of the
+surface.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[31 : 0].b32 = ConvertFromFormat(MEM[addr + ChannelOffsetX()]);
+  // Mem access size depends on format
+  VDATA[63 : 32].b32 = ConvertFromFormat(MEM[addr + ChannelOffsetY()]);
+  VDATA[95 : 64].b32 = ConvertFromFormat(MEM[addr + ChannelOffsetZ()])
+
+
+
+
+BUFFER_LOAD_FORMAT_XYZW                                                              3
+
+Load 4-component formatted data from a buffer surface, convert the data to 32 bit integral or floating point
+format, then store the result into a vector register. The resource descriptor specifies the data format of the
+surface.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[31 : 0].b32 = ConvertFromFormat(MEM[addr + ChannelOffsetX()]);
+  // Mem access size depends on format
+  VDATA[63 : 32].b32 = ConvertFromFormat(MEM[addr + ChannelOffsetY()]);
+  VDATA[95 : 64].b32 = ConvertFromFormat(MEM[addr + ChannelOffsetZ()]);
+  VDATA[127 : 96].b32 = ConvertFromFormat(MEM[addr + ChannelOffsetW()])
+
+
+
+
+BUFFER_STORE_FORMAT_X                                                                 4
+
+Convert 32 bits of data from vector input registers into 1-component formatted data and store the data into a
+buffer surface. The instruction specifies the data format of the surface, overriding the resource descriptor.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  MEM[addr + ChannelOffsetX()] = ConvertToFormat(VDATA[31 : 0].b32);
+  // Mem access size depends on format
+
+
+
+
+BUFFER_STORE_FORMAT_XY                                                                5
+
+Convert 64 bits of data from vector input registers into 2-component formatted data and store the data into a
+buffer surface. The instruction specifies the data format of the surface, overriding the resource descriptor.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  MEM[addr + ChannelOffsetX()] = ConvertToFormat(VDATA[31 : 0].b32);
+  // Mem access size depends on format
+  MEM[addr + ChannelOffsetY()] = ConvertToFormat(VDATA[63 : 32].b32)
+
+
+
+
+
+12.13. MUBUF Instructions                                                                             496 of 600

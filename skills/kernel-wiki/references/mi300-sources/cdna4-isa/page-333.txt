@@ -1,0 +1,65 @@
+CDNA4 Instruction Set Architecture
+
+
+
+      // Search from LSB
+      if S0.u32[i] == 1'1U then
+          D0.i32 = i;
+          break
+      endif
+  endfor
+
+
+Notes
+
+Functional examples:
+
+
+  V_FFBL_B32(0x00000000) => 0xffffffff
+  V_FFBL_B32(0xff000001) => 0
+  V_FFBL_B32(0xff000008) => 3
+  V_FFBL_B32(0xffff0000) => 16
+  V_FFBL_B32(0x80000000) => 31
+
+
+
+
+V_FFBH_I32                                                                             431
+
+Count the number of leading bits that are the same as the sign bit of a vector input and store the result into a
+vector register. Store -1 if all input bits are the same.
+
+
+  D0.i32 = -1;
+  // Set if all bits are the same
+  for i in 1 : 31 do
+      // Search from MSB
+      if S0.i32[31 - i] != S0.i32[31] then
+          D0.i32 = i;
+          break
+      endif
+  endfor
+
+
+Notes
+
+Functional examples:
+
+
+  V_FFBH_I32(0x00000000) => 0xffffffff
+  V_FFBH_I32(0x40000000) => 1
+  V_FFBH_I32(0x80000000) => 1
+  V_FFBH_I32(0x0fffffff) => 4
+  V_FFBH_I32(0xffff0000) => 16
+  V_FFBH_I32(0xfffffffe) => 31
+  V_FFBH_I32(0xffffffff) => 0xffffffff
+
+
+
+
+V_FREXP_EXP_I32_F64                                                                    432
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     325 of 600

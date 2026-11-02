@@ -1,0 +1,50 @@
+CDNA4 Instruction Set Architecture
+
+12.9.1. VOPC using VOP3A encoding
+
+Instructions in this format may also be encoded as VOP3A. This allows access to the extra control bits (e.g. ABS,
+OMOD) in exchange for not being able to use a literal constant. The VOP3 opcode is: VOP2 opcode + 0x000.
+
+When the CLAMP microcode bit is set to 1, these compare instructions signal an exception when either of the
+inputs is NaN. When CLAMP is set to zero, NaN does not signal an exception. The second eight VOPC
+instructions have {OP8} embedded in them. This refers to each of the compare operations listed below.
+
+
+
+
+
+  where:
+
+    VDST = Destination for instruction in the VGPR.
+    ABS = Floating-point absolute value.
+    CLMP = Clamp output.
+    OP = Instructions.
+    SRC0 = First operand for instruction.
+    SRC1 = Second operand for instruction.
+    SRC2 = Third operand for instruction. Unused in VOPC instructions.
+    OMOD = Output modifier for instruction. Unused in VOPC instructions.
+    NEG = Floating-point negation.
+
+
+12.10. VOP3P Instructions
+
+
+
+
+
+V_PK_MAD_I16                                                                             0
+
+Multiply two packed signed 16-bit integer inputs component-wise, add a packed signed 16-bit integer value
+from a third input component-wise, and store the result into a vector register.
+
+
+  declare tmp : 32'B;
+  tmp[15 : 0].i16 = S0[15 : 0].i16 * S1[15 : 0].i16 + S2[15 : 0].i16;
+  tmp[31 : 16].i16 = S0[31 : 16].i16 * S1[31 : 16].i16 + S2[31 : 16].i16;
+  D0.b32 = tmp
+
+
+
+
+
+12.10. VOP3P Instructions                                                                              268 of 600

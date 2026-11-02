@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  tmp = D0.i32;
+  tmp += i8_to_i32(S0[7 : 0].i8) * i8_to_i32(S1[7 : 0].i8);
+  tmp += i8_to_i32(S0[15 : 8].i8) * i8_to_i32(S1[15 : 8].i8);
+  tmp += i8_to_i32(S0[23 : 16].i8) * i8_to_i32(S1[23 : 16].i8);
+  tmp += i8_to_i32(S0[31 : 24].i8) * i8_to_i32(S1[31 : 24].i8);
+  D0.i32 = tmp
+
+
+
+
+V_DOT8C_I32_I4                                                                           58
+
+Compute the dot product of two packed 8-D signed 4-bit integer inputs in the signed 32-bit integer domain and
+accumulate with the signed 32-bit integer value in the destination register.
+
+
+  tmp = D0.i32;
+  tmp += i4_to_i32(S0[3 : 0].i4) * i4_to_i32(S1[3 : 0].i4);
+  tmp += i4_to_i32(S0[7 : 4].i4) * i4_to_i32(S1[7 : 4].i4);
+  tmp += i4_to_i32(S0[11 : 8].i4) * i4_to_i32(S1[11 : 8].i4);
+  tmp += i4_to_i32(S0[15 : 12].i4) * i4_to_i32(S1[15 : 12].i4);
+  tmp += i4_to_i32(S0[19 : 16].i4) * i4_to_i32(S1[19 : 16].i4);
+  tmp += i4_to_i32(S0[23 : 20].i4) * i4_to_i32(S1[23 : 20].i4);
+  tmp += i4_to_i32(S0[27 : 24].i4) * i4_to_i32(S1[27 : 24].i4);
+  tmp += i4_to_i32(S0[31 : 28].i4) * i4_to_i32(S1[31 : 28].i4);
+  D0.i32 = tmp
+
+
+
+
+V_FMAC_F32                                                                              59
+
+Multiply two floating point inputs and accumulate the result into the destination register using fused multiply
+add.
+
+
+  D0.f32 = fma(S0.f32, S1.f32, D0.f32)
+
+
+
+
+V_PK_FMAC_F16                                                                          60
+
+Multiply two packed half-precision float inputs component-wise and accumulate the result into the destination
+register using fused multiply add.
+
+
+  D0[15 : 0].f16 = fma(S0[15 : 0].f16, S1[15 : 0].f16, D0[15 : 0].f16);
+  D0[31 : 16].f16 = fma(S0[31 : 16].f16, S1[31 : 16].f16, D0[31 : 16].f16)
+
+
+
+
+V_XNOR_B32                                                                              61
+
+
+
+
+12.7. VOP2 Instructions                                                                                189 of 600

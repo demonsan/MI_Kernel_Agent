@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+S_BREV_B32                                                                               8
+
+Reverse the order of bits in a scalar input and store the result into a scalar register.
+
+
+  D0.u32[31 : 0] = S0.u32[0 : 31]
+
+
+
+
+S_BREV_B64                                                                               9
+
+Reverse the order of bits in a scalar input and store the result into a scalar register.
+
+
+  D0.u64[63 : 0] = S0.u64[0 : 63]
+
+
+
+
+S_BCNT0_I32_B32                                                                         10
+
+Count the number of "0" bits in a scalar input, store the result into a scalar register and set SCC iff the result is
+nonzero.
+
+
+  tmp = 0;
+  for i in 0 : 31 do
+      tmp += S0.u32[i] == 1'0U ? 1 : 0
+  endfor;
+  D0.i32 = tmp;
+  SCC = D0.u32 != 0U
+
+
+Notes
+
+Functional examples:
+
+
+  S_BCNT0_I32_B32(0x00000000) => 32
+  S_BCNT0_I32_B32(0xcccccccc) => 16
+  S_BCNT0_I32_B32(0xffffffff) => 0
+
+
+
+
+S_BCNT0_I32_B64                                                                         11
+
+Count the number of "0" bits in a scalar input, store the result into a scalar register and set SCC iff the result is
+nonzero.
+
+
+  tmp = 0;
+  for i in 0 : 63 do
+      tmp += S0.u64[i] == 1'0U ? 1 : 0
+  endfor;
+
+
+
+12.3. SOP1 Instructions                                                                                 121 of 600

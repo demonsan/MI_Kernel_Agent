@@ -1,0 +1,55 @@
+CDNA4 Instruction Set Architecture
+
+
+Opcode # Name               Opcode # Name
+34       V_CMP_EQ_F16        165      V_CMP_NE_I16
+35       V_CMP_LE_F16         166      V_CMP_GE_I16
+36       V_CMP_GT_F16        167      V_CMP_T_I16
+37       V_CMP_LG_F16        168      V_CMP_F_U16
+38       V_CMP_GE_F16        169      V_CMP_LT_U16
+39       V_CMP_O_F16          170      V_CMP_EQ_U16
+40       V_CMP_U_F16          171      V_CMP_LE_U16
+41       V_CMP_NGE_F16       172      V_CMP_GT_U16
+42       V_CMP_NLG_F16       173      V_CMP_NE_U16
+43       V_CMP_NGT_F16       174      V_CMP_GE_U16
+44       V_CMP_NLE_F16       175      V_CMP_T_U16
+45       V_CMP_NEQ_F16       176      V_CMPX_F_I16
+46       V_CMP_NLT_F16       177      V_CMPX_LT_I16
+47       V_CMP_TRU_F16       178      V_CMPX_EQ_I16
+48       V_CMPX_F_F16         179      V_CMPX_LE_I16
+49       V_CMPX_LT_F16       180      V_CMPX_GT_I16
+50       V_CMPX_EQ_F16       181      V_CMPX_NE_I16
+51       V_CMPX_LE_F16       182      V_CMPX_GE_I16
+52       V_CMPX_GT_F16       183      V_CMPX_T_I16
+53       V_CMPX_LG_F16       184      V_CMPX_F_U16
+54       V_CMPX_GE_F16       185      V_CMPX_LT_U16
+55       V_CMPX_O_F16        186      V_CMPX_EQ_U16
+56       V_CMPX_U_F16        187      V_CMPX_LE_U16
+57       V_CMPX_NGE_F16      188      V_CMPX_GT_U16
+58       V_CMPX_NLG_F16      189      V_CMPX_NE_U16
+59       V_CMPX_NGT_F16      190      V_CMPX_GE_U16
+60       V_CMPX_NLE_F16      191      V_CMPX_T_U16
+61       V_CMPX_NEQ_F16      192      V_CMP_F_I32
+62       V_CMPX_NLT_F16      193      V_CMP_LT_I32
+63       V_CMPX_TRU_F16      194      V_CMP_EQ_I32
+64       V_CMP_F_F32          195      V_CMP_LE_I32
+65       V_CMP_LT_F32         196      V_CMP_GT_I32
+66       V_CMP_EQ_F32        197      V_CMP_NE_I32
+67       V_CMP_LE_F32         198      V_CMP_GE_I32
+68       V_CMP_GT_F32        199      V_CMP_T_I32
+69       V_CMP_LG_F32        200      V_CMP_F_U32
+70       V_CMP_GE_F32        201      V_CMP_LT_U32
+71       V_CMP_O_F32          202      V_CMP_EQ_U32
+72       V_CMP_U_F32          203      V_CMP_LE_U32
+73       V_CMP_NGE_F32       204      V_CMP_GT_U32
+74       V_CMP_NLG_F32       205      V_CMP_NE_U32
+75       V_CMP_NGT_F32       206      V_CMP_GE_U32
+76       V_CMP_NLE_F32       207      V_CMP_T_U32
+77       V_CMP_NEQ_F32       208      V_CMPX_F_I32
+78       V_CMP_NLT_F32       209      V_CMPX_LT_I32
+79       V_CMP_TRU_F32       210      V_CMPX_EQ_I32
+80       V_CMPX_F_F32         211      V_CMPX_LE_I32
+
+
+
+13.3. Vector ALU Formats                                                                              575 of 600

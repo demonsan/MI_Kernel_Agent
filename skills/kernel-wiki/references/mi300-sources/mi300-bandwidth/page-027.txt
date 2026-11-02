@@ -1,0 +1,78 @@
+AMD Instinct™MI300 GPU Memory Bandwidth                                                             27
+
+
+               Table 12. MI300 Perfmon Events for HBM Bandwidth Attainment diagnosis
+
+
+0      IP Block   Perfmon                               Unit           Definition
+
+1    GRBM    GRBM_GUI_ACTIVE                    Cycles        # of cycles GPU subsystem is busy
+2    SQ      SQ_VMEM_TA_ADDR_FIFO_FULL       Cycles        # of cycles TA address FIFO is full
+3    SQ      SQ_VMEM_TA_CMD_FIFO_FULL        Cycles        # of cycles TA command FIFO is full
+4    SQ      SQ_VMEM_TA_DATA_FIFO_FULL       Cycles        # of cycles TA data FIFO is full
+5    SQ      SQ_INSTS_VMEM                      #             # of VMEM instructions issued
+6    SQ      SQ_INSTS_VMEM_RD                  #             # of VMEM Read instructions issued
+7    SQ      SQ_INSTS_VMEM_WR                 #             # of VMEM Write instructions issued
+8    SQ      SQ_WAIT_INST_VMEM                 quad-cycle     # of quad-cycles waiting for VMEM instruction issue
+9    SQ      SQ_WAVE_CYCLES                     quad-cycle     # of quad-cycles spent by waves in the CUs
+10   SQ      SQ_WAVES                            #             # of dispatched wavefronts
+11   SQ      SQ_WAIT_ANY                         quad-cycle    Number of quad-cycles spent waiting for anything
+12   SQ      SQ_WAIT_INST_ANY                   quad-cycle    Number of quad-cycles spent waiting for any instruction issue
+13   SQ       SQ_WAIT_INST_LDS                    quad-cycle    Number of quad-cycles spent waiting for LDS issue
+14   SQ       SQ_WAIT_INST_VALU                  quad-cycle    Number of quad-cycles spent waiting for VALU issue
+15   SQ      SQ_WAIT_INST_VMEM                 quad-cycle    Number of quad-cycles spent waiting for VMEM issue
+16   SQ       SQ_WAIT_INST_SCA                    quad-cycle    Number of quad-cycles spent waiting for SALU/SMEM issue
+17   SQ      SQ_ACTIVE_INST_ANY                 quad-cycle    Number of quad-cycles each wave is working on an instruction.
+18   SQ      SQ_ACCUM_PREV_HIRES              #              Level counter accumulator
+19   SQ      SQ_LEVEL_WAVES                     #              Level counter for # of active waves
+20   SQ      SQ_INST_LEVEL_VMEM               #              Level counter for # of inflight VMEM instructions
+21   TA      TA_ADDR_STALLED_BY_TC_CYCLES   Cycles        # of cycles TA addr path is stalled by TC
+22   TA      TA_DATA_STALLED_BY_TC_CYCLES    Cycles        # of cycles TA data path is stalled by TC
+23   TCP     TCP_TCP_TA_ADDR_STALL_CYCLES    Cycles        # of cycles TCP stalls TA addr interface
+24   TCP     TCP_TCP_TA_DATA_STALL_CYCLES    Cycles        # of cycles TCP stalls TA data interface
+25   TCP      TCP_RFIFO_STALL_CYCLES             Cycles        # of cycles memorey request FIFO accesses stalled
+26   TCP     TCP_ALLOC_STALL_CYCLES           Cycles        # of cycles at least one tagram is full
+27   TCP     TCP_TCR_TCP_STALL_CYCLES         Cycles        # of cycles TCP is stalled by TCR
+28   TCP     TCP_PENDING_STALL_CYCLES         Cycles        # of cycles TCP stall due to data pending from L2
+29   TCP     TCP_TOTAL_ACCESSES                #             # of unique thread addresses passed from TA to TCP
+30   TCP     TCP_TOTAL_CACHE_ACCESSES        #             # of TCP cache lookups
+31   TCP     TCP_TAGRAM0_REQ                  #             # of TCP lookup misses from Tagram0
+32   TCP     TCP_TAGRAM1_REQ                  #             # of TCP lookup misses from Tagram1
+33   TCP     TCP_TAGRAM2_REQ                  #             # of TCP lookup misses from Tagram2
+34   TCP     TCP_TAGRAM3_REQ                  #             # of TCP lookup misses from Tagram3
+35   TCP     TCP_UTCL1_REQUEST                 #             # of UTCL1 address translation requests
+36   TCP     TCP_UTCL1_TRANSLATION_HIT       #             # of UTCL1 translation hits
+37   TCP     TCP_UTCL1_TRANSLATION_MISS      #             # of UTCL1 translation misses
+38   TCP     TCP_UTCL1_STALL_INFLIGHT_FULL   Cycles        # of cycles UTCL1 stalls due to max inflight count
+39   TCP     TCP_UTCL1_STALL_LFIFO_NOT_RES   Cycles        # of cycles UTCL1 stalls due to requested page not present
+40   TCP      TCP_UTCL1_LFIFO_FULL               Cycles        # of cycles UTCL1 latency FIFO full
+41   TCP     TCP_TCC_READ_REQ                 #             # of L2 Read requests
+42   TCP     TCP_TCC_WRITE_REQ                 #             # of L2 Write requests
+43   TCP     TCP_TCC_ATOMIC_REQ               #             # of L2 Atomic requests
+44   TCP     TCP_TCC_READ_REQ                 #             # of L2 Read requests
+45   TCC     TCC_REQ                             #             # of L2 requests
+46   TCC     TCC_READ                           #             # of L2 Read requests
+47   TCC     TCC_WRITE                          #             # of L2 Write requests
+48   TCC     TCC_ATOMIC                         #             # of L2 Atomic requests
+49   TCC     TCC_STREAMING_REQ                #             # of L2 streaming requests
+50   TCC     TCC_HIT                             #             # of L2 lookup hits
+51   TCC     TCC_MISS                            #             # of L2 lookup misses
+52   TCC     TCC_TAG_STALL                       Cycles        # cycles L2 request pipeline stalls
+53   TCC     TCC_EA0_RDREQ                     #             # SOC Read requests, including 32Byte, 64Byte, and 128Byte
+54   TCC     TCC_EA0_RDREQ_32B                 #             # 32-byte SOC Read requests
+55   TCC     TCC_BUBBLE                         #             # 128-byte SOC Read requests
+56   TCC     TCC_EA0_WRREQ                     #             # SOC Write requests, including 32Byte and 64Byte
+57   TCC     TCC_EA0_WRREQ_64B                #             # 64-byte SOC Write requests
+58   TCC     TCC_EA0_RDREQ_LEVEL              #            Accumulated # of inflight EA Read requests
+59   TCC     TCC_EA0_WRREQ_LEVEL              #            Accumulated # of inflight EA Write requests
+60     SPI      SPI_RA_TMP_STALL_CSN               Cycles        # of cycles temp space does not fit
+61     SPI      SPI_RA_WAVE_SIMD_FULL_CSN        SIMD-cycles  Sum of SIMDs with wave slot fully occupied
+62     SPI      SPI_RA_VGPR_SIMD_FULL_CSN        SIMD-cycles  Sum of SIMD with VGPR fully occupied
+63     SPI      SPI_RA_SGPR_SIMD_FULL_CSN        SIMD-cycles  Sum of SIMD with SGPR fully occupied
+64     SPI      SPI_RA_LDS_CU_FULL_CSN          CUs        Sum of CUs with LDS fully allocated
+65     SPI      SPI_RA_BAR_CU_FULL_CSN         CUs        Sum of CUs with all barriers allocated
+66     SPI      SPI_RA_BULKY_CU_FULL_CSN       CUs        Sum of CU with BULKY used
+
+
+
+                                                                                                                                   , Vol. 1, No. 1, Article . Publication date: June 2024.

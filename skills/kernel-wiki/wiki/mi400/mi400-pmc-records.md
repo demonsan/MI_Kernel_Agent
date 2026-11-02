@@ -191,7 +191,16 @@ Current run: 74 counters, 13 blocks, 0 errors, 0 warnings.
 | MI400_GLARBA_BW | GLARB | bytes |
 | MI400_GLARBA_ARB_EFFICIENCY | GLARB | percent |
 
-**Diagnosis**: New in MI430. XCD-side aggregation. GLARBA/GLARBC precise split not documented. Source: Perfmon P14.
+**Diagnosis**: New in MI430. XCD-side aggregation. Source: Perfmon P14.
+
+**GLARBA / GLARBC split — no prose definition, but the event names give the topology.**
+Neither the SPG (no `GLARB` match anywhere in the document) nor the Perfmon deck defines the two
+in words. The counter set does: `GLARBA_PERF_SEL_STALL_GLARBC0 … GLARBC9+` — the **A** block
+carries a per-**C** stall counter for each C instance, so **A sits upstream of multiple C's**.
+That matches `GLARBA` = **Arbiter** side, `GLARBC` = **Client** side (repo-confirmed).
+Perfmon P4 adds "**24 GLARB Buffers per XCC**"; P11 gives each block 4 perfmon counters.
+*Searched: SPG full text (`GLARB` — zero hits); Perfmon P2/P4/P8/P11/P12/P14; `config.yaml`
+`GLARBA_PERF_SEL_*` (54 events) and `GLARBC_PERF_SEL_*`.*
 
 ### GLARBC (4 counters, 2 records)
 | ID | Family | Desired Metric |
@@ -245,7 +254,7 @@ Current run: 74 counters, 13 blocks, 0 errors, 0 warnings.
 
 ## Binding Status
 
-**All 74 counters are `binding_status: unbound`.** The currently reviewed/extracted Perfmon catalog does not include event selectors or rocprof event names. Image-table verification is pending for slides P16, P18, P19, P20, P22, P23, P25, P26 — the original PPTX may contain event names not captured in text conversion. Actual event binding requires the MI400 perfmon event list / register spec (not included in available sources).
+**All 74 conceptual coverage IDs remain `binding_status: unbound` in `data/pmc.json`.** That is not a claim that named hardware events cannot be collected. The later D93 spec comparison and E8/E12/E13 runtime evidence are distinct sources from the original extraction; see [measured validation](mi450-pmc-measured-validation.md). Selected gfx1250 event definitions, frozen passes, VMP state, complete target columns and raw identity have now been checked. Full physical-instance/selector-register binding and arbitrary derived-metric units remain unverified; do not silently bind the conceptual IDs.
 
 ## Image-Only Event Tables
 
@@ -254,7 +263,7 @@ P16 (FLOP/IOP), P18 (GL0/LDS BW), P19 (LDS Bank Conflict), P20 (GL0-GL1 Interfac
 
 ## Sampling Caveats
 
-- All counters unbound: rocprof event names and selectors absent in currently reviewed/extracted catalog; image-table verification pending
+- All conceptual catalog IDs remain unbound; named runtime events have separate, scoped E8/E12/E13 validation. Original extraction gaps are not a blanket claim of absent event names or never-measured hardware.
 - Counter budgets are per-block-instance; physical-instance multiplication not shown
 - GL0/UTCL0 shares 8 registers across LDS, GL0, UTCL0, Addresser/DMA — cannot collect all simultaneously
 - LDS granularity conflict: SPG 2KB (section 3.3.4) vs. Perfmon 1KB (P10) — prefer SPG for MI450-B0
@@ -282,9 +291,7 @@ binding was created and `data/pmc.json` is byte-unchanged
 | `SQ_PERF_SEL_LEVEL_WAVES` | SQ | 6 | waves (level) | `mi400-event-accum-prev-level` |
 
 Machine-readable form: **`data/event_semantics.json`**.
-`programming-verified` is **false** for all of them — no capture has yet
-archived the profiler's runtime `config.yaml`, and VMP arming is unverifiable
-without it.
+The historical `data/event_semantics.json` programming flags are not automatically upgraded by this page. E8/E12/E13 now archive hash-bound configuration, runtime roles, complete target columns and separate raw VMP receipts; see [measured validation](mi450-pmc-measured-validation.md). Those artifacts validate named collection scopes, **not** every physical selector register, slot adjacency or instance coordinate. Configuration bytes alone do not prove VMP arming or programmed physical slots.
 
 **Watch the unit mismatches against the catalog above.** `MI400_LDS_BANK_CONFLICT`
 desires `events`, while `TX_PERF_SEL_VMW_LDS_BANK_CONFLICT` counts **cycles**;
@@ -300,18 +307,18 @@ are not independent evidence, and combining them arithmetically double-counts.
 
 - **Observation**: `WAIT_BARRIER` (SQ selector 39) and `INST_BARRIER_STALL`
   (SQ selector 329) have been observed to produce **bit-identical values**.
-- **Reading**: they are **different selectors targeting the same physical
-  signal**, not two independent measurements of related phenomena.
+- **Reading**: the recorded equality is consistent with a shared signal or alias, but does not by itself identify the physical wire. Treat the two as non-independent observations **within the measured scope** until wiring or a discriminating experiment establishes more.
 - **Rules**:
   1. **Do not treat them as independent evidence.** Agreement between them
-     confirms nothing; it is the same wire read twice.
+     is not independent corroboration; a shared wire remains a hypothesis.
   2. **Do not add or subtract them.** Any sum double-counts; any difference is
      structurally zero and carries no information.
   3. **Do not interpret either as "per-wave barrier time".** The signal is a
      **SIMD-level gate**, not a per-wave accumulation. Dividing it by a wave
      count does not yield time-per-wave.
 - **Collection consequence**: spending two SQ select registers on this pair
-  wastes half the budget. Program one of them and use the freed slot for a
+  uses two slots, not half of the source SQ8-register budget. When the actual
+  scope is redundant, select one and reserve the freed slot for a matching
   same-group cycle-domain denominator.
 
 ### General rule

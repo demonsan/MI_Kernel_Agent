@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  prev_mode = ROUND_MODE;
+  ROUND_MODE = ROUND_NEAREST_EVEN;
+  tmp[15 : 0].bf16 = f32_to_bf16(S0.f32);
+  tmp[31 : 16].bf16 = f32_to_bf16(S1.f32);
+  D0 = tmp.b32;
+  ROUND_MODE = prev_mode
+
+
+
+
+V_CVT_SCALEF32_PK_BF16_FP8                                                            617
+
+Convert from a packed 2-component FP8 float input to a packed BF16 float value, then scale the packed values
+using the exponent provided by the second single-precision float input. Store the result into a vector register.
+
+
+  scale = 32'U(exponent(S1.f32));
+  srcword = OPSEL[0].i32 * 16;
+  src = VGPR[laneId][SRC0.u32][srcword + 15 : srcword].b16;
+  tmp0 = fp8_to_bf16_scale(src[7 : 0].fp8, scale);
+  tmp1 = fp8_to_bf16_scale(src[15 : 8].fp8, scale);
+  D0[15 : 0].bf16 = tmp0.bf16;
+  D0[31 : 16].bf16 = tmp1.bf16
+
+
+
+
+V_CVT_SCALEF32_PK_BF16_BF8                                                            618
+
+Convert from a packed 2-component BF8 float input to a packed BF16 float value, then scale the packed values
+using the exponent provided by the second single-precision float input. Store the result into a vector register.
+
+
+  scale = 32'U(exponent(S1.f32));
+  srcword = OPSEL[0].i32 * 16;
+  src = VGPR[laneId][SRC0.u32][srcword + 15 : srcword].b16;
+  tmp0 = bf8_to_bf16_scale(src[7 : 0].bf8, scale);
+  tmp1 = bf8_to_bf16_scale(src[15 : 8].bf8, scale);
+  D0[15 : 0].bf16 = tmp0.bf16;
+  D0[31 : 16].bf16 = tmp1.bf16
+
+
+
+
+V_ADD_F64                                                                              640
+
+Add two floating point inputs and store the result into a vector register.
+
+
+  D0.f64 = S0.f64 + S1.f64
+
+
+Notes
+
+0.5ULP precision, denormals are supported.
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     397 of 600

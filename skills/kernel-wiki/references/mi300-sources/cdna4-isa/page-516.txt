@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+BUFFER_ATOMIC_XOR                                                                     74
+
+Calculate bitwise XOR given two unsigned 32-bit integer values stored in the data register and a location in a
+buffer surface. Store the original value from buffer surface into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].b32;
+  MEM[addr].b32 = (tmp ^ DATA.b32);
+  RETURN_DATA.b32 = tmp
+
+
+
+
+BUFFER_ATOMIC_INC                                                                      75
+
+Increment an unsigned 32-bit integer value from a location in a buffer surface with wraparound to 0 if the
+value exceeds a value in the data register. Store the original value from buffer surface into a vector register iff
+the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].u32;
+  src = DATA.u32;
+  MEM[addr].u32 = tmp >= src ? 0U : tmp + 1U;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+BUFFER_ATOMIC_DEC                                                                     76
+
+Decrement an unsigned 32-bit integer value from a location in a buffer surface with wraparound to a value in
+the data register if the decrement yields a negative value. Store the original value from buffer surface into a
+vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].u32;
+  src = DATA.u32;
+  MEM[addr].u32 = ((tmp == 0U) || (tmp > src)) ? src : tmp - 1U;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+BUFFER_ATOMIC_ADD_F32                                                                 77
+
+Add a single-precision float value in the data register to a location in a buffer surface. Store the original value
+from buffer surface into a vector register iff the SC0 bit is set.
+
+
+  tmp = MEM[ADDR].f32;
+  MEM[ADDR].f32 += DATA.f32;
+  RETURN_DATA = tmp
+
+
+
+
+12.13. MUBUF Instructions                                                                             508 of 600

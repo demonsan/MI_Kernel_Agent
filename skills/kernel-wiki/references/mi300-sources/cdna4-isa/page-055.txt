@@ -1,0 +1,56 @@
+CDNA4 Instruction Set Architecture
+
+7.1.3.4. V_MFMA_F64_16X16X4_F64
+
+This demonstrates how double-precision values are handled using the example of V_MFMA_F64_16X16X4_F64.
+This instruction follows the same input layout patterns as the previous examples and operates most similarly to
+V_MFMA_F32_32X32X2_F32. However, each input is spread across multiple registers in order to accommodate
+the full 64-bit value.
+
+The output of this instruction, and the other double-precision MFMA instructions, does not follow the 4 × N
+block layout of other MFMA instructions. Instead, the output rows are packed contiguously across the lanes of
+each wavefront, and then packed into pairs (to account for the 64 bits needed to store the output) of registers,
+as shown below.
+
+The input and output formats for V_MFMA_F64_16X16X4_F64 are
+
+          Lane 0         Lane 1      …      Lane 15        Lane 16     …      Lane 63
+  Reg. 0     A[0,0,0][31:0]      A[0,1,0][31:0]   …        A[0,15,0][31:0]    A[0,0,1][31:0]   …        A[0,15,3][31:0]
+  Reg. 1     A[0,0,0][63:32]    A[0,1,0][63:32]  …        A[0,15,0][63:0]    A[0,0,1][63:32]  …       A[0,15,3][63:32]
+
+          Lane 0         Lane 1      …      Lane 15        Lane 16     …      Lane 63
+  Reg. 0     B[0,0,0][31:0]      B[0,0,1][31:0]   …        B[0,0,15][31:0]     B[0,1,0][31:0]   …        B[0,3,15][31:0]
+  Reg. 1     B[0,0,0][63:32]    B[0,0,1][63:32]  …        B[0,0,15][63:32]   B[0,1,0][63:32]  …        B[0,3,15][63:32]
+
+          Lane 0         Lane 1      …      Lane 15        Lane 16     …      Lane 63
+  Reg. 0     D[0,0,0][31:0]     D[0,0,1][31:0]   …        D[0,0,15][31:0]    D[0,1,0][31:0]   …        D[0,3,15][31:0]
+  Reg. 1     D[0,0,0][63:32]    D[0,0,1][63:32]  …       D[0,0,15][63:32]   D[0,1,0][63:32]  …       D[0,3,15][63:32]
+  Reg. 2     D[0,4,0][31:0]     D[0,4,1][31:0]   …        D[0,4,15][31:0]    D[0,5,0][31:0]   …        D[0,7,15][31:0]
+ …    …        …        …    …        …        …    …
+  Reg. 7     D[0,12,0][63:32]   D[0,12,1][63:32] …       D[0,12,15][63:32]  D[0,13,0][63:32] …       D[0,15,15][63:32]
+
+7.1.4. General input and output layout
+
+In general, an MFMA instruction is parameterized by its input and output datatypes, the sizes M, N, and K of
+each matrix block and the number of blocks it operates on B.
+
+Semantically, for each 0 <= b < B, 0 <= i < M, and 0 <= j < N, it computes
+
+
+  D[b,i,j] = C[b,i,j] + sum_{0 <= k < K} A[b,i,k] * B[b,k,j]
+
+
+where each A[b,:,:] is M × K, each B[b,:,:] is K × N, and each D[b,:,:] and corresponding C[b,:,:] is M × N.
+
+The values of the inputs and outputs are placed into the arguments to the instruction according to a fixed
+layout. For simplicity, this layout is defined in terms of the lanes of a wavefront and of the sequence of items for
+each lane: these items are arranged into the 32-bit registers that are the true arguments to an MFMA
+instruction in little-endian form.
+
+More specifically,
+
+   • For 64-bit quantities, each item corresponds to a pair of registers, with the low bits of the quantity in the
+     first of those registers and high bits in the second one
+
+
+7.1. Matrix fused-multiply-add (MFMA)                                                                   47 of 600

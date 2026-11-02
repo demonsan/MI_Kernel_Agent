@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+register.
+
+Size and location of the three inputs are controlled by { OPSEL_HI[i], OPSEL[i] }: 0=src[31:0], 1=src[31:0],
+2=src[15:0], 3=src[31:16]. For MIX opcodes the NEG_HI instruction field acts as an absolute-value modifier
+for the three inputs.
+
+
+  declare in : 32'F[3];
+  declare S : 32'B[3];
+  for i in 0 : 2 do
+      if !OPSEL_HI.u3[i] then
+          in[i] = S[i].f32
+      elsif OPSEL.u3[i] then
+          in[i] = f16_to_f32(S[i][31 : 16].f16)
+      else
+          in[i] = f16_to_f32(S[i][15 : 0].f16)
+      endif
+  endfor;
+  D0[15 : 0].f16 = f32_to_f16(in[0] * in[1] + in[2])
+
+
+Notes
+
+
+
+V_MAD_MIXHI_F16                                                                        34
+
+Multiply two inputs and add a third input where the inputs are a mix of half-precision float and single-
+precision float values. Convert the result to a half-precision float. Store the result into the high bits of a vector
+register.
+
+Size and location of the three inputs are controlled by { OPSEL_HI[i], OPSEL[i] }: 0=src[31:0], 1=src[31:0],
+2=src[15:0], 3=src[31:16]. For MIX opcodes the NEG_HI instruction field acts as an absolute-value modifier
+for the three inputs.
+
+
+  declare in : 32'F[3];
+  declare S : 32'B[3];
+  for i in 0 : 2 do
+      if !OPSEL_HI.u3[i] then
+          in[i] = S[i].f32
+      elsif OPSEL.u3[i] then
+          in[i] = f16_to_f32(S[i][31 : 16].f16)
+      else
+          in[i] = f16_to_f32(S[i][15 : 0].f16)
+      endif
+  endfor;
+  D0[31 : 16].f16 = f32_to_f16(in[0] * in[1] + in[2])
+
+
+Notes
+
+
+
+V_DOT2_F32_F16                                                                          35
+
+
+
+
+12.10. VOP3P Instructions                                                                              275 of 600

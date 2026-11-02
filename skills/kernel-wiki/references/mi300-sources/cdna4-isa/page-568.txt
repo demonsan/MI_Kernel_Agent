@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Field Name              Bits       Format or Description
+SSRC0                       [7:0]        Source 0. First operand for the instruction.
+                       0 - 101     SGPR0 to SGPR101: Scalar general-purpose registers.
+                       102       FLAT_SCRATCH_LO.
+                       103       FLAT_SCRATCH_HI.
+                       104       XNACK_MASK_LO.
+                       105       XNACK_MASK_HI.
+                       106       VCC_LO: vcc[31:0].
+                       107        VCC_HI: vcc[63:32].
+                         108-123    TTMP0 - TTMP15: Trap handler temporary register.
+                       124        M0. Memory register 0.
+                       125        Reserved
+                       126       EXEC_LO: exec[31:0].
+                       127        EXEC_HI: exec[63:32].
+                       128           0.
+                         129-192     Signed integer 1 to 64.
+                         193-208     Signed integer -1 to -16.
+                         209-234     Reserved.
+                       235       SHARED_BASE (Memory Aperture definition).
+                       236       SHARED_LIMIT (Memory Aperture definition).
+                       237       PRIVATE_BASE (Memory Aperture definition).
+                       238       PRIVATE_LIMIT (Memory Aperture definition).
+                       239       RESERVED .
+                       240           0.5.
+                       241           -0.5.
+                       242           1.0.
+                       243           -1.0.
+                       244           2.0.
+                       245           -2.0.
+                       246           4.0.
+                       247           -4.0.
+                       248          1/(2*PI).
+                       249 - 250    Reserved.
+                       251        VCCZ.
+                       252        EXECZ.
+                       253        SCC.
+                       254         Reserved.
+                       255          Literal constant.
+SSRC1                      [15:8]      Second scalar source operand.
+                             Same codes as SSRC0, above.
+SDST                      [22:16]      Scalar destination.
+                             Same codes as SSRC0, above except only codes 0-127 are valid.
+OP                         [29:23]      See Opcode table below.
+ENCODING               [31:30]     Must be: 10
+
+                    Table 66. SOP2 Opcodes
+
+Opcode # Name           Opcode # Name
+0        S_ADD_U32       26       S_XNOR_B32
+1        S_SUB_U32        27       S_XNOR_B64
+2        S_ADD_I32        28       S_LSHL_B32
+3         S_SUB_I32         29       S_LSHL_B64
+4        S_ADDC_U32      30       S_LSHR_B32
+5        S_SUBB_U32       31       S_LSHR_B64
+6         S_MIN_I32        32        S_ASHR_I32
+
+
+
+13.1. Scalar ALU and Control Formats                                                                    560 of 600

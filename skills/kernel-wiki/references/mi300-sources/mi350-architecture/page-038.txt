@@ -1,0 +1,6 @@
+          ONLY
+        USE
+Figure 6.1: MI350INTERNALLevel-2 cache architecture
+AMD
+
+                                 30

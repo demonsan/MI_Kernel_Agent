@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+If the offset is specified as an immediate 21-bit constant, the constant is a SIGNED BYTE offset.
+
+
+
+S_SCRATCH_LOAD_DWORDX4                                                                7
+
+Load 128 bits of data from the scalar scratch aperture into a scalar register.
+
+
+  addr = CalcScalarScratchAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  SDATA[31 : 0] = MEM[addr].b32;
+  SDATA[63 : 32] = MEM[addr + 4U].b32;
+  SDATA[95 : 64] = MEM[addr + 8U].b32;
+  SDATA[127 : 96] = MEM[addr + 12U].b32
+
+
+Notes
+
+If the offset is specified as an SGPR, the SGPR contains an UNSIGNED 64-byte offset, consistent with other
+scratch operations.
+
+If the offset is specified as an immediate 21-bit constant, the constant is a SIGNED BYTE offset.
+
+
+
+S_BUFFER_LOAD_DWORD                                                                   8
+
+Load 32 bits of data from a scalar buffer surface into a scalar register.
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  SDATA[31 : 0] = MEM[addr].b32
+
+
+Notes
+
+If the offset is specified as an SGPR, the SGPR contains an UNSIGNED BYTE offset (the 2 LSBs are ignored).
+
+If the offset is specified as an immediate 21-bit constant, the constant is a SIGNED BYTE offset.
+
+
+
+S_BUFFER_LOAD_DWORDX2                                                                 9
+
+Load 64 bits of data from a scalar buffer surface into a scalar register.
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  SDATA[31 : 0] = MEM[addr].b32;
+  SDATA[63 : 32] = MEM[addr + 4U].b32
+
+
+Notes
+
+If the offset is specified as an SGPR, the SGPR contains an UNSIGNED BYTE offset (the 2 LSBs are ignored).
+
+
+
+12.6. SMEM Instructions                                                                               153 of 600

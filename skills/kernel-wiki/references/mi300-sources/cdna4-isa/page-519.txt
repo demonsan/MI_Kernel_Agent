@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Compare two unsigned 64-bit integer values stored in the data comparison register and a location in a buffer
+surface. Modify the memory location with a value in the data source register iff the comparison is equal. Store
+the original value from buffer surface into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].u64;
+  src = DATA[63 : 0].u64;
+  cmp = DATA[127 : 64].u64;
+  MEM[addr].u64 = tmp == cmp ? src : tmp;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+BUFFER_ATOMIC_ADD_X2                                                                  98
+
+Add two unsigned 64-bit integer values stored in the data register and a location in a buffer surface. Store the
+original value from buffer surface into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].u64;
+  MEM[addr].u64 += DATA.u64;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+BUFFER_ATOMIC_SUB_X2                                                                  99
+
+Subtract an unsigned 64-bit integer value stored in the data register from a value stored in a location in a buffer
+surface. Store the original value from buffer surface into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].u64;
+  MEM[addr].u64 -= DATA.u64;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+BUFFER_ATOMIC_SMIN_X2                                                                100
+
+Select the minimum of two signed 64-bit integer inputs, given two values stored in the data register and a
+location in a buffer surface. Update the buffer surface with the selected value. Store the original value from
+buffer surface into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].i64;
+  src = DATA.i64;
+  MEM[addr].i64 = src < tmp ? src : tmp;
+  RETURN_DATA.i64 = tmp
+
+
+
+
+12.13. MUBUF Instructions                                                                             511 of 600

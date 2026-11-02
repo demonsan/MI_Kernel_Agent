@@ -1,0 +1,60 @@
+CDNA4 Instruction Set Architecture
+
+
+Field Name              Bits       Format or Description
+VDST                        [7:0]        Destination VGPR
+CBSZ                       [10:8]       Control Broadcast Size: Broadcast one chosen block of the A matrix to the input of
+                                               2CBSZ other blocks of matrix multiplication. Legal values = 0-4, but must not be
+                                      greater than log2(blocks) for any MFMA instruction. The block ID to broadcast
+                              comes from ABID. Defines the number of blocks that can do a broadcast within a
+                                    group. Legal values = 0-4. The block ID of this group comes from ABID.
+ABID                      [14:11]      A-matrix Broadcast Identifier: When CBSZ is set to a non-zero value, within each
+                                    contiguous set of 2CBSZ blocks, this chooses which block of A to broadcast to the
+                                   matrix multiplication inputs of the others.
+ACC_CD                   [15]         Indicates that SRC-C and VDST use ACC VGPRs.
+                                  For SMFMAC ops, ACC_CD affects only the D matrix, and the compression indices,
+                                    held in SRC2, come from Arch VGPRs.
+OP                         [22:16]     Opcode. see next table.
+ENCODING               [31:24]     Must be: 110100111
+SRC0                      [40:32]      Source 0. First operand for the instruction.
+                       0 - 107      Reserved.
+                       128           0.
+                         129-192     Signed integer 1 to 64.
+                         193-208     Signed integer -1 to -16.
+                         209-239     Reserved.
+                       240           0.5. (float32)
+                       241           -0.5.(float32)
+                       242           1.0. (float32)
+                       243           -1.0. (float32)
+                       244           2.0. (float32)
+                       245           -2.0. (float32)
+                       246           4.0. (float32)
+                       247           -4.0. (float32)
+                       248          1/(2*PI). (float32)
+                       249 - 255    Reserved
+                       256 - 511   VGPR 0 - 255
+SRC1                      [49:41]     Second input operand. Same options as SRC0.
+SRC2                      [58:50]      Third input operand. Same options as SRC0.
+ACC                       [60:59]      ACC[0] : 0 = read SRC-A from Arch VGPR; 1 = read SRC-A from Acc VGPR.
+                                  ACC[1] : 0 = read SRC-B from Arch VGPR; 1 = read SRC-B from Acc VGPR.
+BLGP                      [63:61]      “B”-Matrix Lane-Group Pattern. Controls how to swizzle the matrix lane groups
+                                    (LG) in VGPRs when doing matrix multiplication by controlling the swizzle muxes.
+                                  For V_MFMA_F64_4X4X4F64 and V_MFMA_F64_16X16X4F64 this field specifies the
+                          NEG modifier instead of BLGP.
+
+                                     Table 90. VOP3P Opcodes
+
+Opcode # Name                              Opcode # Name
+0        V_PK_MAD_I16                          69       V_MFMA_F32_16X16X4_F32
+1        V_PK_MUL_LO_U16                      70       V_SMFMAC_F32_32X32X32_BF16
+2        V_PK_ADD_I16                          71        V_SMFMAC_I32_32X32X64_I8
+3        V_PK_SUB_I16                           72       V_MFMA_F32_32X32X4_2B_F16
+4        V_PK_LSHLREV_B16                     73       V_MFMA_F32_16X16X4_4B_F16
+5        V_PK_LSHRREV_B16                     74       V_MFMA_F32_4X4X4_16B_F16
+6        V_PK_ASHRREV_I16                     75       V_SMFMAC_F32_32X32X64_BF8_BF8
+7        V_PK_MAX_I16                          76       V_MFMA_F32_32X32X8_F16
+8        V_PK_MIN_I16                          77       V_MFMA_F32_16X16X16_F16
+
+
+
+13.3. Vector ALU Formats                                                                              588 of 600

@@ -1,0 +1,39 @@
+          Table 4.1 – Continued from previous page
+     Category   Parameter  MI300X  MI350X  Note
+                TF32        Yes      No
+      Compute   DPMACC    16        16
+       Pipelines   DGEMM     8        Removed
+       (Per SIMD) CMACC     16        16             SMACC     16        16  ONLY
+            TMACC     4         4
+             XDL        32        64      DOT8
+
+
+   As result of the compute configuration change, the MI350’s XDL perfor-
+
+mance doubles for all supported data types. Table 4.2 lists per-CU compute        USE
+throughput and its comparison to MI300. Note that, due to the removal of
+
+DGEMM pipeline, the DGEMM performance is reduced on MI350. Table 4.3
+
+list the execution cycles for the newly added XDL instructions.
+
+
+4.1.1.2. Vector and Tensor
+
+                Table 4.2: MI350 Performance - Compute (Vector and Ten-
+                   sor) )
+
+
+ Operation  Data Type  Ops/cycle/CU  MI300X  MI350X  Note
+ Tensor      FP16         flops/cycles/CU   2048      4096     DOT8
+            BF16         flops/cycles/CU   2048      4096     DOT8
+            F8            flops/cycles/CU   4096      8192     DOT16, E4M3/E5M2
+            INT8         Iops/cycles/CU   4096      8192     DOT16            INT4INTERNALIops/cycles/CU   4096      8192     DOT16
+            F6/F4        flops/cycles/CU  N/A      16384    DOT32
+            TF32         flops/cycles/CU   1024     N/A     DOT4 in MI300x
+ Vector    FMA - FP32  flops/cycles/CU   256       256         co-issue
+         FMA - FP64  flops/cycles/CU   128       128
+         FMA - FP16  flops/cycles/CU   256       256
+ DGEMM    FP64         flops/cycles/CU   256       128AMD
+
+                                 14

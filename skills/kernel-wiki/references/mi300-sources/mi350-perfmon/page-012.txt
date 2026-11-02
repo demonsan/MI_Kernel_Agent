@@ -1,0 +1,55 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ ID     Event                          Unit             Definition
+ 118   SQ_ACCUM_PREV            #              Accumlated value for the pairing level counter, accumulating once
+                                                         every 4 cycles.
+ 119   SQ_ACCUM_PREV_HIRES      #              High resolution accumlated value for the pairing level counter, accu-
+                                                           mulating every cycle.
+ 120   SQ_LEVEL_WAVES            #             # of inflight waves
+ 121    SQ_IFETCH_LEVEL           #             # of inflight instruction cache fetch requests
+ 122   SQ_INST_LEVEL_VMEM       #             # of inflight VMEM instructions
+ 123   SQ_INST_LEVEL_SMEM       #             # of inflight scalar data cache instructions
+ 124    SQ_INST_LEVEL_LDS         #             # of inflight LDS instructions
+
+2.1.8. Compute Unit Activities
+
+Table 8. SQ Perfmons: Compute Unit Activities
+ ID     Event                          Unit             Definition
+ 125   SQ_CYCLES                   Cycles         # of free-running SQ cycles
+ 126   SQ_BUSY_CYCLES             Cycles         # of SQ is busy executing waves
+ 127   SQ_BUSY_CU_CYCLES        QCycles       # of quad-cycles each CU is busy
+ 128   SQ_EVENTS                 #             # of events
+
+2.2. GL1 Perfmon Events
+
+2.2.1. Texture Addresser Perfmon Events
+
+Table 9. Texture Addresser Perfmon Events List
+ ID     Event                                   Unit    Definition
+ 129    TA_TA_BUSY                           Cycles  # of cycles TA block is busy
+ 130   TA_TOTAL_WAVEFRONTS             #      # of instructions processed by TA
+ 131   TA_BUFFER_WAVEFRONTS           #      # of buffer instructions
+ 132   TA_BUFFER_READ_WAVEFRONTS     #      # of buffer read instructions
+ 133   TA_BUFFER_WRITE_WAVEFRONTS     #      # of buffer write instructions
+ 134   TA_BUFFER_ATOMMIC_WAVEFRONTS  #      # of buffer atomic instructions
+ 135   TA_BUFFER_COALESCEABLE_WAVE-   #      # of coalesceable buffer instructions
+      FRONTS
+ 136    TA_BUFFER_TOTAL_CYCLES           Cycles  # of buffer memory accesses cycles
+ 137   TA_BUFFER_COALESCED_READ_CY-   Cycles  # of coalesced buffer read cycles
+       CLES
+ 138    TA_BUFFER_COALESCED_WRITE_CY-  Cycles  # of coalesced buffer write cycles
+       CLES
+ 139    TA_ADDR_STALLED_BY_TC_CYCLES   Cycles  # of cycles address bus is stalled by TCP
+ 140    TA_ADDR_STALLED_BY_TD_CYCLES   Cycles  # of cycles address bus is stalled by TD
+ 141    TA_DATA_STALLED_BY_TC_CYCLES    Cycles  # of cycles data bus is stalled by TCP
+ 142   TA_FLAT_WAVEFRONTS              #      # of flat instructions
+ 143   TA_FLAT_READ_WAVEFRONTS        #      # of flat buffer read instructions
+ 144    TA_FLAT_WRITE_WAVEFRONTS        #      # of flat write instructions
+ 145    TA_FLAT_ATOMIC_WAVEFRONTS       #      # of flat atomic instructions
+
+
+
+
+Ver. 0.2                                                                                 11 of 31

@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  RETURN_DATA.u32 = tmp
+
+
+
+
+GLOBAL_ATOMIC_ADD_F32                                                                 77
+
+Add a single-precision float value in the data register to a location in the global aperture. Store the original
+value from global aperture into a vector register iff the SC0 bit is set.
+
+
+  tmp = MEM[ADDR].f32;
+  MEM[ADDR].f32 += DATA.f32;
+  RETURN_DATA = tmp
+
+
+Notes
+
+Floating-point addition handles NAN/INF/denorm.
+
+
+
+GLOBAL_ATOMIC_PK_ADD_F16                                                             78
+
+Add a packed 2-component half-precision float value in the data register to a location in the global aperture.
+Store the original value from global aperture into a vector register iff the SC0 bit is set.
+
+
+  tmp = MEM[ADDR];
+  src = DATA;
+  dst[31 : 16].f16 = tmp[31 : 16].f16 + src[31 : 16].f16;
+  dst[15 : 0].f16 = tmp[15 : 0].f16 + src[15 : 0].f16;
+  MEM[ADDR] = dst.b32;
+  RETURN_DATA = tmp
+
+
+Notes
+
+Floating-point addition handles NAN/INF/denorm.
+
+
+
+GLOBAL_ATOMIC_ADD_F64                                                                 79
+
+Add a double-precision float value in the data register to a location in the global aperture. Store the original
+value from global aperture into a vector register iff the SC0 bit is set.
+
+
+  tmp = MEM[ADDR].f64;
+  MEM[ADDR].f64 += DATA.f64;
+  RETURN_DATA = tmp
+
+
+Notes
+
+Floating-point addition handles NAN/INF/denorm.
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             550 of 600

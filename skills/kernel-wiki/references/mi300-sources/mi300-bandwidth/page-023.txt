@@ -1,0 +1,54 @@
+AMD Instinct™MI300 GPU Memory Bandwidth                                                             23
+
+
+For example, buffer_load_dwordx2 shall be replaced with buffer_load_dwordx4, if all possible, to
+boost the memory access efficiency.
+  On the TA-TCP interface, the key metric TCP_TA_ADDR_STALL_RATE allows identifying
+whether TCP is a bottleneck. It is a metric aggregating all impacts from TCP, including address
+translation, cache lookup, and GL2-GL1 stall. Any stalls in TCP will eventually show up in this
+metric. A high stall rate could potentially point to TCP’s limited capability in latency hiding.
+  TCP’s cache lookup performance can be examined from several aspects: per-CU bandwidth,
+cache hit rate, cache access policy, tagram access balancing, tagram capacity stalls, and UTCL1
+address translation.
+  The per-CU bandwidth, measurable from TCP_TCC_BW, normalized by the number of active
+CUs, provides a good indicator of the GPU performance scalability. A good bandwidth limited
+GEMM kernel could reach over 50%, or 32 bytes/cycle.
+  The cache hit rate and cache access policy reveal the workload characteristics. High cache hit
+rate will greatly improve the workload performance due to the significantly reduce memory access
+latency. The cache access policy is a hint from memory access instructions, indicating the temporal
+attribute. For non-temporal workload which has little memory access locality, setting the cache
+policy to NT would also improve the system performance, benefiting from better cache line reuse.
+Note that the TCP cache hit rate is correlated with TA’s address coalescing and cache line length.
+All thread addresses transferred in the same cycle are consolidated into unique cache line addresses
+to carry out the cache lookup. For sequential memory accesses using buffer_load_dwordx4, 16
+cycles are needed to transfer all addresses from TA, each cycle representing a 64-byte request. Since
+TCP cache line is 128-byte wide, each cycle accesses half cache line, i.e., cycle 0 accesses cache line0
+byte 63-0, cycle 1 access cache line 0 byte 127-64, etc. This will result in 50% cache hit rate.
+  TCP has a relatively small cache of 256KB split into 4 tagrams, achieving a max of 4 lookups per
+cycle. Spreading cache requests evenly into all 4 tagrams will improve the system performance and
+increase TCP’s latency hiding capability. When a tagram is unable to completely hide latency, i.e.,
+all cache lines in a tagrams are used up, TCP capacity stall could incur. This can be caused by either
+high burst rate from SQ, or long experienced GL2 latency. The TCP capacity stall is measurable via
+TCP_SET_FULL_STALL_RATE. The consequence is that it back pressures UTCL1, since it cannot
+retrieve the translated physical address in time. This, in return, back pressures TA which is reflected
+in TCP_TA_ADDR_STALL_RATE. Once TA is backup, it will further back pressures SQ, observable
+from software as SQ_VMEM_CMD_STALL_RATE. The end effect is that software experiences
+long VMEM latency, long wave life, and the ultimate long kernel execution time, hence the lower
+performance.
+  The unbalanced tagram accesses increases the chance of TCP capacity stall. Although it is not
+directly measurable, the tagram hotspotting can be inferred from TCP misses from these tagrams,
+measurable as TCP_TAGRAM[0..3]_REQ. Assuming the four tagrams have similar cache hit rate,
+the unbalanced TCP miss traffic can point to tagram hotspotting, when ratio between the hottest
+and coldest tagram accesses is more than five times.
+  The UTCL1 address translation impact on the workload performance is also reflected via
+TCP_TA_ADDR_STALL_RATE. Similar as TCP, UTCL1 also employs cache lookup. However,
+A simple measurement of UTCL1 translation hit rate alone may not reveal all performance is-
+sues, since most workloads’ UTCL1 hit rate is close to 97%. Both UTCL1 hit/miss latency and
+request rate play important role in affecting the performance. A high incoming burst request
+rate could result in UTCL1 stall due to reaching the max inflight count, which is observable from
+TCP_UTCL1_STALL_INFLIGHT_MAX. On other hand, any UTCL1 non-duplicate miss, which is
+measurable via TCP_UTCL1_STALL_LFIFO_NOT_RES, will trigger UTCL2 lookup, hence slow
+down the UTCL1 lookup. In the best case of UTCL2 hit, the round-trip latency from UTCL2 is
+
+
+                                                                                                                                   , Vol. 1, No. 1, Article . Publication date: June 2024.

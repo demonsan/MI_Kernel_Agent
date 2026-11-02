@@ -62,7 +62,7 @@ RECORD_KINDS = frozenset({
 
 # Arch values — the arch field on a page must match its directory
 # "common" is the value for arch-neutral methodology pages.
-KNOWN_ARCHES = frozenset({"mi400", "common"})
+KNOWN_ARCHES = frozenset({"mi300", "mi350", "mi400", "common"})
 
 # -- alias maps for query expansion ----------------------------------
 
@@ -130,7 +130,7 @@ class Page:
     ip_blocks: list[str] = field(default_factory=list)
     sources: list[str] = field(default_factory=list)        # source IDs
     related: list[str] = field(default_factory=list)        # page IDs
-    arch: str = ""                   # "mi400" | "common" | "" (legacy)
+    arch: str = ""                   # KNOWN_ARCHES value, or "" (legacy)
     # Optional fields
     source_kind: str = ""
     source_locator: str = ""
@@ -387,7 +387,7 @@ def load_pages_from_wiki(wiki_dir: str | Path) -> list[Page]:
     if _is_symlink_or_reparse(d):
         raise ValueError(f"Wiki directory is a symlink/reparse point: {d}")
 
-    # Walk arch subdirectories (wiki/mi400/, wiki/common/)
+    # Walk supported architecture subdirectories (including mi300 and mi350)
     for arch_dir in sorted(d.iterdir()):
         if not arch_dir.is_dir():
             continue

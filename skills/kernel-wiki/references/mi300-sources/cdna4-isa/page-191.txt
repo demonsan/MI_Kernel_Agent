@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  if OPSEL.u4[3] then
+      D0 = { tmp.f16, D0[15 : 0] }
+  else
+      D0 = { 16'0, tmp.f16 }
+  endif
+
+
+Notes
+
+Supports round mode, exception flags, saturation.
+
+
+
+V_MADMK_F16                                                                            36
+
+Multiply a floating point input with a literal constant and add a second floating point input, and store the result
+into a vector register. Implements IEEE rules.
+
+
+  tmp = S0.f16 * SIMM16.f16 + S1.f16;
+  D0 = { 16'0, tmp.f16 }
+
+
+Notes
+
+This opcode cannot use the VOP3 encoding and cannot use input/output modifiers. Supports round mode,
+exception flags, saturation.
+
+
+
+V_MADAK_F16                                                                            37
+
+Multiply two floating point inputs and add a literal constant, and store the result into a vector register.
+Implements IEEE rules.
+
+
+  tmp = S0.f16 * S1.f16 + SIMM16.f16;
+  D0 = { 16'0, tmp.f16 }
+
+
+Notes
+
+This opcode cannot use the VOP3 encoding and cannot use input/output modifiers. Supports round mode,
+exception flags, saturation.
+
+
+
+V_ADD_U16                                                                               38
+
+Add two unsigned 16-bit integer inputs and store the result into a vector register. No carry-in or carry-out
+support.
+
+
+  D0.u16 = S0.u16 + S1.u16
+
+
+
+
+12.7. VOP2 Instructions                                                                                183 of 600

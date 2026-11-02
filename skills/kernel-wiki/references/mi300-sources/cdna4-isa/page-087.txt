@@ -1,0 +1,48 @@
+CDNA4 Instruction Set Architecture
+
+
+                           Table 46. Address Components from GPRs
+
+Field         Size Description
+SGPR_offset  32  An unsigned byte-offset to the address. Comes from an SGPR or M0.
+VGPR_offset  32  An optional unsigned byte-offset. It is per-thread, and comes from a VGPR.
+VGPR_index  32  An optional index value. It is per-thread and comes from a VGPR.
+
+The final buffer memory address is composed of three parts:
+
+   • the base address from the buffer resource (V#),
+   • the offset from the SGPR, and
+   • a buffer-offset that is calculated differently, depending on whether the buffer is linearly addressed (a
+    simple Array-of-Structures calculation) or is swizzled.
+
+
+
+
+
+                                Figure 4. Address Calculation for a Linear Buffer
+
+
+9.1.5.1. Range Checking
+
+Addresses can be checked to see if they are in or out of range. When an address is out of range, reads return
+zero, and writes and atomics are dropped. The address range check method depends on the buffer type.
+
+Private (Scratch) Buffer
+   Used when: AddTID==1 && IdxEn==0
+   For this buffer, there is no range checking.
+
+Raw Buffer
+   Used when: AddTID==0 && SWizzleEn==0 && IdxEn==0
+   Out of Range if: (InstOffset + (OffEN ? vgpr_offset : 0)) >= NumRecords
+
+Structured Buffer
+   Used when: AddTID==0 && Stride!=0 && IdxEn==1
+   Out of Range if: Index(vgpr) >= NumRecords
+
+Notes:
+
+  1. Reads that go out-of-range return zero (except for components with V#.dst_sel = SEL_1 that return 1).
+
+
+
+9.1. Vector Memory Buffer Instructions                                                                   79 of 600

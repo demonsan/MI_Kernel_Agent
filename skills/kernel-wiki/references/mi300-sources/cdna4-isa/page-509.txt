@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+BUFFER_LOAD_DWORDX3                                                                  22
+
+Load 96 bits of data from a buffer surface into a vector register.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[31 : 0] = MEM[addr].b32;
+  VDATA[63 : 32] = MEM[addr + 4U].b32;
+  VDATA[95 : 64] = MEM[addr + 8U].b32
+
+
+
+
+BUFFER_LOAD_DWORDX4                                                                  23
+
+Load 128 bits of data from a buffer surface into a vector register.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[31 : 0] = MEM[addr].b32;
+  VDATA[63 : 32] = MEM[addr + 4U].b32;
+  VDATA[95 : 64] = MEM[addr + 8U].b32;
+  VDATA[127 : 96] = MEM[addr + 12U].b32
+
+
+
+
+BUFFER_STORE_BYTE                                                                      24
+
+Store 8 bits of data from a vector register into a buffer surface.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  MEM[addr].b8 = VDATA[7 : 0]
+
+
+
+
+BUFFER_STORE_BYTE_D16_HI                                                              25
+
+Store 8 bits of data from the high 16 bits of a 32-bit vector register into a buffer surface.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  MEM[addr].b8 = VDATA[23 : 16]
+
+
+
+
+BUFFER_STORE_SHORT                                                                    26
+
+Store 16 bits of data from a vector register into a buffer surface.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+
+
+
+
+12.13. MUBUF Instructions                                                                             501 of 600

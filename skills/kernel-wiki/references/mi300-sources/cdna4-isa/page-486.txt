@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = ((tmp == 0ULL) || (tmp > src)) ? src : tmp - 1ULL;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+DS_MIN_I64                                                                              69
+
+Select the minimum of two signed 64-bit integer inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].i64;
+  src = DATA.i64;
+  MEM[addr].i64 = src < tmp ? src : tmp;
+  RETURN_DATA.i64 = tmp
+
+
+
+
+DS_MAX_I64                                                                              70
+
+Select the maximum of two signed 64-bit integer inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].i64;
+  src = DATA.i64;
+  MEM[addr].i64 = src >= tmp ? src : tmp;
+  RETURN_DATA.i64 = tmp
+
+
+
+
+DS_MIN_U64                                                                              71
+
+Select the minimum of two unsigned 64-bit integer inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = src < tmp ? src : tmp;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+DS_MAX_U64                                                                             72
+
+Select the maximum of two unsigned 64-bit integer inputs, given two values stored in the data register and a
+
+
+
+12.12. LDS Instructions                                                                                 478 of 600

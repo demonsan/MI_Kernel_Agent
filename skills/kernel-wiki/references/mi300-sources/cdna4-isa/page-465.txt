@@ -1,0 +1,56 @@
+CDNA4 Instruction Set Architecture
+
+12.12. LDS Instructions
+
+This suite of instructions operates on data stored within the data share memory. The instructions transfer data
+between VGPRs and data share memory.
+The bitfield map for the LDS is:
+
+
+
+
+
+  where:
+  OFFSET0 = Unsigned byte offset added to the address from the ADDR VGPR.
+  OFFSET1 = Unsigned byte offset added to the address from the ADDR VGPR.
+  OP = DS instructions.
+  ADDR = Source LDS address VGPR 0 - 255.
+  DATA0 = Source data0 VGPR 0 - 255.
+  DATA1 = Source data1 VGPR 0 - 255.
+  VDST = Destination VGPR 0- 255.
+
+        Alloperationinstructionswas performed.with RTN in the name return the value that was in memory before the
+
+DS_ADD_U32                                                                               0
+
+Add two unsigned 32-bit integer values stored in the data register and a location in a data share.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u32;
+  MEM[addr].u32 += DATA.u32;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+DS_SUB_U32                                                                               1
+
+Subtract an unsigned 32-bit integer value stored in the data register from a value stored in a location in a data
+share.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u32;
+  MEM[addr].u32 -= DATA.u32;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+DS_RSUB_U32                                                                              2
+
+Subtract an unsigned 32-bit integer value stored in a location in a data share from a value stored in the data
+
+
+12.12. LDS Instructions                                                                                 457 of 600

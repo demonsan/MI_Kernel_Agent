@@ -1,0 +1,15 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+References
+
+      · [1] MI350 register specification, https://adcweb05.amd.com/mi350/regspec/mi350_chip/amdonly/index.html
+      · [2] MI300 TPL specfication, //gpuE.er/mi300/doc/PRAS/MI300_TPL.xlsx [P4:1712]
+      · [3] MI350 Mini PRS, //gpuE.er/mi350/doc/PRAS/MI350_Mini_PRAS.pptx [P4:1712]
+      · [4] MI350 SP MAS, //gfxip/gfx9/doc/mi350/design/SH/MI350_SP_Changes.docx[P4:1677]
+      · [5]//gfxip/gfx9/doc/mi300/proj/SubSystem/Perf_Counter/MI_PerfCounters_List.xlsx
+
+
+
+
+
+Ver. 0.2                                                                                 27 of 31

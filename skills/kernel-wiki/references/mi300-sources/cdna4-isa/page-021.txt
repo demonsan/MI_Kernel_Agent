@@ -1,0 +1,53 @@
+CDNA4 Instruction Set Architecture
+
+
+VGPRs, 256 of each type. When a wave has fewer than 512 total VGPRs, the number of each type is flexible - it is
+not required to be equal numbers of both types.
+
+Instructions which operate on 64-bit data must use aligned (i.e. even) VGPRs. This applies to ALU and memory
+instructions.
+
+3.6.5. LDS Allocation and Clamping
+
+LDS is allocated per work-group or per-wavefront when work-groups are not in use. LDS space is allocated to a
+work-group or wavefront in contiguous blocks of 1280 bytes on 1280-byte alignment. LDS allocations do not
+wrap around the LDS storage. All accesses to LDS are restricted to the space allocated to that wavefront/work-
+group.
+
+Clamping of LDS reads and writes is controlled by two size registers, which contain values for the size of the
+LDS space allocated by SPI to this wavefront or work-group, and a possibly smaller value specified in the LDS
+instruction (size is held in M0). The LDS operations use the smaller of these two sizes to determine how to
+clamp the read/write addresses.
+
+3.7. M0 Memory Descriptor
+
+There is one 32-bit M0 register per wavefront, which can be used for:
+
+   • Local Data Share (LDS)
+    ◦LDS addressing for Memory/Vfetch → LDS: {14’h0, lds_offset[17:0]} // in bytes
+    ◦{ base[5:0], 16’h0}
+   • Indirect GPR addressing for both vector and scalar instructions. M0 is an unsigned index.
+
+3.8. SCC: Scalar Condition code
+
+Most scalar ALU instructions set the Scalar Condition Code (SCC) bit, indicating the result of the operation.
+
+
+  Compare operations: 1 = true
+  Arithmetic operations: 1 = carry out
+   Bit/logical operations: 1 = result was not zero
+  Move: does not alter SCC
+
+
+The SCC can be used as the carry-in for extended-precision integer arithmetic, as well as the selector for
+conditional moves and branches.
+
+3.9. Vector Compares: VCC and VCCZ
+
+Vector ALU comparisons set the Vector Condition Code (VCC) register (1=pass, 0=fail). Also, vector compares
+have the option of setting EXEC to the VCC value.
+
+
+
+
+3.7. M0 Memory Descriptor                                                                              13 of 600

@@ -1,0 +1,56 @@
+18                                                                                          Xiaomin Lu
+
+
+                             Table 9. MI300 L2 Cache Policy and Behavior
+
+          Operation  Temporal                 Non-temporal
+         Read         1. Wave/Group scope: LRU   1. Wave/Group scope: Streaming
+          Write        2. Device scope                 2. Device scope
+                       CPX: LRU               CPX: Streaming
+                       SPX/DPX: Bypass         SPX/DPX: Bypass
+                             3. System scope: Bypass      3. System scope: Bypass
+         Atomic                          Bypass
+
+
+  MI300 supports three compute partition modes, Single Partition Accelerator (SPX), Dual Partition
+Accelerator (DPX), and Core Partition Accelerator (CPX), respectively, to group XCDs into logical
+GPU devices. The SPX mode aggregates all XCDs into one device sharing a single coherence domain.
+On the other hand, the DPX mode partitions the XCDs into two logical device, while CPX results
+in a configuration with one XCD per device, each having its own coherence domain.
+  For temporal memory read/write, the L2 cache operates using the normal LRU policy for Wave
+scope and Group scope instructions, as well as Device scope instructions on a CPX node. Otherwise,
+it operates as Bypass model. Similarly, for non-temporal memory read/write, the L2 cache operates
+as Streaming for Wave/Group scope, and Device scope on a CPX node. Bypass policy is resorted to
+for System scope operations and Device scope operations on SPX/DPX nodes.
+  Table 9 lists the detailed L2 policy and behavior for all memory accesses under with temporal
+and non-temporal hints.
+
+3.5.2   Arbitration Network. The frontend arbitration network interconnects all L2 clients and the L2
+channels via separate read and write buses with widths of 128 bytes and 64 bytes, respectively. Each
+client interfaces with one of the 16 pairs of buses, both can be active in the same cycle. A client’s
+memory access request is routed via mapping logic to the destination channel. The arbitration
+enforces proper burst control and fairness among all clients. The aggregated interface bandwidths
+are 2048 bytes/cycle (read) and 1024 bytes/cycle (write). Each L2 channel, however, services 1
+request per cycle from any client.
+  The interconnect performs arbitration for read, write requests and data, and read/write return
+data or acknowledgment separately. The arbitration efficiency directly affects the achievable L2
+access performance. Table 10 lists the per-XCD L2 cache bandwidths for all MI300 SOCs, normalized
+to bytes/cycle.
+
+3.5.3  Input Buffer. The input buffer accepts memory access requests destined to the target channel
+and prepare for cache lookup. For write and atomic accesses, the request and data are transferred
+asynchronously. The input buffer initiates the request to the source client for data. The winning
+clients from the requesting channel can then send the 64-byte data. The arrival data are also buffered
+in an FIFO for late processing. At any cycle, a client can win data write to a single L2 channel.
+Collectively, the L2 cache can process up to 16 read or write requests simultaneously.
+
+3.5.4  LFIFO. The GL2 cache has a shared LFIFO pool of 512 deep to hide memory latency. In
+addition, each GL2 client has a 7-deep FIFO to allow parallel accesses.
+
+3.5.5  Fabric Interface. The fabric interface is the primary demarcation between GFXIP and SoC.
+Each GL2 channel independently interfaces with SoC via a 64-byte bus, shared by both read and
+write. The aggregated GL2-SoC bandwidth is thus 1024 bytes/cycle. Each interface has separate
+buffers for read and write requests. The SoC will back pressure GL2 when the corresponding buffer
+
+
+, Vol. 1, No. 1, Article . Publication date: June 2024.

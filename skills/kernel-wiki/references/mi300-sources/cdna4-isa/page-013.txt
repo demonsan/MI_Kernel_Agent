@@ -1,0 +1,53 @@
+CDNA4 Instruction Set Architecture
+
+Chapter 2. Program Organization
+
+CDNA kernels are programs executed by the CDNA processor. Conceptually, the kernel is executed
+independently on every work-item, but in reality the CDNA processor groups 64 work-items into a wavefront,
+which executes the kernel on all 64 work-items in one pass.
+
+The CDNA processor consists of:
+
+   • A scalar ALU, which operates on one value per wavefront (common to all work items).
+   • A vector ALU, which operates on unique values per work-item.
+   • Local data storage, which allows work-items within a workgroup to communicate and share data.
+   • Scalar memory, which can transfer data between SGPRs and memory through a cache.
+   • Vector memory, which can transfer data between VGPRs and memory
+
+All kernel control flow is handled using scalar ALU instructions. This includes if/else, branches and looping.
+Scalar ALU (SALU) and memory instructions work on an entire wavefront and operate on up to two SGPRs, as
+well as literal constants.
+
+Vector memory and ALU instructions operate on all work-items in the wavefront at one time. In order to
+support branching and conditional execute, every wavefront has an EXECute mask that determines which
+work-items are active at that moment, and which are dormant. Active work-items execute the vector
+instruction, and dormant ones treat the instruction as a NOP. The EXEC mask can be changed at any time by
+Scalar ALU instructions.
+
+Vector ALU instructions can take up to three arguments, which can come from VGPRs, SGPRs, or literal
+constants that are part of the instruction stream. They operate on all work-items enabled by the EXEC mask.
+Vector compare and add with- carryout return a bit-per-work-item mask back to the SGPRs to indicate, per
+work-item, which had a "true" result from the compare or generated a carry-out.
+
+Vector memory instructions transfer data between VGPRs and memory. Each work-item supplies its own
+memory address and supplies or receives unique data. These instructions are also subject to the EXEC mask.
+
+2.1. Compute Shaders
+
+Compute kernels (shaders) are generic programs that can run on the CDNA processor, taking data from
+memory, processing it, and writing results back to memory. Compute kernels are created by a dispatch, which
+causes the CDNA processors to run the kernel over all of the work-items in a 1D, 2D, or 3D grid of data. The
+CDNA processor walks through this grid and generates wavefronts, which then run the compute kernel. Each
+work-item is initialized with its unique address (index) within the grid. Based on this index, the work-item
+computes the address of the data it is required to work on and what to do with the results.
+
+2.2. Data Sharing
+
+The AMD CDNA stream processors can share data between different work-items. Data sharing can significantly
+boost performance. The figure below shows the memory hierarchy that is available to each work-item.
+
+
+
+
+
+2.1. Compute Shaders                                                                                    5 of 600

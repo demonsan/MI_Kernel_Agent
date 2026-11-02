@@ -1,0 +1,38 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+
+                                      Figure 2. Shared Memory Hierarchy
+
+2.2.1. Local Data Share (LDS)
+
+Each compute unit has a 160 kB memory space that enables low-latency communication between work-items
+within a work-group, or the work-items within a wavefront; this is the local data share (LDS). This memory is
+configured with 64 banks, each with 640 entries of 4 bytes. The shared memory contains 32 integer atomic
+units designed to enable fast, unordered atomic operations. This memory can be used as a software cache for
+predictable re-use of data, a data exchange machine for the work-items of a work-group, or as a cooperative
+way to enable efficient access to off-chip memory.
+
+2.3. Device Memory
+
+The AMD CDNA devices offer several methods for access to off-chip memory from the processing elements
+(PE) within each compute unit. On the primary read path, the device consists of multiple channels of L2 read-
+write cache that provides data to an L1 cache for each compute unit. Specific cache-less load instructions can
+force data to be retrieved from device memory during an execution of a load clause. Load requests that overlap
+within the clause are cached with respect to each other. The output cache is formed by two levels of cache: the
+first for write-combining cache (collect scatter and store operations and combine them to provide good access
+patterns to memory); the second is a read/write cache with atomic units that lets each processing element
+complete unordered atomic accesses that return the initial value. Each processing element provides the
+destination address on which the atomic operation acts, the data to be used in the atomic operation, and a
+return address for the read/write atomic unit to store the pre-op value in memory. Each store or atomic
+operation can be set up to return an acknowledgment to the requesting PE upon write confirmation of the
+return value (pre-atomic op value at destination) being stored to device memory.
+
+This acknowledgment has two purposes:
+
+
+
+
+2.3. Device Memory                                                                                     6 of 600

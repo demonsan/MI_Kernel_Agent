@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  {1f,2,1,4,3,6,5,8,7,a,9,c,b,e,d,10,f,12,11,14,13,16,15,18,17,1a,19,1c,1b,1e,1d,20}
+
+
+If offset < 0xc000, one of the basic swizzle modes is used based on offset[15]. If offset[15] == 1, groups of 4
+consecutive threads are swizzled together. If offset[15] == 0, all 32 threads are swizzled together.
+
+The first basic swizzle mode (when offset[15] == 1) allows full data sharing between a group of 4 consecutive
+threads. Any thread within the group of 4 can get data from any other thread within the group of 4, specified by
+the corresponding offset bits --- [1:0] for the first thread, [3:2] for the second thread, [5:4] for the third thread,
+[7:6] for the fourth thread. Note that the offset bits apply to all groups of 4 within a wavefront; thus if offset[1:0]
+== 1, then thread0 grabs thread1, thread4 grabs thread5, etc.
+
+The second basic swizzle mode (when offset[15] == 0) allows limited data sharing between 32 consecutive
+threads. In this case, the offset is used to specify a 5-bit xor-mask, 5-bit or-mask, and 5-bit and-mask used to
+generate a thread mapping. Note that the offset bits apply to each group of 32 within a wavefront. The details of
+the thread mapping are listed below. Some example usages:
+
+SWAPX16 : xor_mask = 0x10, or_mask = 0x00, and_mask = 0x1f
+
+SWAPX8 : xor_mask = 0x08, or_mask = 0x00, and_mask = 0x1f
+
+SWAPX4 : xor_mask = 0x04, or_mask = 0x00, and_mask = 0x1f
+
+SWAPX2 : xor_mask = 0x02, or_mask = 0x00, and_mask = 0x1f
+
+SWAPX1 : xor_mask = 0x01, or_mask = 0x00, and_mask = 0x1f
+
+REVERSEX32 : xor_mask = 0x1f, or_mask = 0x00, and_mask = 0x1f
+
+REVERSEX16 : xor_mask = 0x0f, or_mask = 0x00, and_mask = 0x1f
+
+REVERSEX8 : xor_mask = 0x07, or_mask = 0x00, and_mask = 0x1f
+
+REVERSEX4 : xor_mask = 0x03, or_mask = 0x00, and_mask = 0x1f
+
+REVERSEX2 : xor_mask = 0x01 or_mask = 0x00, and_mask = 0x1f
+
+BCASTX32: xor_mask = 0x00, or_mask = thread, and_mask = 0x00
+
+BCASTX16: xor_mask = 0x00, or_mask = thread, and_mask = 0x10
+
+BCASTX8: xor_mask = 0x00, or_mask = thread, and_mask = 0x18
+
+BCASTX4: xor_mask = 0x00, or_mask = thread, and_mask = 0x1c
+
+BCASTX2: xor_mask = 0x00, or_mask = thread, and_mask = 0x1e
+
+Pseudocode follows:
+
+
+  offset = offset1:offset0;
+
+  if (offset >= 0xe000) {
+      // FFT decomposition
+
+
+
+12.12. LDS Instructions                                                                                 473 of 600

@@ -1,0 +1,57 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ ID     Event                                   Unit    Definition
+ 178    TCP_TOTAL_WRITEBACK_INVALIDATES #      # of cache invalidates from shader or CP
+ 179   TCP_TOTAL_CACHE_ACCESSES       #      # of cache line accesses
+ 180   TCP_TAGRAM0_REQ                 #      # of L2 requests from tagram0
+ 181   TCP_TAGRAM1_REQ                 #      # of L2 requests from tagram1
+ 182   TCP_TAGRAM2_REQ                 #      # of L2 requests from tagram2
+ 183   TCP_TAGRAM3_REQ                 #      # of L2 requests from tagram3
+ 184   TCP_CACHE_MISS                   #      # TCP cache lookup misses
+ 185   TCP_TCP_LATENCY                    Cycles  # of cycles to complete memory access instructions.
+ 186   TCP_TCC_READ_REQ_LATENCY        Cycles  # of cycles to get cache read response from TCC, including reads
+                                                  and atomics with return
+ 187   TCP_TCC_WRITE_REQ_LATENCY       Cycles  # of cycles to get cache write response from TCC, including writes
+                                                  and atomics without return
+ 188   TCP_TCC_READ_REQ                #      # of cache read requests sent to TCC
+ 189   TCP_TCC_WRITE_REQ               #      # of cache write requests sent to TCC
+ 190   TCP_TCC_ATOMIC_WITH_RET_REQ    #      # of cache atomic with return requests sent to TCC
+ 191    TCP_TCC_ATOMIC_WITH-             #      # of cache atomic without return requests sent to TCC
+      OUT_RET_REQ
+ 192   TCP_TCC_NC_READ_REQ            #      # of non-coherent(NC) read requests sent to TCC
+ 193   TCP_TCC_NC_WRITE_REQ           #      # of non-coherent(NC) write requests sent to TCC
+ 194   TCP_TCC_NC_ATOMIC_REQ           #      # of non-coherent(NC) atomic requests sent to TCC
+ 195   TCP_TCC_UC_READ_REQ            #      # of Un-Cached(UC) read requests sent to TCC
+ 196   TCP_TCC_UC_WRITE_REQ           #      # of Un-Cached(UC) write requests sent to TCC
+ 197   TCP_TCC_UC_ATOMIC_REQ           #      # of Un-Cached(UC) atomic requests sent to TCC
+ 198   TCP_TCC_CC_READ_REQ            #      # of Cache-Coherent(CC) read requests sent to TCC
+ 199   TCP_TCC_CC_WRITE_REQ           #      # of Cache-Coherent(CC) write requests sent to TCC
+ 200   TCP_TCC_CC_ATOMIC_REQ           #      # of Cache-Coherent(CC) atomic requests sent to TCC
+ 201   TCP_TCC_RW_READ_REQ            #      # of Cache-Coherent with Write(RW) read requests sent to TCC
+ 202   TCP_TCC_RW_WRITE_REQ           #      # of Cache-Coherent with Write(RW) write requests sent to TCC
+ 203   TCP_TCC_RW_ATOMIC_REQ          #      # of Cache-Coherent with Write(RW) atomic requests sent to TCC
+
+2.2.4. UTCL1 Perfmon Events
+
+Table 12. UTCL1 Perfmon Events List
+ ID     Event                                        Unit    Definition
+ 204   TCP_UTCL1_REQUEST                   #      # of UTCL1 lookup request
+ 205   TCP_UTCL1_TRANSLATION_MISS          #      # of UTCL1 lookup misses
+ 206   TCP_UTCL1_TRANSLATION_HIT            #      # of UTCL1 lookup hits
+ 207   TCP_UTCL1_PERMISSION_MISS           #      # of UTCL1 lookup misses due to permission mismatch
+ 208   TCP_UTCL1_TRANSLATION_MISS_UN-      #      # of UTCL1 lookup misses under miss
+      DER_MISS
+ 209   TCP_UTCL1_STALL_INFLIGHT_MAX          Cycles # of cycles UTCL1 lookup stalls due to cacheline reaching max
+                                                     number of inflight requests
+ 210   TCP_UTCL1_STALL_LRU_INFLIGHT          Cycles # of cycles UTCL1 lookup stalls due to all cachelines being used
+                                                     up
+ 211   TCP_UTCL1_STALL_MULTI_MISS             Cycles # of cycles UTCL1 lookup stalls due to arbitrated multiple misses
+ 212   TCP_UTCL1_LFIFO_FULL                    Cycles # of cycles UTCL1 latency hiding FIFO is full
+
+
+
+
+
+Ver. 0.2                                                                                 13 of 31

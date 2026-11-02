@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].b64;
+  MEM[addr].b64 = (tmp & DATA.b64);
+  RETURN_DATA.b64 = tmp
+
+
+
+
+BUFFER_ATOMIC_OR_X2                                                                  105
+
+Calculate bitwise OR given two unsigned 64-bit integer values stored in the data register and a location in a
+buffer surface. Store the original value from buffer surface into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].b64;
+  MEM[addr].b64 = (tmp | DATA.b64);
+  RETURN_DATA.b64 = tmp
+
+
+
+
+BUFFER_ATOMIC_XOR_X2                                                                 106
+
+Calculate bitwise XOR given two unsigned 64-bit integer values stored in the data register and a location in a
+buffer surface. Store the original value from buffer surface into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].b64;
+  MEM[addr].b64 = (tmp ^ DATA.b64);
+  RETURN_DATA.b64 = tmp
+
+
+
+
+BUFFER_ATOMIC_INC_X2                                                                 107
+
+Increment an unsigned 64-bit integer value from a location in a buffer surface with wraparound to 0 if the
+value exceeds a value in the data register. Store the original value from buffer surface into a vector register iff
+the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = tmp >= src ? 0ULL : tmp + 1ULL;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+BUFFER_ATOMIC_DEC_X2                                                                 108
+
+Decrement an unsigned 64-bit integer value from a location in a buffer surface with wraparound to a value in
+
+
+
+12.13. MUBUF Instructions                                                                             513 of 600

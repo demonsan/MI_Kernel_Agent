@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+location in a data share. Update the data share with the selected value.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = src >= tmp ? src : tmp;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+DS_AND_B64                                                                              73
+
+Calculate bitwise AND given two unsigned 64-bit integer values stored in the data register and a location in a
+data share.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].b64;
+  MEM[addr].b64 = (tmp & DATA.b64);
+  RETURN_DATA.b64 = tmp
+
+
+
+
+DS_OR_B64                                                                               74
+
+Calculate bitwise OR given two unsigned 64-bit integer values stored in the data register and a location in a data
+share.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].b64;
+  MEM[addr].b64 = (tmp | DATA.b64);
+  RETURN_DATA.b64 = tmp
+
+
+
+
+DS_XOR_B64                                                                              75
+
+Calculate bitwise XOR given two unsigned 64-bit integer values stored in the data register and a location in a
+data share.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].b64;
+  MEM[addr].b64 = (tmp ^ DATA.b64);
+  RETURN_DATA.b64 = tmp
+
+
+
+
+DS_MSKOR_B64                                                                           76
+
+
+
+
+12.12. LDS Instructions                                                                                 479 of 600

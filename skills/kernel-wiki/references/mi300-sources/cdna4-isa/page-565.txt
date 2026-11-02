@@ -1,0 +1,17 @@
+CDNA4 Instruction Set Architecture
+
+
+   • V_MADAK_F32
+   • V_MAC_F16
+   • V_MADMK_F16
+   • V_MADAK_F16
+   • V_FMAC_F32
+   • V_READFIRSTLANE_B32
+   • V_CLREXCP
+   • V_SWAP_B32
+
+
+
+
+
+12.16. Instruction Limitations                                                                           557 of 600

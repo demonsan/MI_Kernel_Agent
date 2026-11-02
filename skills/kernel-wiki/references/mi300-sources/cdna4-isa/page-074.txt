@@ -1,0 +1,46 @@
+CDNA4 Instruction Set Architecture
+
+
+              Row0              Row1              Row2              Row3
+ [5:4]               Set0 V0[23:16]            Set0 V0[23:16]            Set0 V0[23:16]            Set0 V0[23:16]
+ [3:2]               Set0 V0[16:8]             Set0 V0[16:8]             Set0 V0[16:8]             Set0 V0[16:8]
+ [1:0]               Set0 V0[7:0]              Set0 V0[7:0]              Set0 V0[7:0]              Set0 V0[7:0]
+
+7.6. Dependency Resolution: Required Independent
+Instructions
+
+The table below indicates timing conditions which require the user to insert NOPs (or independent VALU
+instructions).
+
+  DLop      Dot products
+
+  XDLOP     Matrix math on {I8, F16, BF16}
+
+ DGEMM   V_MFMA…F64
+
+  PASS       4 clock cycles
+
+                                Table 38. VOP3P-Matrix Opcodes Required NOPs
+
+ First Instruction                Second Instruction       Required Comments
+                                                        Waits
+Non-DLops VALU Write VGPR     V_MFMA* read VGPR OR   2       No internal 4 & 8 cycle forwarding path.
+                          V_SMFMA* read VGPR
+
+DL ops Write VGPR              DLops read VGPR as SrcC,  0      We can only support same opcode of DLops
+                              and the opcode is exactly              back-to-back SrcC forwarding which is used
+                                   the same as 1st DLops                   for accumulation.
+                             DLops read VGPR as       3      We don’t support SrcA/B forwarding in DLops
+                                   SrcA/B, and the opcode is
+                                     exactly the same as 1st
+                             DLops
+                            Any opcode read/write     3         Disable all of the forwarding path from DL
+                          VGPR that is not exactly             ops to normal VALU/VM/LDS/FLAT ops
+                                   the same as 1st DLops
+                               opcode (RAW + WAW)
+
+
+
+
+
+7.6. Dependency Resolution: Required Independent Instructions                                             66 of 600

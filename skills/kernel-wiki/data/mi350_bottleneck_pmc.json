@@ -1,0 +1,2702 @@
+{
+  "schema_version": 1,
+  "id": "mi350-bottleneck-pmc",
+  "arch": "mi350",
+  "gfx": "gfx950",
+  "classification": "private",
+  "generated_note": "Single source of truth. Wiki pages under wiki/mi350/mi350-bottleneck-*.md, queries/by-bottleneck.md and references/mi350-pmc-passes/*.txt are rendered from this file by scripts/bottleneck_pmc.py --render. Edit this file, then re-render; do not hand-edit the rendered outputs.",
+  "evidence_status": {
+    "counter_names": "source-reported: every counter below is defined for gfx950 in ROCm rocprofiler-compute profile_configs/sdk_config.yaml (develop, fetched 2026-09-28). Block and reduce/accumulate expressions are copied from that file.",
+    "metric_formulas": "source-reported where source=rocprof-compute:<panel>; measured where source=stage0-pmc-calib-20260928:<lane> (formula derived and checked in that lane); inferred where source=inferred. Every metric carries `verdict` (formula-ok | formula-wrong | untestable-here | reference-only | open) for its CURRENT formula plus `verdict_evidence`; `verdict_r2` records the round-2 roll-up verdict of the formula it replaced when a `correction` was applied.",
+    "counter_verdicts": "per-counter `verdict` copied from stage0_work/profile/round2/stage0_counter_matrix_r2.csv (confirmed | functional | semantic-note | not-exercised, optionally qualified 'GC-side request count'). Raw counters listed only as the base of a _sum/_ACCUM carry no verdict of their own.",
+    "gc_scope": "rocprofv3 sees graphics-core (GC) PMC only. TCC_EA0_* are the L2->EA request side inside GC; every DRAM/fabric-derived metric is reference-only (GC-side proxy) (stage0_work/ERRATA_round1.md E2).",
+    "bottleneck_mapping": "inferred: mapping of bottleneck -> counters -> techniques is analysis, not measurement.",
+    "pass_grouping": "measured: the 14 original passes were accepted single-replay by rocprofv3 1.1.0 on MI355X (passes_written == pmc_lines, no MISSING_COUNTER, stage0_work/profile/pass_verdicts.md). compute-coissue, pipe-lds-rate and mem-lds-dma are subsets of pmc lines captured in stage-0 rounds 1-2 (see each pass's `validated_as`); they were not replayed as map passes themselves.",
+    "runtime_binding": "verified on MI355X job 7272, rocprofv3 1.1.0, ROCm 7.2.4 container, run stage0-pmc-calib-20260928 rounds 1-2 (70/70 map counters captured in round 1; SQ_VALU_MFMA_COEXEC_CYCLES and SQ_INSTS_FLAT_FLATSEG in round 2). Scope: that node and toolchain; re-run `rocprofv3 -L` and --check-avail elsewhere.",
+    "collection_caveats": [
+      "One rocprofv3 session per node: concurrent sessions (even on different GPUs) corrupt SQ counters and kernel_ns (C-xgpu O4; MI_Kernel_Agent/evidence/runs/stage0-pmc-calib-20260928/checkpoints/C-xgpu.md).",
+      "`*_ACCUM` names are collected only with `rocprofv3 -E extra_counters.yaml` (references/mi350-pmc-passes/extra_counters.yaml); without it rocprofv3 1.1.0 silently drops them (rc=0, no row).",
+      "SQ_INSTS_LDS does not include flat-to-LDS loads (R2-lds u9.5), despite the `-L` text 'including FLAT'.",
+      "MX-scale f8f6f4 MFMA with any fp8 operand counts in SQ_INSTS_VALU_MFMA_MOPS_F8; the ld_scale prefix is invisible to SQ_INSTS/VALU/MFMA (L1).",
+      "GRBM_GUI_ACTIVE and GRBM_SPI_BUSY from rocprofv3 are summed over all XCDs including idle ones; normalise per XCD before use (L5 K4, L3 p7s).",
+      "Kernel-trace LDS_Block_Size reports static LDS only; dynamic LDS is not visible there (L5 grid.61, R2-lds u8.0)."
+    ]
+  },
+  "sources": [
+    {
+      "id": "rocm-mi350-counters",
+      "title": "ROCm docs: MI350 Series performance counters",
+      "url": "https://rocm.docs.amd.com/en/latest/reference/gpu-arch/mi350-performance-counters.html",
+      "use": "gfx950 新增计数器定义"
+    },
+    {
+      "id": "rocm-mi300-counters",
+      "title": "ROCm docs: MI300 and MI200 Series performance counters and metrics (base set inherited by gfx950)",
+      "url": "https://rocm.docs.amd.com/en/latest/reference/gpu-arch/mi300-mi200-performance-counters.html",
+      "use": "gfx950 继承的基础计数器定义与 level 规则"
+    },
+    {
+      "id": "rocprof-compute-gfx950-panels",
+      "title": "rocprofiler-compute analysis_configs/gfx950 (derived-metric formulas)",
+      "url": "https://github.com/ROCm/rocm-systems/tree/develop/projects/rocprofiler-compute/src/rocprof_compute_soc/analysis_configs/gfx950",
+      "use": "派生指标公式（source=rocprof-compute:<panel>）"
+    },
+    {
+      "id": "rocprof-compute-sdk-config",
+      "title": "rocprofiler-compute profile_configs/sdk_config.yaml (counter -> block / expression, per arch)",
+      "url": "https://github.com/ROCm/rocm-systems/blob/develop/projects/rocprofiler-compute/src/rocprof_compute_soc/profile_configs/sdk_config.yaml",
+      "use": "计数器 → block / reduce / accumulate 表达式（嵌入 data 文件）"
+    },
+    {
+      "id": "rocprof-compute-gpu-spec",
+      "title": "rocprofiler-compute utils/mi_gpu_spec.yaml (gfx950 perfmon_config block budget, XCD partitioning)",
+      "url": "https://github.com/ROCm/rocm-systems/blob/develop/projects/rocprofiler-compute/src/utils/mi_gpu_spec.yaml",
+      "use": "gfx950 perfmon block 预算、XCD 分区"
+    },
+    {
+      "id": "rocprof-compute-grouping-policy",
+      "title": "rocprofiler-compute profiling_counter_grouping_policy.yaml (gfx950 policy is empty)",
+      "url": "https://github.com/ROCm/rocm-systems/blob/develop/projects/rocprofiler-compute/src/rocprof_compute_soc/analysis_configs/profiling_counter_grouping_policy.yaml",
+      "use": "gfx950 同组策略为空 → 手动保证同 pass"
+    },
+    {
+      "id": "geak-learned",
+      "title": "AMD-AGI/GEAK kernel_workflow/knowledge/learned (gfx950 optimization cards, advisory, ratios only)",
+      "url": "https://github.com/AMD-AGI/GEAK/tree/main/kernel_workflow/knowledge/learned",
+      "use": "gfx950 实测优化卡片（ratios only，advisory）"
+    },
+    {
+      "id": "kernelwiki-by-problem",
+      "title": "mit-han-lab/KernelWiki queries/by-problem.md (Blackwell/Hopper bottleneck taxonomy that this map re-targets)",
+      "url": "https://github.com/mit-han-lab/KernelWiki/blob/master/queries/by-problem.md",
+      "use": "被重定向到 gfx950 的瓶颈分类"
+    },
+    {
+      "id": "stage0-pmc-calib",
+      "title": "Stage-0 PMC calibration run stage0-pmc-calib-20260928, rounds 1-2 (MI355X job 7272, rocprofv3 1.1.0, ROCm 7.2.4) — internal",
+      "url": "MI_Kernel_Agent/evidence/runs/stage0-pmc-calib-20260928/checkpoints/S0-done.md",
+      "use": "rocprofv3 绑定、pass 验证、每个指标/计数器的 stage-0 结论（内部证据，非公开来源）"
+    }
+  ],
+  "geak_card_base": "https://github.com/AMD-AGI/GEAK/blob/main/kernel_workflow/knowledge/learned/",
+  "block_budget": {
+    "source": "rocprof-compute-gpu-spec",
+    "gfx950": {
+      "SQ": 8,
+      "TA": 2,
+      "TD": 2,
+      "TCP": 4,
+      "TCC": 4,
+      "CPC": 2,
+      "CPF": 2,
+      "SPI": 6,
+      "GRBM": 2,
+      "GDS": 4
+    },
+    "accumulate_rule": "An accumulate(<LEVEL>, HIGH_RES) counter (*_ACCUM) is placed alone in its own pass by rocprof-compute and reserves one extra slot in the level counter's block. This map allows at most one *_ACCUM per pass and never lists the raw level counter next to it. Confirmed on rocprofv3 1.1.0 / MI355X (stage-0 L7): the block-budget model and the _ACCUM slot convention hold; _ACCUM names need `-E extra_counters.yaml`."
+  },
+  "runtime_variables": {
+    "cu_per_gpu": "Compute units visible to the process (rocminfo 'Compute Unit'). MI355X SPX: 256; CPX exposes fewer. Rescale before quoting % of peak.",
+    "se_per_gpu": "Shader engines (rocminfo 'Shader Engines').",
+    "num_xcd": "XCDs in the current compute partition (SPX: 8, DPX: 4, QPX: 2, CPX: 1 per mi_gpu_spec.yaml).",
+    "GRBM_GUI_ACTIVE_PER_XCD": "GRBM_GUI_ACTIVE / num_xcd; in SPX = raw / 8. Raw GRBM_GUI_ACTIVE from rocprofv3 is the sum over all 8 XCDs including idle ones (L5 K4, any grid size); raw/8 approximates rocprofv3's reduce(.,max) on the measured node but is NOT an identity - per-XCC GUI min/max was 0.988/0.986/0.980 at G=1/4/8 (L5.inst.3), and a mean can equal a max only when all instances tick identically. L5.inst.11's 'rel deviation 0.0' compared max with max, not mean with max; L5-grid:153's wording 'exact' is itself an evidence-side error (errata pending). GRBM ticks at ~2.40-2.44 GHz per XCD, close to but not sclk - do not convert to time with max_sclk.",
+    "max_sclk": "Max shader clock in MHz (rocminfo 'Max Clock Freq.').",
+    "kernel_ns": "End_Timestamp - Start_Timestamp from --kernel-trace (one rocprofv3 session per node).",
+    "hbm_peak": "Measured achievable HBM bandwidth on this box (not nameplate) — GEAK cards scale against achievable, not spec.",
+    "GRBM_SPI_BUSY_PER_XCD": "GRBM_SPI_BUSY / num_xcd; in SPX = raw / 8 (raw is summed over XCDs; SPI_BUSY/GUI staircase = active XCDs / 8, L3 p7s)."
+  },
+  "trace_fields": {
+    "note": "rocprofv3 1.1.0 --kernel-trace CSV column names (MI355X, stage-0). VGPR_Count is the combined Arch VGPR + AGPR allocation halved: VGPR_Count = align8(align4(ArchVGPR)+AGPR)/2 and Accum_VGPR_Count = 0 on every measured kernel, so occupancy needs 2*(VGPR_Count+Accum_VGPR_Count) (= code-object .vgpr_count; L3 §10). SGPR_Count = align16(SGPRs). LDS_Block_Size = static LDS bytes only - dynamic LDS is not included (0 for dynamic-only kernels, L5; 65536 without the +32 KiB pad, R2-lds). Scratch_Size = bytes per lane. Other rocprofv3 versions may spell columns differently; check the CSV header.",
+    "fields": [
+      "Start_Timestamp",
+      "End_Timestamp",
+      "Grid_Size",
+      "Workgroup_Size",
+      "VGPR_Count",
+      "Accum_VGPR_Count",
+      "SGPR_Count",
+      "LDS_Block_Size",
+      "Scratch_Size"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "kernel_ns",
+      "name": "Kernel time",
+      "formula": "End_Timestamp - Start_Timestamp",
+      "unit": "ns",
+      "counters": [],
+      "trace": [
+        "Start_Timestamp",
+        "End_Timestamp"
+      ],
+      "source": "rocprof-compute:0700_wavefront",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "trace timestamps; L7 kernel_ns gates 51/51; concurrent-rocprofv3 contention is why capture is serial (D12)",
+      "caveat": "Concurrent rocprofv3 sessions on one node corrupt kernel_ns and SQ counters (C-xgpu O4): one profiler session per node."
+    },
+    {
+      "id": "cu_util",
+      "name": "CU Utilization",
+      "formula": "100 * SQ_BUSY_CU_CYCLES / (GRBM_GUI_ACTIVE_PER_XCD * cu_per_gpu)",
+      "unit": "%",
+      "counters": [
+        "SQ_BUSY_CU_CYCLES",
+        "GRBM_GUI_ACTIVE"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:0200_system_speed_of_light",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L5-grid/report.md"
+      ],
+      "verdict_note": "17/17 sweep points; exact only at 4 waves/WG (pack_B rho=0.5001 recorded)",
+      "caveat": "Validated only on the 4-wave/WG family (L5:49 verdict is literally 'formula-ok (on this 4-wave/WG family)'): the formula is exact there only because block 256 = 4 waves/CU; pack_B at 2 WG/CU gives rho = 0.5001, i.e. a kernel at 1-2 waves/CU can read ~50% while the CUs are in fact occupied. SQ_BUSY_CU_CYCLES is Σ-over-SIMD quad-cycles counting wave RESIDENCY, not issue - 'busy = resident' was shown directly (L5.sleep.1: rho_B/rho_A = 0.9996 while SQ_INSTS ratio was 0.0146). The kernel-wiki 'QCycles each CU' reading was contradicted (L5.wiki.5 fail; it is per-SIMD summed). GUI has an ~7 µs tail past dispatch end: correct very short (≲50 µs) dispatches. Treat as resident-SIMD-quads per CU; confirm low occupancy with ATT or in-kernel s_memtime before calling CUs idle."
+    },
+    {
+      "id": "se_util",
+      "name": "Shader Engine Utilization",
+      "formula": "100 * SQ_BUSY_CYCLES / (GRBM_GUI_ACTIVE_PER_XCD * se_per_gpu)",
+      "unit": "%",
+      "counters": [
+        "SQ_BUSY_CYCLES",
+        "GRBM_GUI_ACTIVE"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:0600_workgroup_manager_spi",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L4-wave/report.md",
+        "stage0_work/profile/L5-grid/report.md"
+      ],
+      "verdict_note": "L4 rho_bc=1.0 exact; L5 grid.50 0.985–0.989",
+      "caveat": "L5:50 records this as 'provisional-ok (joint with L4's rho_bc; evaluated at rho_bc = 1)', not an unconditional pass: the SQ_BUSY_CYCLES unit factor rho_bc is owned by L4 and was set to 1 when se_util was scored. Ratios ran 0.9848-0.9893 against the oracle at G=1/8/32/256/257. If rho_bc is ever re-measured away from 1, this metric rescales."
+    },
+    {
+      "id": "wave_occupancy",
+      "name": "Wavefront Occupancy (time-averaged resident waves)",
+      "formula": "SQ_LEVEL_WAVES_ACCUM / GRBM_GUI_ACTIVE_PER_XCD",
+      "unit": "waves",
+      "counters": [
+        "SQ_LEVEL_WAVES_ACCUM",
+        "GRBM_GUI_ACTIVE"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:0700_wavefront",
+      "caveat": "rocprof-compute notes this may be inaccurate for kernels shorter than ~1 ms. Needs `-E extra_counters.yaml` (the _ACCUM name is silently dropped otherwise).",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md"
+      ],
+      "verdict_note": "H-sum rel ≤1.13%; p9 sweep 12/12 serial"
+    },
+    {
+      "id": "wave_quantization",
+      "name": "Wave quantization (last-wave fill)",
+      "formula": "frac( ceil(Grid_Size / Workgroup_Size) / (cu_per_gpu * wg_per_cu) ), wg_per_cu from occ_limit_regs and the per-workgroup LDS allocation (static LDS from the code object + dynamic LDS bytes from the launch arguments)",
+      "unit": "fraction",
+      "counters": [],
+      "trace": [
+        "Grid_Size",
+        "Workgroup_Size",
+        "VGPR_Count",
+        "Accum_VGPR_Count"
+      ],
+      "source": "inferred",
+      "verdict": "open",
+      "verdict_evidence": [
+        "stage0_work/profile/L5-grid/report.md",
+        "stage0_work/profile/round2/R2-lds/report.md",
+        "stage0_work/profile/round2/metric_verdicts_r2.md"
+      ],
+      "verdict_r2": "formula-wrong",
+      "correction": "LDS input moved off the trace: the old field LDS_Per_Workgroup is not a rocprofv3 column, and rocprofv3 1.1.0 LDS_Block_Size reports static LDS only (0 for dynamic-LDS kernels, L5 grid.61; 65536 raw without the +32 KiB dynamic pad, R2-lds u8.0). The replacement input (code object + launch args) has not been re-run against the L5 oracle, so the verdict stays open.",
+      "caveat": "The fill rule itself matched the oracle on all 17 L5 points (grid.60/62). 0 is ambiguous: perfect fill and an empty tail both give frac() = 0."
+    },
+    {
+      "id": "mfma_util",
+      "name": "MFMA Utilization",
+      "formula": "100 * SQ_VALU_MFMA_BUSY_CYCLES / (4 * cu_per_gpu * GRBM_GUI_ACTIVE_PER_XCD)",
+      "unit": "%",
+      "counters": [
+        "SQ_VALU_MFMA_BUSY_CYCLES",
+        "GRBM_GUI_ACTIVE"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:1100_compute_units_compute_pipeline",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "95.04% with GUI_XCD=max_xcc; K4 confirmed"
+    },
+    {
+      "id": "mfma_f8_flops",
+      "name": "MFMA FLOPs (F8)",
+      "formula": "512 * SQ_INSTS_VALU_MFMA_MOPS_F8 / kernel_ns  [GFLOP/s]; peak = max_sclk * cu_per_gpu * 8192 / 1000",
+      "unit": "GFLOP/s",
+      "counters": [
+        "SQ_INSTS_VALU_MFMA_MOPS_F8"
+      ],
+      "trace": [
+        "Start_Timestamp",
+        "End_Timestamp"
+      ],
+      "source": "rocprof-compute:0200_system_speed_of_light",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "512*MOPS_F8 = 2*M*N*K*n_inst; MX fp8 -> F8",
+      "caveat": "MX-scale f8f6f4 with any fp8 operand counts in MOPS_F8 (L1.p6.2/p8.1); no MX exclusion needed. Classical fp8_fp8 opcodes reach only half the f8f6f4 peak (L1.p5.4)."
+    },
+    {
+      "id": "mfma_f6f4_flops",
+      "name": "MFMA FLOPs (F6F4)",
+      "formula": "512 * SQ_INSTS_VALU_MFMA_MOPS_F6F4 / kernel_ns  [GFLOP/s]; yaml peak constant 16834 looks like a typo of 16384 — confirm before use",
+      "unit": "GFLOP/s",
+      "counters": [
+        "SQ_INSTS_VALU_MFMA_MOPS_F6F4"
+      ],
+      "trace": [
+        "Start_Timestamp",
+        "End_Timestamp"
+      ],
+      "source": "rocprof-compute:0200_system_speed_of_light",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "formula settled; peak constant is a doc issue recorded, not measured"
+    },
+    {
+      "id": "mfma_bf16_flops",
+      "name": "MFMA FLOPs (BF16)",
+      "formula": "512 * SQ_INSTS_VALU_MFMA_MOPS_BF16 / kernel_ns; peak = max_sclk * cu_per_gpu * 4096 / 1000",
+      "unit": "GFLOP/s",
+      "counters": [
+        "SQ_INSTS_VALU_MFMA_MOPS_BF16"
+      ],
+      "trace": [
+        "Start_Timestamp",
+        "End_Timestamp"
+      ],
+      "source": "rocprof-compute:0200_system_speed_of_light",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "same as f8"
+    },
+    {
+      "id": "mfma_cycles_per_inst",
+      "name": "MFMA Instruction Cycles",
+      "formula": "SQ_VALU_MFMA_BUSY_CYCLES / SQ_INSTS_MFMA",
+      "unit": "cycles/inst",
+      "counters": [
+        "SQ_VALU_MFMA_BUSY_CYCLES",
+        "SQ_INSTS_MFMA"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:1100_compute_units_compute_pipeline",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "cpi = 4*passes; LLVM table exact"
+    },
+    {
+      "id": "mfma_useful_ratio",
+      "name": "Executed-to-useful MFMA op ratio",
+      "formula": "(512 * SQ_INSTS_VALU_MFMA_MOPS_<dtype>) / (2 * sum_e M_e * N * K)  — executed / useful; >1 means padded / masked MFMA work",
+      "counters": [
+        "SQ_INSTS_VALU_MFMA_MOPS_F8",
+        "SQ_INSTS_VALU_MFMA_MOPS_BF16",
+        "SQ_INSTS_VALU_MFMA_MOPS_F16",
+        "SQ_INSTS_VALU_MFMA_MOPS_F6F4"
+      ],
+      "unit": "ratio",
+      "source": "inferred",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "pure loop ratio 1.0",
+      "caveat": "Direction is executed/useful (>=1), NOT useful/executed - the earlier name 'Useful-work ratio' invited the inverse reading. Calibrated only on a pure BF16 MFMA loop with no padding (m.useful_bf16 in [0.99,1.01], L1:199); no padded or masked expert distribution was ever measured, so >1 as a padding verdict is inferred, not validated. The formula is dtype-generic but the map previously bound only MOPS_F8 (L1:209 map-feedback): pick the MOPS counter matching the kernel's dtype, or a BF16/F16 MoE kernel reads ~0 and the ratio collapses. The denominator (per-expert M_e, N, K) comes from routing statistics, not from PMC."
+    },
+    {
+      "id": "valu_non_mfma_per_mfma",
+      "name": "Non-MFMA VALU per MFMA",
+      "formula": "(SQ_INSTS_VALU - SQ_INSTS_MFMA) / SQ_INSTS_MFMA",
+      "unit": "ratio",
+      "counters": [
+        "SQ_INSTS_VALU",
+        "SQ_INSTS_MFMA"
+      ],
+      "same_pass": true,
+      "source": "inferred",
+      "caveat": "SQ_INSTS_VALU includes MFMA (measured, L1 K5). The MX-scale ld_scale prefix word is counted by none of SQ_INSTS / SQ_INSTS_VALU / SQ_INSTS_MFMA (L1.p9.2) - no halving on MX kernels. Compare A/B, not absolute.",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "SQ_INSTS_VALU includes MFMA (ratio 1.0)"
+    },
+    {
+      "id": "cvt_per_mfma",
+      "name": "Convert instructions per MFMA",
+      "formula": "SQ_INSTS_VALU_CVT / SQ_INSTS_MFMA",
+      "unit": "ratio",
+      "counters": [
+        "SQ_INSTS_VALU_CVT",
+        "SQ_INSTS_MFMA"
+      ],
+      "same_pass": true,
+      "source": "inferred",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "known cvt count per MFMA"
+    },
+    {
+      "id": "ipc",
+      "name": "IPC",
+      "formula": "SQ_INSTS / SQ_BUSY_CU_CYCLES",
+      "unit": "inst/cycle",
+      "counters": [
+        "SQ_INSTS",
+        "SQ_BUSY_CU_CYCLES"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:1100_compute_units_compute_pipeline",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md",
+        "stage0_work/profile/L5-grid/report.md"
+      ],
+      "verdict_note": "joint: SQ_INSTS=oracle at k=7; SQ_BUSY_CU_CYCLES Σ-SIMD quad-cycles",
+      "caveat": "Instructions per Σ-SIMD quad-cycle (SQ_BUSY_CU_CYCLES semantics, L5); equals inst/CU-cycle only at 4 waves per CU. SQ_INSTS counts s_waitcnt and s_nop."
+    },
+    {
+      "id": "valu_coissue",
+      "name": "MFMA+VALU co-issue share of MFMA busy cycles",
+      "formula": "100 * SQ_VALU_MFMA_COEXEC_CYCLES / SQ_VALU_MFMA_BUSY_CYCLES",
+      "unit": "%",
+      "counters": [
+        "SQ_VALU_MFMA_COEXEC_CYCLES",
+        "SQ_VALU_MFMA_BUSY_CYCLES"
+      ],
+      "same_pass": true,
+      "source": "stage0-pmc-calib-20260928:R2-co",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/round2/R2-co/report.md",
+        "stage0_work/profile/round2/metric_verdicts_r2.md",
+        "stage0_work/ERRATA_round1.md"
+      ],
+      "verdict_r2": "untestable-here",
+      "correction": "Replaced 100*SQ_ACTIVE_INST_VALU2/(SQ_ACTIVE_INST_VALU-SQ_ACTIVE_INST_VALU2) (untestable-here for MFMA+VALU: VALU2 does not count same-wave MFMA+VALU, R2co.14=V0; cross-wave not established, R2co.16=W2) with 100*COEXEC/BUSY, which passes R2co.M.2 a-d (floors 0, COEXEC subset of BUSY, linear in k with u=0.998, plateau <=100, S16/S32 ratio 1.999). The old formula is kept as valu_dual_issue.",
+      "caveat": "Validated with v_fma_f32 as the co-issued VALU only; whether packed/DOT/DLops/v_accvgpr_* count as 'normal VALU' (perfmon #95) is open. 16x16 MFMA shapes plateau lower than 32x32 (S16 u~0.5 vs S32 u~0.998; plateau share of BUSY 49% vs 69%) and COEXEC drops beyond the knee - compare within one MFMA shape, A/B only."
+    },
+    {
+      "id": "valu_dual_issue",
+      "name": "VALU+VALU dual-issue efficiency (SQ_ACTIVE_INST_VALU2)",
+      "formula": "100 * SQ_ACTIVE_INST_VALU2 / (SQ_ACTIVE_INST_VALU - SQ_ACTIVE_INST_VALU2)",
+      "unit": "%",
+      "counters": [
+        "SQ_ACTIVE_INST_VALU2",
+        "SQ_ACTIVE_INST_VALU"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:1100_compute_units_compute_pipeline",
+      "verdict": "open",
+      "verdict_evidence": [
+        "stage0_work/profile/round2/R2-co/report.md",
+        "stage0_work/profile/round2/stage0_counter_matrix_r2.csv"
+      ],
+      "verdict_note": "Counter SQ_ACTIVE_INST_VALU2 confirmed as a VALU+VALU dual-issue counter (R2-co X_B1 alive at 2 waves/SIMD). The ratio as a dual-issue efficiency was not calibrated against a known dual-issue fraction in round 1 or 2, so the formula stays open. It is not an MFMA+VALU co-issue measure (use valu_coissue)."
+    },
+    {
+      "id": "l2_fabric_read_bw",
+      "name": "L2-Fabric Read BW",
+      "formula": "(128*TCC_EA0_RDREQ_128B_sum + 64*TCC_EA0_RDREQ_64B_sum + 32*TCC_EA0_RDREQ_32B_sum) / kernel_ns  [GB/s]; compare with hbm_peak",
+      "unit": "GB/s",
+      "counters": [
+        "TCC_EA0_RDREQ_128B_sum",
+        "TCC_EA0_RDREQ_64B_sum",
+        "TCC_EA0_RDREQ_32B_sum"
+      ],
+      "same_pass": true,
+      "trace": [
+        "Start_Timestamp",
+        "End_Timestamp"
+      ],
+      "source": "rocprof-compute:0200_system_speed_of_light",
+      "verdict": "reference-only",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md",
+        "stage0_work/ERRATA_round1.md"
+      ],
+      "verdict_note": "E2: the formula is arithmetically consistent with GC-side request counts (round-1 check kept below); this does not validate DRAM-controller or fabric behaviour. Reference proxy only. | R1 note: 128*R128+64*R64+32*R32 = 128*L within 7e-5",
+      "caveat": "reference-only (GC-side proxy): rocprofv3 sees graphics-core PMC only; TCC_EA0_* are the L2->EA request side inside GC, not DRAM-controller or fabric counters (ERRATA E2). Use for A/B direction only. The 32B term is 0 on this node (TCC_EA0_RDREQ_32B never emitted); the 64B term was not provoked (not-exercised); R128 = lines exactly (L6 K1)."
+    },
+    {
+      "id": "l2_fabric_write_bw",
+      "name": "L2-Fabric Write BW",
+      "formula": "(64*TCC_EA0_WRREQ_64B_sum + 32*(TCC_EA0_WRREQ_sum - TCC_EA0_WRREQ_64B_sum)) / kernel_ns  [GB/s]",
+      "unit": "GB/s",
+      "counters": [
+        "TCC_EA0_WRREQ_64B_sum",
+        "TCC_EA0_WRREQ_sum"
+      ],
+      "same_pass": true,
+      "trace": [
+        "Start_Timestamp",
+        "End_Timestamp"
+      ],
+      "source": "rocprof-compute:0200_system_speed_of_light",
+      "verdict": "reference-only",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md",
+        "stage0_work/ERRATA_round1.md"
+      ],
+      "verdict_note": "E2: the formula is arithmetically consistent with GC-side request counts (round-1 check kept below); this does not validate DRAM-controller or fabric behaviour. Reference proxy only. | R1 note: 1.0011*B_w",
+      "caveat": "reference-only (GC-side proxy): rocprofv3 sees graphics-core PMC only; TCC_EA0_* are the L2->EA request side inside GC, not DRAM-controller or fabric counters (ERRATA E2). Use for A/B direction only."
+    },
+    {
+      "id": "hbm_read_bw",
+      "name": "Read Bandwidth - DRAM-home (GC-side proxy)",
+      "formula": "32 * TCC_EA0_RDREQ_DRAM_32B_sum / kernel_ns  [GB/s]",
+      "unit": "GB/s",
+      "counters": [
+        "TCC_EA0_RDREQ_DRAM_32B_sum"
+      ],
+      "trace": [
+        "Start_Timestamp",
+        "End_Timestamp"
+      ],
+      "source": "rocprof-compute:1700_l2_cache",
+      "verdict": "reference-only",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md",
+        "stage0_work/ERRATA_round1.md"
+      ],
+      "verdict_note": "E2: the formula is arithmetically consistent with GC-side request counts (round-1 check kept below); this does not validate DRAM-controller or fabric behaviour. Reference proxy only. | R1 note: 32*DRAM_32B = 1.00007*128L; DRAM-home; K3 MALL accounting unresolved",
+      "caveat": "reference-only (GC-side proxy): rocprofv3 sees graphics-core PMC only; TCC_EA0_* are the L2->EA request side inside GC, not DRAM-controller or fabric counters (ERRATA E2). Use for A/B direction only. DRAM-home reads; whether MALL hits are included is unverified (L6 K3 unresolved); remote (GMI) reads are excluded."
+    },
+    {
+      "id": "remote_read_bw",
+      "name": "Read Bandwidth - Infinity Fabric (remote)",
+      "formula": "32 * TCC_EA0_RDREQ_GMI_32B_sum / kernel_ns  [GB/s]",
+      "unit": "GB/s",
+      "counters": [
+        "TCC_EA0_RDREQ_GMI_32B_sum"
+      ],
+      "trace": [
+        "Start_Timestamp",
+        "End_Timestamp"
+      ],
+      "source": "rocprof-compute:1700_l2_cache",
+      "verdict": "reference-only",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md",
+        "stage0_work/ERRATA_round1.md"
+      ],
+      "verdict_note": "E2: the formula is arithmetically consistent with GC-side request counts (round-1 check kept below); this does not validate DRAM-controller or fabric behaviour. Reference proxy only. | R1 note: Q1 active; byte check exact",
+      "caveat": "reference-only (GC-side proxy): rocprofv3 sees graphics-core PMC only; TCC_EA0_* are the L2->EA request side inside GC, not DRAM-controller or fabric counters (ERRATA E2). Use for A/B direction only."
+    },
+    {
+      "id": "dram_read_frac",
+      "name": "HBM Read Traffic share",
+      "formula": "100 * TCC_EA0_RDREQ_DRAM_sum / TCC_EA0_RDREQ_sum",
+      "unit": "%",
+      "counters": [
+        "TCC_EA0_RDREQ_DRAM_sum",
+        "TCC_EA0_RDREQ_sum"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:1700_l2_cache",
+      "caveat": "reference-only (GC-side proxy): rocprofv3 sees graphics-core PMC only; TCC_EA0_* are the L2->EA request side inside GC, not DRAM-controller or fabric counters (ERRATA E2). Use for A/B direction only. DRAM-home share; remote reads excluded; MALL accounting unverified (L6 K3). gfx950 grouping policy is empty, so rocprof-compute does not force these into one pass; this map does. Cross-pass ratios can exceed 100%.",
+      "verdict": "reference-only",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md",
+        "stage0_work/ERRATA_round1.md"
+      ],
+      "verdict_note": "E2: the formula is arithmetically consistent with GC-side request counts (round-1 check kept below); this does not validate DRAM-controller or fabric behaviour. Reference proxy only. | R1 note: DRAM-home; remote reads excluded (≈0 on remote)"
+    },
+    {
+      "id": "dram_write_frac",
+      "name": "HBM Write and Atomic Traffic share",
+      "formula": "100 * TCC_EA0_WRREQ_DRAM_sum / TCC_EA0_WRREQ_sum",
+      "unit": "%",
+      "counters": [
+        "TCC_EA0_WRREQ_DRAM_sum",
+        "TCC_EA0_WRREQ_sum"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:1700_l2_cache",
+      "verdict": "reference-only",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md",
+        "stage0_work/ERRATA_round1.md"
+      ],
+      "verdict_note": "E2: the formula is arithmetically consistent with GC-side request counts (round-1 check kept below); this does not validate DRAM-controller or fabric behaviour. Reference proxy only. | R1 note: 100% DRAM-home only",
+      "caveat": "reference-only (GC-side proxy): rocprofv3 sees graphics-core PMC only; TCC_EA0_* are the L2->EA request side inside GC, not DRAM-controller or fabric counters (ERRATA E2). Use for A/B direction only."
+    },
+    {
+      "id": "l2_hit",
+      "name": "L2 Cache Hit Rate",
+      "formula": "100 * TCC_HIT_sum / (TCC_HIT_sum + TCC_MISS_sum)",
+      "unit": "%",
+      "counters": [
+        "TCC_HIT_sum",
+        "TCC_MISS_sum"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:1700_l2_cache",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "carried prior + A/A; rd 0.10%/l2 99.71%",
+      "caveat": "跨来源未合并：MI350 perfmon PDF 定义 TCC_MISS 为 \"# of cache misses. UC reads count as misses\"（text.txt:674），而本指标的公开来源链（ROCm MI300 文档）只写 \"Number of L2 cache misses\"。UC-heavy kernel 上该名称超出 wiki 支持范围。"
+    },
+    {
+      "id": "vl1d_hit_approx",
+      "name": "vL1D Cache Hit Rate (no-atomic approximation)",
+      "formula": "100 - 100 * (TCP_TCC_READ_REQ_sum + TCP_TCC_WRITE_REQ_sum) / TCP_TOTAL_CACHE_ACCESSES_sum",
+      "unit": "%",
+      "counters": [
+        "TCP_TCC_READ_REQ_sum",
+        "TCP_TCC_WRITE_REQ_sum",
+        "TCP_TOTAL_CACHE_ACCESSES_sum"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:1600_vector_l1_data_cache",
+      "caveat": "rocprof-compute also subtracts TCP_TCC_ATOMIC_WITH/WITHOUT_RET_REQ_sum; omitted here to fit the TCP budget. Wrong for atomic-heavy kernels.",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "non-atomic caveat; ~50% expected NT artifact"
+    },
+    {
+      "id": "coalescing",
+      "name": "vL1D Coalescing",
+      "formula": "100 * 64 * TA_TOTAL_WAVEFRONTS_sum / (4 * TCP_TOTAL_ACCESSES_sum)",
+      "unit": "%",
+      "counters": [
+        "TA_TOTAL_WAVEFRONTS_sum",
+        "TCP_TOTAL_ACCESSES_sum"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:1600_vector_l1_data_cache",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "dword formula-ok; width-blind semantic-note",
+      "caveat": "公式中的固定 64 字节 wavefront 只对 dword（32-bit）访问精确；其他访问宽度未被该比值测量（width-blind）。"
+    },
+    {
+      "id": "l1_pending_stall",
+      "name": "vL1D Stalled on L2 Data",
+      "formula": "100 * TCP_PENDING_STALL_CYCLES_sum / TCP_GATE_EN1_sum",
+      "unit": "%",
+      "counters": [
+        "TCP_PENDING_STALL_CYCLES_sum",
+        "TCP_GATE_EN1_sum"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:1600_vector_l1_data_cache",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "ratio of confirmed counters (prior)"
+    },
+    {
+      "id": "fabric_read_latency",
+      "name": "L2-Fabric Read Latency",
+      "formula": "TCC_EA0_RDREQ_LEVEL_sum / TCC_EA0_RDREQ_sum",
+      "unit": "cycles",
+      "counters": [
+        "TCC_EA0_RDREQ_LEVEL_sum",
+        "TCC_EA0_RDREQ_sum"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:1700_l2_cache",
+      "verdict": "reference-only",
+      "verdict_evidence": [
+        "stage0_work/profile/L4-wave/report.md",
+        "stage0_work/ERRATA_round1.md"
+      ],
+      "verdict_note": "E2: the formula is arithmetically consistent with GC-side request counts (round-1 check kept below); this does not validate DRAM-controller or fabric behaviour. Reference proxy only. | R1 note: tier ordering confirmed (R4 carried)",
+      "caveat": "reference-only (GC-side proxy): rocprofv3 sees graphics-core PMC only; TCC_EA0_* are the L2->EA request side inside GC, not DRAM-controller or fabric counters (ERRATA E2). Use for A/B direction only."
+    },
+    {
+      "id": "hbm_read_stall",
+      "name": "Read - HBM credit stall",
+      "formula": "100 * TCC_EA0_RDREQ_DRAM_CREDIT_STALL_sum / TCC_BUSY_sum",
+      "unit": "%",
+      "counters": [
+        "TCC_EA0_RDREQ_DRAM_CREDIT_STALL_sum",
+        "TCC_BUSY_sum"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:1700_l2_cache",
+      "verdict": "reference-only",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md",
+        "stage0_work/ERRATA_round1.md"
+      ],
+      "verdict_note": "E2: the formula is arithmetically consistent with GC-side request counts (round-1 check kept below); this does not validate DRAM-controller or fabric behaviour. Reference proxy only. | R1 note: R4 carried",
+      "caveat": "reference-only (GC-side proxy): rocprofv3 sees graphics-core PMC only; TCC_EA0_* are the L2->EA request side inside GC, not DRAM-controller or fabric counters (ERRATA E2). Use for A/B direction only."
+    },
+    {
+      "id": "fabric_read_stall",
+      "name": "Read - Infinity Fabric credit stall",
+      "formula": "100 * TCC_EA0_RDREQ_GMI_CREDIT_STALL_sum / TCC_BUSY_sum",
+      "unit": "%",
+      "counters": [
+        "TCC_EA0_RDREQ_GMI_CREDIT_STALL_sum",
+        "TCC_BUSY_sum"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:1700_l2_cache",
+      "verdict": "reference-only",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md",
+        "stage0_work/ERRATA_round1.md"
+      ],
+      "verdict_note": "E2: the formula is arithmetically consistent with GC-side request counts (round-1 check kept below); this does not validate DRAM-controller or fabric behaviour. Reference proxy only. | R1 note: Q1 range 44.70% ∈ [0,100]",
+      "caveat": "reference-only (GC-side proxy): rocprofv3 sees graphics-core PMC only; TCC_EA0_* are the L2->EA request side inside GC, not DRAM-controller or fabric counters (ERRATA E2). Use for A/B direction only."
+    },
+    {
+      "id": "streaming_req_frac",
+      "name": "Streaming (non-temporal) L2 requests share",
+      "formula": "100 * TCC_STREAMING_REQ_sum / TCC_REQ_sum",
+      "unit": "%",
+      "counters": [
+        "TCC_STREAMING_REQ_sum",
+        "TCC_REQ_sum"
+      ],
+      "same_pass": true,
+      "source": "inferred",
+      "caveat": "Reports the share of L2 requests the hardware classified as 'streaming' (TCC_STREAMING_REQ / TCC_REQ), observed as an A/B delta. It does NOT establish that an NT/sc hint engaged: whether gfx950 nt/sc bits map 1:1 to STREAMING_REQ is unverified (still an open question), and streaming / bypass / NT are three separate counters in the spec, not synonyms. To claim NT engagement you need the ISA hint in the disassembly plus an A/B that changes only that bit.",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "rd 99.9955%/l2 0.196%; x1 ≡ mem-fabric-3"
+    },
+    {
+      "id": "lds_dma_waves",
+      "name": "Loads returning to LDS (direct global->LDS), buffer + global forms",
+      "formula": "TA_BUFFER_READ_LDS_WAVEFRONTS_sum + TA_FLAT_READ_LDS_WAVEFRONTS_sum  (> 0 means a direct-to-LDS path engaged; buffer_load ... lds counts in BUFFER, global_load_lds in FLAT - report both terms)",
+      "unit": "wavefronts",
+      "counters": [
+        "TA_BUFFER_READ_LDS_WAVEFRONTS_sum",
+        "TA_FLAT_READ_LDS_WAVEFRONTS_sum"
+      ],
+      "source": "rocm-mi350-counters",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md"
+      ],
+      "verdict_note": "TA_BUFFER_READ_LDS = WvN exact on/off; size-independent",
+      "same_pass": true,
+      "correction": "Added the FLAT term: global_load_lds_dwordx4 adds 0 to TA_BUFFER_READ_LDS_WAVEFRONTS and exactly WvN (524,288) to TA_FLAT_READ_LDS_WAVEFRONTS (L6.ldsf.1/.2, serial-confirmed). Each term counts one per wave-instruction, size-independent."
+    },
+    {
+      "id": "vmem_latency",
+      "name": "VMEM Latency",
+      "formula": "SQ_INST_LEVEL_VMEM_ACCUM / SQ_INSTS_VMEM",
+      "unit": "cycles",
+      "counters": [
+        "SQ_INST_LEVEL_VMEM_ACCUM",
+        "SQ_INSTS_VMEM"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:1100_compute_units_compute_pipeline",
+      "verdict": "untestable-here",
+      "verdict_evidence": [
+        "stage0_work/profile/L4-wave/report.md"
+      ],
+      "verdict_note": "premise refuted: +60 clk/hop in-kernel timer overhead; no formula-wrong band hit",
+      "caveat": "untestable-here (kept formula): the L4 in-kernel timer reference carries a +60 clk/hop overhead, so the band test was inconclusive; area semantics, HIGH_RES per-cycle unit and tier ordering are confirmed. Not formula-wrong. Needs `-E extra_counters.yaml`."
+    },
+    {
+      "id": "lds_latency",
+      "name": "LDS Latency",
+      "formula": "SQ_INST_LEVEL_LDS_ACCUM / SQ_INSTS_LDS",
+      "unit": "cycles",
+      "counters": [
+        "SQ_INST_LEVEL_LDS_ACCUM",
+        "SQ_INSTS_LDS"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:1200_local_data_share_lds",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L2-lds/report.md"
+      ],
+      "verdict_note": "per-cycle; LR cross-check 0.25",
+      "caveat": "SQ_INSTS_LDS does not include flat-to-LDS loads on rocprofv3 1.1.0 / gfx950 (R2-lds u9.5), although the `-L` text says 'including FLAT'. SQ_INST_LEVEL_LDS_ACCUM needs `-E extra_counters.yaml`."
+    },
+    {
+      "id": "wave_dep_wait",
+      "name": "Dependency Wait share of wave time",
+      "formula": "SQ_WAIT_ANY / SQ_WAVE_CYCLES",
+      "unit": "fraction",
+      "counters": [
+        "SQ_WAIT_ANY",
+        "SQ_WAVE_CYCLES"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:0700_wavefront",
+      "verdict": "untestable-here",
+      "verdict_evidence": [
+        "stage0_work/profile/L4-wave/report.md"
+      ],
+      "verdict_note": "premise refuted: 1 wave does not saturate SIMD; no wrong band",
+      "caveat": "untestable-here (kept formula): the L4 premise that one wave saturates its SIMD was refuted (ACTIVE/WAVE 0.66-0.73 on VALU), so no calibrated band exists; counter units (quad-cycles) are confirmed. Not formula-wrong."
+    },
+    {
+      "id": "wave_issue_wait",
+      "name": "Issue Wait share of wave time",
+      "formula": "SQ_WAIT_INST_ANY / SQ_WAVE_CYCLES",
+      "unit": "fraction",
+      "counters": [
+        "SQ_WAIT_INST_ANY",
+        "SQ_WAVE_CYCLES"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:0700_wavefront",
+      "verdict": "untestable-here",
+      "verdict_evidence": [
+        "stage0_work/profile/L4-wave/report.md"
+      ],
+      "verdict_note": "premise refuted; issue.0 guard 1.69 not [3.5,4.5]",
+      "caveat": "untestable-here (kept formula): the L4 premise that one wave saturates its SIMD was refuted (ACTIVE/WAVE 0.66-0.73 on VALU), so no calibrated band exists; counter units (quad-cycles) are confirmed. Not formula-wrong."
+    },
+    {
+      "id": "wave_active",
+      "name": "Active share of wave time",
+      "formula": "SQ_ACTIVE_INST_ANY / SQ_WAVE_CYCLES",
+      "unit": "fraction",
+      "counters": [
+        "SQ_ACTIVE_INST_ANY",
+        "SQ_WAVE_CYCLES"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:0700_wavefront",
+      "verdict": "untestable-here",
+      "verdict_evidence": [
+        "stage0_work/profile/L4-wave/report.md"
+      ],
+      "verdict_note": "premise refuted; ACTIVE/WAVE 0.66–0.73 on VALU",
+      "caveat": "untestable-here (kept formula): the L4 premise that one wave saturates its SIMD was refuted (ACTIVE/WAVE 0.66-0.73 on VALU), so no calibrated band exists; counter units (quad-cycles) are confirmed. Not formula-wrong."
+    },
+    {
+      "id": "lds_bank_conflict_rate",
+      "name": "LDS Bank Conflict Rate",
+      "formula": "3.125 * SQ_LDS_BANK_CONFLICT / (SQ_LDS_IDX_ACTIVE - SQ_LDS_BANK_CONFLICT - 2 * SQ_INSTS_FLAT_FLATSEG)",
+      "unit": "% of the b32 worst case",
+      "counters": [
+        "SQ_LDS_BANK_CONFLICT",
+        "SQ_LDS_IDX_ACTIVE",
+        "SQ_INSTS_FLAT_FLATSEG"
+      ],
+      "same_pass": true,
+      "source": "stage0-pmc-calib-20260928:R2-lds",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/round2/R2-lds/report.md",
+        "stage0_work/profile/round2/metric_verdicts_r2.md",
+        "stage0_work/ERRATA_round1.md"
+      ],
+      "verdict_r2": "formula-wrong",
+      "correction": "Denominator changed from (IDX - BANK) to (IDX - BANK - 2*SQ_INSTS_FLAT_FLATSEG): every flat_* instruction charges 2 IDX cycles *net of conflicts*, i.e. IDX-BANK grows by exactly 2 per instruction, so flat traffic diluted the rate (48.4375 vs 96.875 on the u9 A/B pair); the corrected form restores 96.875 exactly (both geometries; fl32 cross-check). Source was rocprof-compute:1200_local_data_share_lds.",
+      "caveat": "3.125 = 100*c0_rd32/64 = '% of the b32 worst case' (ISA p.104 endpoints 2..64 cycles; ISA p.103: 64 banks) - not 100/32 banks. Per-width maximum = 3.125*(64-c0)/c0 with conflict-free cost c0 = rd32 2, rd64 2, rd128 4, wr32 2, wr64 4, wr128 8, add32 2 (human-confirmed design property): rd32/rd64/wr32/add32 96.9, rd128/wr64 46.9, wr128 21.9. Compare within one access width. read2 executes as two b32 passes (max 46.9). The FLAT charge was measured for dword flat_load/flat_store only; other FLAT widths and flat atomics are untested. SQ_INSTS_FLAT is not a substitute (it also counts global_*, which add 0 IDX). BANK = 0 holds only for flat->global and for conflict-free flat-to-LDS: conflicting flat-to-LDS traffic DOES raise BANK (62 cycles/instruction at lane stride 32, identical to the ds loop, R2-lds u9.6); what is invariant is IDX-BANK = 2 per flat instruction regardless of conflict degree (R2-lds:58). Guard the denominator: on a pure flat->global kernel with no ds traffic, IDX-BANK-2*FLATSEG = 0 and the ratio is 0/0 - report NA, not a 0% conflict rate."
+    },
+    {
+      "id": "lds_fifo_full",
+      "name": "LDS command/data FIFO full cycles",
+      "formula": "SQ_LDS_CMD_FIFO_FULL, SQ_LDS_DATA_FIFO_FULL (A/B delta; nondeterministic, unwindowed per ROCm doc)",
+      "unit": "cycles",
+      "counters": [
+        "SQ_LDS_CMD_FIFO_FULL",
+        "SQ_LDS_DATA_FIFO_FULL"
+      ],
+      "source": "rocprof-compute:1200_local_data_share_lds",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L2-lds/report.md"
+      ],
+      "verdict_note": "A/B delta direction 5/5"
+    },
+    {
+      "id": "vmem_ta_fifo_full",
+      "name": "VMEM->TA FIFO full cycles",
+      "formula": "SQ_VMEM_TA_ADDR_FIFO_FULL, SQ_VMEM_TA_CMD_FIFO_FULL (A/B delta; nondeterministic, unwindowed)",
+      "unit": "cycles",
+      "counters": [
+        "SQ_VMEM_TA_ADDR_FIFO_FULL",
+        "SQ_VMEM_TA_CMD_FIFO_FULL"
+      ],
+      "source": "rocm-mi350-counters",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L4-wave/report.md"
+      ],
+      "verdict_note": "A/B delta; floor 0; ta.1=79x"
+    },
+    {
+      "id": "spi_vgpr_starved",
+      "name": "Insufficient SIMD VGPRs",
+      "formula": "100 * SPI_RA_VGPR_SIMD_FULL_CSN / (GRBM_GUI_ACTIVE_PER_XCD * cu_per_gpu)",
+      "unit": "%",
+      "counters": [
+        "SPI_RA_VGPR_SIMD_FULL_CSN",
+        "GRBM_GUI_ACTIVE"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:0600_workgroup_manager_spi",
+      "caveat": "CSN = configured SPI pipe, default pipe 0. Map factor 100 confirmed (r_simd ≈ 8, L3).",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md"
+      ],
+      "verdict_note": "99.65–99.69%"
+    },
+    {
+      "id": "spi_lds_starved",
+      "name": "Insufficient CU LDS",
+      "formula": "400 * SPI_RA_LDS_CU_FULL_CSN / (GRBM_GUI_ACTIVE_PER_XCD * cu_per_gpu)",
+      "unit": "%",
+      "counters": [
+        "SPI_RA_LDS_CU_FULL_CSN",
+        "GRBM_GUI_ACTIVE"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:0600_workgroup_manager_spi",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md"
+      ],
+      "verdict_note": "99.66–99.70%; map 100/400 factors confirmed",
+      "caveat": "Map factor 400 confirmed (r_lds ≈ 2 per SE-cycle, L3.p5.4). CSN = configured SPI pipe."
+    },
+    {
+      "id": "spi_waveslot_starved",
+      "name": "Insufficient SIMD Waveslots",
+      "formula": "100 * SPI_RA_WAVE_SIMD_FULL_CSN / (GRBM_GUI_ACTIVE_PER_XCD * cu_per_gpu)",
+      "unit": "%",
+      "counters": [
+        "SPI_RA_WAVE_SIMD_FULL_CSN",
+        "GRBM_GUI_ACTIVE"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:0600_workgroup_manager_spi",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md"
+      ],
+      "verdict_note": "96.64–96.77%"
+    },
+    {
+      "id": "spi_scratch_stall",
+      "name": "Scratch Stall Rate",
+      "formula": "100 * SPI_RA_TMP_STALL_CSN / (GRBM_SPI_BUSY_PER_XCD * se_per_gpu)",
+      "unit": "%",
+      "counters": [
+        "SPI_RA_TMP_STALL_CSN",
+        "GRBM_SPI_BUSY"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:0600_workgroup_manager_spi",
+      "verdict": "untestable-here",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md"
+      ],
+      "verdict_note": "no throttle in R8 or R9 p8env (closed)",
+      "caveat": "untestable-here: no scratch throttle was provoked (default env and HSA_SCRATCH_SINGLE_LIMIT env). Formula kept as rocprof-compute writes it; its per-SE denominator has the same shape that was wrong for SPI_RA_RES_STALL_CSN, and the scope of SPI_RA_TMP_STALL_CSN is not measured."
+    },
+    {
+      "id": "spi_res_stall",
+      "name": "Scheduler-Pipe Stall Rate (occupancy-limited)",
+      "formula": "100 * SPI_RA_RES_STALL_CSN / (GRBM_SPI_BUSY_PER_XCD * num_xcd)",
+      "unit": "%",
+      "counters": [
+        "SPI_RA_RES_STALL_CSN",
+        "GRBM_SPI_BUSY"
+      ],
+      "same_pass": true,
+      "source": "rocprof-compute:0600_workgroup_manager_spi",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md",
+        "stage0_work/profile/round2/metric_verdicts_r2.md"
+      ],
+      "verdict_r2": "formula-wrong",
+      "correction": "Denominator scope changed from per-SE (GRBM_SPI_BUSY_PER_XCD * se_per_gpu, /32 on MI355X SPX) to per-XCC (* num_xcd): SPI_RA_RES_STALL_CSN counts per-XCC cycles (8 instances). L3.p7.1 on fully starved kernels: /32 gives 24.4-24.9%, /8 gives 97.6-99.8% (serial arm 99.77-99.78%); never-starved kernels 0.00% (L3.p7.2).",
+      "caveat": "Verified in SPX only (num_xcd = 8) on full-GPU starved launches; other partition modes not measured. CSN = configured SPI pipe (CS0 on every stage-0 kernel). RES > 0 iff some *_FULL counter > 0 (logical OR, L3.p7.4)."
+    },
+    {
+      "id": "occ_limit_regs",
+      "name": "Register-limited waves per SIMD",
+      "formula": "min(8, floor(512 / align8(2 * (VGPR_Count + Accum_VGPR_Count))))  - rocprofv3 1.1.0 trace feed; equivalently min(8, floor(512 / align8(align4(ArchVGPR) + AGPR))) from the code object",
+      "unit": "waves/SIMD",
+      "counters": [],
+      "trace": [
+        "VGPR_Count",
+        "Accum_VGPR_Count"
+      ],
+      "source": "inferred",
+      "caveat": "Arch VGPR and AGPR share one pool (<=512/wave, <=256 each, granule 8; ISA p.20-21 §3.6.4). The rocprofv3 1.1.0 trace reports that pool halved: VGPR_Count = align8(align4(Arch)+AGPR)/2, Accum_VGPR_Count = 0, so the raw feed needs x2 (code-object .vgpr_count = 2x trace VGPR_Count); L3.p9.4 corrected feed reproduces 12/12 points. SGPR is a separate resource (16-102/wave in units of 16, ISA p.20 §3.6.2) not covered by this formula; stage 0 observed hardware occupancy 6 at 108 SGPRs where the compiler remark said 7 (observation, not a budget). Prefer the compiler's 'Occupancy [waves/SIMD]' remark and check SGPR separately.",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md"
+      ],
+      "verdict_note": "SGPR and VGPR/AGPR are separate resources. Per ISA p.20 §3.6.2 a wave is allocated 16–102 SGPRs in units of 16 (VCC = SGPR 106/107; +16 trap SGPRs if a trap handler is present). Per ISA p.20–21 §3.6.4, Arch VGPR and AGPR are two pools allocated in groups of 8, ≤512 total and ≤256 of each type per wave. 'Combined pool' refers only to Arch VGPR + AGPR. The ISA states no per-SIMD SGPR budget. | R1 note: remark==GT==expect 12/12; raw trace feed needs ×2 for combined VGPR+AGPR",
+      "correction": "Was min(8, floor(512/(alloc(Arch_VGPR)+alloc(Accum_VGPR)))) with rocprof-compute field names; separate granulation is wrong (v68a4 -> 7, not 6) and the trace values are halved (L3 §10 items 1-2)."
+    },
+    {
+      "id": "scratch_spill",
+      "name": "Scratch (spill) per work-item",
+      "formula": "Scratch_Size > 0  (bytes per lane)",
+      "unit": "bytes",
+      "counters": [],
+      "trace": [
+        "Scratch_Size"
+      ],
+      "source": "rocprof-compute:0700_wavefront",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md"
+      ],
+      "verdict_note": "trace 16400/0 = remark 16400 in both envs"
+    },
+    {
+      "id": "trans_per_mfma",
+      "name": "Transcendental F32 VALU per MFMA",
+      "formula": "SQ_INSTS_VALU_TRANS_F32 / SQ_INSTS_MFMA",
+      "unit": "ratio",
+      "counters": [
+        "SQ_INSTS_VALU_TRANS_F32",
+        "SQ_INSTS_MFMA"
+      ],
+      "same_pass": true,
+      "source": "inferred",
+      "verdict": "formula-ok",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "known v_exp count"
+    },
+    {
+      "id": "host_gap",
+      "name": "Host/launch residue",
+      "formula": "wall time per call - sum(kernel_ns); inter-dispatch gaps from --kernel-trace + --runtime-trace",
+      "unit": "ns",
+      "counters": [],
+      "trace": [
+        "Start_Timestamp",
+        "End_Timestamp"
+      ],
+      "source": "inferred",
+      "verdict": "untestable-here",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "host-side metric, not a PMC calibration concern",
+      "caveat": "Host-side metric; not a PMC calibration concern (untestable-here in stage 0)."
+    }
+  ],
+  "passes": [
+    {
+      "id": "triage-1",
+      "group": "triage",
+      "purpose": "MFMA / VALU / CVT mix, CU busy, L2 hit",
+      "counters": [
+        "GRBM_GUI_ACTIVE",
+        "SQ_BUSY_CU_CYCLES",
+        "SQ_VALU_MFMA_BUSY_CYCLES",
+        "SQ_INSTS_MFMA",
+        "SQ_INSTS_VALU",
+        "SQ_INSTS_VALU_CVT",
+        "SQ_INSTS_VALU_MFMA_MOPS_F8",
+        "SQ_INSTS_VALU_MFMA_MOPS_F6F4",
+        "SQ_INSTS",
+        "TCC_HIT_sum",
+        "TCC_MISS_sum"
+      ],
+      "validated_as": "stage0 L7 single-replay-ok (stage0_work/profile/pass_verdicts.md)"
+    },
+    {
+      "id": "triage-2",
+      "group": "triage",
+      "purpose": "L2-fabric read bytes by request size; wave time split",
+      "counters": [
+        "TCC_EA0_RDREQ_32B_sum",
+        "TCC_EA0_RDREQ_64B_sum",
+        "TCC_EA0_RDREQ_128B_sum",
+        "TCC_EA0_RDREQ_DRAM_32B_sum",
+        "SQ_WAVE_CYCLES",
+        "SQ_WAIT_ANY",
+        "SQ_WAIT_INST_ANY",
+        "SQ_ACTIVE_INST_ANY"
+      ],
+      "validated_as": "stage0 L7 single-replay-ok (stage0_work/profile/pass_verdicts.md)"
+    },
+    {
+      "id": "triage-3",
+      "group": "triage",
+      "purpose": "HBM share of reads and writes (same-pass ratios), SE busy",
+      "counters": [
+        "TCC_EA0_RDREQ_sum",
+        "TCC_EA0_RDREQ_DRAM_sum",
+        "TCC_EA0_WRREQ_sum",
+        "TCC_EA0_WRREQ_DRAM_sum",
+        "GRBM_GUI_ACTIVE",
+        "SQ_BUSY_CYCLES",
+        "SQ_WAVES"
+      ],
+      "validated_as": "stage0 L7 single-replay-ok (stage0_work/profile/pass_verdicts.md)"
+    },
+    {
+      "id": "occ-waves",
+      "group": "occupancy",
+      "purpose": "time-averaged resident waves (accumulator pass, alone)",
+      "counters": [
+        "SQ_LEVEL_WAVES_ACCUM",
+        "GRBM_GUI_ACTIVE"
+      ],
+      "validated_as": "stage0 L7 single-replay-ok (stage0_work/profile/pass_verdicts.md)"
+    },
+    {
+      "id": "occ-spi",
+      "group": "occupancy",
+      "purpose": "which residency resource blocks wave launch",
+      "counters": [
+        "SPI_RA_VGPR_SIMD_FULL_CSN",
+        "SPI_RA_SGPR_SIMD_FULL_CSN",
+        "SPI_RA_LDS_CU_FULL_CSN",
+        "SPI_RA_WAVE_SIMD_FULL_CSN",
+        "SPI_RA_TMP_STALL_CSN",
+        "SPI_RA_RES_STALL_CSN",
+        "GRBM_GUI_ACTIVE",
+        "GRBM_SPI_BUSY"
+      ],
+      "validated_as": "stage0 L7 single-replay-ok (stage0_work/profile/pass_verdicts.md)"
+    },
+    {
+      "id": "mem-fabric",
+      "group": "memory",
+      "purpose": "fabric read latency, HBM credit back-pressure",
+      "counters": [
+        "TCC_EA0_RDREQ_LEVEL_sum",
+        "TCC_EA0_RDREQ_sum",
+        "TCC_EA0_RDREQ_DRAM_CREDIT_STALL_sum",
+        "TCC_BUSY_sum"
+      ],
+      "validated_as": "stage0 L7 single-replay-ok (stage0_work/profile/pass_verdicts.md)"
+    },
+    {
+      "id": "mem-fabric-2",
+      "group": "memory",
+      "purpose": "remote (Infinity Fabric) reads and back-pressure; 64B write share",
+      "counters": [
+        "TCC_EA0_RDREQ_GMI_CREDIT_STALL_sum",
+        "TCC_BUSY_sum",
+        "TCC_EA0_RDREQ_GMI_32B_sum",
+        "TCC_EA0_WRREQ_64B_sum"
+      ],
+      "validated_as": "stage0 L7 single-replay-ok (stage0_work/profile/pass_verdicts.md)"
+    },
+    {
+      "id": "mem-fabric-3",
+      "group": "memory",
+      "purpose": "streaming (NT) engagement, write bytes",
+      "counters": [
+        "TCC_STREAMING_REQ_sum",
+        "TCC_REQ_sum",
+        "TCC_EA0_WRREQ_sum",
+        "TCC_EA0_WRREQ_64B_sum"
+      ],
+      "validated_as": "stage0 L7 single-replay-ok (stage0_work/profile/pass_verdicts.md)"
+    },
+    {
+      "id": "mem-l1",
+      "group": "memory",
+      "purpose": "vL1D hit (no-atomic approx.), VMEM read/write instruction counts",
+      "counters": [
+        "TCP_TOTAL_CACHE_ACCESSES_sum",
+        "TCP_TCC_READ_REQ_sum",
+        "TCP_TCC_WRITE_REQ_sum",
+        "SQ_INSTS_VMEM_RD",
+        "SQ_INSTS_VMEM_WR"
+      ],
+      "validated_as": "stage0 L7 single-replay-ok (stage0_work/profile/pass_verdicts.md)"
+    },
+    {
+      "id": "mem-coalesce",
+      "group": "memory",
+      "purpose": "coalescing, L1 pending-on-L2, direct-to-LDS loads, TD back-pressure",
+      "counters": [
+        "TA_TOTAL_WAVEFRONTS_sum",
+        "TA_BUFFER_READ_LDS_WAVEFRONTS_sum",
+        "TCP_TOTAL_ACCESSES_sum",
+        "TCP_PENDING_STALL_CYCLES_sum",
+        "TCP_GATE_EN1_sum",
+        "TD_TC_STALL_sum"
+      ],
+      "validated_as": "stage0 L7 single-replay-ok (stage0_work/profile/pass_verdicts.md)"
+    },
+    {
+      "id": "mem-lds-dma",
+      "group": "memory",
+      "purpose": "direct global->LDS loads, buffer and global forms",
+      "counters": [
+        "TA_BUFFER_READ_LDS_WAVEFRONTS_sum",
+        "TA_FLAT_READ_LDS_WAVEFRONTS_sum",
+        "SQ_INSTS_VMEM_RD",
+        "SQ_INSTS_LDS",
+        "SQ_WAVES",
+        "GRBM_GUI_ACTIVE"
+      ],
+      "validated_as": "stage0_work/design/L6-mem/pmc.txt line 6 (verbatim)"
+    },
+    {
+      "id": "mem-vmem-lat",
+      "group": "memory",
+      "purpose": "VMEM round-trip latency (accumulator pass, alone)",
+      "counters": [
+        "SQ_INST_LEVEL_VMEM_ACCUM",
+        "SQ_INSTS_VMEM"
+      ],
+      "validated_as": "stage0 L7 single-replay-ok (stage0_work/profile/pass_verdicts.md)"
+    },
+    {
+      "id": "pipe-lds",
+      "group": "pipeline",
+      "purpose": "LDS bank conflicts, LDS/TA FIFO back-pressure",
+      "counters": [
+        "SQ_LDS_IDX_ACTIVE",
+        "SQ_LDS_BANK_CONFLICT",
+        "SQ_LDS_ADDR_CONFLICT",
+        "SQ_WAIT_INST_LDS",
+        "SQ_LDS_DATA_FIFO_FULL",
+        "SQ_LDS_CMD_FIFO_FULL",
+        "SQ_VMEM_TA_ADDR_FIFO_FULL",
+        "SQ_VMEM_TA_CMD_FIFO_FULL"
+      ],
+      "validated_as": "stage0 L7 single-replay-ok (stage0_work/profile/pass_verdicts.md)"
+    },
+    {
+      "id": "pipe-lds-rate",
+      "group": "pipeline",
+      "purpose": "LDS bank-conflict rate with the FLAT correction (IDX, BANK, FLATSEG in one replay)",
+      "counters": [
+        "SQ_INSTS_LDS",
+        "SQ_WAVES",
+        "SQ_LDS_IDX_ACTIVE",
+        "SQ_LDS_BANK_CONFLICT",
+        "SQ_INSTS_FLAT_FLATSEG",
+        "GRBM_GUI_ACTIVE"
+      ],
+      "validated_as": "subset of stage0_work/design/round2/R2-lds/pmc.txt line 1 (REF); SQ_INSTS_FLAT and SQ_INSTS_FLAT_NO_LDS dropped (no map formula uses them)"
+    },
+    {
+      "id": "pipe-lds-lat",
+      "group": "pipeline",
+      "purpose": "LDS round-trip latency (accumulator pass, alone)",
+      "counters": [
+        "SQ_INST_LEVEL_LDS_ACCUM",
+        "SQ_INSTS_LDS"
+      ],
+      "validated_as": "stage0 L7 single-replay-ok (stage0_work/profile/pass_verdicts.md)"
+    },
+    {
+      "id": "compute-mix",
+      "group": "compute",
+      "purpose": "MFMA dtype mix (detect fp8 emulation), transcendental/scalar overhead, VALU2",
+      "counters": [
+        "SQ_INSTS_MFMA",
+        "SQ_INSTS_VALU_MFMA_MOPS_F8",
+        "SQ_INSTS_VALU_MFMA_MOPS_BF16",
+        "SQ_INSTS_VALU_MFMA_MOPS_F16",
+        "SQ_INSTS_VALU_TRANS_F32",
+        "SQ_ACTIVE_INST_VALU",
+        "SQ_ACTIVE_INST_VALU2",
+        "SQ_INSTS_SALU"
+      ],
+      "validated_as": "stage0 L7 single-replay-ok (stage0_work/profile/pass_verdicts.md)"
+    },
+    {
+      "id": "compute-coissue",
+      "group": "compute",
+      "purpose": "MFMA+VALU co-issue (COEXEC/BUSY) and VALU+VALU dual issue (VALU2/ACTIVE_VALU)",
+      "counters": [
+        "SQ_VALU_MFMA_COEXEC_CYCLES",
+        "SQ_VALU_MFMA_BUSY_CYCLES",
+        "SQ_ACTIVE_INST_VALU2",
+        "SQ_ACTIVE_INST_VALU",
+        "SQ_INSTS_VALU",
+        "SQ_INSTS_MFMA",
+        "GRBM_GUI_ACTIVE"
+      ],
+      "validated_as": "subset of stage0_work/design/round2/R2-co/pmc.txt line 1 (P1); GRBM_COUNT dropped (not a map counter)"
+    }
+  ],
+  "triage": {
+    "passes": [
+      "triage-1",
+      "triage-2",
+      "triage-3"
+    ],
+    "always": "rocprofv3 --kernel-trace (T0: timing, grid, VGPR/AGPR/SGPR/LDS/scratch — costs no PMC slot; LDS_Block_Size is static LDS only)",
+    "rules": [
+      {
+        "if": "mfma_util high and mfma_*_flops near its peak share",
+        "then": "compute-bound"
+      },
+      {
+        "if": "mfma_util high but cvt_per_mfma or valu_non_mfma_per_mfma large",
+        "then": "compute-bound (dequant/scale overhead)"
+      },
+      {
+        "if": "SQ_INSTS_VALU_MFMA_MOPS_F8 ~ 0 on an fp8 kernel while CVT or F16/BF16 MOPS non-zero",
+        "then": "dtype-emulation"
+      },
+      {
+        "if": "l2_fabric_read_bw near hbm_peak (GC-side proxy, reference only — confirm with timing A/B). 写侧 l2_fabric_write_bw 需要 TCC_EA0_WRREQ_64B_sum，T1 的三个 pass 都不采集它，必须在 T2 的 mem-fabric-3 里算；缺该列时不要把写带宽当 0，也不要跨 replay 拼接",
+        "then": "memory-bound"
+      },
+      {
+        "if": "both low and wave_dep_wait dominates wave time",
+        "then": "pipeline-stalls (then ATT)"
+      },
+      {
+        "if": "both low and cu_util well below 100%",
+        "then": "low-cu-utilization / tail-effect"
+      },
+      {
+        "if": "kernel_ns small relative to wall time per call",
+        "then": "launch-bound"
+      }
+    ],
+    "rules_note": "Thresholds are deliberately relative. Do not import a fixed % cutoff; compare against the same kernel's A/B and against measured achievable peaks."
+  },
+  "bottlenecks": [
+    {
+      "id": "low-cu-utilization",
+      "title": "CU 利用率低（Low CU Utilization）",
+      "aliases": [
+        "low-sm-utilization",
+        "CU利用率低",
+        "SM利用率低",
+        "load-imbalance",
+        "grid underfill",
+        "cu-underfill",
+        "填不满CU"
+      ],
+      "kernelwiki": "pattern-low-sm-utilization",
+      "symptom": "内核耗时中有相当比例 CU 空闲；grid 太小、按 CU 数切分不当，或每个 WG 工作量不均。",
+      "primary_metrics": [
+        "cu_util",
+        "se_util",
+        "wave_occupancy",
+        "wave_quantization"
+      ],
+      "secondary_metrics": [
+        "occ_limit_regs",
+        "spi_res_stall"
+      ],
+      "confirm": "cu_util 明显低于 100%，且 WG 数 < 256 × 每CU常驻WG，或最后一波的余数 r 满足 0 < r < C 且 r/C 很小（r = 0 不可用：完美填充与空尾部都给 frac() = 0）。注意 cu_util 只在每 CU 约 4 waves 时与真实 CU 利用率重合，低波密度下会偏低；判定前先核对 waves/CU，必要时用 ATT 或 s_memtime 交叉确认。",
+      "refute": "cu_util 接近 100% 但仍慢 → 转看 compute-bound / memory-bound / pipeline-stalls。",
+      "pmc_blind": "PMC 是每次 dispatch 的累计值，没有时间线：无法区分“全程半满”与“尾部空转”。需要 ATT 或 kernel 内 s_memtime 记录每个 WG 起止时间。",
+      "passes": [
+        "triage-1",
+        "triage-3",
+        "occ-waves",
+        "occ-spi"
+      ],
+      "gfx950_note": "gfx950 没有 CLC 对应物（已查：CDNA4 ISA 全文、rocprofiler-compute gfx950 定义、ROCm MI350 计数器文档，检索 CLC / work-stealing / atomic counter）；动态领取任务只能用原子计数器软件实现，GEAK 实测多为 ~1.00x（范围：下表 persistent / grid-stride 与 persistent / split-N / GSM×XCD 扫描两张卡片，各自基线）。",
+      "techniques": [
+        {
+          "lever": "把 split 上限定为每 CU 一个 WG，流水深度按实际启动 WG 数选择",
+          "card": "split-only-up-to-one-workgroup-per-cu-and-make-pipeline-dept-attention-decode-gfx950-decode.md",
+          "effect": "1.63x（paged split-KV decode）",
+          "verdict": "effective"
+        },
+        {
+          "lever": "按恒定字节数定 KV tile，精确填满 grid",
+          "card": "derive-the-split-kv-decode-launch-shape-from-a-constant-byte-attention-decode-gfx950-decode.md",
+          "effect": "1.71x / 1.84x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "增加 hidden-dim block 轴填满 CU",
+          "card": "fill-the-cus-with-a-hidden-dim-block-axis-then-hoist-the-k-l-composable-gfx950-both.md",
+          "effect": "1.88x（叠加）",
+          "verdict": "effective"
+        },
+        {
+          "lever": "取消 KV tile 被 page size 截断，按 head 降额",
+          "card": "unclamp-the-kv-tile-from-the-page-size-then-de-rate-it-by-he-attention-decode-gfx950-decode.md",
+          "effect": "~1.37x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "host 端折叠冗余 grid 维度（~98% 空 WG）",
+          "card": "collapse-a-redundant-launch-grid-instead-of-guarding-inside--linear-attention-gfx950-launch-bound.md",
+          "effect": "单项最大收益",
+          "verdict": "effective"
+        },
+        {
+          "lever": "persistent / grid-stride",
+          "card": "axes-that-stay-closed-once-the-store-pipe-is-saturated-linear-attention-gfx950-memory-bound.md",
+          "effect": "~1.00x 或更差（store 已饱和）",
+          "verdict": "no-gain"
+        },
+        {
+          "lever": "persistent / split-N / GSM×XCD 扫描",
+          "card": "host-dispatch-and-backend-swap-closed-on-a-saturated-grouped-moe-grouped-gemm-gfx950-prefill.md",
+          "effect": "~1.00x（grouped GEMM 已饱和）",
+          "verdict": "no-gain"
+        },
+        {
+          "lever": "grid 已有 ~20 波时再 split-K",
+          "card": "count-the-blocks-before-you-attribute-a-dependency-stall-to--moe-grouped-gemm-gfx950-small-batch.md",
+          "effect": "0.85x",
+          "verdict": "negative"
+        }
+      ]
+    },
+    {
+      "id": "tail-effect",
+      "title": "尾部效应 / 波次量化（Tail Effect）",
+      "aliases": [
+        "tail",
+        "wave-quantization",
+        "尾部效应",
+        "最后一波",
+        "last wave",
+        "波次量化"
+      ],
+      "kernelwiki": "pattern-tail-effect",
+      "symptom": "tile 数不是 (CU数 × 每CU常驻WG) 的整数倍，最后一波只占少量 CU。",
+      "primary_metrics": [
+        "wave_quantization",
+        "cu_util",
+        "occ_limit_regs"
+      ],
+      "secondary_metrics": [
+        "wave_occupancy"
+      ],
+      "confirm": "wave_quantization 的余数 r 满足 0 < r < C 且 r/C 很小（r = 0 不具诊断性：完美填充与空尾部都给 frac() = 0，L5.grid.63），每 WG 时长均匀，cu_util < 100%；ATT 时间线显示末段只有少数 CU 在跑。注意该指标 verdict 仍为 open（替换后的 LDS 输入未按 L5 oracle 重跑），不单独作为硬判据。",
+      "refute": "WG 时长方差大 → 是负载不均而非量化，转 low-cu-utilization / moe-load-imbalance。",
+      "pmc_blind": "last-wave 占用在 PMC 中不可见；必须用 kernel-trace 的 grid 形状计算，并用 ATT 或 s_memtime 验证时间线。",
+      "passes": [
+        "triage-1",
+        "occ-waves"
+      ],
+      "gfx950_note": "MI355X SPX 为 256 CU / 8 XCD；CPX 等分区会改变 cu_per_gpu，量化计算必须用实际可见 CU 数。",
+      "techniques": [
+        {
+          "lever": "极小 M 时 split-K=2，并融合 reduce",
+          "card": "split-k-by-2-to-fill-the-grid-on-the-tiny-m-case-quantized-gemm-gfx950-small-batch.md",
+          "effect": "grid 填充翻倍；更深 split-K 反而变慢",
+          "verdict": "effective"
+        },
+        {
+          "lever": "按 CU 数定 split 上限（同 low-cu-utilization）",
+          "card": "split-only-up-to-one-workgroup-per-cu-and-make-pipeline-dept-attention-decode-gfx950-decode.md",
+          "effect": "1.63x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "grid 对齐 CU 数",
+          "card": "axes-that-stayed-closed-on-a-roof-bound-fused-norm-gemm-path-fused-norm-gemm-gfx950-both.md",
+          "effect": "<=1.00x（已在 roof 上）",
+          "verdict": "no-gain"
+        },
+        {
+          "lever": "persistent grid",
+          "card": "a-stuck-tiny-case-may-be-floored-by-the-timing-bracket-not-t-method-gfx950-launch-bound.md",
+          "effect": "~1.00x（极小 case 被计时下限卡住）",
+          "verdict": "no-gain"
+        }
+      ]
+    },
+    {
+      "id": "memory-bound",
+      "title": "带宽受限（Memory Bandwidth Bound）",
+      "aliases": [
+        "memory",
+        "bandwidth",
+        "hbm",
+        "带宽受限",
+        "访存受限",
+        "memory-bound",
+        "hbm-bound",
+        "decode"
+      ],
+      "kernelwiki": "pattern-memory-bound",
+      "symptom": "耗时主要由数据搬运决定；算术强度低（GEMV、small-batch decode、reduction）或复用差。",
+      "primary_metrics": [
+        "l2_fabric_read_bw",
+        "l2_fabric_write_bw",
+        "hbm_read_bw",
+        "dram_read_frac",
+        "l2_hit"
+      ],
+      "secondary_metrics": [
+        "remote_read_bw",
+        "vl1d_hit_approx",
+        "coalescing",
+        "fabric_read_latency",
+        "hbm_read_stall",
+        "fabric_read_stall",
+        "l1_pending_stall",
+        "streaming_req_frac",
+        "lds_dma_waves",
+        "vmem_latency"
+      ],
+      "confirm": "读+写 fabric 带宽接近实测可达 HBM 峰值（hbm_peak），hbm_read_stall 上升。（均为 GC-side proxy，仅作参考）",
+      "refute": "带宽远低于峰值且 wave_dep_wait 高 → 延迟/流水线问题，转 pipeline-stalls。",
+      "pmc_blind": "rocprofv3 只能看到图形核心（GC）侧 PMC：TCC_EA0_* 是 GC 内 L2→EA 的请求侧，不是 DRAM 控制器或 fabric 计数器；所有 DRAM/fabric 派生指标都是 GC-side proxy，仅供参考（ERRATA E2），带宽结论以计时 A/B 为准。fabric 带宽包含 DRAM、GMI（远端）和 IO；要用 hbm_read_bw / remote_read_bw 拆开。TCC 计数按 XCD×通道分实例，_sum 已汇总但分区模式会改变实例数。",
+      "passes": [
+        "triage-2",
+        "triage-3",
+        "mem-fabric",
+        "mem-fabric-2",
+        "mem-fabric-3",
+        "mem-l1",
+        "mem-coalesce",
+        "mem-lds-dma",
+        "mem-vmem-lat"
+      ],
+      "gfx950_note": "gfx950 没有 TMA multicast（已查：CDNA4 ISA 全文、rocprofiler-compute gfx950 定义，检索 TMA / multicast / cluster）；数据共享靠 L2/MALL 与 XCD 感知的 WG 映射。验证机制：XCD 重映射看 TCC_EA0_RDREQ_DRAM_sum 下降，直写 LDS：buffer_load…lds 看 TA_BUFFER_READ_LDS_WAVEFRONTS_sum > 0，global_load_lds 看 TA_FLAT_READ_LDS_WAVEFRONTS_sum > 0（stage-0 L6）。TCC_EA0_RDREQ_DRAM_sum 是 GC 侧请求计数（参考用）。",
+      "techniques": [
+        {
+          "lever": "先减字节：KV cache 存 e4m3 fp8，寄存器内反量化到 bf16",
+          "card": "fp8-kv-storage-with-bf16-in-register-dequant-on-scatter-boun-attention-gfx950-memory-bound.md",
+          "effect": "~1.9x（重 shape）",
+          "verdict": "effective"
+        },
+        {
+          "lever": "MoE 权重存 e2m1 fp4，dot_scaled MFMA 原生消费",
+          "card": "narrow-the-streamed-weight-operand-first-then-chase-the-mfma-moe-grouped-gemm-gfx950-mixed.md",
+          "effect": "~42x（基线仅 ~2% 峰值）",
+          "verdict": "effective"
+        },
+        {
+          "lever": "NT hint 按 operand 选择（K 流 +6.5%，V/Q/输出 NT 反而慢）",
+          "card": "choose-the-non-temporal-hint-per-operand-not-per-kernel-attention-decode-gfx950-decode.md",
+          "effect": "+6.5%",
+          "verdict": "effective"
+        },
+        {
+          "lever": "用一条 128-bit 向量 load 保住 nt 位",
+          "card": "get-the-nt-bit-onto-kv-loads-by-loading-one-native-128-bit-v-attention-decode-gfx950-both.md",
+          "effect": "~1.07x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "global->LDS DMA 换取预取深度 + XOR swizzle + 转置 LDS 读",
+          "card": "buy-prefetch-depth-with-a-global-to-lds-dma-on-bandwidth-bou-attention-decode-gfx950-decode.md",
+          "effect": "1.35x（叠加）；坑：未完成的 LDS DMA 使后续等待退化为 vmcnt(0)",
+          "verdict": "effective"
+        },
+        {
+          "lever": "chunk 交错 WG id，抵消 XCD 轮询分配",
+          "card": "invert-the-xcd-round-robin-with-a-chunk-interleaved-workgrou-moe-grouped-gemm-gfx950-mixed.md",
+          "effect": "HBM 读 -47%~-67%；映射必须先证明是双射",
+          "verdict": "effective"
+        },
+        {
+          "lever": "sequence-major 派发，打破 KV 基址 2 的幂相位",
+          "card": "collapse-the-co-resident-sequence-set-to-break-the-kv-addres-attention-decode-gfx950-decode.md",
+          "effect": "1.24x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "接近 HBM 上限后的带宽旋钮",
+          "card": "near-the-practical-hbm-ceiling-the-bandwidth-knobs-are-a-clo-quantize-cast-gfx950-memory-bound.md",
+          "effect": "~1.00x",
+          "verdict": "no-gain"
+        },
+        {
+          "lever": "~98% 访存停顿时削指令/寄存器",
+          "card": "instructions-and-registers-are-not-currency-at-near-total-me-attention-decode-gfx950-decode.md",
+          "effect": "-26% 指令反而慢 2.6%",
+          "verdict": "negative"
+        }
+      ]
+    },
+    {
+      "id": "moe-load-imbalance",
+      "title": "MoE 专家负载不均（MoE Expert Load Imbalance）",
+      "aliases": [
+        "moe",
+        "grouped-gemm",
+        "负载不均",
+        "专家不均",
+        "expert imbalance",
+        "routing"
+      ],
+      "kernelwiki": "pattern-moe-load-imbalance",
+      "symptom": "grouped GEMM 中各 expert 的 token 数差异大，部分 CU 空闲、padding/mask 浪费 MFMA。",
+      "primary_metrics": [
+        "mfma_useful_ratio",
+        "cu_util"
+      ],
+      "secondary_metrics": [
+        "mfma_util",
+        "wave_quantization"
+      ],
+      "confirm": "mfma_useful_ratio 明显 > 1（padding 浪费）或 WG 时间戳显示长尾 expert。",
+      "refute": "useful ratio ≈ 1 且 cu_util 高 → 按 compute/memory-bound 处理。",
+      "pmc_blind": "PMC 看不见 per-expert 分布；需要路由统计（每 expert 的 M_e）和 kernel 内 WG 时间戳。",
+      "passes": [
+        "triage-1",
+        "occ-waves"
+      ],
+      "gfx950_note": "GEAK 在 gfx950 上的有效做法是按 M 区间（token bucket）分配置，而不是动态调度。",
+      "techniques": [
+        {
+          "lever": "按 M 区间调 launch 配置（kernel 本体不变）",
+          "card": "per-m-bucket-launch-config-on-an-int4-weight-only-grouped-ge-moe-grouped-gemm-gfx950-compute-bound.md",
+          "effect": "3.33x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "按 M 区间选 tile 形状 + 字节级 int4 反量化",
+          "card": "per-bucket-tile-shape-carries-an-int4-weight-moe-grouped-gem-moe-grouped-gemm-gfx950-mixed.md",
+          "effect": "~4.6x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "每个形状区间一个二进制，host shim 选择",
+          "card": "one-binary-per-shape-arm-selected-by-a-host-launcher-shim-moe-grouped-gemm-gfx950-prefill.md",
+          "effect": "shim 拥有各 arm 的 launch 常量",
+          "verdict": "effective"
+        },
+        {
+          "lever": "只对部分形状有效的旋钮按 token bucket 路由",
+          "card": "route-discarded-sub-noise-knobs-per-shape-instead-of-shippin-moe-grouped-gemm-gfx950-mixed.md",
+          "effect": "全局开启会互相抵消；按 bucket 可叠加",
+          "verdict": "effective"
+        },
+        {
+          "lever": "尾部拆分而不是 padding；多 M-block 共享反量化后的权重 tile",
+          "card": "amortize-int4-dequant-across-m-blocks-instead-of-shrinking-i-moe-grouped-gemm-gfx950-both.md",
+          "effect": "2.61x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "删掉附属小 dispatch",
+          "card": "delete-the-satellite-dispatches-once-both-moe-gemms-sit-at-t-moe-grouped-gemm-gfx950-both.md",
+          "effect": "1.26x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "persistent / split-N / GSM×XCD 扫描",
+          "card": "host-dispatch-and-backend-swap-closed-on-a-saturated-grouped-moe-grouped-gemm-gfx950-prefill.md",
+          "effect": "~1.00x",
+          "verdict": "no-gain"
+        }
+      ]
+    },
+    {
+      "id": "compute-bound",
+      "title": "算力未跑满（Not Reaching Peak FLOPS）",
+      "aliases": [
+        "compute",
+        "mfma",
+        "算力受限",
+        "compute-bound",
+        "peak flops",
+        "low-tensor-core-utilization",
+        "矩阵核利用率低"
+      ],
+      "kernelwiki": "pattern-compute-bound",
+      "symptom": "MFMA 是主路径、带宽未饱和，但吞吐明显低于同 dtype/shape 的 roofline。",
+      "primary_metrics": [
+        "mfma_util",
+        "mfma_f8_flops",
+        "mfma_f6f4_flops",
+        "mfma_cycles_per_inst"
+      ],
+      "secondary_metrics": [
+        "valu_non_mfma_per_mfma",
+        "cvt_per_mfma",
+        "ipc",
+        "valu_coissue",
+        "valu_dual_issue",
+        "trans_per_mfma",
+        "mfma_bf16_flops"
+      ],
+      "confirm": "mfma_util 高、带宽低；若 cvt_per_mfma / valu_non_mfma_per_mfma 大，说明瓶颈在 scale/反量化链而非 MFMA 本身。",
+      "refute": "mfma_util 低 → 不是算力问题；MOPS_F8≈0 → 转 dtype-emulation。",
+      "pmc_blind": "PMC 不告诉你 MFMA 形状选择是否最优，也不告诉你 MFMA 与访存是否交错；需要 ISA diff / ATT。",
+      "passes": [
+        "triage-1",
+        "compute-mix",
+        "compute-coissue"
+      ],
+      "gfx950_note": "MX-scale f8f6f4：任一操作数为 fp8 即计入 MOPS_F8，fp6/fp4 计入 MOPS_F6F4；ld_scale 前缀字不计入 SQ_INSTS/VALU/MFMA（stage-0 L1）。MFMA+VALU co-issue 看 SQ_VALU_MFMA_COEXEC_CYCLES；SQ_ACTIVE_INST_VALU2 只数 VALU+VALU（stage-0 R2-co）。gfx950 没有 2-SM MMA / TMEM 对应物（已查：CDNA4 ISA 全文、rocprofiler-compute gfx950 定义，检索 TMEM / 2-SM / SMMA / tensor memory）。",
+      "techniques": [
+        {
+          "lever": "把非原生 fp8 类型 bitcast 成原生类型，让真 MFMA 发射",
+          "card": "bitcast-the-fp8-flavour-the-matrix-pipe-actually-has-dense-gemm-gfx950-both.md",
+          "effect": "~12x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "折叠并外提 block scale，内层只剩普通 MFMA",
+          "card": "de-scale-the-fp8-gemm-k-loop-then-feed-the-native-non-scaled-quantized-gemm-gfx950-compute-bound.md",
+          "effect": "20.2x（per-case 叠加）",
+          "verdict": "effective"
+        },
+        {
+          "lever": "硬件 cvt 上转 + rank-1 scale 折叠 + 2 级 dot 重叠",
+          "card": "collapse-the-dequant-chain-in-a-block-scaled-fp8-gemm-quantized-gemm-gfx950-compute-bound.md",
+          "effect": "~1.53x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "CK MoE：16x16 -> 32x32 MFMA + CShuffle + A-LDS pad",
+          "card": "32x32-mfma-remap-carries-a-block-scale-moe-grouped-gemm-epil-moe-grouped-gemm-gfx950-both.md",
+          "effect": "1.47x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "Gluon 寄存器暂存宽 K MFMA 循环（BM=256,BN=128,16x16x32）",
+          "card": "gluon-register-staged-wide-k-mfma-for-fp16-dense-gemm-dense-gemm-gfx950-compute-bound.md",
+          "effect": "2.66x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "接管 dispatch 层，按形状赛跑 Triton / HIP / hipBLASLt",
+          "card": "own-the-dispatch-layer-then-race-backends-behind-it-dense-gemm-gfx950-compute-bound.md",
+          "effect": "4.05x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "epilogue LDS 行跨度避开 32-bank 周期",
+          "card": "pad-the-epilogue-lds-row-stride-off-the-32-bank-period-moe-grouped-gemm-gfx950-mixed.md",
+          "effect": "+3.3%",
+          "verdict": "effective"
+        },
+        {
+          "lever": "Gluon / HIP ping-pong、提 occupancy",
+          "card": "five-closed-axes-above-an-ilp-bound-block-scaled-fp8-gemm-quantized-gemm-gfx950-compute-bound.md",
+          "effect": "~1.00x",
+          "verdict": "no-gain"
+        },
+        {
+          "lever": "自写 codegen 对抗厂商调优汇编",
+          "card": "once-it-routes-to-tuned-vendor-assembly-out-generating-it-is-dense-gemm-gfx950-compute-bound.md",
+          "effect": "低于 vendor",
+          "verdict": "negative"
+        }
+      ]
+    },
+    {
+      "id": "pipeline-stalls",
+      "title": "流水线停顿（Pipeline Stalls）",
+      "aliases": [
+        "stall",
+        "latency",
+        "流水线停顿",
+        "延迟受限",
+        "waitcnt",
+        "latency-bound",
+        "dependency"
+      ],
+      "kernelwiki": "pattern-pipeline-stalls",
+      "symptom": "MFMA 与带宽都不高，wave 大部分时间在等依赖（s_waitcnt）或等发射。",
+      "primary_metrics": [
+        "wave_dep_wait",
+        "wave_issue_wait",
+        "wave_active",
+        "vmem_latency",
+        "lds_latency"
+      ],
+      "secondary_metrics": [
+        "lds_bank_conflict_rate",
+        "lds_fifo_full",
+        "vmem_ta_fifo_full",
+        "l1_pending_stall"
+      ],
+      "confirm": "wave_dep_wait 占 wave 时间大头，同时 vmem_latency 或 lds_latency 高；加双缓冲反而变慢 = 依赖链受限。",
+      "refute": "wave_active 占主导 → 发射/计算受限，转 compute-bound。",
+      "pmc_blind": "PMC 只分大类；停在哪条 s_waitcnt/barrier 必须用 `rocprofv3 --att`。编译器可能把等待退化为 vmcnt(0)，只有看 ISA/ATT 才能发现。",
+      "passes": [
+        "triage-2",
+        "pipe-lds",
+        "pipe-lds-rate",
+        "pipe-lds-lat",
+        "mem-vmem-lat"
+      ],
+      "gfx950_note": "gfx950 没有 mbarrier/TMA（已查：CDNA4 ISA 全文、rocprofiler-compute gfx950 定义，检索 mbarrier / TMA / barrier arrive）；同步靠 s_waitcnt vmcnt/lgkmcnt 与 s_barrier。warp specialization 在 GEAK 中没有正面卡片（已查：GEAK kernel_workflow/knowledge/learned gfx950 卡片）。",
+      "techniques": [
+        {
+          "lever": "num_stages 3 -> 1（释放 LDS）",
+          "card": "gluon-register-staged-wide-k-mfma-for-fp16-dense-gemm-dense-gemm-gfx950-compute-bound.md",
+          "effect": "单步 2.11x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "流水深度按启动 WG 数选择",
+          "card": "split-only-up-to-one-workgroup-per-cu-and-make-pipeline-dept-attention-decode-gfx950-decode.md",
+          "effect": "+2.2%（叠加部分）",
+          "verdict": "effective"
+        },
+        {
+          "lever": "先区分依赖链 vs 加载延迟（双缓冲变慢是信号）",
+          "card": "diagnose-dependency-chain-vs-load-latency-before-spending-a--moe-grouped-gemm-gfx950-mixed.md",
+          "effect": "诊断",
+          "verdict": "effective"
+        },
+        {
+          "lever": "不改累加顺序地合并子 K 块",
+          "card": "sub-k-coarsening-regroup-the-same-reduction-order-into-fewer-quantized-gemm-gfx950-compute-bound.md",
+          "effect": "流水平衡收益，bit-exact",
+          "verdict": "effective"
+        },
+        {
+          "lever": "手写双缓冲",
+          "card": "a-hand-written-loop-has-to-out-schedule-not-out-structure-th-dense-gemm-gfx950-both.md",
+          "effect": "<=1.00x",
+          "verdict": "no-gain"
+        },
+        {
+          "lever": "prefetch / hoist / 重排",
+          "card": "only-adding-or-removing-a-dependency-moves-a-tuned-paged-att-attention-decode-gfx950-decode.md",
+          "effect": "~1.00x（ISA 字节级一致）",
+          "verdict": "no-gain"
+        },
+        {
+          "lever": "手动软件流水",
+          "card": "four-host-and-compute-directions-that-a-latency-floored-deco-attention-decode-gfx950-decode.md",
+          "effect": "<=1.00x",
+          "verdict": "no-gain"
+        }
+      ]
+    },
+    {
+      "id": "register-pressure",
+      "title": "寄存器压力 / Occupancy 低（Register Pressure）",
+      "aliases": [
+        "register",
+        "vgpr",
+        "agpr",
+        "spill",
+        "occupancy",
+        "寄存器压力",
+        "占用率低",
+        "寄存器溢出"
+      ],
+      "kernelwiki": "pattern-register-pressure",
+      "symptom": "VGPR+AGPR 过多导致常驻 wave 少，或出现 scratch 溢出。",
+      "primary_metrics": [
+        "occ_limit_regs",
+        "scratch_spill",
+        "spi_vgpr_starved",
+        "wave_occupancy"
+      ],
+      "secondary_metrics": [
+        "spi_lds_starved",
+        "spi_waveslot_starved",
+        "spi_scratch_stall",
+        "spi_res_stall"
+      ],
+      "confirm": "Scratch_Size > 0，或 spi_vgpr_starved 高且 occ_limit_regs 是最紧的约束。",
+      "refute": "occupancy 低但 MFMA 已饱和 → occupancy 不是问题（GEAK 多次 ~1.00x）。",
+      "pmc_blind": "寄存器数来自 kernel-trace，不占 PMC。编译器 remark 的 'Occupancy [waves/SIMD]' 是**编译期预测的资源上界**，不是实测常驻：stage-0 在 TotalSGPRs = 108 时 remark 报 7，而实测 GT occ = 6（3/3，L3.p6.0，serial 复现）——硬件确实按 SGPR 限制，但限在 6。所以 remark 用于定位哪一种资源成为上界，实际常驻须用 SQ_LEVEL_WAVES_ACCUM/GRBM 或 ATT 核实；trace VGPR_Count 需 ×2（见 occ_limit_regs）。另注意 SGPR 的 16–102 是每 wave 预算，不是每 SIMD 预算。",
+      "passes": [
+        "occ-waves",
+        "occ-spi"
+      ],
+      "gfx950_note": "CDNA4 上 ArchVGPR 与 AGPR 共用一个池（每 wave ≤512，粒度 8）：waves = min(8, floor(512/align8(ArchVGPR+AGPR)))；rocprofv3 1.1.0 kernel-trace 的 VGPR_Count 是该池的一半，需 ×2。SGPR 是独立资源（每 wave 16–102，单位 16），可单独限制 occupancy。把累加器挪到 AGPR 不能提高 occupancy，AGPR 不是 TMEM 的对应物（已查：CDNA4 ISA 全文、rocprofiler-compute gfx950 定义，检索 TMEM / tensor memory / accumulator memory）。",
+      "techniques": [
+        {
+          "lever": "显式 launch-bounds 钉住 wave 数",
+          "card": "buy-prefetch-depth-with-a-global-to-lds-dma-on-bandwidth-bou-attention-decode-gfx950-decode.md",
+          "effect": "去掉后掉到 3 waves，慢 ~3.3%",
+          "verdict": "effective"
+        },
+        {
+          "lever": "BM 控制在 occupancy-2 包络内（~214/256 VGPR）",
+          "card": "gluon-register-staged-wide-k-mfma-for-fp16-dense-gemm-dense-gemm-gfx950-compute-bound.md",
+          "effect": "BM=512 溢出约慢 10x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "寄存器压力缓解后重测搁置的改动",
+          "card": "re-measure-shelved-partials-after-the-bound-class-moves-method-gfx950-n-a.md",
+          "effect": "1.01x -> 1.84x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "不钉 waves_per_eu（latency-floored decode）",
+          "card": "launch-meta-first-on-latency-floored-paged-decode-and-let-th-attention-decode-gfx950-decode.md",
+          "effect": "优于钉住",
+          "verdict": "effective"
+        },
+        {
+          "lever": "把 fp32 累加器挪到 AGPR 以提 occupancy",
+          "card": "cdna4-sums-archvgpr-and-agpr-for-occupancy-method-gfx950-n-a.md",
+          "effect": "1.00x（池子是相加的）",
+          "verdict": "no-gain"
+        },
+        {
+          "lever": "寄存器受限 int4 MoE 上的 VALU/occupancy/tile 调整",
+          "card": "axes-that-returned-about-1-00x-on-a-register-bound-quantized-moe-grouped-gemm-gfx950-both.md",
+          "effect": "~1.00x",
+          "verdict": "no-gain"
+        }
+      ]
+    },
+    {
+      "id": "launch-bound",
+      "title": "Launch / Dispatch 受限（Launch Bound）",
+      "aliases": [
+        "launch",
+        "dispatch",
+        "host",
+        "launch-overhead",
+        "dispatch-bound",
+        "启动开销",
+        "host开销",
+        "tiny kernel"
+      ],
+      "kernelwiki": null,
+      "symptom": "kernel 本身很短，每次调用的墙钟时间主要花在 host 封装、JIT launcher、分配或 dispatch 上。",
+      "primary_metrics": [
+        "host_gap",
+        "kernel_ns"
+      ],
+      "secondary_metrics": [],
+      "confirm": "墙钟时间对问题规模几乎不变（32x 行数时间持平），host_gap >> kernel_ns。",
+      "refute": "kernel_ns 占墙钟大头 → 设备端问题，回到 triage。",
+      "pmc_blind": "PMC 无用。用 `rocprofv3 --kernel-trace --runtime-trace` 看 dispatch 间隙；先测空 graph replay 下限。",
+      "passes": [],
+      "gfx950_note": "KernelWiki 没有这一类；GEAK 中约 40 张卡片与之相关。",
+      "techniques": [
+        {
+          "lever": "绕过 JIT launcher，直接调 C launch / hipModuleLaunchKernel",
+          "card": "bypass-the-jit-launcher-for-a-dispatch-bound-triton-op-moe-router-topk-gfx950-both.md",
+          "effect": "~1.96x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "raw ctypes hipModuleLaunchKernel + 预打包参数",
+          "card": "raw-driver-launch-for-a-dispatch-bound-copy-op-memory-movement-gfx950-launch-bound.md",
+          "effect": "~2.6x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "记忆化整段 Python/ctypes prologue",
+          "card": "decode-attention-the-python-ctypes-prologue-is-the-first-thr-attention-decode-gfx950-decode.md",
+          "effect": "3.15x（小 batch）",
+          "verdict": "effective"
+        },
+        {
+          "lever": "HIP graph 捕获单个极小 dispatch",
+          "card": "graph-capture-of-a-single-tiny-dispatch-can-be-a-higher-floo-dense-gemm-gfx950-decode.md",
+          "effect": "replay 约慢 2x",
+          "verdict": "negative"
+        },
+        {
+          "lever": "host 时间远小于 GPU 时间时继续做 launch 优化",
+          "card": "size-the-exposed-host-residue-before-buying-a-launch-overhea-dense-gemm-gfx950-compute-bound.md",
+          "effect": "0 收益",
+          "verdict": "no-gain"
+        }
+      ]
+    },
+    {
+      "id": "dtype-emulation",
+      "title": "数据类型模拟 / VALU 受限（Dtype Emulation, VALU Bound）",
+      "aliases": [
+        "emulation",
+        "fnuz",
+        "fp8 emulation",
+        "valu-bound",
+        "dequant",
+        "反量化",
+        "类型模拟",
+        "软件模拟"
+      ],
+      "kernelwiki": null,
+      "symptom": "fp8/fp4 kernel 没有走原生 MFMA，或反量化、scale、除法等 VALU 指令成为主路径。",
+      "primary_metrics": [
+        "cvt_per_mfma",
+        "valu_non_mfma_per_mfma",
+        "mfma_f8_flops",
+        "mfma_bf16_flops"
+      ],
+      "secondary_metrics": [
+        "valu_coissue",
+        "valu_dual_issue",
+        "trans_per_mfma",
+        "ipc"
+      ],
+      "confirm": "fp8 kernel 上 SQ_INSTS_VALU_MFMA_MOPS_F8 ≈ 0，而 MOPS_F16/BF16 或 SQ_INSTS_VALU_CVT 明显非零。注意本瓶颈的目标场景就是 SQ_INSTS_MFMA 可能为 0：此时 cvt_per_mfma 与 valu_non_mfma_per_mfma 分母为零、未定义，应报 NA（不得当 0），改看原始 SQ_INSTS_VALU_CVT / SQ_INSTS_VALU 计数与 ISA census。两个比值的 0.5 校准都来自含 MFMA 的循环（L1.p16_B），不能迁移到完全无 MFMA 的降级路径。",
+      "refute": "MOPS_F8 与理论 2MNK 一致 → 未被模拟，转 compute-bound 看 scale 链。",
+      "pmc_blind": "PMC 说明发生了模拟，但不说明是哪一步；用差分重编译 + ISA census 定位（按 prologue / main loop / epilogue 分区统计）。",
+      "passes": [
+        "triage-1",
+        "compute-mix",
+        "compute-coissue"
+      ],
+      "gfx950_note": "gfx950 原生 fp8 为 OCP e4m3fn / e5m2。某些编译链（已见于 Triton）在 legacy/FNUZ flavour 的 fp8 上可能不走原生矩阵核，而是生成逐元素 upcast 到 fp16 再做 fp16 MFMA——GEAK 卡原文用的是 'the compiler **may** emulate'，且其中 FNUZ upcast 一例明确写了 'Triton warns about it'，所以不是无声的、也不是 CDNA4 的普遍硬件行为。按编译器告警 + ISA census（差分重编译）核实，不要默认所有 FNUZ 输入都被静默模拟。KernelWiki 没有这一类，却是 GEAK gfx950 上收益最大的一类。",
+      "techniques": [
+        {
+          "lever": "把 legacy fp8 位零拷贝 reinterpret 成原生 fp8 类型",
+          "card": "reinterpret-legacy-fp8-bits-to-the-arch-native-fp8-type-to-r-quantized-gemm-gfx950-compute-bound.md",
+          "effect": "~7.8x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "bitcast 成原生 fp8 flavour",
+          "card": "bitcast-the-fp8-flavour-the-matrix-pipe-actually-has-dense-gemm-gfx950-both.md",
+          "effect": "~12x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "差分重编译定位软件模拟的 fp8 cast，改用原生 packed convert",
+          "card": "software-emulated-fp8-cast-find-it-by-differential-recompile-quantize-cast-gfx950-both.md",
+          "effect": "VALU/wave 852 -> 338",
+          "verdict": "effective"
+        },
+        {
+          "lever": "FNUZ 上转改为 bit-exact 打包整数重编码",
+          "card": "bit-exact-integer-re-encode-of-the-fp8-fnuz-upcast-quantized-gemm-gfx950-compute-bound.md",
+          "effect": "主导收益",
+          "verdict": "effective"
+        },
+        {
+          "lever": "按 group scale 除法改为正确舍入的倒数 + FMA",
+          "card": "divide-by-the-group-scale-is-a-correctly-rounded-reciprocal--quantize-cast-gfx950-both.md",
+          "effect": "1.16x",
+          "verdict": "effective"
+        },
+        {
+          "lever": "native cast + packed bf16 dot + 标量累加器",
+          "card": "cut-valu-on-the-prefill-arm-with-native-casts-and-packed-dot-fused-norm-gemm-gfx950-prefill.md",
+          "effect": "1.87x -> 2.18x",
+          "verdict": "effective"
+        }
+      ]
+    }
+  ],
+  "counters": {
+    "GRBM_GUI_ACTIVE": {
+      "block": "GRBM",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L5-grid/report.md"
+      ],
+      "verdict_note": "K4: raw = sum over 8 XCDs including idle; PER_XCD=raw/8; GRBM clock ≈2.4 GHz/XCD not sclk"
+    },
+    "GRBM_SPI_BUSY": {
+      "block": "GRBM",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md"
+      ],
+      "verdict_note": "staircase G/8 exact"
+    },
+    "SPI_RA_LDS_CU_FULL_CSN": {
+      "block": "SPI",
+      "verdict": "functional",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md"
+      ],
+      "verdict_note": "resource-specific; r_lds≈2 per SE-cycle"
+    },
+    "SPI_RA_RES_STALL_CSN": {
+      "block": "SPI",
+      "verdict": "functional",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md"
+      ],
+      "verdict_note": "logical OR holds; unit per-XCC cycles not per-SE"
+    },
+    "SPI_RA_SGPR_SIMD_FULL_CSN": {
+      "block": "SPI",
+      "verdict": "functional",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md"
+      ],
+      "verdict_note": "SGPR and VGPR/AGPR are separate resources. Per ISA p.20 §3.6.2 a wave is allocated 16–102 SGPRs in units of 16 (VCC = SGPR 106/107; +16 trap SGPRs if a trap handler is present). Per ISA p.20–21 §3.6.4, Arch VGPR and AGPR are two pools allocated in groups of 8, ≤512 total and ≤256 of each type per wave. 'Combined pool' refers only to Arch VGPR + AGPR. The ISA states no per-SIMD SGPR budget. | R1 note: resource-specific; SGPR HW limit occ 6"
+    },
+    "SPI_RA_TMP_STALL_CSN": {
+      "block": "SPI",
+      "verdict": "not-exercised",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md"
+      ],
+      "verdict_note": "no scratch throttle in R8 default or R9 p8env (closed)"
+    },
+    "SPI_RA_VGPR_SIMD_FULL_CSN": {
+      "block": "SPI",
+      "verdict": "functional",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md"
+      ],
+      "verdict_note": "resource-specific; r_vgpr≈8"
+    },
+    "SPI_RA_WAVE_SIMD_FULL_CSN": {
+      "block": "SPI",
+      "verdict": "functional",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md"
+      ],
+      "verdict_note": "resource-specific"
+    },
+    "SQ_ACTIVE_INST_ANY": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L4-wave/report.md"
+      ],
+      "verdict_note": "quad-cycles; identity S3=WAVE exact"
+    },
+    "SQ_ACTIVE_INST_VALU": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "includes MFMA; q=1.0 Qcycle/VALU"
+    },
+    "SQ_ACTIVE_INST_VALU2": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "R2-co: confirmed as a VALU+VALU dual-issue counter (X_B1 alive at 2 w/SIMD ≈62.5M). It does not count same-wave MFMA+VALU (R2co.14=V0), and cross-wave MFMA+VALU is not established (R2co.16=W2; d2=31660 vs COEXEC/4). Perfmon page-010 #82; page-011 #95; ISA page-077. | R1 note: provoked only at 4 waves/SIMD; valu_coissue untestable as written"
+    },
+    "SQ_BUSY_CU_CYCLES": {
+      "block": "SQ",
+      "verdict": "semantic-note",
+      "verdict_evidence": [
+        "stage0_work/profile/L5-grid/report.md"
+      ],
+      "verdict_note": "Σ-over-SIMD quad-cycles, residency-based; wiki 'QCycles each CU' contradicted on per-CU part"
+    },
+    "SQ_BUSY_CYCLES": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L4-wave/report.md"
+      ],
+      "verdict_note": "clock cycles u_b=1.0; rho_bc for L5"
+    },
+    "SQ_INSTS": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "exact; s_nop/s_waitcnt counted, not SALU"
+    },
+    "SQ_INSTS_FLAT_FLATSEG": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/round2/R2-lds/verdicts.csv"
+      ],
+      "verdict_note": "R2-lds: confirmed — counts flat_* instructions in both directions (to global and to the LDS aperture); global_* = 0; ds-only kernels = 0. It is c* in the corrected lds_bank_conflict_rate denominator (X − B − 2·SQ_INSTS_FLAT_FLATSEG): exact on fg_s32 (u9.7 restores 96.875 = 96.875) and on the fl32 recorded cross-check. '(per-simd, emulated)' aggregation observed exact. Perfmon page-008 #35."
+    },
+    "SQ_INSTS_LDS": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L2-lds/report.md"
+      ],
+      "verdict_note": "exact on all 34 kernels; corrected K_init 64/16/4 | R2-lds u9.5: flat-to-LDS loads add 0 to SQ_INSTS_LDS on rocprofv3 1.1.0 / gfx950 (the `-L` text 'including FLAT' is refuted for flat-to-LDS)."
+    },
+    "SQ_INSTS_MFMA": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "scaled prefix invisible; analytic NI used"
+    },
+    "SQ_INSTS_SALU": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "exact; loop overhead 2 SALU"
+    },
+    "SQ_INSTS_VALU": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "K5: includes MFMA"
+    },
+    "SQ_INSTS_VALU_CVT": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "all 6 cvt ops in CVT"
+    },
+    "SQ_INSTS_VALU_MFMA_MOPS_BF16": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "MOPS unit 512 FLOP"
+    },
+    "SQ_INSTS_VALU_MFMA_MOPS_F16": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "MOPS unit 512 FLOP"
+    },
+    "SQ_INSTS_VALU_MFMA_MOPS_F6F4": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "fp6/fp4 -> F6F4; any fp8 operand -> F8"
+    },
+    "SQ_INSTS_VALU_MFMA_MOPS_F8": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "must-answer: MX-scale fp8 -> MOPS_F8"
+    },
+    "SQ_INSTS_VALU_TRANS_F32": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "exp/rcp/sqrt/log/sin in TRANS_F32"
+    },
+    "SQ_INSTS_VMEM": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "RD+WR exact"
+    },
+    "SQ_INSTS_VMEM_RD": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "closed-form exact"
+    },
+    "SQ_INSTS_VMEM_WR": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "closed-form exact"
+    },
+    "SQ_INST_LEVEL_LDS": {
+      "block": "SQ"
+    },
+    "SQ_INST_LEVEL_LDS_ACCUM": {
+      "expression": "accumulate(SQ_INST_LEVEL_LDS, HIGH_RES)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L2-lds/report.md"
+      ],
+      "verdict_note": "per-cycle; LR cross-check 0.25"
+    },
+    "SQ_INST_LEVEL_VMEM": {
+      "block": "SQ"
+    },
+    "SQ_INST_LEVEL_VMEM_ACCUM": {
+      "expression": "accumulate(SQ_INST_LEVEL_VMEM, HIGH_RES)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L4-wave/report.md"
+      ],
+      "verdict_note": "HIGH_RES per-cycle; area semantics confirmed; metric inconclusive from +60 clk/hop timer overhead"
+    },
+    "SQ_LDS_ADDR_CONFLICT": {
+      "block": "SQ",
+      "verdict": "functional",
+      "verdict_evidence": [
+        "stage0_work/profile/L2-lds/report.md"
+      ],
+      "verdict_note": "fires only on same-address atomic; no candidate column fits"
+    },
+    "SQ_LDS_BANK_CONFLICT": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L2-lds/report.md",
+        "stage0_work/profile/round2/R2-lds/verdicts.csv"
+      ],
+      "verdict_note": "R2-lds: confirmed — BANK = IDX cycles above the conflict-free cost of the same instruction, per width (x.4 holds on 46/50 loop kernels; the 4 read2 arms fail only via the non-conflict-free u0.1 rd2 anchor and hold with the measured conflict-free read2 cost 4 — recorded, no refit; the atomic family also holds: 62 = 64 − c0_add32). Same-address reads/writes merge (min(64, c0·k)); same-address atomics serialise all 64 (u2). Flat-to-LDS conflicts reach BANK (62/instruction at lane stride 32, identical to the ds loop; u9.6). | E1: counter behaviour confirmed (monotonic, saturating, linear); round-1 model note \"M32h\" withdrawn — ISA page-103 gives 64 banks; no bank count is inferred. | R1 note: e(S)=0,2,6,14,30,62,62,62; fires on reads and writes"
+    },
+    "SQ_LDS_CMD_FIFO_FULL": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L2-lds/report.md"
+      ],
+      "verdict_note": "direction 5/5"
+    },
+    "SQ_LDS_DATA_FIFO_FULL": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L2-lds/report.md"
+      ],
+      "verdict_note": "direction 5/5"
+    },
+    "SQ_LDS_IDX_ACTIVE": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L2-lds/report.md",
+        "stage0_work/profile/round2/R2-lds/verdicts.csv"
+      ],
+      "verdict_note": "R2-lds: confirmed — per-instruction LDS indexed-op cost in sclk cycles of one per-CU LDS pipe, summed over waves: INSTS_LDS exact W·8·R (x.3), additive N-vs-2N (u7), G1=GF exactly (x.6), saturation 0.9938 recorded (u8; guard-limited — the trace LDS_Block_Size field is static-only on rocprofv3 1.1.0, so the +32 KiB dynamic pad is not visible there). Per-width rule min(64, c0·m/w) exact on every held-out b32/b64/b128 stride (u3/u4/u5); c0 = rd32 2, rd64 2, rd128 4, wr32 2, wr64 4, wr128 8, add32 2 (c0_rd32 = 2.0 = the ISA page-104 minimum exactly); rule withdrawn for read2 — two independent b32 passes, pi = 2·(m1+m2), conflict-free cost 4 (u6.obs, recorded). flat_load/flat_store (to global or the LDS aperture) add 2 IDX each; global_* adds 0 (u9). | E1: \"IDX-BANK denominator correct\" is pending R2-lds (count unit per width not established). | R1 note: A2: IDX includes conflict cycles; IDX-BANK denominator correct"
+    },
+    "SQ_LEVEL_WAVES": {
+      "block": "SQ"
+    },
+    "SQ_LEVEL_WAVES_ACCUM": {
+      "expression": "accumulate(SQ_LEVEL_WAVES, HIGH_RES)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md"
+      ],
+      "verdict_note": "HIGH_RES wave·cycles; ratio ≈1.001"
+    },
+    "SQ_VALU_MFMA_BUSY_CYCLES": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L8-xgpu/report.md",
+        "stage0_work/profile/L1-mfma/report.md"
+      ],
+      "verdict_note": "Per dispatch BUSY = k*INSTS_MFMA with k in {8,16,32,64} per ISA p.51 Table 28 (0 anomalies in 1,912 rows; L1 p1_B reads 2^33 in a single dispatch with INSTS_MFMA = 2^28). R2-co confirms BUSY = c_m*INSTS_MFMA, independent of the co-issued VALU count (R2co.4/4b/4c). The round-1 'broken' verdict is superseded (ERRATA E3 amendment); unit = cycles."
+    },
+    "SQ_VALU_MFMA_COEXEC_CYCLES": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/round2/R2-co/verdicts.csv"
+      ],
+      "verdict_note": "R2-co: confirmed. COEXEC ⊂ BUSY on every arm; floors 0; response/linear over k=1..4; unit per-issue-cycle on S32 (u≈0.998). Recorded findings, not counter invalidation: R2co.9b S16 shape-scaling fails (u16≈0.5), R2co.8 monotonic beyond the knee fails (drop after k7), X_B3 floor is 84 not 0. Perfmon page-011 #95 (cycles, not Qcycles); ISA page-077."
+    },
+    "SQ_VMEM_TA_ADDR_FIFO_FULL": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L4-wave/report.md"
+      ],
+      "verdict_note": "A/B delta; floor 0"
+    },
+    "SQ_VMEM_TA_CMD_FIFO_FULL": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L4-wave/report.md"
+      ],
+      "verdict_note": "A/B delta"
+    },
+    "SQ_WAIT_ANY": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L4-wave/report.md"
+      ],
+      "verdict_note": "quad-cycles; sleep lands here"
+    },
+    "SQ_WAIT_INST_ANY": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L4-wave/report.md"
+      ],
+      "verdict_note": "quad-cycles"
+    },
+    "SQ_WAIT_INST_LDS": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L2-lds/report.md"
+      ],
+      "verdict_note": "direction 5/5"
+    },
+    "SQ_WAVES": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L3-occ/report.md"
+      ],
+      "verdict_note": "exact on all 33 kernels"
+    },
+    "SQ_WAVE_CYCLES": {
+      "block": "SQ",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L4-wave/report.md"
+      ],
+      "verdict_note": "quad-cycles u_w=0.25 exact"
+    },
+    "TA_BUFFER_READ_LDS_WAVEFRONTS": {
+      "block": "TA"
+    },
+    "TA_BUFFER_READ_LDS_WAVEFRONTS_sum": {
+      "expression": "reduce(TA_BUFFER_READ_LDS_WAVEFRONTS, sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md"
+      ],
+      "verdict_note": "lds_dma_waves formula-ok; global_load_lds counted in FLAT not BUFFER (map note)"
+    },
+    "TA_FLAT_READ_LDS_WAVEFRONTS": {
+      "block": "TA"
+    },
+    "TA_FLAT_READ_LDS_WAVEFRONTS_sum": {
+      "expression": "reduce(TA_FLAT_READ_LDS_WAVEFRONTS,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md"
+      ],
+      "verdict_note": "Not a row of the round-2 matrix; L6 lane table: confirmed as the global_load_lds counter (= WvN, L6.ldsf.2 record 1.0, serial-identical)."
+    },
+    "TA_TOTAL_WAVEFRONTS": {
+      "block": "TA"
+    },
+    "TA_TOTAL_WAVEFRONTS_sum": {
+      "expression": "reduce(TA_TOTAL_WAVEFRONTS,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "one wavefront per buffer VMEM instruction"
+    },
+    "TCC_BUSY": {
+      "block": "TCC"
+    },
+    "TCC_BUSY_sum": {
+      "expression": "reduce(TCC_BUSY,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "prior + direction"
+    },
+    "TCC_EA0_RDREQ": {
+      "block": "TCC"
+    },
+    "TCC_EA0_RDREQ_128B": {
+      "block": "TCC"
+    },
+    "TCC_EA0_RDREQ_128B_sum": {
+      "expression": "reduce(TCC_EA0_RDREQ_128B,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md"
+      ],
+      "verdict_note": "E2-scope: GC-side L2→EA request count; the metrics it feeds are reference-only. | R1 note: R128 = L exactly; H_line universal"
+    },
+    "TCC_EA0_RDREQ_32B": {
+      "block": "TCC"
+    },
+    "TCC_EA0_RDREQ_32B_sum": {
+      "expression": "reduce(TCC_EA0_RDREQ_32B,sum)",
+      "verdict": "semantic-note",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md"
+      ],
+      "verdict_note": "E2-scope: GC-side L2→EA request count; the metrics it feeds are reference-only. | R1 note: not emitted (R32=0 everywhere)"
+    },
+    "TCC_EA0_RDREQ_64B": {
+      "block": "TCC"
+    },
+    "TCC_EA0_RDREQ_64B_sum": {
+      "expression": "reduce(TCC_EA0_RDREQ_64B,sum)",
+      "verdict": "not-exercised",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md"
+      ],
+      "verdict_note": "E2-scope: GC-side L2→EA request count; the metrics it feeds are reference-only. | R1 note: never provoked (R64 ≤ 580, ≤0.014%)"
+    },
+    "TCC_EA0_RDREQ_DRAM": {
+      "block": "TCC"
+    },
+    "TCC_EA0_RDREQ_DRAM_32B": {
+      "block": "TCC"
+    },
+    "TCC_EA0_RDREQ_DRAM_32B_sum": {
+      "expression": "reduce(TCC_EA0_RDREQ_DRAM_32B,sum)",
+      "verdict": "semantic-note (GC-side request count)",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md"
+      ],
+      "verdict_note": "E2: rocprofv3 sees graphics-core (GC) PMC only; this validates the L2→EA request side inside GC, not DRAM-controller or fabric behaviour. DRAM/fabric-derived values are reference-only proxies. | R1 note: sector count; 32*DRAM_32B = bytes formula-ok"
+    },
+    "TCC_EA0_RDREQ_DRAM_CREDIT_STALL": {
+      "block": "TCC"
+    },
+    "TCC_EA0_RDREQ_DRAM_CREDIT_STALL_sum": {
+      "expression": "reduce(TCC_EA0_RDREQ_DRAM_CREDIT_STALL,sum)",
+      "verdict": "confirmed (GC-side request count)",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "E2: GC-side EA request-path stall cycles (not a request count; not DRAM-controller state). | R1 note: prior + direction"
+    },
+    "TCC_EA0_RDREQ_DRAM_sum": {
+      "expression": "reduce(TCC_EA0_RDREQ_DRAM,sum)",
+      "verdict": "confirmed (GC-side request count)",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md"
+      ],
+      "verdict_note": "E2: rocprofv3 sees graphics-core (GC) PMC only; this validates the L2→EA request side inside GC, not DRAM-controller or fabric behaviour. DRAM/fabric-derived values are reference-only proxies. | R1 note: DRAM-home; remote reads excluded"
+    },
+    "TCC_EA0_RDREQ_GMI_32B": {
+      "block": "TCC"
+    },
+    "TCC_EA0_RDREQ_GMI_32B_sum": {
+      "expression": "reduce(TCC_EA0_RDREQ_GMI_32B,sum)",
+      "verdict": "confirmed (GC-side request count)",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md"
+      ],
+      "verdict_note": "E2: rocprofv3 sees graphics-core (GC) PMC only; this validates the L2→EA request side inside GC, not DRAM-controller or fabric behaviour. DRAM/fabric-derived values are reference-only proxies. | R1 note: Q1 active; 32*GMI_32B = 256 MiB exact"
+    },
+    "TCC_EA0_RDREQ_GMI_CREDIT_STALL": {
+      "block": "TCC"
+    },
+    "TCC_EA0_RDREQ_GMI_CREDIT_STALL_sum": {
+      "expression": "reduce(TCC_EA0_RDREQ_GMI_CREDIT_STALL,sum)",
+      "verdict": "confirmed (GC-side request count)",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md"
+      ],
+      "verdict_note": "E2: GC-side EA request-path stall cycles (not a request count; not DRAM-controller state). | R1 note: Q1 active; >10x local"
+    },
+    "TCC_EA0_RDREQ_LEVEL": {
+      "block": "TCC"
+    },
+    "TCC_EA0_RDREQ_LEVEL_sum": {
+      "expression": "reduce(TCC_EA0_RDREQ_LEVEL,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "E2-scope: GC-side L2→EA request count; the metrics it feeds are reference-only. | R1 note: LEVEL/RDREQ in [200,20000]"
+    },
+    "TCC_EA0_RDREQ_sum": {
+      "expression": "reduce(TCC_EA0_RDREQ,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "E2-scope: GC-side L2→EA request count; the metrics it feeds are reference-only. | R1 note: EA_RDREQ ≈ REQ exact"
+    },
+    "TCC_EA0_WRREQ": {
+      "block": "TCC"
+    },
+    "TCC_EA0_WRREQ_64B": {
+      "block": "TCC"
+    },
+    "TCC_EA0_WRREQ_64B_sum": {
+      "expression": "reduce(TCC_EA0_WRREQ_64B,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "E2-scope: GC-side L2→EA request count; the metrics it feeds are reference-only. | R1 note: WRREQ_64B/WRREQ = 1.0"
+    },
+    "TCC_EA0_WRREQ_DRAM": {
+      "block": "TCC"
+    },
+    "TCC_EA0_WRREQ_DRAM_sum": {
+      "expression": "reduce(TCC_EA0_WRREQ_DRAM,sum)",
+      "verdict": "confirmed (GC-side request count)",
+      "verdict_evidence": [
+        "stage0_work/profile/L6-mem/report.md"
+      ],
+      "verdict_note": "E2: rocprofv3 sees graphics-core (GC) PMC only; this validates the L2→EA request side inside GC, not DRAM-controller or fabric behaviour. DRAM/fabric-derived values are reference-only proxies. | R1 note: DRAM-home writes; dram_write_frac=100%"
+    },
+    "TCC_EA0_WRREQ_sum": {
+      "expression": "reduce(TCC_EA0_WRREQ,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "E2-scope: GC-side L2→EA request count; the metrics it feeds are reference-only. | R1 note: exact"
+    },
+    "TCC_HIT": {
+      "block": "TCC"
+    },
+    "TCC_HIT_sum": {
+      "expression": "reduce(TCC_HIT,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "prior + sanity"
+    },
+    "TCC_MISS": {
+      "block": "TCC"
+    },
+    "TCC_MISS_sum": {
+      "expression": "reduce(TCC_MISS,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "prior + sanity"
+    },
+    "TCC_REQ": {
+      "block": "TCC"
+    },
+    "TCC_REQ_sum": {
+      "expression": "reduce(TCC_REQ,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "TCC_REQ ≥ TCP sum (wiki.2 pass)"
+    },
+    "TCC_STREAMING_REQ": {
+      "block": "TCC"
+    },
+    "TCC_STREAMING_REQ_sum": {
+      "expression": "reduce(TCC_STREAMING_REQ,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "streaming_req_frac carried"
+    },
+    "TCP_GATE_EN1": {
+      "block": "TCP"
+    },
+    "TCP_GATE_EN1_sum": {
+      "expression": "reduce(TCP_GATE_EN1,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "free-running (wiki.1 pass); instance count not countable from _sum JSON (wiki.4 open)"
+    },
+    "TCP_PENDING_STALL_CYCLES": {
+      "block": "TCP"
+    },
+    "TCP_PENDING_STALL_CYCLES_sum": {
+      "expression": "reduce(TCP_PENDING_STALL_CYCLES,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "prior + direction"
+    },
+    "TCP_TCC_READ_REQ": {
+      "block": "TCP"
+    },
+    "TCP_TCC_READ_REQ_sum": {
+      "expression": "reduce(TCP_TCC_READ_REQ,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "8/inst exact"
+    },
+    "TCP_TCC_WRITE_REQ": {
+      "block": "TCP"
+    },
+    "TCP_TCC_WRITE_REQ_sum": {
+      "expression": "reduce(TCP_TCC_WRITE_REQ,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "16/inst exact"
+    },
+    "TCP_TOTAL_ACCESSES": {
+      "block": "TCP"
+    },
+    "TCP_TOTAL_ACCESSES_sum": {
+      "expression": "reduce(TCP_TOTAL_ACCESSES,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "16/inst exact; coalescing proxy"
+    },
+    "TCP_TOTAL_CACHE_ACCESSES": {
+      "block": "TCP"
+    },
+    "TCP_TOTAL_CACHE_ACCESSES_sum": {
+      "expression": "reduce(TCP_TOTAL_CACHE_ACCESSES,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "prior + sanity"
+    },
+    "TD_TC_STALL": {
+      "block": "TD"
+    },
+    "TD_TC_STALL_sum": {
+      "expression": "reduce(TD_TC_STALL,sum)",
+      "verdict": "confirmed",
+      "verdict_evidence": [
+        "stage0_work/profile/L7-aa/report.md"
+      ],
+      "verdict_note": "prior + direction"
+    }
+  },
+  "collection_notes": [
+    "1. 每个 pass 只放一个 `*_ACCUM`；不要与原始 level 计数器同列；采集时加 `-E {pass_dir}/{extra}`。",
+    "2. `GRBM_GUI_ACTIVE` 按 XCD 归一化后再做分母；CPX 等分区改变可见 CU 与 L2 通道数。",
+    "3. 短 kernel（< ~1 ms）的 occupancy 可能不准；循环多次或以 ATT 为准。",
+    "4. PMC 只解释机制；是否有效以冻结基线的计时 A/B + 正确性校验为准。只比较同一组计数器的 A/B 差值。",
+    "5. 上机前：`rocprofv3 -L > avail.txt`，再 `{cli} --check-avail avail.txt`。"
+  ],
+  "closed_questions": [
+    "- MX-scale f8f6f4 MFMA：任一操作数为 fp8 即计入 `SQ_INSTS_VALU_MFMA_MOPS_F8`，fp6/fp4 计入 `..._F6F4`（stage-0 L1）。",
+    "- `*_ACCUM`：按 rocprof-compute 的做法不列 `SQ_ACCUM_PREV_HIRES`，在 rocprofv3 1.1.0 上可用，但必须用 `-E {extra}` 定义，否则静默丢弃（stage-0 L7 / map_feedback）。"
+  ],
+  "open_questions": [
+    "- rocprof-compute gfx950 yaml 中 F6F4 峰值常数 16834 疑为 16384 笔误：未确认（文档问题，未测量）。",
+    "- `TCC_STREAMING_REQ` 是否与 gfx950 的 nt/sc 位一一对应：未验证。",
+    "- `TCC_EA0_RDREQ_DRAM*` 是否包含 MALL 命中：未决（stage-0 L6 K3）。"
+  ]
+}

@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  src = DATA.i32;
+  MEM[addr].i32 = src < tmp ? src : tmp;
+  RETURN_DATA.i32 = tmp
+
+
+
+
+DS_MAX_RTN_I32                                                                         38
+
+Select the maximum of two signed 32-bit integer inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value. Store the original value from data share
+into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].i32;
+  src = DATA.i32;
+  MEM[addr].i32 = src >= tmp ? src : tmp;
+  RETURN_DATA.i32 = tmp
+
+
+
+
+DS_MIN_RTN_U32                                                                         39
+
+Select the minimum of two unsigned 32-bit integer inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value. Store the original value from data share
+into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u32;
+  src = DATA.u32;
+  MEM[addr].u32 = src < tmp ? src : tmp;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+DS_MAX_RTN_U32                                                                         40
+
+Select the maximum of two unsigned 32-bit integer inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value. Store the original value from data share
+into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u32;
+  src = DATA.u32;
+  MEM[addr].u32 = src >= tmp ? src : tmp;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+DS_AND_RTN_B32                                                                         41
+
+
+
+12.12. LDS Instructions                                                                                 466 of 600

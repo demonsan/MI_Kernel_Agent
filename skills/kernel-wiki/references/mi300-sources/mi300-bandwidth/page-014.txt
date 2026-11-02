@@ -1,0 +1,55 @@
+14                                                                                          Xiaomin Lu
+
+
+  TCP can perform up to 4 lookups per cycle, one for each set. Mapping the cache line addresses
+evenly to all four sets will result in higher performance. Uneven distribution of cache lines to
+cache set will also result in the cache sets under-utilization, or hot-spotting. In the extreme case,
+if all cache line lookups are directed to a single set, only 64 cache line are available to hide
+memory latency. Any additional cache requests will incur cache set full stall. The perfmon event
+TCP_ALLOC_STALL_CYCLES counts when any of the four sets are fully occupied. Any lookup
+stall and serialization will slow down the cache throughput.
+  TCP provides a cache swizzle feature to control the address to cache set mappings for Buffer
+instruction. The corresponding bit is set up in the Buffer Descriptor field, V#.Cache_Swizzle[2].
+  The set ID is determined by following algorithm.
+
+ setID[1:0] = func(instr_type, cache_swizzle,
+                   virtual_addr[47:0], stride[13:0])
+ begin
+    x = va » 7; // cache line aligned address
+      if ( instr_type == FLAT)
+       setID[1] = x[0];        setID[0] = x[1];
+     else // Buffer instruction
+          if (cache_swizzle ==0)
+          setID[1] = x[0];     setID[0] = x[1];
+         elif (stride == 256)
+          setID[1] = x[1];     setID[0] = x[2] ˆ x[0];
+         elif (stride == 512)
+          setID[1] = x[2];     setID[0] = x[3] ˆ x[0];
+         elif (stride == 1024)
+          setID[1] = x[3];     setID[0] = x[4] ˆ x[0];
+         elif (stride == 2048)
+          setID[1] = x[4];     setID[0] = x[5] ˆ x[0];
+         elif (stride == 4096)
+          setID[1] = x[5];     setID[0] = x[6] ˆ x[0];
+         elif (stride == 8192)
+          setID[1] = x[6];     setID[0] = x[7] ˆ x[0];
+       else // non-power-of-2 stride, or stride == 128
+          setID[1] = x[0];     setID[0] = x[1];
+ end
+
+
+  As shown by the algorithm, for all flat instructions and buffer instruction with non-power-of-2
+strides, TCP uses VA[8:7], i.e, 2 LSB bits of the cache line address, to calculate the cache set ID.
+Note that the setID value is bit flipped from VA[8:7]. Therefore, sequential cache line accesses map
+to setID 0, 2, 1, 3, and repeat the pattern.
+  For buffer instructions with cache swizzle enabled and the stride value is power-of-2, up to 8KB
+(256, 512, 1024, 2048, 4096, and 8192) , the 2 LSB bits of the stride-size aligned addresses are used
+to calculate the setID. For 512-byte stride, VA[10:9] are used to get the setID. The LSB of cache
+lined address, VA[7], is XOR’ed with VA[10:9], to further randomize the setID selection. Similar
+calculations apply to other stride values.
+  Another way to check the address to tagram mapping pattern is shown in Table 7. For the default
+case with no cache swizzle, VA[8:7] is mapped to setID. Sequential cache lines accesses are mapped
+
+
+
+, Vol. 1, No. 1, Article . Publication date: June 2024.

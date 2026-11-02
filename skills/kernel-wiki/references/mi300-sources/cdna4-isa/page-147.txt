@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+S_CMP_GE_U32                                                                             9
+
+Set SCC to 1 iff the first scalar input is greater than or equal to the second scalar input.
+
+
+  SCC = S0.u32 >= S1.u32
+
+
+
+
+S_CMP_LT_U32                                                                            10
+
+Set SCC to 1 iff the first scalar input is less than the second scalar input.
+
+
+  SCC = S0.u32 < S1.u32
+
+
+
+
+S_CMP_LE_U32                                                                            11
+
+Set SCC to 1 iff the first scalar input is less than or equal to the second scalar input.
+
+
+  SCC = S0.u32 <= S1.u32
+
+
+
+
+S_BITCMP0_B32                                                                           12
+
+Extract a bit from the first scalar input based on an index in the second scalar input, and set SCC to 1 iff the
+extracted bit is equal to 0.
+
+
+  SCC = S0.u32[S1.u32[4 : 0]] == 1'0U
+
+
+
+
+S_BITCMP1_B32                                                                           13
+
+Extract a bit from the first scalar input based on an index in the second scalar input, and set SCC to 1 iff the
+extracted bit is equal to 1.
+
+
+  SCC = S0.u32[S1.u32[4 : 0]] == 1'1U
+
+
+
+
+S_BITCMP0_B64                                                                           14
+
+
+
+12.4. SOPC Instructions                                                                                139 of 600

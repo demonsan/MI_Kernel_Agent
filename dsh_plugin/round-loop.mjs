@@ -1,0 +1,476 @@
+// Fixed-round, wiki-grounded optimization loop. CPU-only bookkeeping and retrieval;
+// no GPU execution, no self-certification, no new task DAG. Opt in via mi_loop init.
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { normalizeOptimizerModels, rotationEnabled, isCurrentOptimizer, isOptimizerAuthor } from './optimizer-rotation.mjs';
+
+export const LOOP_ACTIONS = ['init', 'configure_models', 'start_optimizer', 'profile', 'analyze', 'handoff', 'register_verifier', 'record_evidence', 'settle', 'status', 'progress', 'resume', 'stop'];
+export const STOP_REASONS = ['permission', 'safety', 'budget', 'human_pause'];
+const ARCH = { gfx940: 'mi300', gfx941: 'mi300', gfx942: 'mi300', gfx950: 'mi350', gfx1250: 'mi400' };
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const required = (v, name) => { if (typeof v !== 'string' || !v.trim()) throw new Error(`${name} is required`); return v.trim(); };
+const positive = (v, name) => { if (!Number.isFinite(v) || v <= 0) throw new Error(`${name} must be positive`); return v; };
+const sameKernel = (a, b) => a?.commit === b?.commit && a?.code_object_sha256 === b?.code_object_sha256;
+export function kernelIdentity(k) {
+  return { id: required(k?.id, 'kernel.id'), commit: required(k?.commit, 'kernel.commit'),
+    code_object_sha256: required(k?.code_object_sha256, 'kernel.code_object_sha256') };
+}
+export function loopPath(rootDir, rootId) {
+  const id = String(rootId).replace(/[^a-zA-Z0-9_-]/g, '_');
+  return join(rootDir, 'records', 'single-loop', id, 'state.json');
+}
+export function loadLoop(rootDir, rootId) {
+  const file = loopPath(rootDir, rootId);
+  if (!existsSync(file)) return undefined;
+  const state = JSON.parse(readFileSync(file, 'utf8')); // fail closed on corrupt state
+  if (state.version !== 1 || state.root_id !== String(rootId) || !Array.isArray(state.targets)) throw new Error('Invalid fixed-loop state; reconcile it, never silently reset the goal.');
+  return state;
+}
+export function saveLoop(rootDir, state) {
+  const file = loopPath(rootDir, state.root_id);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(`${file}.tmp`, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
+  renameSync(`${file}.tmp`, file);
+}
+export function initLoop(config, rootId, approval, now = Date.now()) {
+  validateInitExtras(config ?? {});
+  const gfx = required(config?.target_gfx, 'target_gfx');
+  if (!ARCH[gfx]) throw new Error(`Unsupported target_gfx ${gfx}; do not substitute another architecture.`);
+  const targets = config.targets;
+  if (!Array.isArray(targets) || !targets.length) throw new Error('targets must contain every approved workload bucket');
+  const seen = new Set();
+  const pinned = targets.map(t => {
+    const bucket = required(t.bucket, 'target.bucket');
+    if (seen.has(bucket)) throw new Error(`Duplicate bucket ${bucket}`);
+    seen.add(bucket);
+    return { bucket, baseline_ns: positive(t.baseline_ns, 'baseline_ns'), max_ns: positive(t.max_ns, 'max_ns'), weight: t.weight === undefined ? 1 : positive(t.weight, 'weight') };
+  });
+  const max = positive(config.max_rounds, 'max_rounds');
+  if (!Number.isSafeInteger(max)) throw new Error('max_rounds must be an integer');
+  const kernel = kernelIdentity(config.functional_kernel);
+  if (config.phase !== undefined && !['stage1', 'stage2'].includes(config.phase)) throw new Error('phase must be stage1 or stage2');
+  return { version: 1, revision: 1, root_id: String(rootId), phase: config.phase ?? 'stage1', approval,
+    objective: required(config.objective, 'objective'), target_gfx: gfx, wiki_arch: ARCH[gfx],
+    spec_revision: required(config.spec_revision, 'spec_revision'), golden_revision: required(config.golden_revision, 'golden_revision'),
+    native_baseline: config.native_baseline ? kernelIdentity(config.native_baseline) : kernel,
+    champion: kernel, champion_ns: Object.fromEntries(pinned.map(t => [t.bucket, config.functional_latency_ns ? positive(config.functional_latency_ns[t.bucket], `functional_latency_ns.${t.bucket}`) : t.baseline_ns])), targets: pinned,
+    max_rounds: max, max_wall_seconds: positive(config.max_wall_seconds, 'max_wall_seconds'),
+    architecture_review_after: config.architecture_review_after ?? 3,
+    min_improvement_fraction: config.min_improvement_fraction ?? 0,
+    started_at: now, round: 1, stage: 'PROFILE', status: 'RUNNING', no_gain_rounds: 0,
+    reference_source_roots: (config.reference_source_roots ?? []).map(p => resolve(required(p, 'reference source root'))),
+    reference_read_limit: config.reference_read_limit ?? 4, reference_reads: 0,
+    skill_requirements: config.skill_requirements ?? null, skills_root: config.skills_root ?? null,
+    max_goal_rounds: config.max_goal_rounds, optimizer_models: config.optimizer_models ? normalizeOptimizerModels(config.optimizer_models) : undefined, verification_models: config.verification_models ?? null, optimizer: null, optimizer_history: [],
+    participants: {}, verifier_ids: [], evidence: {}, history: [], profile: null, analysis: null };
+}
+function artifact(path, rootDir) {
+  const file = isAbsolute(path ?? '') ? path : resolve(rootDir, required(path, 'artifact path'));
+  const bytes = readFileSync(file);
+  return { path: file, sha256: sha(bytes) };
+}
+export function requireStage(state, stage) {
+  if (state.status !== 'RUNNING' || state.stage !== stage) throw new Error(`Fixed loop is ${state.status}/${state.stage}; next action is ${nextAction(state)}.`);
+}
+export function nextAction(s) {
+  if (s.status !== 'RUNNING') return s.status === 'MET' ? (s.phase === 'stage2' ? 'G6 review of ATOM call-path golden alignment, then human G7; MET is not release authorization' : 'checkpoint review then human G5; MET is not acceptance') : 'report the exact stop condition';
+  return { PROFILE: 'profile the current champion (or bind its already captured profile)', WIKI_ANALYSIS: 'mi_wiki analysis + reference retrieval, then mi_loop analyze with two extra profile-derived directions', IMPLEMENT_VERIFY: 'implement distinct proposals, independent verification/profile, then mi_loop settle; no routine human question' }[s.stage];
+}
+export function recordProfile(state, data, rootDir) {
+  requireStage(state, 'PROFILE');
+  if (!sameKernel(state.champion, data.kernel)) throw new Error('Profile identity does not match the current champion');
+  if (!['observed', 'unavailable'].includes(data.status)) throw new Error('profile.status must be observed or unavailable');
+  if (data.status === 'unavailable') required(data.fallback, 'profile.fallback (bounded controlled experiment, not guessed hardware)');
+  state.profile = { ...artifact(data.path, rootDir), status: data.status, fallback: data.fallback, kernel: state.champion };
+  if (state.skill_requirements && data.status === 'observed') {
+    if (!data.analysis_path) throw new Error('profile.analysis_path is required: run the loaded rocprof-report helpers (analyze_run.py / capture_check.py) on the capture and bind their output; raw counters alone are not an analysis');
+    state.profile.analysis = artifact(data.analysis_path, rootDir);
+  }
+  // Analysis must read wiki AFTER the current profile; loaded skill methods are not data and stay valid for the round.
+  state.participants = Object.fromEntries(Object.entries(state.participants).map(([id, p]) => [id, { round: p.round, receipts: [], skills: p.skills ?? [] }]));
+  state.stage = 'WIKI_ANALYSIS'; state.revision += 1;
+}
+
+function inside(root, path) {
+  const rel = relative(root, path);
+  return rel === '' || (!isAbsolute(rel) && !rel.split(/[\\/]/).includes('..'));
+}
+function pagesAt(wikiRoot, arch) {
+  const root = realpathSync(wikiRoot);
+  const dir = join(root, 'wiki', arch);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter(n => n.endsWith('.md')).map(name => {
+    const file = realpathSync(join(dir, name));
+    if (!inside(root, file)) throw new Error('Wiki symlink escaped the configured knowledge root');
+    const bytes = readFileSync(file);
+    const text = bytes.toString('utf8');
+    const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(text);
+    if (!match) return undefined;
+    const meta = JSON.parse(match[1]);
+    if (meta.arch !== arch) throw new Error(`Wiki metadata/partition mismatch: ${file}`);
+    return { ...meta, file_path: file, sha256: sha(bytes), body: text.slice(match[0].length) };
+  }).filter(Boolean);
+}
+function metadata(p) {
+  return { id: p.id, title: p.title, arch: p.arch, confidence: p.confidence, type: p.type, file_path: p.file_path, sha256: p.sha256 };
+}
+/** Bounded native retrieval of the canonical wiki corpus. No internet, execution or cross-arch substitution. */
+export function retrieveWiki(wikiRoot, args, pinnedArch) {
+  const arch = pinnedArch ?? args.arch;
+  if (!['mi300', 'mi350', 'mi400'].includes(arch)) throw new Error('Choose an exact wiki arch (mi300, mi350 or mi400)');
+  if (args.arch && args.arch !== arch) throw new Error(`Cross-architecture retrieval refused: pinned ${arch}, requested ${args.arch}`);
+  const mode = args.mode ?? 'search';
+  const pages = pagesAt(wikiRoot, arch);
+  const common = pagesAt(wikiRoot, 'common');
+  const limit = Math.max(1, Math.min(8, Number.isSafeInteger(args.limit) ? args.limit : 5));
+  if (mode === 'search') {
+    const query = required(args.query, 'wiki.query');
+    const words = query.toLowerCase().split(/[\s,;]+/).filter(Boolean);
+    const ranked = [...pages, ...common].map(p => {
+      const title = `${p.id} ${p.title} ${(p.tags ?? []).join(' ')}`.toLowerCase();
+      const body = p.body.toLowerCase();
+      const score = words.reduce((n, w) => n + (title.includes(w) ? 4 : body.includes(w) ? 1 : 0), 0);
+      return { p, score };
+    }).filter(r => r.score > 0).sort((a, b) => b.score - a.score || a.p.id.localeCompare(b.p.id));
+    return { mode, arch, query, results: ranked.slice(0, limit).map(r => metadata(r.p)),
+      scope: `searched wiki/${arch} and wiki/common only; no hits is not a global absence claim` };
+  }
+  if (mode === 'get_page') {
+    const id = required(args.page_id, 'page_id');
+    const page = [...pages, ...common].find(p => p.id === id);
+    if (!page) throw new Error(`Page ${id} is not in pinned ${arch}/common; no receipt granted`);
+    return { mode, arch, ...metadata(page), body: page.body }; // retain qualifiers; do not truncate evidence
+  }
+  if (mode === 'bottleneck') {
+    const map = arch === 'mi350' ? 'mi350' : arch === 'mi400' ? 'mi450' : undefined;
+    if (!map) throw new Error('No bottleneck map for this arch; use same-arch pages, not another arch map');
+    const file = join(wikiRoot, 'data', `${map}_bottleneck_pmc.json`);
+    const bytes = readFileSync(file); const data = JSON.parse(bytes);
+    const id = required(args.query, 'bottleneck query');
+    const rows = (data.bottlenecks ?? []).filter(b => [b.id, ...(b.aliases ?? [])].some(x => String(x).toLowerCase() === id.toLowerCase()));
+    if (!rows.length) throw new Error(`No matching ${arch} bottleneck ${id}; search exact-arch wiki pages`);
+    return { mode, arch, query: id, sha256: sha(bytes), file_path: file, results: rows, evidence_status: data.evidence_status };
+  }
+  throw new Error('wiki.mode must be search, get_page or bottleneck');
+}
+export function recordWiki(state, actorId, purpose, answer, now = Date.now()) {
+  if (!['analysis', 'reference', 'implementation', 'measurement'].includes(purpose)) throw new Error('purpose must be analysis/reference/implementation/measurement');
+  if (![state.wiki_arch, 'common'].includes(answer.arch)) throw new Error('Cross-architecture receipt refused');
+  if ((answer.results ?? []).some(r => r.arch && ![state.wiki_arch, 'common'].includes(r.arch))) throw new Error('Cross-architecture search result refused');
+  const p = state.participants[actorId] ??= { round: state.round, receipts: [], skills: [] };
+  if (p.round !== state.round) { p.round = state.round; p.receipts = []; p.skills = []; }
+  const ids = answer.mode === 'get_page' ? [answer.id] : (answer.results ?? []).map(r => r.id ?? r.page);
+  const sameArchPage = ['get_page', 'bottleneck'].includes(answer.mode) && answer.arch === state.wiki_arch;
+  // `answer.arch` is the page's metadata for get_page, so common pages cannot qualify as hardware basis.
+  p.receipts.push({ purpose, mode: answer.mode, arch: answer.arch, ids, same_arch_page: sameArchPage,
+    query: answer.query, sha256: answer.sha256, at: now });
+  p.receipts = p.receipts.slice(-32); state.revision += 1;
+}
+const SKILL_ARCH = { mi300: ['kernel-wiki'], mi350: ['kernel-wiki', 'rocprof-report', 'mi355-profiling'],
+  mi400: ['kernel-wiki', 'rocprof-report', 'mi450-pmc-collect', 'mi450-att-collect', 'mi450-spm-capture', 'mi450-pm-capture', 'mi450-clock-control'] };
+export const skillsAllowedFor = arch => SKILL_ARCH[arch] ?? [];
+/** Minimum methods each actor must load itself, pinned from the exact arch at init. */
+export function skillRequirements(arch) {
+  const profiling = arch === 'mi350' ? ['mi355-profiling'] : arch === 'mi400' ? ['mi450-pmc-collect'] : [];
+  const analysis = arch === 'mi300' ? [] : ['rocprof-report'];
+  return { optimizer: ['kernel-wiki', ...analysis, ...profiling], verifier: [...analysis, ...profiling] };
+}
+const SKILL_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
+/** Read a repository-owned skill without executing it. Returns the whole SKILL.md and absolute paths for its scripts. */
+export function readSkill(skillsRoot, name, arch) {
+  if (!SKILL_NAME.test(String(name))) throw new Error('skill name must be a kebab-case repository skill');
+  const allowed = arch ? skillsAllowedFor(arch) : [...new Set(Object.values(SKILL_ARCH).flat())];
+  if (!allowed.includes(name)) throw new Error(`Skill ${name} is not part of the pinned ${arch ?? 'unpinned'} method set (${allowed.join(', ') || 'none'}); do not substitute another architecture's profiling method`);
+  const root = realpathSync(skillsRoot), dir = join(root, name), file = join(dir, 'SKILL.md');
+  if (!existsSync(file)) throw new Error(`Skill ${name} is missing under ${root}`);
+  const real = realpathSync(file);
+  if (!inside(root, real)) throw new Error('Skill path escaped the configured skills root');
+  const bytes = readFileSync(real);
+  const scripts = ['scripts', 'helpers', 'bin'].map(d => join(dirname(real), d)).filter(d => existsSync(d))
+    .flatMap(d => readdirSync(d).filter(n => /\.(py|sh|json|txt)$/.test(n)).map(n => join(d, n)));
+  return { name, arch: arch ?? null, base_dir: dirname(real), skill_file: real, sha256: sha(bytes), content: bytes.toString('utf8'), scripts: scripts.slice(0, 40),
+    note: 'Methods are instructions. Loading is not execution and not hardware evidence; run the named scripts through approved shell/gpu-lock paths and record their outputs.' };
+}
+export function recordSkill(state, actorId, loaded, now = Date.now()) {
+  const p = state.participants[actorId] ??= { round: state.round, receipts: [], skills: [] };
+  if (p.round !== state.round) { p.round = state.round; p.receipts = []; p.skills = []; }
+  p.skills ??= [];
+  p.skills = [...p.skills.filter(s => s.name !== loaded.name), { name: loaded.name, sha256: loaded.sha256, arch: state.wiki_arch, at: now }];
+  state.revision += 1;
+}
+export function skillNeeds(state, actorId, role) {
+  if (!state.skill_requirements) return [];
+  const group = role === 'verifier' ? 'verifier' : ['root', 'optimizer'].includes(role) ? 'optimizer' : undefined;
+  if (!group) return [];
+  const p = state.participants[actorId], have = new Set((p?.round === state.round ? p.skills ?? [] : []).map(s => s.name));
+  return state.skill_requirements[group].filter(name => !have.has(name)).map(name => `skill: mi_skill name=${name} (your own load; the DSH skill tool or parent load does not count)`);
+}
+export function receiptNeeds(state, actorId, role = 'worker') {
+  const p = state.participants[actorId];
+  const receipts = p?.round === state.round ? p.receipts : [];
+  const purpose = ['root', 'optimizer'].includes(role) ? 'analysis' : role === 'verifier' ? 'measurement' : 'implementation';
+  const needs = [...skillNeeds(state, actorId, role)];
+  if (!receipts.some(r => r.purpose === purpose && r.same_arch_page)) needs.push(`${purpose}: get_page of ${state.wiki_arch} hardware/measurement page (or its bottleneck map)`);
+  if (role !== 'verifier' && !receipts.some(r => r.purpose === 'reference' && ['search', 'bottleneck'].includes(r.mode))) needs.push('reference: search existing exact-arch optimization recipes (no hits is recorded)');
+  return needs;
+}
+function normalizeMechanism(value) { return String(value).toLowerCase().replace(/[\s_-]+/g, ' ').trim(); }
+export function validateProfileDirections(state, data, knownIds, hardwareIds) {
+  const directions = data.profile_directions;
+  if (!Array.isArray(directions) || directions.length !== 2) throw new Error('Every implementation round needs exactly two EXTRA profile-derived directions in profile_directions, in addition to the wiki method review. They are considered directions, not two mandatory GPU runs.');
+  const ids = new Set(), families = new Set(), mechanisms = new Set();
+  for (const d of directions) {
+    for (const key of ['id', 'mechanism_family', 'mechanism', 'profile_observation', 'expected_effect', 'falsifier', 'resource_tradeoff', 'difference_from_wiki']) required(d[key], `profile_direction.${key}`);
+    const family = normalizeMechanism(d.mechanism_family), mechanism = normalizeMechanism(d.mechanism);
+    if (ids.has(d.id) || families.has(family) || mechanisms.has(mechanism)) throw new Error('The two extra directions must be distinct mechanism families, not duplicated labels or parameter variants');
+    ids.add(d.id); families.add(family); mechanisms.add(mechanism);
+    if (!['proposed', 'needs-diagnosis'].includes(d.status)) throw new Error('profile_direction.status must be proposed or needs-diagnosis');
+    if (d.status === 'needs-diagnosis') required(d.diagnostic_next, 'profile_direction.diagnostic_next');
+    if (state.profile.status !== 'observed' && d.status !== 'needs-diagnosis') throw new Error('Profile is unavailable: extra directions need a labelled diagnostic_next, not invented profile evidence');
+    if (!Array.isArray(d.wiki_ids) || !d.wiki_ids.length || d.wiki_ids.some(id => !knownIds.has(id))) throw new Error('Extra profile directions still need this actor\'s current-round same-arch wiki hardware basis');
+    if (!d.wiki_ids.some(id => hardwareIds.has(id))) throw new Error('Each extra direction needs a same-arch page/map actually read by this actor, not common-only or search-only citations');
+    const wikiProposals = (data.proposals ?? []).filter(p => p.origin !== 'profile' && !directions.some(x => x.id === p.id));
+    if (wikiProposals.some(p => normalizeMechanism(p.mechanism) === mechanism)) throw new Error('An extra direction duplicates a wiki proposal; state a genuinely different profile-driven intervention');
+  }
+  for (const p of data.proposals ?? []) {
+    const d = directions.find(x => x.id === p.id);
+    if (p.origin !== undefined && !['wiki', 'profile'].includes(p.origin)) throw new Error('proposal.origin must be wiki or profile');
+    if (d?.status === 'proposed' && normalizeMechanism(p.mechanism) !== normalizeMechanism(d.mechanism)) throw new Error('The selected profile proposal must implement its declared profile direction, not reuse a wiki mechanism under that id');
+    if (p.origin === 'profile' && !d) throw new Error('A selected profile proposal must identify one of the two profile_directions');
+    if (d && d.status !== 'proposed') throw new Error('A needs-diagnosis direction cannot be dispatched as an implementation; obtain the missing evidence first or select a supported wiki direction');
+    if (d && p.origin === 'wiki') throw new Error('Do not label the same direction both wiki-imported and extra profile-derived');
+  }
+  return directions.map(d => ({ ...d, profile_anchor: { path: state.profile.path, sha256: state.profile.sha256,
+    status: state.profile.status, kernel: state.champion } }));
+}
+export function recordAnalysis(state, actorId, data) {
+  requireStage(state, 'WIKI_ANALYSIS');
+  const needs = receiptNeeds(state, actorId, 'root');
+  if (needs.length) throw new Error(`Round ${state.round} wiki gate: ${needs.join('; ')}`);
+  required(data.summary, 'analysis.summary');
+  if ((!data.proposals || !data.proposals.length) && data.external_gap) {
+    state.analysis = { ...(state.analysis ?? {}), summary: data.summary, proposals: state.analysis?.proposals ?? [], external_gap: required(data.external_gap, 'external_gap'), reference_question: data.reference_question ?? null };
+    state.revision += 1; // a documented gap permits bounded research; it does not permit implementation
+    return;
+  }
+  if (!Array.isArray(data.proposals) || !data.proposals.length) throw new Error('analysis.proposals must contain implementable directions; exhaustion triggers structure review, not another human vote');
+  const ids = new Set();
+  const known = new Set(state.participants[actorId].receipts.flatMap(r => r.ids));
+  for (const p of data.proposals) {
+    required(p.id, 'proposal.id'); required(p.mechanism, 'proposal.mechanism'); required(p.expected_effect, 'proposal.expected_effect'); required(p.falsifier, 'proposal.falsifier');
+    if (ids.has(p.id)) throw new Error('Duplicate proposal id'); ids.add(p.id);
+    if (!Array.isArray(p.wiki_ids) || !p.wiki_ids.length || p.wiki_ids.some(id => !known.has(id))) throw new Error('Every proposal must cite actual current-round wiki retrieval ids');
+  }
+  if (state.no_gain_rounds >= state.architecture_review_after && !data.structure_review) throw new Error('Plateau: include a structure_review (work decomposition, kernel boundary, live buffers, recompute/store); do not stop or ask a routine question');
+  const hardwareKnown = new Set(state.participants[actorId].receipts.filter(r => r.same_arch_page).flatMap(r => r.ids));
+  const profileDirections = validateProfileDirections(state, data, known, hardwareKnown);
+  state.analysis = { summary: data.summary,
+    proposals: data.proposals.map(p => ({ ...p, origin: profileDirections.some(d => d.id === p.id) ? 'profile' : (p.origin ?? 'wiki') })),
+    profile_directions: profileDirections, structure_review: data.structure_review,
+    external_gap: data.external_gap ? required(data.external_gap, 'external_gap') : null,
+    reference_question: data.reference_question ? required(data.reference_question, 'reference_question') : null };
+  state.stage = 'IMPLEMENT_VERIFY'; state.revision += 1;
+}
+export function registerVerifier(state, actorId) {
+  if (actorId === state.root_id || state.author_ids?.includes(actorId)) throw new Error('Root or author cannot register as an independent verifier');
+  if (!state.verifier_ids.includes(actorId)) state.verifier_ids.push(actorId);
+  state.revision += 1;
+}
+export function recordEvidence(state, actorId, data, rootDir) {
+  requireStage(state, 'IMPLEMENT_VERIFY');
+  if (actorId === state.root_id || state.author_ids?.includes(actorId) || !state.verifier_ids.includes(actorId)) throw new Error('Evidence must come from a registered independent verifier, never the main loop or an implementation worker');
+  const needs = receiptNeeds(state, actorId, 'verifier');
+  if (needs.length) throw new Error(`Verifier wiki gate: ${needs.join('; ')}`);
+  if (data.round !== state.round || data.spec_revision !== state.spec_revision || data.golden_revision !== state.golden_revision) throw new Error('Stale evidence round/spec/golden');
+  const kernel = kernelIdentity(data.kernel);
+  if (!state.analysis.proposals.some(p => p.id === kernel.id)) throw new Error('Evidence candidate was not proposed in this round');
+  if (!['PASS', 'FAIL', 'INCONCLUSIVE'].includes(data.correctness)) throw new Error('correctness must be PASS/FAIL/INCONCLUSIVE');
+  if (!['VALID', 'INVALID', 'NOT_RUN'].includes(data.measurement)) throw new Error('measurement must be VALID/INVALID/NOT_RUN');
+  if (!['confirmed', 'refuted', 'inconclusive'].includes(data.mechanism)) throw new Error('mechanism must be confirmed/refuted/inconclusive');
+  if (data.correctness !== 'PASS' && data.measurement === 'VALID') throw new Error('No ranking timings from failed correctness');
+  const measured = {};
+  if (data.measurement === 'VALID') {
+    for (const t of state.targets) measured[t.bucket] = positive(data.latency_ns?.[t.bucket], `latency_ns.${t.bucket}`);
+    if (!data.profile_path && (typeof data.profile_unavailable !== 'string' || !data.profile_unavailable.trim())) throw new Error('Verified candidate needs a profile artifact or a concrete unavailable reason bound to evidence_path');
+  }
+  const proof = artifact(data.evidence_path, rootDir);
+  const profile = data.profile_path ? artifact(data.profile_path, rootDir) : null;
+  state.evidence[kernel.id] = { actor_id: actorId, round: state.round, kernel, correctness: data.correctness,
+    measurement: data.measurement, mechanism: data.mechanism, latency_ns: measured, proof, profile,
+    profile_unavailable: data.profile_unavailable, note: data.note ?? '' };
+  state.revision += 1;
+}
+export function settleLoop(state, now = Date.now()) {
+  requireStage(state, 'IMPLEMENT_VERIFY');
+  if (rotationEnabled(state) && !['finished', 'failed'].includes(state.optimizer?.status)) throw new Error('Wait for the round optimizer to finish and collect its owned jobs before settling/rotating; no human vote');
+  const evidence = Object.values(state.evidence);
+  if (!evidence.length) throw new Error('No independent evidence: run the verifier; FROZEN or a worker signal is not a verdict');
+  const valid = evidence.filter(e => e.correctness === 'PASS' && e.measurement === 'VALID');
+  const score = values => state.targets.reduce((sum, t) => sum + t.weight * values[t.bucket] / t.baseline_ns, 0);
+  const meets = e => state.targets.every(t => e.latency_ns[t.bucket] <= t.max_ns);
+  const eligible = valid.some(meets) ? valid.filter(meets) : valid;
+  const winner = eligible.sort((a, b) => score(a.latency_ns) - score(b.latency_ns))[0];
+  const allMet = winner && state.targets.every(t => winner.latency_ns[t.bucket] <= t.max_ns);
+  const improves = winner && state.targets.every(t => winner.latency_ns[t.bucket] <= state.champion_ns[t.bucket])
+    && score(winner.latency_ns) < score(state.champion_ns) * (1 - state.min_improvement_fraction);
+  if (allMet || improves) { state.champion = winner.kernel; state.champion_ns = winner.latency_ns; }
+  // Invalid observations do not establish a plateau or a permanent negative.
+  if (improves) state.no_gain_rounds = 0;
+  else if (valid.length) state.no_gain_rounds += 1;
+  state.history.push({ round: state.round, phase: state.phase, optimizer: state.optimizer ? { ...state.optimizer } : undefined, profile: state.profile, analysis: state.analysis, evidence,
+    champion: state.champion, met: Boolean(allMet), settled_at: now });
+  if (state.optimizer) { state.last_optimizer_model = state.optimizer.model_identity; state.last_optimizer_index = state.optimizer.index; state.previous_round_model = state.optimizer.model_identity; }
+  if (allMet) { state.status = 'MET'; state.stage = 'REVIEW'; }
+  else if (state.round >= state.max_rounds || (now - state.started_at) / 1000 >= state.max_wall_seconds) {
+    state.status = 'BUDGET_EXHAUSTED'; state.stage = 'STOP';
+  } else {
+    // Automatic round transition: never ask which approved direction to pursue next.
+    state.round += 1; state.stage = 'PROFILE'; state.profile = null; state.analysis = null; state.evidence = {}; state.participants = {}; state.reference_reads = 0; state.optimizer = null; state.author_model_routes = [];
+  }
+  state.revision += 1;
+  return { status: state.status, round: state.round, next_action: nextAction(state), champion: state.champion,
+    architecture_review_due: state.no_gain_rounds >= state.architecture_review_after };
+}
+const SEARCH_TOOLS = /^(?:web_search|web_fetch|mcp__.*__(?:web_search|fetch|conduct_research))$/;
+const SHELL = /^(?:pwsh|powershell|bash|sh|shell|exec_command|run_command)$/;
+/** Guard explicit file tools and advertised search tools; shell access is heuristic, not an OS sandbox. */
+export function roundDenial(state, actorId, role, tool, args, cwd, staleRound, adminRoots = [join(cwd, 'records')]) {
+  if (!state) return undefined;
+  const active = state.status === 'RUNNING';
+  const needs = receiptNeeds(state, actorId, role);
+  const gate = `Round ${state.round} ${state.target_gfx}/${state.wiki_arch} wiki gate: ${needs.join('; ')}. Use mi_wiki yourself; old-round, another agent's lookups and skill loading do not count.`;
+  if (active && ['spawn_teammate', 'replace_teammate', 'team_task_create', 'mi_design_round', 'mi_candidate_pipeline', 'mi_correctness_debug_round'].includes(tool)) return 'Fixed single loop: do not rebuild a role/task DAG. Use current-round proposals and mi_worker + fresh subagent for independent directions.';
+  if (active && tool === 'subagent_fork') return 'Use a fresh subagent with the compact approved goal/profile/wiki packet; do not duplicate the main context or fork the author as a verifier.';
+  if (active && tool === 'ask_user_question') return 'Fixed loop: no routine human questions while approved work remains. Continue ' + nextAction(state) + '. Only a genuine permission/safety/budget/human_pause condition permits mi_loop stop, then ask.';
+  if (state.status !== 'MET' && tool === 'update_goal' && args?.action === 'complete') return 'Numeric loop targets are not MET; continue the fixed round instead of completing the runtime goal.';
+  if (tool === 'update_goal' && args?.action === 'edit' && args?.objective !== state.objective) return 'The accepted goal is pinned; scope/target changes need human reapproval, not a reference-code side quest.';
+  if (active && tool === 'create_goal' && args?.objective !== state.objective) return 'Runtime goal must equal the pinned loop objective; do not replace it with a short-term reference-code investigation.';
+  const text = String(args?.command ?? args?.cmd ?? '').replace(/\\/g, '/');
+  const path = String(args?.file_path ?? args?.path ?? '').replace(/\\/g, '/');
+  const knownOther = Object.entries(ARCH).filter(([, arch]) => arch !== state.wiki_arch).map(([gfx]) => gfx);
+  const queryText = JSON.stringify(args ?? {}).replace(/\\/g, '/');
+  if (active && (/kernel-wiki/i.test(path + text) || SEARCH_TOOLS.test(tool))) {
+    const wrongPartition = /(?:wiki\/|--arch\s+)(mi300|mi350|mi400|mi450)/gi;
+    for (const m of (path + ' ' + text + ' ' + queryText).matchAll(wrongPartition)) {
+      const a = m[1].toLowerCase() === 'mi450' ? 'mi400' : m[1].toLowerCase();
+      if (a !== state.wiki_arch) return `Cross-architecture lookup refused: run is pinned to ${state.target_gfx}/${state.wiki_arch}; requested ${m[1]}. Unknown stays unknown.`;
+    }
+  }
+  if (active && SEARCH_TOOLS.test(tool)) {
+    const q = JSON.stringify(args ?? {}).toLowerCase();
+    const families = state.wiki_arch === 'mi350' ? /\bmi(?:300|400|430|450)[a-z]*/i : state.wiki_arch === 'mi400' ? /\bmi(?:300|350|355)[a-z]*/i : /\bmi(?:350|355|400|430|450)[a-z]*/i;
+    if (families.test(q)) return 'Cross-architecture hardware substitution refused. Query the pinned AMD kernel-wiki and preserve unknowns.';
+    if (knownOther.some(gfx => q.includes(gfx)) || /Hopper|Blackwell|\bsm_?(?:90|100)\b/i.test(q)) return 'Cross-architecture hardware substitution refused. Query the pinned AMD kernel-wiki and preserve unknowns.';
+    if (needs.length) return gate;
+    if (!state.analysis?.external_gap) return 'External search is not the default optimization path. Record the exact same-arch wiki gap with mi_loop analyze first; do not restart reference-code research.';
+  }
+  if (active && role !== 'verifier' && referenceSourceLookup(state, tool, args, cwd)) {
+    if (needs.length) return gate;
+    if (!state.analysis?.reference_question) return 'Reference-source research is not the goal. Record the concrete profile-linked reference_question in mi_loop analyze before reading that source.';
+    if ((state.reference_reads ?? 0) >= state.reference_read_limit) return 'Reference-source read budget for this round is spent. Implement the bounded recommendation or test the hypothesis; do not keep reading or ask a routine human question.';
+  }
+  if (active && ['mi_worker'].includes(tool) && state.stage !== 'IMPLEMENT_VERIFY') return `Fixed round: finish ${nextAction(state)} before dispatching implementations`;
+  const writing = tool === 'write' || tool === 'edit';
+  if (!active && writing) {
+    const target = resolve(cwd, args?.file_path ?? '');
+    const key = p => process.platform === 'win32' ? resolve(p).toLowerCase() : resolve(p);
+    if (!adminRoots.some(r => inside(key(r), key(target)))) return 'Fixed loop is stopped or awaiting acceptance: no further kernel edits. Stage2 must start its separately authorized round first; records/reporting remain writable.';
+  }
+  if (!active && SHELL.test(tool) && /\b(?:hipcc|nvcc|rocprofv3)\b|git\s+(?:apply|commit)/i.test(text)) return 'The fixed loop is stopped or awaiting acceptance; do not keep running kernel experiments beyond its budget/scope.';
+  // Administrative records remain writable so failures/unknowns can be recorded without a deadlock.
+  if (active && writing) {
+    const full = resolve(cwd, args?.file_path ?? '').replace(/\\/g, '/');
+    if (/(?:^|\/)records\/(?:goal|spec)\.md$/i.test(full)) return 'The long-term goal/spec is pinned. A changed acceptance contract needs explicit human reapproval, not another in-loop edit.';
+    const pathKey = p => process.platform === 'win32' ? resolve(p).toLowerCase() : resolve(p);
+    const admin = adminRoots.some(r => inside(pathKey(r), pathKey(full)));
+    if (!admin && rotationEnabled(state) && role === 'root') return 'The root is a lightweight controller. Only the assigned fresh round optimizer and its workers author optimization code.';
+    if (!admin && role === 'retired-optimizer') return 'This optimizer round is over. Report to the controller; do not optimize the next round yourself.';
+    if (!admin && role === 'verifier') return 'Independent verifier cannot edit candidate code';
+    if (!admin && staleRound !== undefined && staleRound !== state.round) return 'Worker belongs to an older round; record BLOCKED and ask the main loop to rescope, never continue old code edits.';
+    if (!admin && role !== 'verifier') {
+      if (state.stage !== 'IMPLEMENT_VERIFY') return `Fixed round: code edits wait for ${nextAction(state)}`;
+      if (needs.length) return gate;
+    }
+  }
+  const profiler = /\brocprof(?:v3|-compute|-sys)\b/i.test(text);
+  if (active && SHELL.test(tool) && profiler) {
+    if (rotationEnabled(state) && ['root', 'retired-optimizer'].includes(role)) return 'Profiling belongs to the current round optimizer/independent verifier, not the old optimization context.';
+    if (role === 'worker') return 'Implementation workers do bring-up only; ask the independent verifier/main loop for authorized profiling, not a human vote.';
+    if (['root', 'optimizer'].includes(role) && state.stage === 'PROFILE') {
+      const receipts = state.participants[actorId]?.round === state.round ? state.participants[actorId].receipts : [];
+      if (!receipts.some(r => r.purpose === 'measurement' && r.same_arch_page)) return `Profile setup: mi_wiki get_page purpose=measurement for ${state.wiki_arch} collection rules first; no diagnostic guess before capture.`;
+    } else if (needs.length) return gate;
+  }
+  if (active && SHELL.test(tool) && needs.length && /(?:hipcc|nvcc|git\s+(?:apply|commit)|Set-Content|Add-Content|write_text|writeFile|curl\s|wget\s)/i.test(text)) return gate;
+  return undefined;
+}
+export function renderLoop(state, actorId, role = 'root') {
+  if (!state) return '';
+  const needs = receiptNeeds(state, actorId, role);
+  return [
+    `Fixed kernel loop: goal="${state.objective}"; target=${state.target_gfx}/${state.wiki_arch}; round ${state.round}/${state.max_rounds}; ${state.status}/${state.stage}.`,
+    `Pinned spec=${state.spec_revision}, golden=${state.golden_revision}; champion=${state.champion.id}@${state.champion.commit}; native baseline=${state.native_baseline.id} (never replace the oracle or native comparison).`,
+    `Bucket targets: ${state.targets.map(t => `${t.bucket} <= ${t.max_ns}ns (native ${t.baseline_ns}ns)`).join('; ')}. Next: ${nextAction(state)}.`,
+    rotationEnabled(state) ? `Round optimizer: ${state.optimizer ? `${state.optimizer.model_identity} / ${state.optimizer.session_id} [${state.optimizer.status}]` : 'not assigned; controller must start_optimizer'}. Each round is a NEW agent, next model differs; root only controls immutable state/evidence.` : '',
+    `Your current-round wiki requirements (${role}): ${needs.length ? needs.join('; ') : 'satisfied'}. Every new participant retrieves for itself; no cross-arch guessing or routine human interruption.`,
+    state.analysis?.profile_directions ? `Extra profile directions: ${state.analysis.profile_directions.map(d => `${d.id}/${d.mechanism_family} [${d.status}]`).join('; ')}. They remain separate from the wiki review; implement the ranked shortlist, not every direction automatically.` : '',
+    state.no_gain_rounds >= state.architecture_review_after ? 'STRUCTURE REVIEW DUE inside this round: re-open decomposition/kernel boundaries/live buffers/recompute-store. This is not a stop or a human vote.' : '',
+  ].filter(Boolean).join('\n');
+}
+export function stopLoop(state, reason, detail) {
+  if (!STOP_REASONS.includes(reason)) throw new Error(`stop.reason must be ${STOP_REASONS.join('/')}; no-gain or a difficult reference is not a reason`);
+  required(detail, 'concrete stop detail');
+  state.status = reason === 'budget' ? 'BUDGET_EXHAUSTED' : 'PAUSED'; state.stage = 'STOP';
+  state.stop = { reason, detail }; state.revision += 1;
+}
+export function handleLoopAction(state, action, data, actorId, rootDir) {
+  if (action === 'status') return state;
+  if (action === 'profile') recordProfile(state, data, rootDir);
+  else if (action === 'analyze') recordAnalysis(state, actorId, data);
+  else if (action === 'register_verifier') registerVerifier(state, required(data.session_id, 'session_id'));
+  else if (action === 'record_evidence') recordEvidence(state, actorId, data, rootDir);
+  else if (action === 'settle') return settleLoop(state);
+  else if (action === 'stop') stopLoop(state, data.reason, data.detail);
+  else throw new Error('Unsupported mi_loop action');
+  return { status: state.status, stage: state.stage, round: state.round, revision: state.revision, next_action: nextAction(state) };
+}
+export function conciseStatus(state) {
+  return { objective: state.objective, phase: state.phase, target_gfx: state.target_gfx, wiki_arch: state.wiki_arch,
+    revision: state.revision, round: state.round, status: state.status, stage: state.stage, targets: state.targets,
+    champion: state.champion, optimizer: state.optimizer ?? null, optimizer_models: state.optimizer_models ?? null, evidence_candidates: Object.keys(state.evidence),
+    profile_directions: (state.analysis?.profile_directions ?? []).map(d => ({ id: d.id, mechanism_family: d.mechanism_family, status: d.status })),
+    architecture_review_due: state.no_gain_rounds >= state.architecture_review_after, next_action: nextAction(state) };
+}
+export function participantRole(state, actorId, rootId) {
+  if (actorId === rootId) return 'root';
+  if (isCurrentOptimizer(state, actorId)) return 'optimizer';
+  if (isOptimizerAuthor(state, actorId)) return 'retired-optimizer';
+  return state?.verifier_ids.includes(actorId) ? 'verifier' : 'worker';
+}
+export function enforceWallCap(state, now = Date.now()) {
+  if (state?.status === 'RUNNING' && (now - state.started_at) / 1000 >= state.max_wall_seconds) {
+    state.status = 'BUDGET_EXHAUSTED'; state.stage = 'STOP'; state.revision += 1; return true;
+  }
+  return false;
+}
+export function referenceSourceLookup(state, tool, args, cwd) {
+  if (!['read', 'grep', 'glob'].includes(tool)) return false;
+  const key = p => process.platform === 'win32' ? resolve(p).toLowerCase() : resolve(p);
+  const target = key(resolve(cwd, args?.file_path ?? args?.path ?? '.'));
+  return (state.reference_source_roots ?? []).some(root => inside(key(root), target));
+}
+export function validateInitExtras(c) {
+  if (c.max_goal_rounds !== undefined && (!Number.isSafeInteger(c.max_goal_rounds) || c.max_goal_rounds < 1)) throw new Error('max_goal_rounds must be a positive safe integer');
+  if (c.reference_source_roots !== undefined && !Array.isArray(c.reference_source_roots)) throw new Error('reference_source_roots must be an array');
+  if (c.reference_read_limit !== undefined && (!Number.isSafeInteger(c.reference_read_limit) || c.reference_read_limit < 1)) throw new Error('reference_read_limit must be a positive integer');
+  if (c.architecture_review_after !== undefined && (!Number.isSafeInteger(c.architecture_review_after) || c.architecture_review_after < 1)) throw new Error('architecture_review_after must be a positive integer');
+  if (c.min_improvement_fraction !== undefined && (!Number.isFinite(c.min_improvement_fraction) || c.min_improvement_fraction < 0 || c.min_improvement_fraction >= 1)) throw new Error('min_improvement_fraction must be in [0,1), determined from the approved measurement protocol');
+}
+export function persistWikiAnswer(rootDir, state, actorId, purpose, answer) {
+  const dir = join(dirname(loopPath(rootDir, state.root_id)), 'wiki', `r${state.round}`);
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, `${String(actorId).replace(/[^a-zA-Z0-9_-]/g, '_')}-${purpose}-${state.revision}.json`);
+  writeFileSync(file, JSON.stringify(answer, null, 2) + '\n', 'utf8');
+  return file;
+}

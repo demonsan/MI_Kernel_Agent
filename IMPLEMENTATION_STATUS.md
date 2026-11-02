@@ -18,6 +18,7 @@ claim that a component behaves as designed beyond the tests named below.
 | `skills/heliosr-1p4g-config` | Present | Not inventoried here |
 | `skills/heliosp-perf-apply` | Present | Not inventoried here |
 | `skills/mi355-profiling` | Derived, unverified here | Written for gfx950 over a vendored public source at a pinned commit; `source-reported` confidence, no local measurement |
+| `skills/rocprof-report` | Proposed (not admitted) | Helpers unit-tested on synthetic captures and run on internal gfx950 rocprofv3 captures; no GPU collection done with it yet; `improvements/proposals/rocprof-report-skill.md` |
 | `skills/session-collect` | Working | Tested against a live roster of four members including a replaced pair |
 | `workflow/pr-review` | Working, with known limitations | `workflow/pr-review/docs/known-limitations.md` |
 | `agent/` | Defined, not installed | Design only; creates no agents, jobs, leases, or approvals |

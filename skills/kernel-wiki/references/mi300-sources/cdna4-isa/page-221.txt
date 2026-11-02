@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  if ((64'F(S0.f16) == +INF) || (64'F(S0.f16) == -INF) || isNAN(64'F(S0.f16))) then
+      D0.i16 = 16'0
+  else
+      D0.i16 = 16'I(exponent(S0.f16) - 15 + 1)
+  endif
+
+
+Notes
+
+This operation satisfies the invariant S0.f16 = significand * (2 ** exponent). See also V_FREXP_MANT_F16,
+which returns the significand. See the C library function frexp() for more information.
+
+
+
+V_FLOOR_F16                                                                             68
+
+Round the half-precision float input down to previous integer and store the result in floating point format into
+a vector register.
+
+
+  D0.f16 = trunc(S0.f16);
+  if ((S0.f16 < 16'0.0) && (S0.f16 != D0.f16)) then
+      D0.f16 += -16'1.0
+  endif
+
+
+
+
+V_CEIL_F16                                                                               69
+
+Round the half-precision float input up to next integer and store the result in floating point format into a vector
+register.
+
+
+  D0.f16 = trunc(S0.f16);
+  if ((S0.f16 > 16'0.0) && (S0.f16 != D0.f16)) then
+      D0.f16 += 16'1.0
+  endif
+
+
+
+
+V_TRUNC_F16                                                                             70
+
+Compute the integer part of a half-precision float input using round toward zero semantics and store the result
+in floating point format into a vector register.
+
+
+  D0.f16 = trunc(S0.f16)
+
+
+
+
+V_RNDNE_F16                                                                            71
+
+
+
+
+12.8. VOP1 Instructions                                                                                213 of 600

@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+      s_branch label    // Set SIMM16 = +4 = 0x0004
+      s_nop 0    // 4 bytes
+  label:
+      s_nop 0    // 4 bytes
+      s_branch label    // Set SIMM16 = -8 = 0xfff8
+
+
+
+
+S_WAKEUP                                                                                3
+
+Allow a wave to 'ping' all the other waves in its threadgroup to force them to wake up early from an S_SLEEP
+instruction.
+
+The ping is ignored if the waves are not sleeping. This allows for efficient polling on a memory location. The
+waves which are polling can sit in a long S_SLEEP between memory reads, but the wave which writes the value
+can tell them all to wake up early now that the data is available. This method is also safe from races since any
+waves that miss the ping resume when they complete their S_SLEEP.
+
+If the wave executing S_WAKEUP is in a threadgroup (in_tg set), then it wakes up all waves associated with the
+same threadgroup ID. Otherwise, S_WAKEUP is treated as an S_NOP.
+
+
+
+S_CBRANCH_SCC0                                                                          4
+
+If SCC is 0 then jump to a constant offset relative to the current PC.
+
+The literal argument is a signed DWORD offset relative to the PC of the next instruction.
+
+
+  if SCC == 1'0U then
+      PC = PC + signext(SIMM16.i16 * 16'4) + 4LL
+  else
+      PC = PC + 4LL
+  endif
+
+
+
+
+S_CBRANCH_SCC1                                                                          5
+
+If SCC is 1 then jump to a constant offset relative to the current PC.
+
+The literal argument is a signed DWORD offset relative to the PC of the next instruction.
+
+
+  if SCC == 1'1U then
+      PC = PC + signext(SIMM16.i16 * 16'4) + 4LL
+  else
+      PC = PC + 4LL
+  endif
+
+
+
+
+
+12.5. SOPP Instructions                                                                                143 of 600

@@ -1,0 +1,38 @@
+CDNA4 Instruction Set Architecture
+
+
+Opcode # Name                          Opcode # Name
+39       GLOBAL_LOAD_LDS_SBYTE          104      GLOBAL_ATOMIC_AND_X2
+40       GLOBAL_LOAD_LDS_USHORT        105      GLOBAL_ATOMIC_OR_X2
+41       GLOBAL_LOAD_LDS_SSHORT        106      GLOBAL_ATOMIC_XOR_X2
+42      GLOBAL_LOAD_LDS_DWORD        107      GLOBAL_ATOMIC_INC_X2
+64       GLOBAL_ATOMIC_SWAP            108      GLOBAL_ATOMIC_DEC_X2
+65      GLOBAL_ATOMIC_CMPSWAP        125      GLOBAL_LOAD_LDS_DWORDX4
+66       GLOBAL_ATOMIC_ADD              126      GLOBAL_LOAD_LDS_DWORDX3
+67       GLOBAL_ATOMIC_SUB
+
+13.6.3. SCRATCH
+
+                                Table 104. SCRATCH Opcodes
+
+Opcode # Name                           Opcode # Name
+16       SCRATCH_LOAD_UBYTE              30       SCRATCH_STORE_DWORDX3
+17       SCRATCH_LOAD_SBYTE              31       SCRATCH_STORE_DWORDX4
+18       SCRATCH_LOAD_USHORT            32       SCRATCH_LOAD_UBYTE_D16
+19       SCRATCH_LOAD_SSHORT             33       SCRATCH_LOAD_UBYTE_D16_HI
+20      SCRATCH_LOAD_DWORD             34       SCRATCH_LOAD_SBYTE_D16
+21      SCRATCH_LOAD_DWORDX2           35       SCRATCH_LOAD_SBYTE_D16_HI
+22      SCRATCH_LOAD_DWORDX3           36       SCRATCH_LOAD_SHORT_D16
+23      SCRATCH_LOAD_DWORDX4           37       SCRATCH_LOAD_SHORT_D16_HI
+24       SCRATCH_STORE_BYTE               38       SCRATCH_LOAD_LDS_UBYTE
+25       SCRATCH_STORE_BYTE_D16_HI       39       SCRATCH_LOAD_LDS_SBYTE
+26       SCRATCH_STORE_SHORT             40       SCRATCH_LOAD_LDS_USHORT
+27       SCRATCH_STORE_SHORT_D16_HI     41       SCRATCH_LOAD_LDS_SSHORT
+28      SCRATCH_STORE_DWORD            42      SCRATCH_LOAD_LDS_DWORD
+29       SCRATCH_STORE_DWORDX2
+
+
+
+
+
+13.6. Flat Formats                                                                                     600 of 600

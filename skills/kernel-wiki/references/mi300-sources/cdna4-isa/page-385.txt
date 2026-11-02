@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+If OPSEL[3] is 0 the result is written to 16 LSBs of destination VGPR and the high 16 bits are preserved.
+
+If OPSEL[3] is 1 the result is written to 16 MSBs of destination VGPR and the low 16 bits are preserved.
+
+
+
+V_FMA_F16                                                                              518
+
+Multiply two half-precision float inputs and add a third input using fused multiply add, and store the result into
+a vector register.
+
+
+  D0.f16 = fma(S0.f16, S1.f16, S2.f16)
+
+
+Notes
+
+0.5ULP accuracy, denormals are supported.
+
+If OPSEL[3] is 0 Result is written to 16 LSBs of destination VGPR and hi 16 bits are preserved.
+
+If OPSEL[3] is 1 Result is written to 16 MSBs of destination VGPR and lo 16 bits are preserved.
+
+
+
+V_DIV_FIXUP_F16                                                                        519
+
+Given a half-precision float quotient in the first input, a denominator in the second input and a numerator in
+the third input, detect and apply corner cases related to division, including divide by zero, NaN inputs and
+overflow, and modify the quotient accordingly. Generate any invalid, denormal and divide-by-zero exceptions
+that are a result of the division. Store the modified quotient into a vector register.
+
+This operation handles corner cases in a division macro such as divide by zero and NaN inputs. This operation
+is well defined when the quotient is approximately equal to the numerator divided by the denominator. Other
+inputs produce a predictable result but may not be mathematically useful.
+
+
+  sign_out = (sign(S1.f16) ^ sign(S2.f16));
+  if isNAN(64'F(S2.f16)) then
+      D0.f16 = 16'F(cvtToQuietNAN(64'F(S2.f16)))
+  elsif isNAN(64'F(S1.f16)) then
+      D0.f16 = 16'F(cvtToQuietNAN(64'F(S1.f16)))
+  elsif ((64'F(S1.f16) == 0.0) && (64'F(S2.f16) == 0.0)) then
+      // 0/0
+      D0.f16 = 16'F(0xfe00)
+  elsif ((64'F(abs(S1.f16)) == +INF) && (64'F(abs(S2.f16)) == +INF)) then
+      // inf/inf
+      D0.f16 = 16'F(0xfe00)
+  elsif ((64'F(S1.f16) == 0.0) || (64'F(abs(S2.f16)) == +INF)) then
+      // x/0, or inf/y
+      D0.f16 = sign_out ? -INF.f16 : +INF.f16
+  elsif ((64'F(abs(S1.f16)) == +INF) || (64'F(S2.f16) == 0.0)) then
+      // x/inf, 0/y
+      D0.f16 = sign_out ? -16'0.0 : 16'0.0
+  else
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     377 of 600

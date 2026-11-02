@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Store 32 bits of data from a vector input register into a data share. The memory base address is provided as an
+immediate value and the lane ID is used as an offset.
+
+
+  declare OFFSET0 : 8'U;
+  declare OFFSET1 : 8'U;
+  MEM[32'I({ OFFSET1, OFFSET0 } + M0[15 : 0]) + laneID.i32 * 4].u32 = DATA0.u32
+
+
+
+
+DS_WRITE_B8                                                                             30
+
+Store 8 bits of data from a vector register into a data share.
+
+
+  MEM[ADDR].b8 = DATA[7 : 0]
+
+
+
+
+DS_WRITE_B16                                                                            31
+
+Store 16 bits of data from a vector register into a data share.
+
+
+  MEM[ADDR].b16 = DATA[15 : 0]
+
+
+
+
+DS_ADD_RTN_U32                                                                         32
+
+Add two unsigned 32-bit integer values stored in the data register and a location in a data share. Store the
+original value from data share into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u32;
+  MEM[addr].u32 += DATA.u32;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+DS_SUB_RTN_U32                                                                         33
+
+Subtract an unsigned 32-bit integer value stored in the data register from a value stored in a location in a data
+share. Store the original value from data share into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u32;
+  MEM[addr].u32 -= DATA.u32;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+12.12. LDS Instructions                                                                                 464 of 600

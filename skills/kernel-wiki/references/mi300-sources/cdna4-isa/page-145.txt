@@ -1,0 +1,59 @@
+CDNA4 Instruction Set Architecture
+
+12.4. SOPC Instructions
+
+
+
+
+Instructions in this format may use a 32-bit literal constant which occurs immediately after the instruction.
+
+S_CMP_EQ_I32                                                                             0
+
+Set SCC to 1 iff the first scalar input is equal to the second scalar input.
+
+
+  SCC = S0.i32 == S1.i32
+
+
+Notes
+
+Note that S_CMP_EQ_I32 and S_CMP_EQ_U32 are identical opcodes, but both are provided for symmetry.
+
+
+
+S_CMP_LG_I32                                                                             1
+
+Set SCC to 1 iff the first scalar input is less than or greater than the second scalar input.
+
+
+  SCC = S0.i32 <> S1.i32
+
+
+Notes
+
+Note that S_CMP_LG_I32 and S_CMP_LG_U32 are identical opcodes, but both are provided for symmetry.
+
+
+
+S_CMP_GT_I32                                                                             2
+
+Set SCC to 1 iff the first scalar input is greater than the second scalar input.
+
+
+  SCC = S0.i32 > S1.i32
+
+
+
+
+S_CMP_GE_I32                                                                             3
+
+Set SCC to 1 iff the first scalar input is greater than or equal to the second scalar input.
+
+
+  SCC = S0.i32 >= S1.i32
+
+
+
+
+
+12.4. SOPC Instructions                                                                                137 of 600

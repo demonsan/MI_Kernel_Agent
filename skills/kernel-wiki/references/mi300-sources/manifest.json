@@ -1,0 +1,1456 @@
+{
+  "schema_version": 1,
+  "page_numbering": "1-based physical PDF pages",
+  "renderer": "PyMuPDF 1.28.2",
+  "dpi": 130,
+  "sources": [
+    {
+      "id": "mi300-bandwidth",
+      "filename": "mi300_gpu_bandwidth.pdf",
+      "sha256": "02e985b67ca032c9826bfde6b01146a359db3a5bd08b1c74885a79ca406979e7",
+      "bytes": 741765,
+      "page_count": 30,
+      "metadata": {
+        "format": "PDF 1.5",
+        "title": "AMD Instinct™MI300 GPU Memory Bandwidth",
+        "author": "",
+        "subject": "",
+        "keywords": "",
+        "creator": "LaTeX with acmart 2024/04/03 v2.05 Typesetting articles for the Association for Computing Machinery and hyperref 2024-01-20 v7.01h Hypertext links for LaTeX",
+        "producer": "pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) kpathsea version 6.4.0",
+        "creationDate": "D:20240607163703-05'00'",
+        "modDate": "D:20240607163703-05'00'",
+        "trapped": "",
+        "encryption": null
+      },
+      "toc": [
+        [
+          1,
+          "Abstract",
+          1
+        ],
+        [
+          1,
+          "1 Introduction",
+          1
+        ],
+        [
+          1,
+          "2 MI300 Theoretical Bandwidth",
+          2
+        ],
+        [
+          2,
+          "2.1 Performance Architecture",
+          2
+        ],
+        [
+          2,
+          "2.2 Theoretical Bandwidth",
+          4
+        ],
+        [
+          1,
+          "3 MI300 Attainable Bandwidth",
+          6
+        ],
+        [
+          2,
+          "3.1 Frontend Workgroup and Wave Dispatch",
+          7
+        ],
+        [
+          2,
+          "3.2 Compute Unit",
+          8
+        ],
+        [
+          2,
+          "3.3 ta",
+          10
+        ],
+        [
+          2,
+          "3.4 tcp",
+          12
+        ],
+        [
+          2,
+          "3.5 Vector-L2 Cache",
+          17
+        ],
+        [
+          1,
+          "4 MI300 Bandwidth Attainment Analysis",
+          19
+        ],
+        [
+          2,
+          "4.1 Perfmons and Performance Metrics",
+          19
+        ],
+        [
+          2,
+          "4.2 Performance Analysis",
+          20
+        ],
+        [
+          1,
+          "5 Summary",
+          25
+        ],
+        [
+          1,
+          "References",
+          26
+        ],
+        [
+          1,
+          "A Performance Events",
+          26
+        ],
+        [
+          1,
+          "B Performance Metrics",
+          26
+        ],
+        [
+          1,
+          "C Level Counters",
+          26
+        ],
+        [
+          2,
+          "C.1 Design",
+          26
+        ],
+        [
+          2,
+          "C.2 Usage",
+          29
+        ],
+        [
+          1,
+          "D Multi-instance Counters",
+          29
+        ]
+      ]
+    },
+    {
+      "id": "mi350-architecture",
+      "filename": "mi350_gfxip_arch.pdf",
+      "sha256": "9ba0cf9d0d1e1a65950b660354e394ef9468bbe425bdd6e3ac7da8357975b744",
+      "bytes": 1782805,
+      "page_count": 52,
+      "metadata": {
+        "format": "PDF 1.5",
+        "title": "",
+        "author": "",
+        "subject": "",
+        "keywords": "",
+        "creator": "LaTeX with hyperref",
+        "producer": "pdfTeX-1.40.26",
+        "creationDate": "D:20250519111717-05'00'",
+        "modDate": "D:20250519111717-05'00'",
+        "trapped": "",
+        "encryption": null
+      },
+      "toc": [
+        [
+          1,
+          "MI350 Architecture Overview",
+          9
+        ],
+        [
+          1,
+          "Command Processor",
+          15
+        ],
+        [
+          2,
+          "Micro Architecture",
+          15
+        ],
+        [
+          3,
+          "Dispatch Prewalk Fast Skip",
+          15
+        ],
+        [
+          2,
+          "Delta Features",
+          16
+        ],
+        [
+          1,
+          "Shader IO Subsystem",
+          17
+        ],
+        [
+          2,
+          "Micro Architecture",
+          17
+        ],
+        [
+          2,
+          "Delta Features",
+          19
+        ],
+        [
+          1,
+          "Shader Engine",
+          21
+        ],
+        [
+          2,
+          "Mircro Architecture",
+          21
+        ],
+        [
+          3,
+          "Compute",
+          21
+        ],
+        [
+          4,
+          "Data Types and Compute Pipelines",
+          21
+        ],
+        [
+          4,
+          "Vector and Tensor",
+          22
+        ],
+        [
+          4,
+          "Transcendental",
+          23
+        ],
+        [
+          3,
+          "vgpr and sgpr",
+          24
+        ],
+        [
+          3,
+          "lds",
+          25
+        ],
+        [
+          2,
+          "Delta Features",
+          26
+        ],
+        [
+          3,
+          "sp",
+          26
+        ],
+        [
+          3,
+          "lds",
+          28
+        ],
+        [
+          1,
+          "Vector L1 Cache",
+          31
+        ],
+        [
+          2,
+          "Micro Architecture",
+          31
+        ],
+        [
+          3,
+          "WBINV2 Latency Hiding",
+          32
+        ],
+        [
+          3,
+          "Tagram Hash",
+          32
+        ],
+        [
+          3,
+          "UTCL1 Page Sizes",
+          34
+        ],
+        [
+          2,
+          "Delta Features",
+          35
+        ],
+        [
+          1,
+          "L2 Cache",
+          37
+        ],
+        [
+          2,
+          "Micro Architecture",
+          37
+        ],
+        [
+          2,
+          "Delta Features",
+          39
+        ],
+        [
+          3,
+          "CU Clients Support",
+          39
+        ],
+        [
+          3,
+          "Channel Interleaving",
+          40
+        ],
+        [
+          3,
+          "288GB HBM Support",
+          41
+        ],
+        [
+          3,
+          "Hole Arbitration Enhancement",
+          41
+        ],
+        [
+          3,
+          "MI300 Bug Fixes",
+          43
+        ],
+        [
+          3,
+          "Perfmon Enhancement",
+          43
+        ]
+      ]
+    },
+    {
+      "id": "mi350-perfmon",
+      "filename": "MI350_perfmon_spec.pdf",
+      "sha256": "fa8cf99963424f0946bb01d696fdfc4aac6f4a360c674c87f381cff016b39b90",
+      "bytes": 1520062,
+      "page_count": 32,
+      "metadata": {
+        "format": "PDF 1.4",
+        "title": "Machine Instinct™ MI350 Performance Monitoring: Events and Metrics",
+        "author": "Xiaomin Lu",
+        "subject": "",
+        "keywords": "",
+        "creator": "Xiaomin Lu",
+        "producer": "Asciidoctor PDF 2.3.18, based on Prawn 2.4.0",
+        "creationDate": "D:20250121002625-06'00'",
+        "modDate": "D:20250121002614-06'00'",
+        "trapped": "",
+        "encryption": null
+      },
+      "toc": [
+        [
+          1,
+          "Machine Instinct™ MI350 Performance Monitoring: Events and Metrics",
+          1
+        ],
+        [
+          1,
+          "Specification Agreement",
+          2
+        ],
+        [
+          2,
+          "List of Figures",
+          5
+        ],
+        [
+          2,
+          "List of Tables",
+          5
+        ],
+        [
+          1,
+          "Table of Contents",
+          4
+        ],
+        [
+          1,
+          "Document History",
+          6
+        ],
+        [
+          1,
+          "1. Introduction",
+          7
+        ],
+        [
+          1,
+          "2. MI350 Perfmon Events",
+          8
+        ],
+        [
+          2,
+          "2.1. Compute Unit Perfmon Events",
+          8
+        ],
+        [
+          3,
+          "2.1.1. Instruction Mix",
+          8
+        ],
+        [
+          3,
+          "2.1.2. Wave Counting",
+          9
+        ],
+        [
+          3,
+          "2.1.3. LDS Accesses",
+          9
+        ],
+        [
+          3,
+          "2.1.4. Floating Point and Integer Operation Counting",
+          9
+        ],
+        [
+          3,
+          "2.1.5. Pipeline Activities",
+          10
+        ],
+        [
+          3,
+          "2.1.6. Instruction Cache and Scalar Data Cache",
+          11
+        ],
+        [
+          3,
+          "2.1.7. Level Counting and Latency Measurement",
+          11
+        ],
+        [
+          3,
+          "2.1.8. Compute Unit Activities",
+          12
+        ],
+        [
+          2,
+          "2.2. GL1 Perfmon Events",
+          12
+        ],
+        [
+          3,
+          "2.2.1. Texture Addresser Perfmon Events",
+          12
+        ],
+        [
+          3,
+          "2.2.2. Texture Data Perfmon Events",
+          13
+        ],
+        [
+          3,
+          "2.2.3. TCP Perfmon Events",
+          13
+        ],
+        [
+          3,
+          "2.2.4. UTCL1 Perfmon Events",
+          14
+        ],
+        [
+          2,
+          "2.3. GL2 Perfmon Events",
+          15
+        ],
+        [
+          3,
+          "2.3.1. TCA Perfmon Events",
+          15
+        ],
+        [
+          3,
+          "2.3.2. GL2C Perfmon Events",
+          15
+        ],
+        [
+          2,
+          "2.4. SPI Perfmon Events",
+          17
+        ],
+        [
+          2,
+          "2.5. CPC Perfmon Events",
+          19
+        ],
+        [
+          2,
+          "2.6. GRBM Perfmon Events",
+          19
+        ],
+        [
+          1,
+          "3. MI350 Perfmon Enhancement",
+          21
+        ],
+        [
+          2,
+          "3.1. CPC",
+          21
+        ],
+        [
+          2,
+          "3.2. SPI",
+          21
+        ],
+        [
+          2,
+          "3.3. SQ",
+          23
+        ],
+        [
+          2,
+          "3.4. TA/TD/TCP",
+          23
+        ],
+        [
+          2,
+          "3.5. TCC",
+          24
+        ],
+        [
+          1,
+          "Appendix",
+          25
+        ],
+        [
+          2,
+          "Level Counting",
+          26
+        ],
+        [
+          2,
+          "References",
+          28
+        ],
+        [
+          2,
+          "Glossary",
+          29
+        ]
+      ]
+    },
+    {
+      "id": "cdna4-isa",
+      "filename": "amd-instinct-cdna4-instruction-set-architecture.pdf",
+      "sha256": "c459fb8db759006da52df57b5d7b913686ed7a68b52dc76e3f557f553a5d667f",
+      "bytes": 4596505,
+      "page_count": 608,
+      "metadata": {
+        "format": "PDF 1.4",
+        "title": "CDNA4 Instruction Set Architecture: Reference Guide",
+        "author": "",
+        "subject": "",
+        "keywords": "",
+        "creator": "",
+        "producer": "Asciidoctor PDF 2.3.19, based on Prawn 2.4.0",
+        "creationDate": "D:20250806171608+01'00'",
+        "modDate": "D:20250410171526+01'00'",
+        "trapped": "",
+        "encryption": null
+      },
+      "toc": [
+        [
+          1,
+          "CDNA4 Instruction Set Architecture: Reference Guide",
+          1
+        ],
+        [
+          1,
+          "Contents",
+          4
+        ],
+        [
+          1,
+          "Preface",
+          9
+        ],
+        [
+          2,
+          "About This Document",
+          9
+        ],
+        [
+          2,
+          "Audience",
+          9
+        ],
+        [
+          2,
+          "Organization",
+          9
+        ],
+        [
+          2,
+          "Conventions",
+          10
+        ],
+        [
+          2,
+          "Contact Information",
+          10
+        ],
+        [
+          1,
+          "Chapter 1. Introduction",
+          11
+        ],
+        [
+          2,
+          "1.1. Terminology",
+          12
+        ],
+        [
+          1,
+          "Chapter 2. Program Organization",
+          13
+        ],
+        [
+          2,
+          "2.1. Compute Shaders",
+          13
+        ],
+        [
+          2,
+          "2.2. Data Sharing",
+          13
+        ],
+        [
+          3,
+          "2.2.1. Local Data Share (LDS)",
+          14
+        ],
+        [
+          2,
+          "2.3. Device Memory",
+          14
+        ],
+        [
+          1,
+          "Chapter 3. Kernel State",
+          16
+        ],
+        [
+          2,
+          "3.1. State Overview",
+          16
+        ],
+        [
+          2,
+          "3.2. Program Counter (PC)",
+          17
+        ],
+        [
+          2,
+          "3.3. EXECute Mask",
+          17
+        ],
+        [
+          2,
+          "3.4. Status registers",
+          17
+        ],
+        [
+          2,
+          "3.5. Mode register",
+          18
+        ],
+        [
+          2,
+          "3.6. GPRs and LDS",
+          19
+        ],
+        [
+          3,
+          "3.6.1. Out-of-Range behavior",
+          19
+        ],
+        [
+          3,
+          "3.6.2. SGPR Allocation and storage",
+          20
+        ],
+        [
+          3,
+          "3.6.3. SGPR Alignment",
+          20
+        ],
+        [
+          3,
+          "3.6.4. VGPR Allocation and Alignment",
+          20
+        ],
+        [
+          3,
+          "3.6.5. LDS Allocation and Clamping",
+          21
+        ],
+        [
+          2,
+          "3.7. M0 Memory Descriptor",
+          21
+        ],
+        [
+          2,
+          "3.8. SCC: Scalar Condition code",
+          21
+        ],
+        [
+          2,
+          "3.9. Vector Compares: VCC and VCCZ",
+          21
+        ],
+        [
+          2,
+          "3.10. Trap and Exception registers",
+          22
+        ],
+        [
+          3,
+          "3.10.1. Trap Status register",
+          23
+        ],
+        [
+          2,
+          "3.11. Memory Violations",
+          23
+        ],
+        [
+          2,
+          "3.12. Hardware ID Registers",
+          24
+        ],
+        [
+          2,
+          "3.13. GPR Initialization",
+          24
+        ],
+        [
+          1,
+          "Chapter 4. Program Flow Control",
+          26
+        ],
+        [
+          2,
+          "4.1. Program Control",
+          26
+        ],
+        [
+          2,
+          "4.2. Branching",
+          26
+        ],
+        [
+          2,
+          "4.3. Workgroups",
+          27
+        ],
+        [
+          2,
+          "4.4. Data Dependency Resolution",
+          27
+        ],
+        [
+          2,
+          "4.5. Manually Inserted Wait States (NOPs)",
+          28
+        ],
+        [
+          2,
+          "4.6. Arbitrary Divergent Control Flow",
+          29
+        ],
+        [
+          1,
+          "Chapter 5. Scalar ALU Operations",
+          32
+        ],
+        [
+          2,
+          "5.1. SALU Instruction Formats",
+          32
+        ],
+        [
+          2,
+          "5.2. Scalar ALU Operands",
+          32
+        ],
+        [
+          2,
+          "5.3. Scalar Condition Code (SCC)",
+          34
+        ],
+        [
+          2,
+          "5.4. Integer Arithmetic Instructions",
+          34
+        ],
+        [
+          2,
+          "5.5. Conditional Instructions",
+          35
+        ],
+        [
+          2,
+          "5.6. Comparison Instructions",
+          35
+        ],
+        [
+          2,
+          "5.7. Bit-Wise Instructions",
+          35
+        ],
+        [
+          2,
+          "5.8. Access Instructions",
+          37
+        ],
+        [
+          1,
+          "Chapter 6. Vector ALU Operations",
+          39
+        ],
+        [
+          2,
+          "6.1. Microcode Encodings",
+          39
+        ],
+        [
+          2,
+          "6.2. Operands",
+          40
+        ],
+        [
+          3,
+          "6.2.1. Instruction Inputs",
+          40
+        ],
+        [
+          3,
+          "6.2.2. Instruction Outputs",
+          41
+        ],
+        [
+          3,
+          "6.2.3. Out-of-Range GPRs",
+          42
+        ],
+        [
+          2,
+          "6.3. Instructions",
+          42
+        ],
+        [
+          2,
+          "6.4. Denormalized and Rounding Modes",
+          45
+        ],
+        [
+          2,
+          "6.5. ALU Clamp Bit Usage",
+          45
+        ],
+        [
+          2,
+          "6.6. VGPR Indexing",
+          45
+        ],
+        [
+          3,
+          "6.6.1. Indexing Instructions",
+          45
+        ],
+        [
+          3,
+          "6.6.2. VGPR Indexing Details",
+          46
+        ],
+        [
+          2,
+          "6.7. Packed Math",
+          46
+        ],
+        [
+          3,
+          "6.7.1. Packed Convert",
+          47
+        ],
+        [
+          1,
+          "Chapter 7. Matrix Arithmetic Instructions",
+          49
+        ],
+        [
+          2,
+          "7.1. Matrix fused-multiply-add (MFMA)",
+          49
+        ],
+        [
+          3,
+          "7.1.1. Notation",
+          50
+        ],
+        [
+          3,
+          "7.1.2. List of Dense MFMA instructions",
+          51
+        ],
+        [
+          3,
+          "7.1.3. Usage examples",
+          52
+        ],
+        [
+          3,
+          "7.1.4. General input and output layout",
+          55
+        ],
+        [
+          3,
+          "7.1.5. 8-bit and Smaller Matrix Operations and Layouts",
+          58
+        ],
+        [
+          3,
+          "7.1.6. Broadcasting values",
+          61
+        ],
+        [
+          2,
+          "7.2. Block Scaled Matrices",
+          63
+        ],
+        [
+          3,
+          "7.2.1. MFMA with Block Exponent Scaling",
+          64
+        ],
+        [
+          2,
+          "7.3. BF8 / FP8 and Smaller Formats and Conversions",
+          65
+        ],
+        [
+          2,
+          "7.4. Floating-point handling details and formats",
+          68
+        ],
+        [
+          2,
+          "7.5. Sparse Matrices",
+          68
+        ],
+        [
+          3,
+          "7.5.1. Details of Sparsity Structure",
+          70
+        ],
+        [
+          2,
+          "7.6. Dependency Resolution: Required Independent Instructions",
+          74
+        ],
+        [
+          1,
+          "Chapter 8. Scalar Memory Operations",
+          78
+        ],
+        [
+          2,
+          "8.1. Microcode Encoding",
+          78
+        ],
+        [
+          2,
+          "8.2. Operations",
+          79
+        ],
+        [
+          3,
+          "8.2.1. S_LOAD_DWORD, S_STORE_DWORD",
+          79
+        ],
+        [
+          3,
+          "8.2.2. Scalar Atomic Operations",
+          80
+        ],
+        [
+          3,
+          "8.2.3. S_DCACHE_INV, S_DCACHE_WB",
+          80
+        ],
+        [
+          3,
+          "8.2.4. S_MEMTIME",
+          80
+        ],
+        [
+          3,
+          "8.2.5. S_MEMREALTIME",
+          81
+        ],
+        [
+          2,
+          "8.3. Dependency Checking",
+          81
+        ],
+        [
+          2,
+          "8.4. Alignment and Bounds Checking",
+          81
+        ],
+        [
+          1,
+          "Chapter 9. Vector Memory Operations",
+          82
+        ],
+        [
+          2,
+          "9.1. Vector Memory Buffer Instructions",
+          82
+        ],
+        [
+          3,
+          "9.1.1. Simplified Buffer Addressing",
+          83
+        ],
+        [
+          3,
+          "9.1.2. Buffer Instructions",
+          83
+        ],
+        [
+          3,
+          "9.1.3. VGPR Usage",
+          84
+        ],
+        [
+          3,
+          "9.1.4. Buffer Data",
+          85
+        ],
+        [
+          3,
+          "9.1.5. Buffer Addressing",
+          86
+        ],
+        [
+          3,
+          "9.1.6. 16-bit Memory Operations",
+          90
+        ],
+        [
+          3,
+          "9.1.7. Alignment",
+          90
+        ],
+        [
+          3,
+          "9.1.8. Buffer Resource",
+          90
+        ],
+        [
+          3,
+          "9.1.9. Memory Buffer Load to LDS",
+          91
+        ],
+        [
+          3,
+          "9.1.10. Memory Scope and Temporal Control",
+          92
+        ],
+        [
+          3,
+          "9.1.11. Data Formats",
+          94
+        ],
+        [
+          2,
+          "9.2. Float Memory Atomics",
+          95
+        ],
+        [
+          3,
+          "9.2.1. Rounding of Float Atomics",
+          96
+        ],
+        [
+          3,
+          "9.2.2. Denormal (Subnormal) Handling",
+          96
+        ],
+        [
+          3,
+          "9.2.3. NaN Handling",
+          96
+        ],
+        [
+          1,
+          "Chapter 10. Flat Memory Instructions",
+          98
+        ],
+        [
+          2,
+          "10.1. Flat Memory Instruction",
+          98
+        ],
+        [
+          2,
+          "10.2. Instructions",
+          100
+        ],
+        [
+          3,
+          "10.2.1. Ordering",
+          100
+        ],
+        [
+          3,
+          "10.2.2. Important Timing Consideration",
+          100
+        ],
+        [
+          2,
+          "10.3. Addressing",
+          100
+        ],
+        [
+          3,
+          "10.3.1. Atomics",
+          101
+        ],
+        [
+          2,
+          "10.4. Global",
+          101
+        ],
+        [
+          2,
+          "10.5. Scratch",
+          101
+        ],
+        [
+          2,
+          "10.6. Data",
+          102
+        ],
+        [
+          2,
+          "10.7. Scratch Space (Private)",
+          102
+        ],
+        [
+          1,
+          "Chapter 11. Data Share Operations",
+          103
+        ],
+        [
+          2,
+          "11.1. Overview",
+          103
+        ],
+        [
+          2,
+          "11.2. Dataflow in Memory Hierarchy",
+          104
+        ],
+        [
+          2,
+          "11.3. LDS Access",
+          104
+        ],
+        [
+          3,
+          "11.3.1. Data Share Indexed and Atomic Access",
+          104
+        ],
+        [
+          2,
+          "11.4. MFMA Transpose Load from LDS",
+          106
+        ],
+        [
+          1,
+          "Chapter 12. Instructions",
+          108
+        ],
+        [
+          2,
+          "12.1. SOP2 Instructions",
+          108
+        ],
+        [
+          2,
+          "12.2. SOPK Instructions",
+          121
+        ],
+        [
+          2,
+          "12.3. SOP1 Instructions",
+          127
+        ],
+        [
+          2,
+          "12.4. SOPC Instructions",
+          145
+        ],
+        [
+          2,
+          "12.5. SOPP Instructions",
+          150
+        ],
+        [
+          3,
+          "12.5.1. Send Message",
+          158
+        ],
+        [
+          2,
+          "12.6. SMEM Instructions",
+          158
+        ],
+        [
+          2,
+          "12.7. VOP2 Instructions",
+          181
+        ],
+        [
+          3,
+          "12.7.1. VOP2 using VOP3 encoding",
+          199
+        ],
+        [
+          2,
+          "12.8. VOP1 Instructions",
+          199
+        ],
+        [
+          3,
+          "12.8.1. VOP1 using VOP3 encoding",
+          228
+        ],
+        [
+          2,
+          "12.9. VOPC Instructions",
+          228
+        ],
+        [
+          3,
+          "12.9.1. VOPC using VOP3A encoding",
+          276
+        ],
+        [
+          2,
+          "12.10. VOP3P Instructions",
+          276
+        ],
+        [
+          2,
+          "12.11. VOP3A & VOP3B Instructions",
+          318
+        ],
+        [
+          2,
+          "12.12. LDS Instructions",
+          465
+        ],
+        [
+          2,
+          "12.13. MUBUF Instructions",
+          503
+        ],
+        [
+          2,
+          "12.14. MTBUF Instructions",
+          523
+        ],
+        [
+          2,
+          "12.15. FLAT, Scratch and Global Instructions",
+          528
+        ],
+        [
+          3,
+          "12.15.1. Flat Instructions",
+          528
+        ],
+        [
+          3,
+          "12.15.2. Scratch Instructions",
+          543
+        ],
+        [
+          3,
+          "12.15.3. Global Instructions",
+          549
+        ],
+        [
+          2,
+          "12.16. Instruction Limitations",
+          564
+        ],
+        [
+          3,
+          "12.16.1. DPP",
+          564
+        ],
+        [
+          3,
+          "12.16.2. SDWA",
+          564
+        ],
+        [
+          1,
+          "Chapter 13. Microcode Formats",
+          566
+        ],
+        [
+          2,
+          "13.1. Scalar ALU and Control Formats",
+          567
+        ],
+        [
+          3,
+          "13.1.1. SOP2",
+          567
+        ],
+        [
+          3,
+          "13.1.2. SOPK",
+          569
+        ],
+        [
+          3,
+          "13.1.3. SOP1",
+          570
+        ],
+        [
+          3,
+          "13.1.4. SOPC",
+          572
+        ],
+        [
+          3,
+          "13.1.5. SOPP",
+          574
+        ],
+        [
+          2,
+          "13.2. Scalar Memory Format",
+          574
+        ],
+        [
+          3,
+          "13.2.1. SMEM",
+          574
+        ],
+        [
+          2,
+          "13.3. Vector ALU Formats",
+          576
+        ],
+        [
+          3,
+          "13.3.1. VOP2",
+          576
+        ],
+        [
+          3,
+          "13.3.2. VOP1",
+          578
+        ],
+        [
+          3,
+          "13.3.3. VOPC",
+          580
+        ],
+        [
+          3,
+          "13.3.4. VOP3A",
+          585
+        ],
+        [
+          3,
+          "13.3.5. VOP3B",
+          592
+        ],
+        [
+          3,
+          "13.3.6. VOP3P",
+          594
+        ],
+        [
+          3,
+          "13.3.7. SDWA",
+          598
+        ],
+        [
+          3,
+          "13.3.8. SDWAB",
+          598
+        ],
+        [
+          3,
+          "13.3.9. DPP",
+          599
+        ],
+        [
+          2,
+          "13.4. LDS format",
+          600
+        ],
+        [
+          3,
+          "13.4.1. DS",
+          600
+        ],
+        [
+          2,
+          "13.5. Vector Memory Buffer Formats",
+          602
+        ],
+        [
+          3,
+          "13.5.1. MTBUF",
+          603
+        ],
+        [
+          3,
+          "13.5.2. MUBUF",
+          604
+        ],
+        [
+          2,
+          "13.6. Flat Formats",
+          605
+        ],
+        [
+          3,
+          "13.6.1. FLAT",
+          606
+        ],
+        [
+          3,
+          "13.6.2. GLOBAL",
+          607
+        ],
+        [
+          3,
+          "13.6.3. SCRATCH",
+          608
+        ]
+      ]
+    }
+  ]
+}

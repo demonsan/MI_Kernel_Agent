@@ -1,0 +1,50 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+3. MI350 Perfmon Enhancement
+3.1. CPC
+
+Table 18. New Perfmon Events in MI350: CPC
+ ID                    Block                 Event
+ 1                CPC              CPC_ALWAYS_COUNT
+ 2                CPC               CPC_ADC_VALID_CHUNK_NOT_AVAIL
+ 3                CPC               CPC_ADC_DISPATCH_ALLOC_DONE
+ 4                CPC               CPC_ADC_VALID_CHUNK_END
+ 5                CPC               CPC_SYNC_FIFO_FULL_LEVEL
+ 6                CPC               CPC_SYNC_FIFO_FULL
+ 7                CPC              CPC_GD_BUSY
+ 8                CPC              CPC_TG_SEND
+ 9                CPC              CPC_WALK_NEXT_CHUNK
+ 10               CPC                CPC_STALLED_BY_SE0_SPI
+ 11               CPC                CPC_STALLED_BY_SE1_SPI
+ 12               CPC                CPC_STALLED_BY_SE2_SPI
+ 13               CPC                CPC_STALLED_BY_SE3_SPI
+ 14               CPC                CPC_LTE_ALL
+ 15               CPC              CPC_SYNC_WRREQ_FIFO_BUSY
+ 16               CPC              CPC_CANE_BUSY
+ 17               CPC               CPC_CANE_STALL
+
+3.2. SPI
+
+Table 19. New Perfmon Events in MI350: SPI
+ ID                      Block                  Event
+ 18                    SPI                SPI_CS0_WINDOW_VALID
+ 19                    SPI                SPI_CS0_BUSY
+ 20                    SPI               SPI_CS0_NUM_THREADGROUPS
+ 21                    SPI                SPI_CS0_CRAWLER_STALL
+ 22                    SPI                SPI_CS0_EVENT_WAVE
+ 23                    SPI                SPI_CS0_WAVE
+ 24                    SPI                SPI_CS1_WINDOW_VALID
+ 25                    SPI                SPI_CS1_BUSY
+ 26                    SPI               SPI_CS1_NUM_THREADGROUPS
+ 27                    SPI                SPI_CS1_CRAWLER_STALL
+ 28                    SPI                SPI_CS1_EVENT_WAVE
+ 29                    SPI                SPI_CS1_WAVE
+ 30                    SPI                SPI_CS2_WINDOW_VALID
+ 31                    SPI                SPI_CS2_BUSY
+ 32                    SPI               SPI_CS2_NUM_THREADGROUPS
+ 33                    SPI                SPI_CS2_CRAWLER_STALL
+ 34                    SPI                SPI_CS2_EVENT_WAVE
+
+
+
+Ver. 0.2                                                                                 20 of 31

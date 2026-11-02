@@ -1,0 +1,52 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+     applicable solely to Specifications shall not apply to any Specifications that are released publicly.
+   8.  If You are a part of the U.S. Government, then the Specification is provided with “RESTRICTED RIGHTS” as set forth in sub-
+    paragraphs (c) (1) and (2) of the Commercial Computer Software-Restricted Rights clause at FAR 52.227-14 or subparagraph
+      (c) (1)(ii) of the Rights in Technical Data and Computer Software clause at DFARS 252.277-7013, as applicable.
+   9. This Agreement is governed by the laws of the State of California without regard to its choice of law principles. Any dispute
+     involving it must be brought in a court having jurisdiction of such dispute in Santa Clara County, California, and You waive any
+    defenses and rights allowing the dispute to be litigated elsewhere. If any part of this agreement is unenforceable, it will be con-
+     sidered modified to the extent necessary to make it enforceable, and the remainder shall continue in effect. The failure of AMD
+     to enforce any rights granted hereunder or to take action against You in the event of any breach hereunder shall not be deemed
+    a waiver by AMD as to subsequent enforcement of rights or subsequent actions in the event of future breaches. This Agree-
+    ment is the entire agreement between You and AMD concerning the Specification; it may be changed only by a written docu-
+    ment signed by both You and an authorized representative of AMD.
+
+Disclaimer
+
+The information presented in this document is for informational purposes only and may contain technical inaccuracies, omissions,
+and typographical errors. The information contained herein is subject to change and may be rendered inaccurate for many reasons,
+including but not limited to product and roadmap changes, component and motherboard version changes, new model and/or product
+releases, product differences between differing manufacturers, software changes, BIOS flashes, firmware upgrades, or the like. Any
+computer system has risks of security vulnerabilities that cannot be completely prevented or mitigated. AMD assumes no obligation
+to update or otherwise correct or revise this information. However, AMD reserves the right to revise this information and to make
+changes from time to time to the content hereof without obligation of AMD to notify any person of such revisions or changes. THIS
+INFORMATION IS PROVIDED ‘AS IS.” AMD MAKES NO REPRESENTATIONS OR WARRANTIES WITH RESPECT TO THE
+CONTENTS HEREOF AND ASSUMES NO RESPONSIBILITY FOR ANY INACCURACIES, ERRORS, OR OMISSIONS THAT MAY
+APPEAR IN THIS INFORMATION. AMD SPECIFICALLY DISCLAIMS ANY IMPLIED WARRANTIES OF NON-INFRINGEMENT,
+MERCHANTABILITY, OR FITNESS FOR ANY PARTICULAR PURPOSE. IN NO EVENT WILL AMD BE LIABLE TO ANY PERSON
+FOR ANY RELIANCE, DIRECT, INDIRECT, SPECIAL, OR OTHER CONSEQUENTIAL DAMAGES ARISING FROM THE USE OF
+ANY INFORMATION CONTAINED HEREIN, EVEN IF AMD IS EXPRESSLY ADVISED OF THE POSSIBILITY OF SUCH DAM-
+AGES.
+
+AMD, the AMD Arrow logo and combinations thereof are trademarks of Advanced Micro Devices, Inc. Other product names used in
+this publication are for identification purposes only and may be trademarks of their respective companies. Copyright © 2024
+Advanced Micro Devices, Inc. All rights reserved.
+
+
+
+
+
+Advanced Micro Devices, Inc.
+2485 Augustine Drive
+Santa Clara, CA, 95054
+www.amd.com
+
+
+
+
+
+Ver. 0.2                                                                                  2 of 31

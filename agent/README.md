@@ -21,8 +21,12 @@ described in [docs/rsi-loop.md](../docs/rsi-loop.md).
 
 ## Status
 
-Design, not runtime. Nothing here creates agents, jobs, leases, hooks, or
-approvals. Adapt it for a target runtime before installing.
+Design, not installed runtime. With DSH 0.2.1 the Team task board is the work
+ledger and the [mi-kernel-team plugin](../dsh_plugin/README.md) (installed in the
+local `web` profile, live-checked, not independently evaluated) auto-assigns
+ready tagged tasks and injects per-member work context; `runtime/` holds the
+legacy 0.1.x continuity/seal prototype. Nothing in these documents creates
+agents, GPU leases or approvals.
 
 Related paths: launch prompts in [`prompts/`](../prompts/), evaluation cases
 in [`evaluation/cases/`](../evaluation/cases/).

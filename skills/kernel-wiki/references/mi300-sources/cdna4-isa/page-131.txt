@@ -1,0 +1,65 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  for i in 0 : 31 do
+      // Search from LSB
+      if S0.u32[i] == 1'0U then
+          tmp = i;
+          break
+      endif
+  endfor;
+  D0.i32 = tmp
+
+
+Notes
+
+Functional examples:
+
+
+  S_FF0_I32_B32(0xaaaaaaaa) => 0
+  S_FF0_I32_B32(0x55555555) => 1
+  S_FF0_I32_B32(0x00000000) => 0
+  S_FF0_I32_B32(0xffffffff) => 0xffffffff
+  S_FF0_I32_B32(0xfffeffff) => 16
+
+
+
+
+S_FF0_I32_B64                                                                            15
+
+Count the number of trailing "1" bits before the first "0" in a scalar input and store the result into a scalar
+register. Store -1 if there are no "0" bits in the input.
+
+
+  tmp = -1;
+  // Set if no zeros are found
+  for i in 0 : 63 do
+      // Search from LSB
+      if S0.u64[i] == 1'0U then
+          tmp = i;
+          break
+      endif
+  endfor;
+  D0.i32 = tmp
+
+
+
+
+S_FF1_I32_B32                                                                            16
+
+Count the number of trailing "0" bits before the first "1" in a scalar input and store the result into a scalar
+register. Store -1 if there are no "1" bits in the input.
+
+
+  tmp = -1;
+  // Set if no ones are found
+  for i in 0 : 31 do
+      // Search from LSB
+      if S0.u32[i] == 1'1U then
+          tmp = i;
+          break
+
+
+
+12.3. SOP1 Instructions                                                                                 123 of 600

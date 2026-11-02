@@ -1,0 +1,39 @@
+CDNA4 Instruction Set Architecture
+
+Chapter 1. Introduction
+
+AMD CDNA processors implement a parallel micro-architecture that is designed to provide an excellent
+platform for general-purpose data parallel applications. Data-intensive applications that require high
+bandwidth or are computationally intensive are a candidate for running on an AMD CDNA processor.
+
+The figure below shows a block diagram of the AMD CDNA Generation series processors
+
+
+
+
+
+                             Figure 1. AMD CDNA Generation Series Block Diagram
+
+The CDNA device includes a data-parallel processor (DPP) array, a command processor, a memory controller,
+and other logic (not shown). The CDNA command processor reads commands that the host has written to
+memory-mapped CDNA registers in the system-memory address space. The command processor sends
+hardware-generated interrupts to the host when the command is completed. The CDNA memory controller has
+direct access to all CDNA device memory and the host-specified areas of system memory. To satisfy read and
+write requests, the memory controller performs the functions of a direct-memory access (DMA) controller,
+including computing memory-address offsets based on the format of the requested data in memory. In the
+CDNA environment, a complete application includes two parts:
+
+   • a program running on the host processor, and
+   • programs, called kernels, running on the CDNA processor.
+
+The CDNA programs are controlled by host commands that
+
+   • set CDNA internal base-address and other configuration registers,
+   • specify the data domain on which the CDNA Accelerator is to operate,
+   • invalidate and flush caches on the CDNA Accelerator, and
+   • cause the CDNA Accelerator to begin execution of a program.
+
+The CDNA driver program runs on the host.
+
+
+                                                                                                       3 of 600

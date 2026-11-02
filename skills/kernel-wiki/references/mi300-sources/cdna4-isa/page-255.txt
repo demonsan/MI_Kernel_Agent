@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_NLE_F64                                                                        124
+
+Set the per-lane condition code to 1 iff the first input is not less than or equal to the second input. Store the
+result into the EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = !(S0.f64 <= S1.f64);
+  // With NAN inputs this is not the same operation as >
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_NEQ_F64                                                                        125
+
+Set the per-lane condition code to 1 iff the first input is not equal to the second input. Store the result into the
+EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = !(S0.f64 == S1.f64);
+  // With NAN inputs this is not the same operation as !=
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_NLT_F64                                                                        126
+
+Set the per-lane condition code to 1 iff the first input is not less than the second input. Store the result into the
+EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = !(S0.f64 < S1.f64);
+  // With NAN inputs this is not the same operation as >=
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_TRU_F64                                                                        127
+
+Set the per-lane condition code to 1. Store the result into the EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = 1'1U;
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMP_F_I16                                                                            160
+
+
+
+12.9. VOPC Instructions                                                                                247 of 600

@@ -1,0 +1,58 @@
+CDNA4 Instruction Set Architecture
+
+
+There is also a VCC summary bit (vccz) that is set to 1 when the VCC result is zero. This is useful for early-exit
+branch tests. VCC is also set for selected integer ALU operations (carry-out).
+
+Vector compares have the option of writing the result to VCC (32-bit instruction encoding) or to any SGPR (64-
+bit instruction encoding). VCCZ is updated every time VCC is updated: vector compares and scalar writes to
+VCC.
+
+The EXEC mask determines which threads execute an instruction. The VCC indicates which executing threads
+passed the conditional test, or which threads generated a carry-out from an integer add or subtract.
+
+
+  V_CMP_* ⇒ VCC[n] = EXEC[n] & (test passed for thread[n])
+
+
+VCC is fully written; there are no partial mask updates.
+
+           VCC physically resides in the SGPR register file, so when an instruction sources VCC, that
+              counts against the limit on the total number of SGPRs that can be sourced for a given 
+                 instruction. VCC physically resides in the highest two user SGPRs.
+
+Shader Hazard with VCC The user/compiler must prevent a scalar-ALU write to the SGPR holding VCC,
+immediately followed by a conditional branch using VCCZ. The hardware cannot detect this, and inserts the
+one required wait state (hardware does detect it when the SALU writes to VCC, it only fails to do this when the
+SALU instruction references the SGPRs that happen to hold VCC).
+
+3.10. Trap and Exception registers
+
+Each type of exception can be enabled or disabled independently by setting, or clearing, bits in the TRAPSTS
+register’s EXCP_EN field. This section describes the registers which control and report kernel exceptions.
+
+All Trap temporary SGPRs (TTMP*) are privileged for writes - they can be written only when in the trap handler
+(status.priv = 1). When not privileged, writes to these are ignored and reads return zero. TMA and TBA are
+read-only; they can be accessed through S_GETREG_B32.
+
+When a trap is taken (either user initiated, exception or host initiated), the shader hardware generates an
+S_TRAP instruction. This loads trap information into a pair of SGPRS:
+
+
+  {TTMP1, TTMP0} = {3'h0, pc_rewind[3:0], HT[0],trapID[7:0], PC[47:0]}.
+
+
+HT is set to one for host initiated traps, and zero for user traps (s_trap) or exceptions. TRAP_ID is zero for
+exceptions, or the user/host trapID for those traps. When the trap handler is entered, the PC of the faulting
+instruction is: (PC - PC_rewind*4).
+
+STATUS . TRAP_EN - This bit indicates to the shader whether or not a trap handler is present. When one is not
+present, traps are not taken, no matter whether they’re floating point, user-, or host-initiated traps. When the
+trap handler is present, the wavefront uses an extra 16 SGPRs for trap processing. If trap_en == 0, all traps and
+exceptions are ignored, and s_trap is converted by hardware to NOP.
+
+MODE . EXCP_EN[8:0] - Floating point exception enables. Defines which exceptions and events cause a trap.
+
+
+
+3.10. Trap and Exception registers                                                                        14 of 600

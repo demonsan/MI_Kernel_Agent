@@ -1,0 +1,48 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+
+TIDinWave is only added if the resource (T#) has the ADD_TID_ENABLE field set to 1, whereas LDS adds it. The
+MEM_ADDR M0 is in the VDATA field; it specifies M0.
+
+For loads to LDS with data-size of 3 or 4 dwords, the equation is modified to be: (TIDinWAve * 16).
+Note that LOAD_DWORDX3 writes 3 dwords and skips the 4th.
+
+
+9.1.9.1. Clamping Rules
+
+Memory address clamping follows the same rules as any other buffer fetch. LDS address clamping: the return
+data must not be written outside the LDS space allocated to this wave.
+
+   • Set the active-mask to limit buffer reads to those threads that return data to a legal LDS location.
+   • The LDSbase (alloc) is in units of 32 Dwords, as is LDSsize.
+
+9.1.10. Memory Scope and Temporal Control
+
+9.1.10.1. Scalar Memory
+
+Scalar Memory instructions have a single memory control bit: GLC (Globally Coherent). The GLC bit means
+different things for loads, stores, and atomic ops.
+
+READ
+GLC = 0 Reads can hit on the L1 and persist across wavefronts
+GLC = 1 Reads miss the L1 and L2 and force fetch to the data fabric. No L1 persistence across waves.
+WRITE
+GLC = 0 Writes miss the L1, write through to L2, and persist in L1 across wavefronts.
+GLC = 1 Writes miss the L1, write through to L2. No persistence across wavefronts.
+ATOMIC
+GLC = 0 Previous data value is not returned. No L1 persistence across wavefronts.
+GLC = 1 Previous data value is returned. No L1 persistence across wavefronts.
+Note: GLC means "return pre-op value" for atomics.
+
+
+9.1.10.2. Vector Memory
+
+Vector Memory instructions (Flat, Global, Scratch, and Buffer) have 3 bits to control scope and cacheability:
+
+   • SC[1:0] System Cache level: 0=wave, 1=group, 2=device, 3=system
+
+
+9.1. Vector Memory Buffer Instructions                                                                   84 of 600

@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  // Mem access size depends on format
+
+
+
+
+BUFFER_WBL2                                                                            40
+
+Write back L2 cache. Returns ACK to shader.
+
+
+
+BUFFER_INV                                                                              41
+
+Invalidate CU and/or L2 cache depending on sc0 and sc1 bits. Returns ACK to shader.
+
+
+
+BUFFER_ATOMIC_SWAP                                                                    64
+
+Swap an unsigned 32-bit integer value in the data register with a location in a buffer surface. Store the original
+value from buffer surface into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].b32;
+  MEM[addr].b32 = DATA.b32;
+  RETURN_DATA.b32 = tmp
+
+
+
+
+BUFFER_ATOMIC_CMPSWAP                                                                65
+
+Compare two unsigned 32-bit integer values stored in the data comparison register and a location in a buffer
+surface. Modify the memory location with a value in the data source register iff the comparison is equal. Store
+the original value from buffer surface into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].u32;
+  src = DATA[31 : 0].u32;
+  cmp = DATA[63 : 32].u32;
+  MEM[addr].u32 = tmp == cmp ? src : tmp;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+BUFFER_ATOMIC_ADD                                                                     66
+
+Add two unsigned 32-bit integer values stored in the data register and a location in a buffer surface. Store the
+original value from buffer surface into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+
+
+
+12.13. MUBUF Instructions                                                                             505 of 600

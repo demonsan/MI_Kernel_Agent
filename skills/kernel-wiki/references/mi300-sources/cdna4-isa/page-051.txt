@@ -1,0 +1,55 @@
+CDNA4 Instruction Set Architecture
+
+7.1.2. List of Dense MFMA instructions
+
+                                        Table 28. MFMA VALU Opcodes:
+
+Instruction                      Variants      Blocks   Cycles   Description
+V_MFMA_F32_{*}_F32            32x32x1_2B   2        64       Matrix multiply, using FMA with F32 A & B
+                               16x16x1_4B   4        32        matrices.
+                               4x4x1_16B    16       8
+                                32x32x2       1        64
+                                16x16x4       1        32
+V_MFMA_F32_{*}_F16            32x32x4_2B   2        64       Matrix multiply, using FMA with F16 A & B
+                               16x16x4_4B   4        32        matrices.
+                               4x4x4_16B    16       8
+                                32x32x8       1        32
+                                16x16x16      1        16
+V_MFMA_F32_{*}_BF16          32x32x4_2B   2        64       Matrix multiply, using FMA with BF16 A & B
+                               16x16x4_4B   4        32        matrices.
+                               4x4x4_16B    16       8
+                                32x32x8       1        32
+                                16x16x16      1        16
+V_MFMA_I32_{*}_I8             32x32x4_2B   2        64       Matrix multiply, using FMA with I8 A & B matrices
+                               16x16x4_4B   4        32
+                               4x4x4_16B    16       8
+                                32x32x16      1        32
+                                16x16x32      1        16
+V_MFMA_F64_{*}_F64            16x16x4       1        64       Matrix Multiply on F64 data.
+                               4x4x4_4B     4        32
+V_MFMA_F32_{*}_BF8_BF8       16x16x32      1        16       Matrix Multiply on FP8 or BF8 data.
+V_MFMA_F32_{*}_BF8_FP8
+V_MFMA_F32_{*}_FP8_BF8       32x32x16      1        32
+V_MFMA_F32_{*}_FP8_FP8
+V_MFMA_F32_{*}_BF16           16x16x32      1        16       Matrix Multiply on FP16 or BF16 data
+V_MFMA_F32_{*}_F16            32x32x16      1        32
+V_MFMA_I32_16X16X64_I8       16x16x64      1        16       Matrix Multiply on Int8 data
+V_MFMA_I32_32X32X32_I8       32x32x32      1        32       Matrix Multiply on Int8 data
+V_MFMA_F32_16x16x128_F8F6F4  16x16x128     1        16 or 32  Matrix Multiply using FP4, FP6 or FP8
+                                                                 independently for Matrix-A and Matrix-B. Larger
+V_MFMA_F32_32x32x64_F8F6F4   32x32x64      1        32 or 64                                                                       cycle count if either matrix A or B is F8.
+V_MFMA_SCALE_F32_16X16X128_ 16x16x128     1        16 or 32  Matrix Multiply using FP4, FP6 or FP8
+F8F6F4                                                          independently for Matrix-A and Matrix-B. Larger
+V_MFMA_SCALE_F32_32X32X64_F 32x32x64      1        32 or 64   cycle count if either matrix A or B is F8.
+8F6F4
+
+Rules for the MFMA instructions listed above, except F8F6F4:
+
+Control            Behavior
+Denorm Control     Ignores Denorm Control from MODE and keep Input/Output Denorms.
+
+
+
+
+
+7.1. Matrix fused-multiply-add (MFMA)                                                                   43 of 600

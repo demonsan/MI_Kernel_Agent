@@ -1,0 +1,53 @@
+CDNA4 Instruction Set Architecture
+
+Chapter 8. Scalar Memory Operations
+
+Scalar Memory Read (SMEM) instructions allow a shader program to load data from memory into SGPRs
+through the Scalar Data Cache, or write data from SGPRs to memory through the Scalar Data Cache.
+Instructions can read from 1 to 16 Dwords, or write 1 to 4 Dwords at a time. Data is read directly into SGPRs
+without any format conversion.
+
+The scalar unit reads and writes consecutive Dwords between memory and the SGPRs. This is intended
+primarily for loading ALU constants. No data formatting is supported, nor is byte or short data.
+
+8.1. Microcode Encoding
+
+Scalar memory read, write and atomic instructions are encoded using the SMEM microcode format.
+
+
+
+
+
+The fields are described in the table below:
+
+                                  Table 39. SMEM Encoding Field Descriptions
+
+Field    Size Description
+OP      8    Opcode.
+IMM    1    Determines how the OFFSET field is interpreted.
+          IMM=1 : Offset is a 21-bit unsigned byte offset to the address.
+          IMM=0 : Offset[6:0] specifies an SGPR or M0 which provides an unsigned byte offset (for stores, must be
+             M0). STORE and ATOMIC instructions cannot use an SGPR: only imm or M0.
+GLC    1    Globally Coherent.
+             For loads, controls L1 cache policy: 0=hit_lru, 1=miss_evict.
+             For stores, controls L1 cache bypass: 0=write-combine, 1=write-thru.
+             For atomics, "1" indicates that the atomic returns the pre-op value.
+SDATA  7   SGPRs to return read data to, or to source write-data from.
+            Reads of two Dwords must have an even SDST-sgpr.
+            Reads of four or more Dwords must have their DST-gpr aligned to a multiple of 4.
+           SDATA must be: SGPR or VCC. Not: exec or m0.
+SBASE  6    SGPR-pair (SBASE has an implied LSB of zero) which provides a base address, or for BUFFER instructions, a
+                set of 4 SGPRs (4-sgpr aligned) which hold the resource constant. For BUFFER instructions, the only
+              resource fields used are: base, stride, num_records.
+OFFSET 21  An unsigned byte offset, or the address of an SGPR holding the offset. Writes and atomics: M0 or immediate
+               only, not SGPR.
+NV     1    Non-volatile.
+SOE    1    Scalar Offset Enable.
+
+See Memory Scope and Temporal Control for more information on the GLC bit.
+
+
+
+
+
+8.1. Microcode Encoding                                                                                70 of 600

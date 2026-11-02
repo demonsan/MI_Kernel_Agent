@@ -1,0 +1,55 @@
+CDNA4 Instruction Set Architecture
+
+
+Instructions which return data to LDS address LDS as:
+
+
+  DWORDX1:  LDS_ADDR = LDSbase(hw alloc) + LDSoffset(M0[17:2] * 4) + INST.OFFSET + ThreadID*4
+  DWORDX4:  LDS_ADDR = LDSbase(hw alloc) + LDSoffset(M0[17:2] * 4) + INST.OFFSET + ThreadID*16
+
+
+10.3.1. Atomics
+
+Float atomics must set SC[0]=0 (no return value).
+
+Memory atomics are performed in the data fabric so they are known to be atomic with host memory access.
+
+FP32 atomic operations flush denormals to zero, and both FP64 and FP16 atomic do not flush denormals. The
+rounding mode is fixed and "round to nearest even".
+
+10.4. Global
+
+Global instructions are similar to Flat instructions, but the programmer must ensure that no threads access
+LDS space; thus, no LDS bandwidth is used by global instructions.
+
+Global instructions offer two types of addressing:
+
+   • Memory_addr = VGPR-address + instruction offset.
+   • Memory_addr = SGPR-address + VGPR-offset + instruction offset.
+
+The size of the address component is dependent on ADDRESS_MODE: 32-bits or 64-bit pointers. The VGPR-
+offset is 32 bits.
+
+These instructions also allow direct data movement between LDS and memory without going through VGPRs.
+
+Since these instructions do not access LDS, only VM_CNT is used, not LGKM_CNT. If a global instruction does
+attempt to access LDS, the instruction returns MEM_VIOL.
+
+10.5. Scratch
+
+Scratch instructions are similar to Flat, but the programmer must ensure that no threads access LDS space, and
+the memory space is swizzled. Thus, no LDS bandwidth is used by scratch instructions.
+
+Scratch instructions also support multi-Dword access and mis-aligned access (although mis-aligned is slower).
+
+Scratch instructions use the following addressing:
+
+   • Memory_addr = flat_scratch.addr + swizzle(V/SGPR_offset + inst_offset, threadID)
+   • The offset can come from either an SGPR or a VGPR, and is a 32- bit unsigned byte.
+
+The size of the address component is dependent on the ADDRESS_MODE: 32-bits or 64-bit pointers. The VGPR-
+offset is 32 bits.
+
+
+
+10.4. Global                                                                                            93 of 600

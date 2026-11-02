@@ -1,0 +1,55 @@
+AMD Instinct™MI300 GPU Memory Bandwidth                                                             13
+
+
+                            Table 6. MI300 TCP Cache Policy and Behavior
+
+                 Operation  Temporal              Non-temporal
+                Read         1. Wave/Group scope    Forced-miss lookup
+                             Allow cache hit        Evict update
+                        LRU update
+                                      2. Device/System scope
+                                Forced-miss lookup
+                                  Evict update
+                 Write      Forced-miss lookup      Forced-miss lookup
+                      LRU update              Evict update
+                Atomic                Forced-miss lookup
+                                            Evict update
+
+
+
+update the cacheline using LRU, if the cache policy is Temporal. Non-temporal policy will evict the
+cache line when the L2 request is sent.
+  Atomic memory operations operate the same way as memory write operations with non-temporal
+policy. It does Forced-miss lookup and evicts the cache line when L2 request is sent.
+  Memory read operations are more complicated, depending on both memory accesses scopes and
+the cache policy. Non-temporal read performs Forced-miss cache lookup, followed by cache line
+evict when the line fill request is sent. The fast turn-around due to the non-temporal policy results
+in higher cache efficiency for workloads with no anticipated data reuse, hence higher performance.
+  The cache behavior for temporal memory read operations also depends on the instruction’s
+memory access scope, specified by the ISA. An instruction’s memory access scope defines 4 levels
+of data coherence: wave scope, group scope, device scope, and system scope, respectively. Wave
+scope memory accesses are coherent among all threads operating on the same CU. Group scope
+accesses are coherent among threads operating on the same SE. Similarly device scope access are
+coherent among threads operating on the same device, while system scope accesses are coherent
+among the same platform. The vL1D cache processes memory read with device or system scope
+the same as non-temporal, i.e., it does not reuse cache lines from previous instructions. It also
+invalidates the cache lines the corresponding L2 requests are sent. Temporal read instruction with
+wave or group scope accesses operates more like a typical cache. A read instruction can hit a cache
+line made available by previous instructions. It then updates the cache line age via LRU . It can
+be reclaimed when it is the oldest one and not clients are still using it. This results the cache line
+having extended life for potential data reuse.
+  Table 6 summarizes the vL1D cache policy and dynamic behavior for various scenarios.
+
+3.4.2   Input. The TCP Input buffers memory instruction commands, addresses, and data using
+separate FIFOs of depths 10, 6, and 4 respectively. It back pressures TA when the its address FIFO is
+full, which is counted in perfmon TCP_TCP_TA_ADDR_STALL_CYCLES.
+
+3.4.3  Tagram Mapping. The Tagram mapping block parses the incoming thread addresses from
+TA and maps them to one of the four cache sets. All thread addresses received in the same cycle
+are coalesced into unique cache lines. The resulting cache line addresses are then mapped to the
+cache set using hash algorithm. Set lookup serializes when two different cache lines during the
+same cycle are mapped to the same set. Note that thread addresses from different cycles are not
+coalesced.
+
+
+                                                                                                                                   , Vol. 1, No. 1, Article . Publication date: June 2024.

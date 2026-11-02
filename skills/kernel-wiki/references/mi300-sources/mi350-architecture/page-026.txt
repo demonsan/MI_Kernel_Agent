@@ -1,0 +1,36 @@
+The write bandwidth improves when B128 is used. The bus efficiency reaches
+
+80%, or 102 bytes/cycle/CU.
+
+                Table 4.6: MI350 GFXIP Architecture - LDS
+
+     Parameter               Unit      MI300X  MI350X      Banks                     Banks       32 ONLY64
+     Bank Width              DWord      1         1
+     Bank Depth                              512       512
+      Capacity              KB         64        160
+       Allocation Granularity        Bytes       512       1280
+     SP-LDS Read Bus Width     Bytes/SP    64        128
+     SP-LDS Write Bus Width     Bytes/SP    64        64 1        USE
+     Max Read BW                Bytes/cycle  128       256
+     Max Write BW (Dwordx1)     Bytes/cycle  64        64
+     Max Write BW (Dwordx2)     Bytes/cycle  85        85
+     Max Write BW (Dwordx4)     Bytes/cycle  102       102
+
+
+
+
+4.2. Delta Features
+
+4.2.1. SP
+
+Table 4.7 lists delta features implemented on MI350. Refer to [9][7][6] for the
+
+detailed descriptions of each item.    INTERNAL
+
+
+
+
+
+   1Shared by both Read/Write address and Write data. It also limits the achievable WriteBW.AMD
+
+                                 18

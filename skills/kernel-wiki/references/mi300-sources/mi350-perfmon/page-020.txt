@@ -1,0 +1,24 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ID      Event                      Unit      Definition
+391    GRBM_GUI_ACTIVE        Cycles   # of cycles GPU is busy processing pending requests
+392    GRBM_CP_BUSY           Cycles   # of cycles Command Processor(CP) is busy processing pending requests
+393    GRBM_SPI_BUSY          Cycles   # of cycles Shader Processor Input(SPI) is busy processing pending requests
+394    GRBM_TA_BUSY           Cycles   # of cycles Texture Addresser(TA) is busy processing pending requests
+395    GRBM_GDS_BUSY         Cycles   # of cycles Global Data Share (GDS) is busy processing pending requests
+396    GRBM_TC_BUSY           Cycles   # of cycles Level-1 or Level-2 cache is busy processing pending requests
+397    GRBM_CPC_BUSY         Cycles   # of cycles Command Processor Compute (CPC) is busy processing pending
+                                               requests
+398    GRBM_CPF_BUSY         Cycles   # of cycles Command Processor Fetchers (CPF) is busy processing pending
+                                               requests
+399    GRBM_UTCL2_BUSY       Cycles   # of cycles Unified Translation Cache Level-2 (UTCL2) block is busy processing
+                                             pending requests
+400    GRBM_EA_BUSY           Cycles   # of cycles Efficiency Arbiter (EA) block is busy processing pending requests
+
+
+
+
+
+Ver. 0.2                                                                                 19 of 31

@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  if (isNAN(64'F(S0.f16)) || isNAN(64'F(S1.f16)) || isNAN(64'F(S2.f16))) then
+      D0.f16 = v_min3_f16(S0.f16, S1.f16, S2.f16)
+  elsif v_max3_f16(S0.f16, S1.f16, S2.f16) == S0.f16 then
+      D0.f16 = v_max_f16(S1.f16, S2.f16)
+  elsif v_max3_f16(S0.f16, S1.f16, S2.f16) == S1.f16 then
+      D0.f16 = v_max_f16(S0.f16, S2.f16)
+  else
+      D0.f16 = v_max_f16(S0.f16, S1.f16)
+  endif
+
+
+
+
+V_MED3_I16                                                                             507
+
+Select the median of three signed 16-bit integer values and store the selected value into a vector register.
+
+
+  if v_max3_i16(S0.i16, S1.i16, S2.i16) == S0.i16 then
+      D0.i16 = v_max_i16(S1.i16, S2.i16)
+  elsif v_max3_i16(S0.i16, S1.i16, S2.i16) == S1.i16 then
+      D0.i16 = v_max_i16(S0.i16, S2.i16)
+  else
+      D0.i16 = v_max_i16(S0.i16, S1.i16)
+  endif
+
+
+
+
+V_MED3_U16                                                                            508
+
+Select the median of three unsigned 16-bit integer values and store the selected value into a vector register.
+
+
+  if v_max3_u16(S0.u16, S1.u16, S2.u16) == S0.u16 then
+      D0.u16 = v_max_u16(S1.u16, S2.u16)
+  elsif v_max3_u16(S0.u16, S1.u16, S2.u16) == S1.u16 then
+      D0.u16 = v_max_u16(S0.u16, S2.u16)
+  else
+      D0.u16 = v_max_u16(S0.u16, S1.u16)
+  endif
+
+
+
+
+V_LSHL_ADD_U32                                                                        509
+
+Given a shift count in the second input, calculate the logical shift left of the first input, then add the third input
+to the intermediate result, then store the final result into a vector register.
+
+
+  D0.u32 = (S0.u32 << S1.u32[4 : 0].u32) + S2.u32
+
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     374 of 600

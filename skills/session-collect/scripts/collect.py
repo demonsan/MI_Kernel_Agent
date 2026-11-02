@@ -9,6 +9,7 @@ usage:
   python collect.py [--checkpoint ID]            # whole team, discovered
   python collect.py --lead SESSION_ID            # name the Lead explicitly
   python collect.py --member ROLE=SESSION_ID ... # explicit members only
+  python collect.py --role implementer ...       # team discovery, keep only these roles
   python collect.py --list
 
 Discovery needs no roster input. The Lead's log records every member ever
@@ -22,6 +23,7 @@ longer carries session ids.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -30,6 +32,7 @@ import time
 from pathlib import Path
 
 LOG_RE = re.compile(r"session(?:\.v(\d+))?\.jsonl(\.zstd)?")
+SAFE_PART = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 RECENT_WRITE_S = 120
 
 
@@ -79,13 +82,16 @@ def find_session(root: Path, session_id: str) -> Path | None:
     """Sessions are grouped by workspace slug, and directories may or may not
     carry the `session-` prefix, so match on the bare id across slugs."""
     sid = bare(session_id)
+    matches = []
     for slug in root.iterdir():
         if not slug.is_dir():
             continue
         for d in slug.iterdir():
-            if d.is_dir() and bare(d.name).startswith(sid):
-                return d
-    return None
+            if d.is_dir() and bare(d.name) == sid:
+                matches.append(d)
+    if len(matches) > 1:
+        raise SystemExit(f"session ID {session_id} resolves to multiple workspaces; specify the authoritative full identity")
+    return matches[0] if matches else None
 
 
 def log_file(session_dir: Path) -> tuple[Path, int] | None:
@@ -106,10 +112,11 @@ def log_file(session_dir: Path) -> tuple[Path, int] | None:
     return (best[1], best[0]) if best else None
 
 
-def read_text(path: Path, decompress) -> tuple[str, dict]:
-    before = path.stat()
-    raw = path.read_bytes()
-    after = path.stat()
+def read_text(path: Path, decompress, *, captured: bytes | None = None,
+              before=None, after=None) -> tuple[str, dict]:
+    before = before or path.stat()
+    raw = captured if captured is not None else path.read_bytes()
+    after = after or path.stat()
     note = {"bytes": len(raw), "grew_while_reading": after.st_size != before.st_size, "mtime": after.st_mtime}
     if path.suffix == ".zstd":
         try:
@@ -201,8 +208,13 @@ def main() -> int:
     ap.add_argument("--lead", help="Team Lead session id (default: resolved from DSH_SESSION_ID)")
     ap.add_argument("--member", action="append", default=[], metavar="ROLE=SESSION_ID",
                     help="collect only these members instead of discovering the team")
+    ap.add_argument("--role", action="append", default=[], metavar="NAME",
+                    help="team mode: keep only roster members with this name (repeatable, exact match). "
+                         "Discovery still reads the full roster, so supersession chains stay intact")
     ap.add_argument("--list", action="store_true", help="list discoverable sessions and exit")
     args = ap.parse_args()
+    if args.role and args.member:
+        ap.error("--role filters team discovery; it cannot be combined with --member")
 
     root = sessions_root()
     decompress, backend = _decompressor()
@@ -241,19 +253,42 @@ def main() -> int:
         if lf is None:
             raise SystemExit(f"Lead session log not found: {lead_id}")
         lead_events, _ = parse(read_text(lf[0], decompress)[0])
-        members.append(("lead", lead_id, "", ""))
-        for m in team_roster(lead_events):
-            members.append((m.get("name") or bare(m["id"])[:8], m["id"], m.get("model") or "", m.get("supersededBy") or ""))
-        if len(members) == 1:
+        roster = [(m.get("name") or bare(m["id"])[:8], m["id"], m.get("model") or "", m.get("supersededBy") or "")
+                  for m in team_roster(lead_events)]
+        if not roster:
             print("note: the Lead's log records no team members", file=sys.stderr)
+        if args.role:
+            # Filter AFTER reading the authoritative roster: the selection is a
+            # subset of the Team's own record, not a hand-written list, and every
+            # superseded session of a kept role is still included.
+            wanted = set(args.role)
+            unknown = wanted - {r[0] for r in roster} - {"lead"}
+            if unknown:
+                print(f"note: no roster member named {sorted(unknown)}", file=sys.stderr)
+            if "lead" in wanted:
+                members.append(("lead", lead_id, "", ""))
+            members.extend(r for r in roster if r[0] in wanted)
+        else:
+            members.append(("lead", lead_id, "", ""))
+            members.extend(roster)
 
+    for role, sid, _, _ in members:
+        if not SAFE_PART.fullmatch(role) or not SAFE_PART.fullmatch(bare(sid)):
+            raise SystemExit(f"unsafe role/session path component: {role!r} / {sid!r}")
     out = Path(args.out) if args.out else default_out(workspace, args.checkpoint)
+    if out.exists() and any(out.iterdir()):
+        raise SystemExit(f"capture directory is not empty: {out}; choose a new private --out for the next live/final snapshot")
     out.mkdir(parents=True, exist_ok=True)
+    # Reserve this capture before copying any raw prompt/log bytes. A crash
+    # leaves IN_PROGRESS, never a convincing-but-incomplete final manifest.
+    with (out / "manifest.json").open("x", encoding="utf-8") as pending:
+        pending.write('{"capture_state":"IN_PROGRESS"}\n')
     manifest = {
         "collected_at": time.time(),
         "checkpoint": args.checkpoint,
         "mode": mode,
         "lead": lead_id,
+        "role_filter": sorted(args.role) if args.role else None,
         "zstd_backend": backend,
         "sessions_root": str(root),
         "workspace": str(workspace.resolve()),
@@ -280,13 +315,30 @@ def main() -> int:
             manifest["members"].append(entry)
             continue
         path, version = lf
-        text, note = read_text(path, decompress)
+        # Preserve the source log's EXACT bytes before any decoding/re-encoding.
+        # The convenience JSONL below is derived and cannot serve as the raw
+        # training trajectory (it drops malformed tails and normalizes JSON).
+        source_before = path.stat()
+        source_bytes = path.read_bytes()
+        source_after = path.stat()
+        raw_sha = hashlib.sha256(source_bytes).hexdigest()
+        role_dir = out / role
+        role_dir.mkdir(parents=True, exist_ok=True)
+        raw_dest = role_dir / f"{bare(sid)}-{raw_sha[:16]}-{path.name}"
+        if raw_dest.exists():
+            if hashlib.sha256(raw_dest.read_bytes()).hexdigest() != raw_sha:
+                raise SystemExit(f"raw log copy mismatch: {raw_dest}")
+        else:
+            with raw_dest.open("xb") as fh:
+                fh.write(source_bytes)
+        if hashlib.sha256(raw_dest.read_bytes()).hexdigest() != raw_sha:
+            raise SystemExit(f"raw log copy mismatch: {raw_dest}")
+        text, note = read_text(path, decompress, captured=source_bytes,
+                               before=source_before, after=source_after)
         events, bad = parse(text)
         # One directory per role, one file per session. A replaced teammate
         # keeps its predecessor's name, so keying by role alone drops one.
-        role_dir = out / role
-        role_dir.mkdir(parents=True, exist_ok=True)
-        dest = role_dir / f"{bare(sid)[:8]}.jsonl"
+        dest = role_dir / f"{bare(sid)}.jsonl"
         with dest.open("w", encoding="utf-8") as fh:
             for ev in events:
                 fh.write(json.dumps(ev, ensure_ascii=False) + "\n")
@@ -294,7 +346,11 @@ def main() -> int:
             "status": "ok",
             "source": str(path),
             "log_version": version,
+            "raw_output": f"{role}/{raw_dest.name}",
+            "raw_sha256": raw_sha,
+            "raw_bytes": len(source_bytes),
             "output": f"{role}/{dest.name}",
+            "output_kind": "derived-jsonl-not-byte-exact",
             "events": len(events),
             "unparsable_lines": bad,
             **note,
@@ -304,6 +360,8 @@ def main() -> int:
         reasons = []
         if note.get("grew_while_reading"):
             reasons.append("file-grew")
+        if bad:
+            reasons.append("unparsable-lines")
         if not str(note.get("decompress", "")).startswith(("complete", "none")):
             reasons.append("partial-decompress")
         if self_id and bare(sid).startswith(self_id[:8]):
@@ -335,15 +393,20 @@ def main() -> int:
         manifest["uncollected_count"] = len(others)
         manifest["uncollected_note"] = "explicit mode only: sessions in this workspace written since the oldest collected log; heuristic"
 
+    manifest["live_capture_count"] = sum(1 for entry in manifest["members"] if entry.get("live_capture"))
+    manifest["capture_state"] = ("INCOMPLETE_PREFIX" if any(
+        entry.get("status") != "ok" or entry.get("live_capture") for entry in manifest["members"])
+        else "SNAPSHOT_READY")  # neither state certifies unlisted child sessions
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), "utf-8")
     print(json.dumps({
         "out": str(out),
         "mode": mode,
         "lead": lead_id,
+        **({"role_filter": manifest["role_filter"]} if args.role else {}),
         "members_collected": manifest["members_collected"],
         **({"uncollected_since_oldest_collected": manifest["uncollected_count"]} if mode == "explicit" else {}),
         "members": [
-            {k: e.get(k) for k in ("role", "output", "log_version", "status", "events", "superseded_by", "live_capture", "live_reasons") if e.get(k) not in (None, "")}
+            {k: e.get(k) for k in ("role", "raw_output", "raw_sha256", "raw_bytes", "output", "output_kind", "log_version", "status", "events", "superseded_by", "live_capture", "live_reasons") if e.get(k) not in (None, "")}
             for e in manifest["members"]
         ],
     }, ensure_ascii=False, indent=2))

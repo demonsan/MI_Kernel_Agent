@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Calculate a bitfield mask given a field offset and size and store the result into a vector register.
+
+
+  D0.u32 = (((1U << S0[4 : 0].u32) - 1U) << S1[4 : 0].u32)
+
+
+
+
+V_CVT_PKNORM_I16_F32                                                                  660
+
+Convert from two single-precision float inputs to a packed signed normalized short and store the result into a
+vector register.
+
+
+  declare tmp : 32'B;
+  tmp[15 : 0].i16 = f32_to_snorm(S0.f32);
+  tmp[31 : 16].i16 = f32_to_snorm(S1.f32);
+  D0 = tmp.b32
+
+
+
+
+V_CVT_PKNORM_U16_F32                                                                 661
+
+Convert from two single-precision float inputs to a packed unsigned normalized short and store the result into
+a vector register.
+
+
+  declare tmp : 32'B;
+  tmp[15 : 0].u16 = f32_to_unorm(S0.f32);
+  tmp[31 : 16].u16 = f32_to_unorm(S1.f32);
+  D0 = tmp.b32
+
+
+
+
+V_CVT_PKRTZ_F16_F32                                                                   662
+
+Convert two single-precision float inputs to a packed half-precision float value using round toward zero
+semantics (ignore the current rounding mode), and store the result into a vector register.
+
+
+  prev_mode = ROUND_MODE;
+  ROUND_MODE = ROUND_TOWARD_ZERO;
+  tmp[15 : 0].f16 = f32_to_f16(S0.f32);
+  tmp[31 : 16].f16 = f32_to_f16(S1.f32);
+  D0 = tmp.b32;
+  ROUND_MODE = prev_mode;
+  // Round-toward-zero regardless of current round mode setting in hardware.
+
+
+Notes
+
+This opcode is intended for use with 16-bit compressed exports. See V_CVT_F16_F32 for a version that respects
+the current rounding mode.
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     404 of 600

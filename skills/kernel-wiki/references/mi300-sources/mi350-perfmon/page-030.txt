@@ -1,0 +1,63 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+  MAC          Multiply Accumulate
+
+  FMA        Fused Multiply Add
+
+  TA            Texture Addressing Unit
+
+  TD            Texture Data Unit
+
+  vL1D         Vector Level-1 Data Cache
+
+  sL1D         Scalar Level-1 Data Cache
+
+  L1I           Level-1 Instruction Cache
+
+  L2            Level-2 Cache
+
+  TCP          Texture Cache per Pipe, as known as vector L1 Cache
+
+  TCC          Texture Cache per Channel, as known as L2 Cache
+
+ DW            32-bit Data Word, DWORD
+
+  XNACK      Negative Acknowledgement
+
+  CC           Coherently Cached
+
+  NC           Noncoherently Cached
+
+  UC         UnCached
+
+ RW          Coherently Cached with Write
+
+  TC            Texture Cache
+
+  PC          Parameter Cache
+
+  TCR          Texture Cache Router
+
+  TLB           Translation Lookaside Buffer
+
+  UTC          Unified Translation Cache, also known as TLB
+
+  UTCL1        Unified Translation Cache - Level 1
+
+  UTCL2        Unified Translation Cache - Level 2
+
+  QCYCLE    Quad Cycle
+
+ GRBM       Graphics Register Bus Manager
+
+  GB           Gigabyte, or 1 Gigabyte =     bytes
+
+  GiB           Gibibyte, 1 Gibibyte =        bytes
+
+
+
+
+
+Ver. 0.2                                                                                 29 of 31

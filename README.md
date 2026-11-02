@@ -17,15 +17,17 @@ not.
 
 | | Task loop | Improvement loop |
 |---|---|---|
-| Changes | A kernel | The agent |
-| Driven by | A kernel objective | Evidence a run produced |
-| Succeeds when | The kernel is faster and still correct | The agent handles a case it previously failed |
+| Changes | A kernel and, when requested, a private kernel-generation corpus | The agent |
+| Driven by | An approved kernel and/or corpus objective | Evidence a run produced |
+| Succeeds when | The selected Phase-1 prototype/corpus deliverables pass their separate evidence and admission checks; optional Phase-2 integration has its own gates | The agent handles a case it previously failed |
 | Defined in | [`agent/`](agent/README.md) | [`improvements/`](improvements/README.md) |
 | Judged by | Phase gates, independent verification | [`evaluation/`](evaluation/README.md) |
 
-The improvement loop is not automatic and is not meant to be. A change to
-the agent is admitted the same way a kernel change is: by evidence, against
-a frozen baseline, reviewed by something that did not author it.
+A private training corpus is a **task-loop output**, not proof that the agent
+or its model has improved. The improvement loop is not automatic and is not
+meant to be. A change to the agent is admitted the same way a kernel change
+is: by evidence, against a frozen baseline, reviewed by something that did
+not author it.
 
 ## What already closes the loop
 
@@ -47,6 +49,8 @@ itself.
 
 ```
 ├── agent/                 ← the agent: loop, roles, policies, method
+├── dsh_plugin/            ← DSH 0.2.1 team plugin (task auto-dispatch, work context); install guide in its README
+├── knowledge/aiter-kernel-zoo/ ← pinned aiter source/arch/PR inventory; not an admitted Opus port zoo
 ├── evaluation/            ← is the agent getting better?    [cases only]
 ├── improvements/          ← changes to the agent, and what was admitted [reserved]
 ├── evidence/              ← run and capture records                    [reserved]
@@ -57,6 +61,7 @@ itself.
 │   ├── mi450-pm-capture/  ← telemetry capture
 │   ├── mi450-clock-control/ ← clock and voltage control
 │   ├── mi355-profiling/   ← profiling methodology, gfx950 (public source)
+│   ├── rocprof-report/    ← rocprofv3 capture → kernel-wiki metrics → diagnosis report
 │   ├── session-collect/   ← copy member session logs per role
 │   ├── heliosr-config/
 │   ├── heliosr-1p4g-config/
@@ -80,8 +85,11 @@ They exist so the shape is visible before the content is.
 | Change the agent | [docs/rsi-loop.md](docs/rsi-loop.md) |
 | Analyze a capture | [docs/agent-flow.md](docs/agent-flow.md) |
 | Run a multi-role kernel effort | [agent/](agent/README.md) |
+| Install the DSH team plugin | [dsh_plugin/README.md](dsh_plugin/README.md) |
 | Query hardware knowledge | [skills/kernel-wiki/README.md](skills/kernel-wiki/README.md) |
+| Browse aiter kernel sources by architecture and PR | [knowledge/aiter-kernel-zoo/README.md](knowledge/aiter-kernel-zoo/README.md) — inventory only, not validated Opus ports |
 | Decide how to measure a kernel | [skills/mi355-profiling/SKILL.md](skills/mi355-profiling/SKILL.md) |
+| Profile a kernel and write the diagnosis report | [skills/rocprof-report/SKILL.md](skills/rocprof-report/SKILL.md) |
 
 ## Boundaries
 

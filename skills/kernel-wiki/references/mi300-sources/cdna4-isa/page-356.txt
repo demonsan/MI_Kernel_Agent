@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+rules and non-standard rule for OPSEL.
+
+
+  tmp = S0.f16 * S1.f16 + D0.f16;
+  if OPSEL.u4[3] then
+      D0 = { tmp.f16, D0[15 : 0] }
+  else
+      D0 = { 16'0, tmp.f16 }
+  endif
+
+
+Notes
+
+Supports round mode, exception flags, saturation.
+
+
+
+V_ADD_U16                                                                              294
+
+Add two unsigned 16-bit integer inputs and store the result into a vector register. No carry-in or carry-out
+support.
+
+
+  D0.u16 = S0.u16 + S1.u16
+
+
+Notes
+
+Supports saturation (unsigned 16-bit integer domain).
+
+
+
+V_SUB_U16                                                                              295
+
+Subtract the second unsigned 16-bit integer input from the first input and store the result into a vector register.
+No carry-in or carry-out support.
+
+
+  D0.u16 = S0.u16 - S1.u16
+
+
+Notes
+
+Supports saturation (unsigned 16-bit integer domain).
+
+
+
+V_SUBREV_U16                                                                          296
+
+Subtract the first unsigned 16-bit integer input from the second input and store the result into a vector register.
+No carry-in or carry-out support.
+
+
+  D0.u16 = S1.u16 - S0.u16
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     348 of 600

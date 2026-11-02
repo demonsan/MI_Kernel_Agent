@@ -1,0 +1,55 @@
+CDNA4 Instruction Set Architecture
+
+
+Opcode # Name                              Opcode # Name
+461      V_LERP_U8                              124      V_CMPX_NLE_F64
+462       V_ALIGNBIT_B32                         125      V_CMPX_NEQ_F64
+463      V_ALIGNBYTE_B32                       126      V_CMPX_NLT_F64
+464      V_MIN3_F32                             127      V_CMPX_TRU_F64
+465       V_MIN3_I32                              160      V_CMP_F_I16
+466      V_MIN3_U32                             161      V_CMP_LT_I16
+467      V_MAX3_F32                             162      V_CMP_EQ_I16
+468      V_MAX3_I32                             163      V_CMP_LE_I16
+469      V_MAX3_U32                             164      V_CMP_GT_I16
+470      V_MED3_F32                             165      V_CMP_NE_I16
+471      V_MED3_I32                             166      V_CMP_GE_I16
+472      V_MED3_U32                             167      V_CMP_T_I16
+473      V_SAD_U8                               168      V_CMP_F_U16
+474      V_SAD_HI_U8                            169      V_CMP_LT_U16
+475      V_SAD_U16                              170      V_CMP_EQ_U16
+476      V_SAD_U32                              171      V_CMP_LE_U16
+477      V_CVT_PK_U8_F32                       172      V_CMP_GT_U16
+478       V_DIV_FIXUP_F32                        173      V_CMP_NE_U16
+479       V_DIV_FIXUP_F64                        174      V_CMP_GE_U16
+482      V_DIV_FMAS_F32                        175      V_CMP_T_U16
+483      V_DIV_FMAS_F64                        176      V_CMPX_F_I16
+484      V_MSAD_U8                             177      V_CMPX_LT_I16
+485      V_QSAD_PK_U16_U8                      178      V_CMPX_EQ_I16
+486      V_MQSAD_PK_U16_U8                    179      V_CMPX_LE_I16
+487      V_MQSAD_U32_U8                        180      V_CMPX_GT_I16
+490      V_MAD_LEGACY_F16                     181      V_CMPX_NE_I16
+491      V_MAD_LEGACY_U16                     182      V_CMPX_GE_I16
+492      V_MAD_LEGACY_I16                      183      V_CMPX_T_I16
+493      V_PERM_B32                             184      V_CMPX_F_U16
+494      V_FMA_LEGACY_F16                     185      V_CMPX_LT_U16
+495      V_DIV_FIXUP_LEGACY_F16               186      V_CMPX_EQ_U16
+496      V_CVT_PKACCUM_U8_F32                187      V_CMPX_LE_U16
+497      V_MAD_U32_U16                         188      V_CMPX_GT_U16
+498       V_MAD_I32_I16                          189      V_CMPX_NE_U16
+499      V_XAD_U32                              190      V_CMPX_GE_U16
+500      V_MIN3_F16                             191      V_CMPX_T_U16
+501       V_MIN3_I16                              192      V_CMP_F_I32
+502      V_MIN3_U16                             193      V_CMP_LT_I32
+503      V_MAX3_F16                             194      V_CMP_EQ_I32
+504      V_MAX3_I16                             195      V_CMP_LE_I32
+505      V_MAX3_U16                             196      V_CMP_GT_I32
+506      V_MED3_F16                             197      V_CMP_NE_I32
+507      V_MED3_I16                             198      V_CMP_GE_I32
+508      V_MED3_U16                             199      V_CMP_T_I32
+509      V_LSHL_ADD_U32                        200      V_CMP_F_U32
+510      V_ADD_LSHL_U32                        201      V_CMP_LT_U32
+511      V_ADD3_U32                             202      V_CMP_EQ_U32
+
+
+
+13.3. Vector ALU Formats                                                                              582 of 600

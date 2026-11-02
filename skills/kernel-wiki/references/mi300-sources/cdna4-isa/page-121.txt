@@ -1,0 +1,60 @@
+CDNA4 Instruction Set Architecture
+
+12.2. SOPK Instructions
+
+
+
+
+Instructions in this format may use a 32-bit literal constant which occurs immediately after the instruction.
+
+S_MOVK_I32                                                                               0
+
+Sign extend a literal 16-bit constant and store the result into a scalar register.
+
+
+  D0.i32 = 32'I(signext(S0.i16))
+
+
+
+
+S_CMOVK_I32                                                                              1
+
+Move the sign extension of a literal 16-bit constant into a scalar register iff SCC is nonzero.
+
+
+  if SCC then
+      D0.i32 = 32'I(signext(S0.i16))
+  endif
+
+
+
+
+S_CMPK_EQ_I32                                                                            2
+
+Set SCC to 1 iff scalar input is equal to the sign extension of a literal 16-bit constant.
+
+
+  SCC = S0.i32 == 32'I(signext(S1.i16))
+
+
+
+
+S_CMPK_LG_I32                                                                            3
+
+Set SCC to 1 iff scalar input is less than or greater than the sign extension of a literal 16-bit constant.
+
+
+  SCC = S0.i32 != 32'I(signext(S1.i16))
+
+
+
+
+S_CMPK_GT_I32                                                                            4
+
+Set SCC to 1 iff scalar input is greater than the sign extension of a literal 16-bit constant.
+
+
+
+
+
+12.2. SOPK Instructions                                                                                113 of 600

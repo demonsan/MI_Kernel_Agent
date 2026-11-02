@@ -1,0 +1,18 @@
+CDNA4 Instruction Set Architecture
+
+
+Calculate bitwise XNOR on two vector inputs and store the result into a vector register.
+
+
+  D0.u32 = ~(S0.u32 ^ S1.u32)
+
+
+Notes
+
+Input and output modifiers not supported.
+
+
+
+
+
+12.7. VOP2 Instructions                                                                                190 of 600

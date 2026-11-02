@@ -1,0 +1,63 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ MB          Megabyte, or 1 Megabyte =     bytes
+
+  MiB          Mebibyte, 1 Mebibyte =        bytes
+
+  KB            Kilobyte, or 1 Kilobyte =     bytes
+
+  KiB            Kibibyte, 1 Kibibyte = 1024 bytes
+
+ HBM         High Bandwidth Memory
+
+  GCD         Graphics Compute Die
+
+  EA            Efficiency Arbiter
+
+  RA          Resource Allocator
+
+  SQTT       SeQuencer Thread Tracing
+
+  SoC        System on Chip
+
+  ME1         Micro Engine, running packet processing firmware on CPC
+
+  TCIU         Texture Cache Interface Unit, CP’s interface to memory system
+
+  CPAXI      Command Processor AXI Block
+
+  Arb            Arbiter
+
+  CS         Compute Shader
+
+  CSC        Compute Shader Controller
+
+  TG          Thread Group
+
+  SMEM        Scalar Memory
+
+  VMEM        Vector Memory
+
+  BF16         Brain Floating Point - 16bit
+
+   Instr           Instructions
+
+  Req         Requests
+
+   Util             Utilization
+
+ BW          Bandwidth
+
+  CSn        Compute Shader, the n-th pipe
+
+  F16           Half Precision floating point
+
+  AXI         Advanced eXtensible Interface
+
+
+
+
+
+Ver. 0.2                                                                                 30 of 31

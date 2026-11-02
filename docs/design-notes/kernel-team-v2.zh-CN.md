@@ -1,6 +1,6 @@
 # AMD GPU Kernel Agent Team v2：解读、诊断与组织建议
 
-> **INTERNAL-ONLY 设计草案，未启用。** 本文只做组织与 prompt 设计，不启动团队、不执行 kernel 开发或 profiling。
+> **INTERNAL-ONLY 历史设计草案，未启用。** 本文只做组织与 prompt 设计，不启动团队、不执行 kernel 开发或 profiling。本文旧版「Measurement Owner＋两个 Verification Worker＋Adversarial Reviewer」组织图保留为历史推理，不是当前配置。当前以 [角色契约](../../agent/roles/contracts.md)和[一次 checkpoint 审查](../../agent/loop/checkpoint-review.md)为准：一个 Independent Evidence Owner 保持正确性/计量双报告，一个按需 Reviewer 负责 checkpoint 退出。
 
 ## 1. 这篇文章真正有用的是什么
 

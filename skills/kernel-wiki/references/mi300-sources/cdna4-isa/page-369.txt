@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  ABSDIFF = lambda(x, y) (
+      x > y ? x - y : y - x);
+  // UNSIGNED comparison
+  tmp = S2.u32;
+  tmp += 32'U(ABSDIFF(S0.u32[7 : 0], S1.u32[7 : 0]));
+  tmp += 32'U(ABSDIFF(S0.u32[15 : 8], S1.u32[15 : 8]));
+  tmp += 32'U(ABSDIFF(S0.u32[23 : 16], S1.u32[23 : 16]));
+  tmp += 32'U(ABSDIFF(S0.u32[31 : 24], S1.u32[31 : 24]));
+  D0.u32 = tmp
+
+
+Notes
+
+Overflow into the upper bits is allowed.
+
+
+
+V_SAD_HI_U8                                                                            474
+
+Calculate the sum of absolute differences of elements in two packed 4-component unsigned 8-bit integer
+inputs, shift the sum left by 16 bits, add an unsigned 32-bit integer value from the third input and store the
+result into a vector register.
+
+
+  D0.u32 = (32'U(v_sad_u8(S0, S1, 0U)) << 16U) + S2.u32
+
+
+Notes
+
+Overflow into the upper bits is allowed.
+
+
+
+V_SAD_U16                                                                              475
+
+Calculate the sum of absolute differences of elements in two packed 2-component unsigned 16-bit integer
+inputs, add an unsigned 32-bit integer value from the third input and store the result into a vector register.
+
+
+  ABSDIFF = lambda(x, y) (
+      x > y ? x - y : y - x);
+  // UNSIGNED comparison
+  tmp = S2.u32;
+  tmp += ABSDIFF(S0[15 : 0].u16, S1[15 : 0].u16);
+  tmp += ABSDIFF(S0[31 : 16].u16, S1[31 : 16].u16);
+  D0.u32 = tmp
+
+
+
+
+V_SAD_U32                                                                              476
+
+Calculate the absolute difference of two unsigned 32-bit integer inputs, add an unsigned 32-bit integer value
+from the third input and store the result into a vector register.
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     361 of 600

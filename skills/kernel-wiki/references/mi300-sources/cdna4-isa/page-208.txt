@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+V_FLOOR_F32                                                                             31
+
+Round the single-precision float input down to previous integer and store the result in floating point format
+into a vector register.
+
+
+  D0.f32 = trunc(S0.f32);
+  if ((S0.f32 < 0.0F) && (S0.f32 != D0.f32)) then
+      D0.f32 += -1.0F
+  endif
+
+
+
+
+V_EXP_F32                                                                               32
+
+Calculate 2 raised to the power of the single-precision float input and store the result into a vector register.
+
+
+  D0.f32 = pow(2.0F, S0.f32)
+
+
+Notes
+
+1ULP accuracy, denormals are flushed.
+
+Functional examples:
+
+
+  V_EXP_F32(0xff800000) => 0x00000000     // exp(-INF) = 0
+  V_EXP_F32(0x80000000) => 0x3f800000     // exp(-0.0) = 1
+  V_EXP_F32(0x7f800000) => 0x7f800000     // exp(+INF) = +INF
+
+
+
+
+V_LOG_F32                                                                               33
+
+Calculate the base 2 logarithm of the single-precision float input and store the result into a vector register.
+
+
+  D0.f32 = log2(S0.f32)
+
+
+Notes
+
+1ULP accuracy, denormals are flushed.
+
+Functional examples:
+
+
+  V_LOG_F32(0xff800000) => 0xffc00000     // log(-INF) = NAN
+  V_LOG_F32(0xbf800000) => 0xffc00000     // log(-1.0) = NAN
+  V_LOG_F32(0x80000000) => 0xff800000     // log(-0.0) = -INF
+  V_LOG_F32(0x00000000) => 0xff800000     // log(+0.0) = -INF
+  V_LOG_F32(0x3f800000) => 0x00000000     // log(+1.0) = 0
+
+
+
+12.8. VOP1 Instructions                                                                                200 of 600

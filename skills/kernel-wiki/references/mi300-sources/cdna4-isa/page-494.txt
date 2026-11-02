@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  tmp = MEM[addr].i64;
+  src = DATA.i64;
+  MEM[addr].i64 = src >= tmp ? src : tmp;
+  RETURN_DATA.i64 = tmp
+
+
+
+
+DS_MIN_RTN_U64                                                                        103
+
+Select the minimum of two unsigned 64-bit integer inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value. Store the original value from data share
+into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = src < tmp ? src : tmp;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+DS_MAX_RTN_U64                                                                        104
+
+Select the maximum of two unsigned 64-bit integer inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value. Store the original value from data share
+into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = src >= tmp ? src : tmp;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+DS_AND_RTN_B64                                                                        105
+
+Calculate bitwise AND given two unsigned 64-bit integer values stored in the data register and a location in a
+data share. Store the original value from data share into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].b64;
+  MEM[addr].b64 = (tmp & DATA.b64);
+  RETURN_DATA.b64 = tmp
+
+
+
+
+DS_OR_RTN_B64                                                                         106
+
+
+
+
+12.12. LDS Instructions                                                                                 486 of 600

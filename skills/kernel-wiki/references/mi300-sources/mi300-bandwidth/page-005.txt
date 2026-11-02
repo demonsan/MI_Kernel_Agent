@@ -1,0 +1,56 @@
+AMD Instinct™MI300 GPU Memory Bandwidth                                                              5
+
+
+it is appropriate to check the bandwidth at each system hierarchy level to provide crystal view.
+These bandwidth figures are essential to check a workload’s speed-of-light performance. The levels
+of hierarchy include:
+
+   (1) per-CU bandwidth
+   (2) per-LDS bandwidth
+   (3) per-vL1D bandwidth
+   (4) per L2 bandwidth
+   (5) per-XCD bandwidth
+   (6) per-HBM stack bandwidth
+   (7) Aggregated CU bandwitdh
+   (8) Aggregated vL1D bandwidth
+   (9) Aggregated L2 bandwidth
+ (10) Aggregated LLC bandwidth
+ (11) Aggregated HBM bandwidth
+
+  The MI300 family silicon’s theoretical bandwidth is determined by its SoC architecture, bus
+sizing, silicon specific configurations, and clocking. At per-CU level, one VMEM pipeline interfaces
+with vL1D cache via a 64-byte data bus, achieving a throughput of 64 bytes/cycle. Each CU contains
+an on-chip LDS built as dual-port SRAM. Each port is shared by a SIMD pair with a 64-byte
+(MI300A/MI300X/MI308) or 128-byte bus (MI350). The aggregated LDS bandwidths for all 4 SIMDs
+are 128 bytes/cycle (MI300A/MI300X/MI308), and 256 bytes/cycle (MI350), respectively.
+  The vL1D cache is built with 4 tagrams, each is configured as physically indexed, physically
+tagged, 64-way set associative cache with cacheline size of 128 bytes. The total capacity of the vL1D
+cache is 32KB. The max tagram lookup rate is 4 lookups/cycles, one for each tagram. The vL1D
+interfaces with the CU via a 64-byte bus, achieving max read or write bandwidth of 64 bytes/cycle.
+All vL1D miss traffic are directed to L2 cache. The vL1D-L2 read and write buses are 128 bytes
+and 64 bytes, respectively, achieving the max read throughput of 128 bytes/cycles and max write
+throughput of 64 bytes/cycles.
+  At per-XCD level, each XCD contains an L2 cache, serving all clients’, including CU’s, memory
+requests from all SEs. The L2 cache is built with 16 independent channels, each is configured as
+128-set 16-way set-associative cache with cache line size of 128 bytes. The aggregated L2 cache
+capacity is thus 4MB per XCD. The CU requests, as well as other clients of L2, including Sequencer
+Cache (SQC), Unified Translation Cache - Level 2 (UTCL2), etc, are routed to one of the L2 channel
+instances via a 16x16 interconnect network, each bus is 128-byte wide. Thus, the maximum L2 read
+bandwidth is 2048 bytes/cycle, given the 128-byte max read request size. The max write request
+size is 64-byte, resulting in the peak L2 write bandwidth of 1024 bytes/cycle. On the SoC interface
+side each L2 channel is connected to the Infinite Fabric via Efficiency Arbiter (EA) using a 64-byte
+bus, The aggregated XCD-Fabric bandwidth is 1024 bytes/cycle, limited only by the GL2 cache
+interface bus width.
+  On SoC side, the MI300 series SoCs are equipped with 8-stack Gen3 HBMs. Each HBM stack
+is controlled by 16 Unified Memory Controllers (UMCs) channels. MI300A/MI300X/MI308 UMCs
+operate at 1.25GHz and interfaces with HBM PHY with 32-byte bus, the theoretical HBM bandwidth
+becomes 5.12 TB/s4. MI350’s UMC-PHY interface is built with 64-byte bus operating at 1.0GHz. It
+thus enjoys 60% HBM bandwidth improvement, achieving 8.1 TB/s.
+  Table 3 lists the MI300 theoretical per-CU, per-XCD, and HBM bandwidths under nominal
+graphics and memory operating frequencies. The SOC level theoretical bandwidth is thus
+
+
+48 Stacks × 16 UMCs/stack × 32bytes/UMC * 1.25GHz = 5120 GB/s
+
+
+                                                                                                                                   , Vol. 1, No. 1, Article . Publication date: June 2024.

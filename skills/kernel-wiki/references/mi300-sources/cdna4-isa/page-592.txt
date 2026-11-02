@@ -1,0 +1,51 @@
+CDNA4 Instruction Set Architecture
+
+
+Opcode # Name                              Opcode # Name
+601       V_CVT_SCALEF32_PK32_FP6_BF16         250      V_CMPX_EQ_U64
+602       V_CVT_SCALEF32_PK32_BF6_F16          251      V_CMPX_LE_U64
+603       V_CVT_SCALEF32_PK32_BF6_BF16         252      V_CMPX_GT_U64
+604       V_CVT_SCALEF32_SR_PK32_FP6_F16       253      V_CMPX_NE_U64
+605       V_CVT_SCALEF32_SR_PK32_FP6_BF16      254      V_CMPX_GE_U64
+606       V_CVT_SCALEF32_SR_PK32_BF6_F16       255      V_CMPX_T_U64
+607       V_CVT_SCALEF32_SR_PK32_BF6_BF16
+
+13.3.5. VOP3B
+
+
+
+
+
+  Format       VOP3B
+
+  Description    Vector ALU format with three operands and a scalar result. This encoding is used only for
+                 a few opcodes.
+
+This encoding allows specifying a unique scalar destination, and is used only for the opcodes listed below. All
+other opcodes use VOP3A.
+
+   • V_ADD_CO_U32
+   • V_SUB_CO_U32
+   • V_SUBREV_CO_U32
+   • V_ADDC_CO_U32
+   • V_SUBB_CO_U32
+   • V_SUBBREV_CO_U32
+   • V_DIV_SCALE_F32
+   • V_DIV_SCALE_F64
+   • V_MAD_U64_U32
+   • V_MAD_I64_I32
+
+                                            Table 86. VOP3B Fields
+
+Field Name              Bits       Format or Description
+VDST                        [7:0]        Destination VGPR
+SDST                       [14:8]       Scalar destination
+CLMP                      [15]       Clamp result
+OP                         [25:16]     Opcode. see next table.
+ENCODING               [31:26]     Must be: 110100
+
+
+
+
+
+13.3. Vector ALU Formats                                                                              584 of 600

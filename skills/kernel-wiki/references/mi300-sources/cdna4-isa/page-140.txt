@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  addr += M0.u32[31 : 0];
+  D0.b32 = SGPR[addr].b32
+
+
+Notes
+
+Example: The following instruction sequence performs the move s5 <= s17:
+
+
+      s_mov_b32 m0, 10
+      s_movrels_b32 s5, s7
+
+
+
+
+S_MOVRELS_B64                                                                          43
+
+Move data from a relatively-indexed scalar register into another scalar register.
+
+The index in M0.u and the operand address in SRC0.u must be even for this operation.
+
+
+  addr = SRC0.u32;
+  // Raw value from instruction
+  addr += M0.u32[31 : 0];
+  D0.b64 = SGPR[addr].b64
+
+
+
+
+S_MOVRELD_B32                                                                          44
+
+Move data from a scalar input into a relatively-indexed scalar register.
+
+
+  addr = DST.u32;
+  // Raw value from instruction
+  addr += M0.u32[31 : 0];
+  SGPR[addr].b32 = S0.b32
+
+
+Notes
+
+Example: The following instruction sequence performs the move s15 <= s7:
+
+
+      s_mov_b32 m0, 10
+      s_movreld_b32 s5, s7
+
+
+
+
+S_MOVRELD_B64                                                                          45
+
+Move data from a scalar input into a relatively-indexed scalar register.
+
+
+
+
+12.3. SOP1 Instructions                                                                                 132 of 600

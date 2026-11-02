@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+bits, and a pair of data are stored in each 32-bit VGPR (LSBs first, then MSBs). Control over int vs. float is
+controlled by NFMT.
+
+9.1.5. Buffer Addressing
+
+A buffer is a data structure in memory that is addressed with an index and an offset. The index points to a
+particular record of size stride bytes, and the offset is the byte-offset within the record. The stride comes from
+the resource, the index from a VGPR (or zero), and the offset from an SGPR or VGPR and also from the
+instruction itself.
+
+                               Table 44. BUFFER Instruction Fields for Addressing
+
+Field      Size Description
+ inst_offset 12   Literal byte offset from the instruction.
+inst_idxen 1    Boolean: get index from VGPR when true, or no index when false.
+inst_offen 1    Boolean: get offset from VGPR when true, or no offset when false. Note that inst_offset is present,
+                regardless of this bit.
+
+The "element size" for a buffer instruction is the amount of data the instruction transfers. It is determined by
+the DFMT field for MTBUF instructions, or from the opcode for MUBUF instructions. It can be 1, 2, 4, 8, or 16
+bytes.
+
+                           Table 45. V# Buffer Resource Constant Fields for Addressing
+
+Field               Size Description
+const_base         48  Base address, in bytes, of the buffer resource.
+const_stride       14   Stride of the record in bytes (0 to 16,383 bytes, or 0 to 262,143 bytes). Normally 14 bits, but is
+                   or   extended to 18-bits when:
+                   18   const_add_tid_enable = true used with MUBUF instructions which are not format types (or
+                       cache invalidate/WB).
+                        This is extension intended for use with scratch (private) buffers.
+
+
+
+                             If (const_add_tid_enable && MUBUF-non-format instr.)
+                               const_stride [17:0] = { V#.DFMT[3:0],
+                                                       V#.const_stride[13:0] }
+                             else
+                               const_stride is 14 bits: {4'b0, V#.const_stride[13:0]}
+
+const_num_record 32  Number of records in the buffer.
+ s                       In units of Bytes for raw buffers, units of Stride for structured buffers, and ignored for private
+                           (scratch) buffers.
+                        In units of: (inst_idxen == 1) ? Bytes : Stride
+const_add_tid_ena  1    Boolean. Add thread_ID within the wavefront to the index when true.
+ble
+const_swizzle_enab 1    Boolean. Indicates that the surface is swizzled when true.
+ le
+const_element_size 2   Used only when const_swizzle_en = true. Number of contiguous bytes of a record for a given
+                       index (2, 4, 8, or 16 bytes).
+                     Must be >= the maximum element size in the structure. const_stride must be an integer multiple
+                          of const_element_size.
+const_index_stride 2   Used only when const_swizzle_en = true. Number of contiguous indices for a single element (of
+                        const_element_size) before switching to the next element. There are 8, 16, 32, or 64 indices.
+
+
+
+
+9.1. Vector Memory Buffer Instructions                                                                   78 of 600

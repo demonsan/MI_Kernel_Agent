@@ -1,0 +1,56 @@
+CDNA4 Instruction Set Architecture
+
+
+instruction either completely succeeds to execute and continue, or completely fail; it does not overwrite just part of one
+DWORD).
+
+Atomics are unusual because they are naturally aligned and they must be in a single-instruction clause. By
+definition, an atomic that returns the pre-op value overwrites its data source, which is acceptable.
+
+
+Reads/Writes/Atomics using Buffer Constant
+
+Buffer constant fields used: base_address, stride, num_records, NV. Other fields are ignored.
+
+Scalar memory read/write does not support "swizzled" buffers. Stride is used only for memory address bounds
+checking, not for computing the address to access.
+
+The SMEM supplies only a SBASE address (byte) and an offset (byte or Dword). Any "index * stride" must be
+calculated manually in shader code and added to the offset prior to the SMEM.
+
+The two LSBs of V#.base and of the final address are ignored to force Dword alignment.
+
+
+  "m_*" components come from the buffer constant (V#):
+    offset     = IMM ? OFFSET : SGPR[OFFSET]
+    m_base     = { SGPR[SBASE * 2 +1][15:0], SGPR[SBASE] }
+    m_stride   = SGPR[SBASE * 2 +1][31:16]
+    m_num_records = SGPR[SBASE * 2 + 2]
+    m_size     = (m_stride == 0) ? 1 : m_num_records
+    m_addr     = (SGPR[SBASE * 2] + offset) & ~0x3
+    SGPR[SDST] = read_Dword_from_dcache(m_base, offset, m_size)
+
+    If more than 1 dword is being read, it is returned to SDST+1, SDST+2, etc,
+    and the offset is incremented by 4 bytes per DWORD.
+
+
+8.2.2. Scalar Atomic Operations
+
+The scalar memory unit supports the same set of memory atomics as the vector memory unit. Addressing is the
+same as for scalar memory loads and stores. Like the vector memory atomics, scalar atomic operations can
+return the "pre-operation value" to the SDATA SGPRs. This is enabled by setting the microcode GLC bit to 1.
+
+8.2.3. S_DCACHE_INV, S_DCACHE_WB
+
+This instruction invalidates, or does a "write back" of dirty data, for the entire scalar data cache. It does not
+return anything to SDST.
+
+8.2.4. S_MEMTIME
+
+This instruction reads a 64-bit clock counter into a pair of SGPRs: SDST and SDST+1.
+
+
+
+
+
+8.2. Operations                                                                                         72 of 600

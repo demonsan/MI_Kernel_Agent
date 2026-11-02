@@ -1,0 +1,13 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+
+                                     Figure 5. Example of Buffer Swizzling
+
+
+
+
+
+9.1. Vector Memory Buffer Instructions                                                                   81 of 600

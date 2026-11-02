@@ -1,0 +1,54 @@
+10                                                                                          Xiaomin Lu
+
+
+primarily considers the memory latency. Each wave’s memory access characteristics is defined by
+the workload and the compilers. It can be described by the number of memory instructions per
+wave, 𝑛, and the request size of each instruction, 𝑅, in unit of bytes. The wave occupancy, 𝑊𝑜, is
+average number of active waves in a compute unit in equilibrium. It is the result of interaction
+between frontend wave dispatch, wave computing, and memory accesses.
+  The steady-state per-CU bandwidth, in unit of bytes/cycle, can be calculated by
+                            𝑊𝑜∗𝑛∗𝑅
+                          𝐵𝑊𝑐𝑢=                     ,                                          (4)
+                                     𝑇𝑑+𝑇𝑠
+where 𝑇𝑑+𝑇𝑠is the overall wave life considering both frontend dispatch and active wave execu-
+tion. The instruction request size, 𝑅, is determined by per-thread request size. For example, the
+buffer_load_dwordx2 instruction has request size 𝑅= 512 bytes. Considering that the per-CU
+bandwidth is ultimately limited by the return data bus width of 64-byte from the vector L1 cache,
+the effective per-CU bandwidth can be described as
+                       𝐵𝑊𝑐𝑢= 𝑚𝑖𝑛{𝑊𝑜∗𝑛∗𝑅 , 64}                                     (5)
+                                     𝑇𝑑+𝑇𝑠
+  Equation (5) clearly shows the impact of hardware architecture and software design on the
+achievable per-CU bandwidth. The maximum per-CU bandwidth is limited to 64 bytes/cycle.
+To increase the per-CU bandwidth, one should increase the wave occupancy, the number of
+memory requests per wave, or the request size. The wave occupancy is determined the per-
+workgroup and per-wave resource usage determined by software design, and the available per-CU
+hardware resources. The affecting resources include VGPR, LDS, barrier, wave slots, etc. The per-CU
+bandwidth can also improve if the overall wave latency is decreased. This can be achieved via
+reducing the wave dispatch latency 𝑇𝑑, or the active wave life 𝑇𝑠. 𝑇_𝑑is heavily affected by the
+frontend workgroup and wave dispatch efficiency. 𝑇𝑠is dictated by the wave occupancy and the
+memory bandwidth-latency dynamics perceived by the compute unit. Longer wave life could result
+from the higher wave occupancy, due to the VMEM access sharing between all waves on a compute
+unit.
+
+3.3  Texture Addressing Unit (TA)
+
+The MI300 Vector-L1 cache subsystem consists of three main components: TA, Texture Data Unit
+(TD), and the cache controller(Texture Cache per Pipe, also known as vector L1 Cache (TCP)), as
+shown in Figure 5. TA is an interface block between CU and TCP. It accepts memory instructions
+at a rate of 4 cycles/instruction from CU, and stores them in the internal buffer. TA converts
+the received instructions into a format compatible with TCP and passes down the request, at a
+rate of 4 unique addresses per cycle, for cache lookup. In the case of internal buffer build-up, TA
+backpressures CU to slow down further memory accesses. On the cache lookup return path, TD
+re-assembles cache line lookup data from TCP and returns them to CU.
+  One important processing TA performs is called address coalescing. TA is capable of passing 4
+unique thread addresses/cycle to TCP. For non-coalesced thread addresses, a total of 16 cycles is
+needed to pass all 64 thread addresses for each wavefront. For coalescible instructions, TA tries to
+identify coalescible wavefront addresses, where a sequence of up to 4 contiguous accesses can be
+encoded using a single address. In the best case scenario, each address passed to TCP represents 4
+threads’ worth information. Given that TA carries 4 addresses per cycle to TCP, only 4 cycles are
+needed to pass the complete wavefront information, compared to 16 cycles in the non-coalesced
+case. Note that the largest coalescable element size is one 32-bit Data Word, DWORD (DW). VMEM
+instructions accessing more than 1DW/thread, such as buffer_load_dwordx2, are not coalescible.
+
+
+, Vol. 1, No. 1, Article . Publication date: June 2024.

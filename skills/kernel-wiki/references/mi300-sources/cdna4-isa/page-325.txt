@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Notes
+
+0ULP accuracy.
+
+
+
+V_TRUNC_F64                                                                            407
+
+Compute the integer part of a double-precision float input using round toward zero semantics and store the
+result in floating point format into a vector register.
+
+
+  D0.f64 = trunc(S0.f64)
+
+
+
+
+V_CEIL_F64                                                                              408
+
+Round the double-precision float input up to next integer and store the result in floating point format into a
+vector register.
+
+
+  D0.f64 = trunc(S0.f64);
+  if ((S0.f64 > 0.0) && (S0.f64 != D0.f64)) then
+      D0.f64 += 1.0
+  endif
+
+
+
+
+V_RNDNE_F64                                                                           409
+
+Round the double-precision float input to the nearest even integer and store the result in floating point format
+into a vector register.
+
+
+  D0.f64 = floor(S0.f64 + 0.5);
+  if (isEven(floor(S0.f64)) && (fract(S0.f64) == 0.5)) then
+      D0.f64 -= 1.0
+  endif
+
+
+
+
+V_FLOOR_F64                                                                            410
+
+Round the double-precision float input down to previous integer and store the result in floating point format
+into a vector register.
+
+
+  D0.f64 = trunc(S0.f64);
+  if ((S0.f64 < 0.0) && (S0.f64 != D0.f64)) then
+      D0.f64 += -1.0
+  endif
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     317 of 600

@@ -1,0 +1,714 @@
+{
+  "id": "mi350-architecture",
+  "filename": "mi350_gfxip_arch.pdf",
+  "sha256": "9ba0cf9d0d1e1a65950b660354e394ef9468bbe425bdd6e3ac7da8357975b744",
+  "bytes": 1782805,
+  "page_count": 52,
+  "metadata": {
+    "format": "PDF 1.5",
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "LaTeX with hyperref",
+    "producer": "pdfTeX-1.40.26",
+    "creationDate": "D:20250519111717-05'00'",
+    "modDate": "D:20250519111717-05'00'",
+    "trapped": "",
+    "encryption": null
+  },
+  "toc": [
+    [
+      1,
+      "MI350 Architecture Overview",
+      9
+    ],
+    [
+      1,
+      "Command Processor",
+      15
+    ],
+    [
+      2,
+      "Micro Architecture",
+      15
+    ],
+    [
+      3,
+      "Dispatch Prewalk Fast Skip",
+      15
+    ],
+    [
+      2,
+      "Delta Features",
+      16
+    ],
+    [
+      1,
+      "Shader IO Subsystem",
+      17
+    ],
+    [
+      2,
+      "Micro Architecture",
+      17
+    ],
+    [
+      2,
+      "Delta Features",
+      19
+    ],
+    [
+      1,
+      "Shader Engine",
+      21
+    ],
+    [
+      2,
+      "Mircro Architecture",
+      21
+    ],
+    [
+      3,
+      "Compute",
+      21
+    ],
+    [
+      4,
+      "Data Types and Compute Pipelines",
+      21
+    ],
+    [
+      4,
+      "Vector and Tensor",
+      22
+    ],
+    [
+      4,
+      "Transcendental",
+      23
+    ],
+    [
+      3,
+      "vgpr and sgpr",
+      24
+    ],
+    [
+      3,
+      "lds",
+      25
+    ],
+    [
+      2,
+      "Delta Features",
+      26
+    ],
+    [
+      3,
+      "sp",
+      26
+    ],
+    [
+      3,
+      "lds",
+      28
+    ],
+    [
+      1,
+      "Vector L1 Cache",
+      31
+    ],
+    [
+      2,
+      "Micro Architecture",
+      31
+    ],
+    [
+      3,
+      "WBINV2 Latency Hiding",
+      32
+    ],
+    [
+      3,
+      "Tagram Hash",
+      32
+    ],
+    [
+      3,
+      "UTCL1 Page Sizes",
+      34
+    ],
+    [
+      2,
+      "Delta Features",
+      35
+    ],
+    [
+      1,
+      "L2 Cache",
+      37
+    ],
+    [
+      2,
+      "Micro Architecture",
+      37
+    ],
+    [
+      2,
+      "Delta Features",
+      39
+    ],
+    [
+      3,
+      "CU Clients Support",
+      39
+    ],
+    [
+      3,
+      "Channel Interleaving",
+      40
+    ],
+    [
+      3,
+      "288GB HBM Support",
+      41
+    ],
+    [
+      3,
+      "Hole Arbitration Enhancement",
+      41
+    ],
+    [
+      3,
+      "MI300 Bug Fixes",
+      43
+    ],
+    [
+      3,
+      "Perfmon Enhancement",
+      43
+    ]
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "text_chars": 74,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "MACHINE INSTICT™MI350          ONLY\nGFXIP ARCHITECTUREUSE\n    INTERNAL\nAMD",
+      "image": "pages/page-001.png"
+    },
+    {
+      "page": 2,
+      "text_chars": 41,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "          ONLY\n       USE\n   INTERNAL\nAMD",
+      "image": "pages/page-002.png"
+    },
+    {
+      "page": 3,
+      "text_chars": 147,
+      "image_occurrences": 0,
+      "drawing_count": 2,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "MACHINE INSTICT™MI350          ONLY\nGFXIP ARCHITECTURE\n        USE\n\n\n\nXiaomin Lu\nGFXIP Architecture\nAdvanced Micro Devices Inc.    INTERNAL\nAMDLOGO",
+      "image": "pages/page-003.png"
+    },
+    {
+      "page": 4,
+      "text_chars": 3103,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "Copyright ©2025 by Advanced Micro Devices (AMD) Inc., All rights reserved.\n\n\nPublished by Advanced Micro Devices (AMD) Inc., Austin, Texas.\n\n\n\nThis Specification Agreement (this ”Agreement”) is a legal agreement between Advanced Micro\n\nDevices, Inc. (”AMD”) and ”You” as the recipient of the attached AMD Specification (the ”Specifi-\n\ncation”). If you are accessing the Specification as part of your performance of work for another party,          ONLY\nyou acknowledge that you have authority to bind such party to the terms and conditions of this\n\nAgreement. If you accessed the Specification by any means or otherwise use or provide Feedback (de-\n\nfined below) on the Specification, You agree to the terms and conditions set forth in this Agreement.\n\nIf You do not agree to the terms and conditions set forth in this Agreement, you are not licensed to\n\nuse the Specification; do not use, access or provide Feedback about the Specification. In consideration\n\nof Your use or access of the Specification (in whole or in part), the receipt and sufficiency of whichare acknowledged, You agree as follows:   USE\n\n\nYou may review the Specification only (a) as a reference to assist You in planning and designing Your\n\nproduct, service or technology (”Product”) to interface with an AMD product in compliance with\n\nthe requirements as set forth in the Specification and (b) to provide Feedback about the information\n\ndisclosed in the Specification to AMD.\n\n\nExcept as expressly set forth in Paragraph 1, all rights in and to the Specification are retained by\n\nAMD. This Agreement does not give You any rights under any AMD patents, copyrights, trademarks\n\nor other intellectual property rights. You may not (i) duplicate any part of the Specification; (ii)\n\nremove this Agreement or any notices from the Specification, or (iii) give any part of the Specification,\n\nor assign or otherwise provide Your rights under this Agreement, to anyone else.\n\n\nThe Specification may contain preliminary information, errors, or inaccuracies, or may not include\n\ncertain necessary information. Additionally, AMD reserves the right to discontinue or make changes to\n\nthe Specification and its products at any time without notice. The Specification is provided entirely\n\n”AS IS.” AMD MAKES NO WARRANTY OF ANY KIND AND DISCLAIMS ALL EXPRESS,\n\nIMPLIED AND STATUTORY WARRANTIES, INCLUDING BUT NOT LIMITED TO IMPLIEDWARRANTIES OF MERCHANTABILITY,INTERNALFITNESS FOR A PARTICULAR PURPOSE, NON-\n\nINFRINGEMENT, TITLE OR THOSE WARRANTIES ARISING AS A COURSE OF DEALING\n\nOR CUSTOM OF TRADE. AMD SHALL NOT BE LIABLE FOR DIRECT, INDIRECT, CON-\n\nSEQUENTIAL, SPECIAL, INCIDENTAL, PUNITIVE OR EXEMPLARY DAMAGES OF ANY\n\nKIND (INCLUDING LOSS OF BUSINESS, LOSS OF INFORMATION OR DATA, LOST PROF-\n\nITS, LOSS OF CAPITAL, LOSS OF GOODWILL) REGARDLESS OF THE FORM OF ACTION\n\nWHETHER IN CONTRACT, TORT (INCLUDING NEGLIGENCE) AND STRICT PRODUCT LI-\n\nABILITY OR OTHERWISE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.AMD\nTitle: AMD Instinct™MI350 GFXIP Architecture\n\nVersion: 1.0\n\nPrinted in the United States of America.\n\n10 9 8 7 6 5 4 3 2 1",
+      "image": "pages/page-004.png"
+    },
+    {
+      "page": 5,
+      "text_chars": 1763,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "Contents          ONLY\n\n1 MI350 Architecture Overview                             1\n\n\n2 Command Processor                                     7\n\n2.1  Micro Architecture   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .    7        USE         2.1.1   Dispatch Prewalk Fast Skip   .  .  .  .  .  .  .  .  .  .  .  .  .  .    7\n\n2.2  Delta Features .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .    8\n\n\n3  Shader IO Subsystem                                     9\n\n3.1  Micro Architecture   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .    9\n\n3.2  Delta Features .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   11\n\n\n4  Shader Engine                                          13\n\n4.1  Mircro Architecture .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   13\n\n         4.1.1  Compute   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   13\n\n                 4.1.1.1  Data Types and Compute Pipelines  .  .  .  .   13\n\n                 4.1.1.2   Vector and Tensor  .  .  .  .  .  .  .  .  .  .  .  .  .  .   14    INTERNAL\n\n                 4.1.1.3   Transcendental  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   15\n\n         4.1.2  VGPR and SGPR   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   16\n\n         4.1.3  LDS  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   17\n\n4.2  Delta Features .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   18AMD4.2.1  SP  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   18\n\n                                v",
+      "image": "pages/page-005.png"
+    },
+    {
+      "page": 6,
+      "text_chars": 1582,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "         4.2.2  LDS  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   20\n\n\n5  Vector L1 Cache                                        23\n\n5.1  Micro Architecture   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   23\n\n         5.1.1  WBINV2 Latency Hiding  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   24          ONLY\n\n         5.1.2  Tagram Hash .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   24\n\n         5.1.3  UTCL1 Page Sizes .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   26\n\n5.2  Delta Features .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   276 L2 Cache     USE       29\n\n6.1  Micro Architecture   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   29\n\n6.2  Delta Features .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   31\n\n         6.2.1  CU Clients Support   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   31\n\n         6.2.2  Channel Interleaving .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   32\n\n         6.2.3  288GB HBM Support  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   33\n\n         6.2.4  Hole Arbitration Enhancement .  .  .  .  .  .  .  .  .  .  .  .  .   33\n\n         6.2.5  MI300 Bug Fixes .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   35\n\n         6.2.6  Perfmon Enhancement   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   35    INTERNAL\nAMD\n\n                                         vi",
+      "image": "pages/page-006.png"
+    },
+    {
+      "page": 7,
+      "text_chars": 1649,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "List of Tables\n\n\n\n\n\n    1.1  MI350 vs. MI300 GFXIP Architecture  .  .  .  .  .  .  .  .  .  .  .  .  .    3           ONLY\n\n    2.1  MI350 Enhancement - Commnad Procesor  .  .  .  .  .  .  .  .  .  .    8\n\n\n    3.1  SPI resource management .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   10\n\n    3.2  MI350 Enhancement - SPI   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   11        USE\n\n\n    4.1  MI350 Performance - Compute Configuration )   .  .  .  .  .  .  .   13\n\n    4.2  MI350 Performance - Compute (Vector and Tensor) )   .  .  .   14\n\n    4.3  MI350 Performance - Compute (XDL)    .  .  .  .  .  .  .  .  .  .  .  .   15\n\n    4.4  MI350 Performance - Compute (Transcendental)   .  .  .  .  .  .   16\n\n    4.5  MI350 Architecture - VGPR and SGPR  .  .  .  .  .  .  .  .  .  .  .  .   16\n\n    4.6  MI350 GFXIP Architecture - LDS   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   18\n\n    4.7  MI350 Enhancement - SP  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   19\n\n    4.8  MI350 Enhancement - LDS  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   20     INTERNAL\n\n    5.1  MI350 configurtion - TCP .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   23\n\n    5.2  MI350 Enhancement - UTCL1 Page Sizes   .  .  .  .  .  .  .  .  .  .   26\n\n    5.3  MI350 Enhancement - TCP  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   27    6.1AMDMI350 configurtion - TCC .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   29\n\n    6.2  MI350 TCC client IDs  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   31\n\n\n                                              vii",
+      "image": "pages/page-007.png"
+    },
+    {
+      "page": 8,
+      "text_chars": 260,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "  6.3  MI350 Enhancement - TCC Bug Fixes    .  .  .  .  .  .  .  .  .  .  .  .   35\n\n  6.4  MI350 Enhancement - TCC Perfmon   .  .  .  .  .  .  .  .  .  .  .  .  .   35          ONLY\n       USE\n   INTERNAL\nAMD\n\n                                             viii",
+      "image": "pages/page-008.png"
+    },
+    {
+      "page": 9,
+      "text_chars": 1236,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "Chapter 1          ONLYMI350 Architecture Overview\n\n\n\n\nThe MI350 SoC is an another incarnation within the GFX9 family. It is built\n\nupon the CDNA3.5 architecture, a close relative of MI300 which is based off        USE\nthe CDNA3 architecture. The product level summary of the MI350 SoC is\n\ndescribed in [14]. Figure 1.1 shows the physical arrangement of AID, XCD,\n\nand HBM.\n\n   The MI350 SoC is multi-chiplet based and consists of 4 AIDs. Each AID\n\nhosts two XCDs, along with 4MB L2 cache per XCD. The MI350 SoC delivers\n\nthe following major features update, on top of the MI300 offerings:\n\n\n   1. 36 physical CUs (32 active) per XCD, enabling 256 CUs per package,\n\n   2. Double the matrix multiplication compute rates for FP16/BF16/F8/Int8\n\n     data types,\n\n   3. Increase the LDS capacity from 64KB per CU to 160KB,\n\n   4. Double the LDS Read bandwidth,    INTERNAL   5. Double the transcendental compute rate,\n\n   6. Increase the HBM capacity from 192GB to 288GB,\n\n   7. Improve the HBM bandwidth from 5.1 TB/s to 8.0 TB/s,\n\n\n   In addition to the above, MI350 also incorporates many micro-achitecture\n\ndesign enhancements, fixes MI300 defects, and enhances the perfmon eventsforAMDeach IP block.\n\n                                 1",
+      "image": "pages/page-009.png"
+    },
+    {
+      "page": 10,
+      "text_chars": 1181,
+      "image_occurrences": 1,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "          ONLY\n\n\n\n\n\nFigure 1.1: MI350 Architecture        USE\n\n\n   This document describes the MI350’s GFXIP architecture, performance,\n\nand enhancements, emphasizing its delta from the existing MI300 SoC. This\n\ndocument does not intend to thoroughly describe each architecture and micro-\n\narchitecture feature of the SoC. It is also not a replacement of the MI350\n\narchitecture and micro-architecture specifications either. Instead, the audience\n\nis recommended to refer to [2] for the detailed descriptions of the exist GFX9\n\nfamily SoCs (MI100/MI200/MI300). The references in this document also pro-\n\nvides pointers to the corresponding micro-architecture specifications for the\n\nhardware design.\n\n   Table 1.1 highlights the major architecture parameters for both MI350 and    INTERNALMI300. The follow-on chapters details the architecture and micro-arch design\n\nenhancement for each GFXIP subsystem.\n\n   Like the MI300 SoC, the MI350 SoC also consists of many derivatives,\n\nor SKUs, with various configurations. Unless otherwise noted, this document\n\nrefer to the baseline MI350x and MI300x for architecture and performance\n\ncomparisons.AMD\n\n                                 2",
+      "image": "pages/page-010.png"
+    },
+    {
+      "page": 11,
+      "text_chars": 2351,
+      "image_occurrences": 0,
+      "drawing_count": 228,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "                Table 1.1: MI350 vs. MI300 GFXIP Architecture\n\n              Architecture                 CDNA3     CDNA3.5\n         GPU IP                     GFX9      GFX9.5\n         GPU Chip             Unit    MI300X   MI350X\n              Process Size                 TSMC N5  TSMC N3p\nClocking      SCLK               MHz      1502         1700           ONLY\n           FCLK               MHz      1200         1600\n          MCLK              MHz      1200         1600\nCompute      #AIDs/SoC                          2            2\nConfiguration  #XCDs/AID                         4            4\n            #SEs/XCD                          2            2\n            #CUs/SE                            10           9           #CUs/XCD (Physical)  USE40           36\n           #CUs/XCD (Active)                  38           32\n                Total CUs (Physical)                  320          288\n                Total CUs (Active)                    304          256\n            #SIMDs/CU                         4            4\n            SIMD width (4-phase)       Lanes      16           16\n             Wave Size                         Wave64     Wave64\n              Waveslots/CU            Waves     32           32\nVector       VGPR Memory/SIMD    KB        128          128\nRegister     VGPR Memory/CU      KB        512          512\nFile         VGPRs/SIMD        #         512          512\n(VGPR)         Allocation Granularity    VGPR     8            8\n             Bank Width            DWord    32           32\n             Bank Depth                          128          128\nScalar        SGPRs/SIMD         KB        8            8\nRegister      SGPRs/SIMD        #         1024         1024\nFile          SGPRs/Wave         #         128          128     INTERNAL(SGPR)       Normal SGPRs/Wave    #         102          102\n                 Special SGPRs/Wave    #         6            6\n               Hidden SGPRs/Wave    #         4            4\n          TTMP SGPRs/Wave    #         16           16\nLocal          Banks                   Banks     32           64\nData         Bank Width            DWord    1            1\nShare         Bank Depth                          512          512\n                                                      Continued on next page AMD\n\n                                      3",
+      "image": "pages/page-011.png"
+    },
+    {
+      "page": 12,
+      "text_chars": 2500,
+      "image_occurrences": 0,
+      "drawing_count": 236,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "               Table 1.1 – Continued from previous page\n              Architecture                 CDNA3     CDNA3.5\n         GPU IP                     GFX9      GFX9.5\n         GPU Chip             Unit    MI300X   MI350X\n              Process Size                 TSMC N5  TSMC N3p\n(LDS)          Capacity            KB        64           160                 Allocation Granularity      Bytes      512 ONLY1280\n             SP-LDS Read Bus Width    Bytes/SP  64           128\n             SP-LDS Write Bus Width   Bytes/SP  64           64\nCompute     CMACC              #/SIMD   16           16\nPiplines      SMACC              #/SIMD   16           16\n          DPMACC             #/SIMD   32           32\n          TMACC              #/SIMD   4            4        USE           XDL                 #/SIMD   128          128\nL1I             Capacity            KB        64           64\nCache           Cacheline                  Bytes      128          128\n              Banks                               4            4\n                 Associativity             Ways      4            4\n                 Sets                                 16           16\n             SQs per Cache                        4            4\nsL1D           Cacheline                  Bytes      64           64\nCache          Capacity            KB        16           16\n                 Associativity             Ways      4            4\n              Banks                               32           32\n             SQs per Cache                        2            2\nvL1D           Cacheline                  Bytes      128          128\nCache         Tagrams                             4            4\n               Tags per Bank                        64           64\n                Capacity            KB        32           32\n                 Associativity             Ways       Full           Full     INTERNAL\n            SP-TCP Read Bus Width   Bytes      64           64\n            SP-TCP Write Bus Width   Bytes      64           64\nL2              Cacheline                  Bytes      128          128\nCache          Channels                             16           16\n                 Sets                                 128          128\n                 Associativity             Ways      16           16\n                Capacity           MB       4            4\n                                                      Continued on next page AMD\n\n                                      4",
+      "image": "pages/page-012.png"
+    },
+    {
+      "page": 13,
+      "text_chars": 872,
+      "image_occurrences": 0,
+      "drawing_count": 82,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "               Table 1.1 – Continued from previous page\n              Architecture                 CDNA3     CDNA3.5\n         GPU IP                     GFX9      GFX9.5\n         GPU Chip             Unit    MI300X   MI350X\n              Process Size                 TSMC N5  TSMC N3p\n                 Client-L2 Read Bus Width   Bytes      128          128                 Client-L2 Write Bus Width  Bytes      64 ONLY64\n             L2-EA Read Bus Width     Bytes      64           64\n             L2-EA Write Bus Width     Bytes      64           64\nHBM         Type                         HBM3Gen1  HBM3Gen2\n          DRAM BW              Gbps       5.1            8.0\n                Capacity            GB        192          288\n              Peak Bandwidth          GB/s      5120         8192        USE\n     INTERNAL\n AMD\n\n                                      5",
+      "image": "pages/page-013.png"
+    },
+    {
+      "page": 14,
+      "text_chars": 76,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "          ONLY\n       USE\n   INTERNAL\nAMD\n\n                                6",
+      "image": "pages/page-014.png"
+    },
+    {
+      "page": 15,
+      "text_chars": 925,
+      "image_occurrences": 0,
+      "drawing_count": 13,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "Chapter 2          ONLYCommand Processor\n\n\n\n2.1. Micro Architecture        USE\n2.1.1. Dispatch Prewalk Fast Skip\n\nIn MI300, under multi-xcc mode, prewalker can only skip one invalid TG per\n\ncycle, ADC can’t send one TG to SPI per cycle per XCC. This may render\n\nthe command processor as the bottleneck when small kernels, e.g., out-of-box\n\nBabel Stream, are exercised.\n\n   MI350 improves the CP’s workgroup dispatch performance by providing\n\nfast skip feature. With this feature enabled, the prewalker can skip NUM XCC\n\n* TG CHUNK SIZE TG per cycle, ADC can send one TG to SPI per cycle\n\nper XCC, eventually SPI wave launch rate is improved.\n\n   This feature can be disabled by chicken bit register CP CPC DEBUG.CPC SKIP CHUNKINTERNALGROUP DISABLE, by default this feature is enabled,\n\nCPC SKIP CHUNK GROUP DISABLE==1 will disable this feature.\n\n   Refer to [4] for the detailed design\nAMD\n\n                                 7",
+      "image": "pages/page-015.png"
+    },
+    {
+      "page": 16,
+      "text_chars": 1499,
+      "image_occurrences": 0,
+      "drawing_count": 44,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "   2.2. Delta Features\n\n    Table 2.1 lists the new CP features incorporated on MI350. Refer to [3] and\n\n      [4] for details.\n\n                     Table 2.1: MI350 Enhancement - Commnad Procesor           ONLY\nFeature            ID                    Description\nLDS Configuration    MI350.gfx.055       160-KB LDS capacity support.\nCPDMA FED han-   -               When  RLC   uses  CPDMA   to   load   data\ndling  for RLC Re-                      from   memory   to    register,  CPDMA   cap-\nstore                                          tures  FED,  CP  should   set  a   register   field\n                                  (CP DMA PFP CONTROL.RLC DMA ERROR)        USE                                              to  indicate FED happens, block the poison data\n                                              sent  to GRBM  bus. RLC FW  polls the  register\n                                  (CP DMA PFP CONTROL.RLC DMA ERROR),\n                                                 trigger interrupt to IHC when it’s 1.\nDispatch  prewalker  MI350.gfx.079         Increase CP workgroup launch rate in SPX mode to\nfast skip           GFXIPARCH-1583    improve wave occupancy for short kernels\nPerfmon   Enhance-  GFXIPARCH-1196   Add perfmon for ADC/CNDI launch metrics. Refer\nment                                         to register spec for the detailed listing: mi350 Register\n                                                Specification     INTERNAL\n AMD\n\n                                      8",
+      "image": "pages/page-016.png"
+    },
+    {
+      "page": 17,
+      "text_chars": 1357,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "Chapter 3          ONLYShader IO Subsystem\n\n\n\n3.1. Micro Architecture        USE\nFigure 3.1 shows the MI350 SPI micro architecture [1], identical to MI300.\n\n   The SPI is responsible for unrolling workgroups dispatched by the ADC\n\nfrom the CP into wavefronts. It then dispatches the resulting wavefronts to\n\neach CU within the corresponding SE.\n\n   The SPI interfaces with the command processor through four hardware\n\npipes. Each pipe consists of 8 hardware queues. Therefore, each SPI engine\n\nmanages a total of 32 hardware queues. The wave controller is located at the\n\nfrontend of SPI. It receives workgroup dispatch commands from CP via one of\n\nthe hardware queues. To ensure the workgroup dispatch order between SPIs,\n\nThere is dedicated inter-SPI interface to allow cooperative handshaking. A\n\nworkgroup will not be unrolled until it wins resource allocation. In addition,waves in a workgroupINTERNALare not dispatched to the associated SE, until the first\n\nwave of the previous workgroup has been dispatched.\n\n   Resource management lies in the center of SPI processing. A workgroup\n\nhas to wait for all requested resources are available before being dispatched.\n\nThe resources under SPI management are VGPR. SGPR, wave slots, LDS\n\nbuffer, barrier, scratch buffer, and bulky flag. Table 3.1 list all SPI managedAMD\n\n                                 9",
+      "image": "pages/page-017.png"
+    },
+    {
+      "page": 18,
+      "text_chars": 964,
+      "image_occurrences": 1,
+      "drawing_count": 59,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "          ONLY\n        USE\n\n\n\n\n\nFigure 3.1: MI350 Micro Architecture - SPI\n\n\n\nresources, together with their scope, total capacity and allocation granularity.\n\nThe resource scope specifies its ownership level. Note that the MI350 instan-\n\ntiates 160KB LDS per CU, compared to 64KB on MI300. Its LDS allocation\n\ngranularity also increases to 1280 bytes to maintain the same number of track-\n\ning entries.\n\n                     Table 3.1: SPI resource management    INTERNAL\n Resource  Scope     Size       Granularity  Size       Granularity\n                        (MI300)    (MI300)       (MI350)    (MI350)\n VGPR     SIMD      512         8             512         8\n SGPR     SIMD      112         16            112         16\n Wave Slots  SIMD      8           1             8           1\n LDS     CU       64KB       512         160KB      1280\n                                                    Continued on next pageAMD\n\n                                 10",
+      "image": "pages/page-018.png"
+    },
+    {
+      "page": 19,
+      "text_chars": 1849,
+      "image_occurrences": 0,
+      "drawing_count": 85,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "                     Table 3.1 – Continued from previous page\n       Resource  Scope     Size       Granularity  Size       Granularity\n                              (MI300)    (MI300)       (MI350)    (MI350)\n         Barrier    CU        16          1             16          1\n        Bulky Flag CU        1           1             1           1\n        Scratch    ACE Pipe   (allocated)  1               (allocated)  1            ONLY\n\n\n       On the SPI-SH interface, the SPI instantiates two VGPR write buses of 64-\n\n       byte each, and 1 SGPR write bus of 16-byte wide. To launch a wavefront, the\n\n      SPI needs to initialize 1 VGPR containing the thread index and the allocated      SGPRs. For wavefronts with 16 or less SGPRs allocated,USEthe peak wave launch\n\n        rate is 1 wavefront per 4 cycles.\n\n\n    3.2. Delta Features\n\n       Table 3.2 lists the new SPI features incorporated on MI350. Refer to [8] for\n\n         details.\n\n                            Table 3.2: MI350 Enhancement - SPI\n\nFeature            ID                    Description\nCU configuration      MI350.gfx.021        SPI supports 4 SEs per XCC and 9 CUs/SE. max CUs\n                                           per SQC is 2 (the same as MI300)\nLDS configuration     MI350.gfx.003        Support resource allocation of 160 KB LDS. The LDS     INTERNALallocation granularity is increased from 512-byte to\n                                             1280-byte.\nGWS removal         MI350.gfx.054       DEGGIGX90-4478 MI350 removes the support for\n                          GWS functions and the GDS block\nPerfmon   Enhance-  MI350.gfx.040      Add per-pipe and per-queue wave occupancy counting\nment             GFXIPARCH-1195\n                                                                   Continued on next page AMD\n\n                                        11",
+      "image": "pages/page-019.png"
+    },
+    {
+      "page": 20,
+      "text_chars": 694,
+      "image_occurrences": 0,
+      "drawing_count": 39,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "                     Table 3.2 – Continued from previous page\nFeature            ID                    Description\nPerfmon   Enhance-  MI350.gfx.046      Add perfmon event aggregations over all CS pipes,\nment             GFXIPARCH-1157    47 - SPI PERF CSN WINDOW VALID\n                                         48 - SPI PERF CSN BUSY\n                                         49 - SPI PERF CSN NUM THREADGROUPS                                         50 - SPI PERF CSNONLYCRAWLER STALL\n                                         51 - SPI PERF CSN EVENT WAVE\n                                         52 - SPI PERF CSN WAVE\n         USE\n     INTERNAL\n AMD\n\n                                        12",
+      "image": "pages/page-020.png"
+    },
+    {
+      "page": 21,
+      "text_chars": 1014,
+      "image_occurrences": 0,
+      "drawing_count": 59,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "Chapter 4          ONLYShader Engine\n\n\n\n4.1. Mircro Architecture        USE\n4.1.1. Compute\n\nThe MI350 SoC enhances the MI300’s AI/ML inference via (1) adding sup-\n\nport to low precision floating point data types (FP6/FP4), (2) doubling the\n\nXDL compute rates, and (3) doubling the transcendental compute rates. Table\n\n4.1 lists the MI350’s compute configurations and its comparison with MI300.\n\nMeanwhile, the MI350 drops the support for the TF32 data type and the\n\nDGEMM pipeline, which were available on MI300.\n\n\n4.1.1.1. Data Types and Compute Pipelines\n\n       Table 4.1: MI350 Performance - Compute Configuration )    INTERNAL\n     Category   Parameter  MI300X  MI350X  Note\n      Tensor      FP16        Yes       Yes\n      Data       BF16        Yes       Yes\n      Types      F8          Yes       Yes\n                INT8        Yes       Yes\n                INT4        Yes       Yes\n                 F6/F4      No        YesAMD                 Continued on next page\n\n                                 13",
+      "image": "pages/page-021.png"
+    },
+    {
+      "page": 22,
+      "text_chars": 1706,
+      "image_occurrences": 0,
+      "drawing_count": 172,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "          Table 4.1 – Continued from previous page\n     Category   Parameter  MI300X  MI350X  Note\n                TF32        Yes      No\n      Compute   DPMACC    16        16\n       Pipelines   DGEMM     8        Removed\n       (Per SIMD) CMACC     16        16             SMACC     16        16  ONLY\n            TMACC     4         4\n             XDL        32        64      DOT8\n\n\n   As result of the compute configuration change, the MI350’s XDL perfor-\n\nmance doubles for all supported data types. Table 4.2 lists per-CU compute        USE\nthroughput and its comparison to MI300. Note that, due to the removal of\n\nDGEMM pipeline, the DGEMM performance is reduced on MI350. Table 4.3\n\nlist the execution cycles for the newly added XDL instructions.\n\n\n4.1.1.2. Vector and Tensor\n\n                Table 4.2: MI350 Performance - Compute (Vector and Ten-\n                   sor) )\n\n\n Operation  Data Type  Ops/cycle/CU  MI300X  MI350X  Note\n Tensor      FP16         flops/cycles/CU   2048      4096     DOT8\n            BF16         flops/cycles/CU   2048      4096     DOT8\n            F8            flops/cycles/CU   4096      8192     DOT16, E4M3/E5M2\n            INT8         Iops/cycles/CU   4096      8192     DOT16            INT4INTERNALIops/cycles/CU   4096      8192     DOT16\n            F6/F4        flops/cycles/CU  N/A      16384    DOT32\n            TF32         flops/cycles/CU   1024     N/A     DOT4 in MI300x\n Vector    FMA - FP32  flops/cycles/CU   256       256         co-issue\n         FMA - FP64  flops/cycles/CU   128       128\n         FMA - FP16  flops/cycles/CU   256       256\n DGEMM    FP64         flops/cycles/CU   256       128AMD\n\n                                 14",
+      "image": "pages/page-022.png"
+    },
+    {
+      "page": 23,
+      "text_chars": 1837,
+      "image_occurrences": 0,
+      "drawing_count": 337,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "               Table 4.3: MI350 Performance - Compute (XDL)\n\n\n Instruction             M K K  MI300X  MI350X\n V MFMA F32 16X16X32 BF16           16  16  32   32        16\n V MFMA I32 16X16X64 I8              16  16  64   32        16\n V MFMA F32 16X16X32 F16            16  16  32   32        16 V MFMA F32 32X32X16 BF16           32  32  16 ONLY64        32\n V MFMA I32 32X32X32 I8              32  32  32   64        32\n V MFMA F32 32X32X16 F16            32  32  16   64        32\n V MFMA F32 16x16x128 F8F6F4        16  16  128  64        32\n V MFMA F32 32x32x64 F8F6F4         32  32  64   128       64\n V MFMA F64 4X4X4 F64               4   4   4    16        16\n V MFMA F64 16X16X4 F64             16  16  4    32        64        USE\n V SMFMAC F32 16X16X64 BF16        16  16  64   32        16\n V SMFMAC I32 16X16X128 I8           16  16  128  32        16\n V SMFMAC F32 16x16x128 BF8 BF8     16  16  128  32        16\n V SMFMAC F32 16x16x128 BF8 FP8     16  16  128  32        16\n V SMFMAC F32 16x16x128 FP8 BF8     16  16  128  32        16\n V SMFMAC F32 16x16x128 FP8 FP8     16  16  128  32        16\n V SMFMAC F32 16X16X64 F16          16  16  64   32        16\n V SMFMAC F32 32X32X32 BF16        32  32  32   64        32\n V SMFMAC I32 32X32X64 I8            32  32  64   64        32\n V SMFMAC F32 32x32x64 BF8 BF8      32  32  64   64        32\n V SMFMAC F32 32x32x64 BF8 FP8      32  32  64   64        32\n V SMFMAC F32 32x32x64 FP8 BF8      32  32  64   64        32\n V SMFMAC F32 32x32x64 FP8 FP8      32  32  64   64        32\n V SMFMAC F32 32X32X32 F16          32  32  32   64        32    INTERNAL\n\n\n4.1.1.3. Transcendental\n\nThe MI350 also doubles the transcendental compute performance. Table 4.4\n\nlists the execution cycles for all supported transcendental instructions.AMD\n\n                                 15",
+      "image": "pages/page-023.png"
+    },
+    {
+      "page": 24,
+      "text_chars": 1144,
+      "image_occurrences": 0,
+      "drawing_count": 114,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "     Table 4.4: MI350 Performance - Compute (Transcendental)\n\n\n     Opcode           MI300X  MI350X  Note\n    V SIN F16             16 cycles   8 cycles\n    V COS F16\n    V EXP F16    V RCP F16       ONLY\n    V SQRT F16\n    V RSQ F16\n    V LOG F16\n    V SIN F32             16 cycles   8 cycles\n    V COS F32\n    V EXP F32        USE    V RCP F32\n    V SQRT F32\n    V RSQ F32\n    V LOG F32\n    V RCP IFLAG F32\n\n\n\n\n4.1.2. VGPR and SGPR\n\nMI350 and MI300 have the identical register file configuration for both VGPR\n\nand SGPR, as shown in Table 4.5.\n\n                  Table 4.5: MI350 Architecture - VGPR and SGPR    INTERNAL\n                    Architecture             CDNA3   CDNA3.5\n             GPU IP                 GFX9     GFX9.5\n             GPU Chip          Unit   MI300X  MI350X\n                    Process Size            TSMC N5  TSMC N3p\n       Vector       VGPR Memory/SIMD KB     128        128\n       Register     VGPR Memory/CU   KB     512        512\n        File         VGPRs/SIMD      #       512        512\n                                                    Continued on next pageAMD\n\n                                 16",
+      "image": "pages/page-024.png"
+    },
+    {
+      "page": 25,
+      "text_chars": 1792,
+      "image_occurrences": 0,
+      "drawing_count": 96,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "                 Table 4.5 – Continued from previous page\n                    Architecture             CDNA3   CDNA3.5\n             GPU IP                 GFX9     GFX9.5\n             GPU Chip          Unit   MI300X  MI350X\n                    Process Size            TSMC N5  TSMC N3p\n     (VGPR)         Allocation Granularity  VGPR   8          8                   Bank Width         DWord ONLY32         32\n                   Bank Depth                    128        128\n       Scalar        SGPRs/SIMD      KB     8          8\n       Register      SGPRs/SIMD      #       1024       1024\n        File          SGPRs/Wave      #       128        128\n     (SGPR)       Normal SGPRs/Wave  #       102        102\n                        Special SGPRs/Wave  #       6          6        USE                     Hidden SGPRs/Wave  #       4          4\n              TTMP SGPRs/Wave  #       16         16\n\n\n\n\n4.1.3. LDS\n\nTable 4.6 shows the MI350x LDS architecture and its comparison with MI300x.\n\nThe MI350x increase the LDS capacity to 160KB, compared to MI300x’s 64KB.\n\nThe MI350x also doubles the LDS read bus width on each SIMD pair, hence\n\nthe read bandwidth. The LDS Write interface width is kept the same.\n\n   The peak read bandwidth is limited by the SP-LDS read interface width,achieving a max INTERNALof 256 bytes/cycle, aggregated over both SIMD pairs. The\n\nLDS write bandwidth is limited by both the write interface width and the\n\naddress/data sharing over a single bus. The MI350x passes LDS addresses at\n\na rate of 16 threads/cycle. For dwordx1 write, e.g., DS WRITE B32, it takes\n\n4 cycles to the pass addresses and 4 cycles to pass the write data. As such, the\n\nachievable bandwidth is 32 bytes/cycle per SIMD pair, or 64 bytes/cycle/CU.AMD\n\n                                 17",
+      "image": "pages/page-025.png"
+    },
+    {
+      "page": 26,
+      "text_chars": 1162,
+      "image_occurrences": 0,
+      "drawing_count": 93,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "The write bandwidth improves when B128 is used. The bus efficiency reaches\n\n80%, or 102 bytes/cycle/CU.\n\n                Table 4.6: MI350 GFXIP Architecture - LDS\n\n     Parameter               Unit      MI300X  MI350X      Banks                     Banks       32 ONLY64\n     Bank Width              DWord      1         1\n     Bank Depth                              512       512\n      Capacity              KB         64        160\n       Allocation Granularity        Bytes       512       1280\n     SP-LDS Read Bus Width     Bytes/SP    64        128\n     SP-LDS Write Bus Width     Bytes/SP    64        64 1        USE\n     Max Read BW                Bytes/cycle  128       256\n     Max Write BW (Dwordx1)     Bytes/cycle  64        64\n     Max Write BW (Dwordx2)     Bytes/cycle  85        85\n     Max Write BW (Dwordx4)     Bytes/cycle  102       102\n\n\n\n\n4.2. Delta Features\n\n4.2.1. SP\n\nTable 4.7 lists delta features implemented on MI350. Refer to [9][7][6] for the\n\ndetailed descriptions of each item.    INTERNAL\n\n\n\n\n\n   1Shared by both Read/Write address and Write data. It also limits the achievable WriteBW.AMD\n\n                                 18",
+      "image": "pages/page-026.png"
+    },
+    {
+      "page": 27,
+      "text_chars": 2329,
+      "image_occurrences": 0,
+      "drawing_count": 120,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "                              Table 4.7: MI350 Enhancement - SP\n\nFeature               ID                    Description\nFP8/FP6/FP4   scaled  GFXIPARCH-1083  V MFMA LD SCALE B32\nformat support                    V MFMA F32 16x16x128 F8F6F4\n                             V MFMA F32 32x32x64 F8F6F4\nAlign FP8 format with  GFXIPARCH-1068NV/ARM/INTL        ONLY\nRandomize   stochastic  GFXIPARCH-1078   New Instruction: V PRNG B32\nrounding\nConversion instructions  GFXIPARCH-1086    Conversion between F32 and F8/F6/F4\nbetween  VALU  and  GFXIPARCH-1075    Conversion between F16/BF16 and F8/F6/F4\nXDL                GFXIPARCH-1165    Conversion between F32 and F16/BF16\n                   GFXIPARCH-1396    Conversion between INT32 and INT8Tensor throughput En-  GFXIPARCH-1067   FP16:USE2x improvement over MI300\nhancement           GFXIPARCH-1185   BF16: 2x improvement over MI300\n                   GFXIPARCH-1232    IU8/F8: 2x improvement over MI300\n                                          F6/F4: new support for MI350\n                                         TF32: support dropped\nXDL Co-execution\n2x DGEMM ALU Re-\nmoval\nLDS Capacity increase                           Increase from 64KB(MI300) to 126KB (MI350)\nAsync data load from                GLOBAL LOAD LDS DWORD existing (keep)\nGlobal to LDS                     GLOBAL LOAD LDS DWORDX3 new instruction\n                              GLOBAL LOAD LDS DWORDX4 new instruction\n                               BUFFER LOAD DWORD  with  LDS=1  existing\n                                                (keep)\n                               BUFFER LOAD DWORDX4 with LDS=1 new sup-\n                                              port (add flag)\n                               BUFFER LOAD DWORDX3 with LDS=1 new sup-\n                                              port (add flag)\nRNE support for BF16                  New instructions:     INTERNAL\nAtomic-add for BF16                  DOT2 F32 BF16\n                               DOT2C F32 BF16\n                               BUFFER ATOMIC PK ADD BF16\nBITOP3 instructions                    New instructions:\n                             V BITOPT3 B32\n                             V BITOPT3 B16\n                                                                     Continued on next page AMD\n\n                                     19",
+      "image": "pages/page-027.png"
+    },
+    {
+      "page": 28,
+      "text_chars": 1864,
+      "image_occurrences": 0,
+      "drawing_count": 85,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "                      Table 4.7 – Continued from previous page\nFeature               ID                    Description\nMFMA Transpose Load                  New Instructions\n                                 DS READ B64 TR B16\n                                 DS READ B64 TR B8\n                                 DS READ B64 TR B4\n                                 DS READ B128 TR B6           ONLY\nStochastic    Perfmon                     Only count the first set of issues for multi-cycle (re-\nsampling                                                ally: all) instructions Additionally count internal in-\n                                                    structions, with some exclusions (e.g., we likely want\n                                                 to avoid sampling the s trap instruction inserted by\n                                               the hardware to trigger the sampler\n(Bug fix) FP8 upscaling\nRemove GWS         DEGGIGX90-4478Perfmon Enhancement     USE\n\n\n\n\n   4.2.2. LDS\n\n    The MI350 increases the LDS capacity from 64KB per CU to 160KB. The LDS\n\n    Read bandwidth also doubles to 128 bytes/cycle per SIMD pair. In addition,\n\n      it also enables the asynchronous copy from the global memory to the LDS, via\n\n    the newly added instruction. Table 4.8 lists the delta features implemented on\n\n    MI350. Refer to [5] for the detailed descriptions.\n\n                             Table 4.8: MI350 Enhancement - LDS     INTERNAL      Feature               ID         Description\n    LDS Capacity increase               Increase to 160 KB LDS. MI300:64KB\n    LDS Read BW increase              Increase LDS data banks to 64\n                                           Increase LDS SP read bus width to 128B\n                                                                Continued on next page AMD\n\n                                     20",
+      "image": "pages/page-028.png"
+    },
+    {
+      "page": 29,
+      "text_chars": 946,
+      "image_occurrences": 0,
+      "drawing_count": 44,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "                 Table 4.8 – Continued from previous page\nFeature               ID         Description\nAsync copy from Global           Expand memory-to-LDS transfer sizes from 32bits to\nto LDS                                also include 64 bits, and doubles the TD-¿LDS bus to\n                                 128B.\n                          New instructions:\n                       GLOBAL LOAD LDS DWORDX2          ONLY\n                        BUFFER LOAD DWORDX2, with “LDS=1”\nLoad   Transpose   for\nmixed  precision  data\ntypes\nSupport dwordx4 load         GLOBAL LOAD LDS DWORDX3 new instruction\n                       GLOBAL LOAD LDS DWORDX4 new instruction\n                        BUFFER LOAD DWORDX4 with LDS=1 new sup-                                   port (addUSEflag)\n                        BUFFER LOAD DWORDX3 with LDS=1 new sup-\n                                   port (add flag)\n   INTERNAL\nAMD\n\n                                21",
+      "image": "pages/page-029.png"
+    },
+    {
+      "page": 30,
+      "text_chars": 76,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "          ONLY\n       USE\n   INTERNAL\nAMD\n\n                               22",
+      "image": "pages/page-030.png"
+    },
+    {
+      "page": 31,
+      "text_chars": 1248,
+      "image_occurrences": 0,
+      "drawing_count": 51,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "Chapter 5          ONLYVector L1 Cache\n\n\n\n5.1. Micro Architecture        USE\nThe MI350 shares the same Vector L1 cache architecture as the MI300 SoC.\n\nFigure 5.1 shows high-level architectural model. The two SoCs also have the\n\nidentical CU-L1 and L1-L2 interface bus widths. They deliver the same peak\n\ninterface bandwidth, as well as the L1 cache lookup rate, as shown in Table\n\n5.1.\n\n   The MI350 improves the MI350’s L1 cache performance in two areas: (1)\n\nImproves the latency hiding for write-back and invalidation; (2) Enhances\n\nthe tagram hashing logic to reduce the tagram hot-spotting issue observed\n\non MI300.\n\n   In addition the MI350 also incorporates additional perfmon events to allow\n\nbetter performance visibility.    INTERNAL                      Table 5.1: MI350 configurtion - TCP\n\n\n Component     Parameter            Value        Unit        Note\n Client-TCP    Read Bus Width      64           Bytes\n Interface       Read BW            64           Bytes/cycle\n                 Write Bus Width     64           Bytes\n                 Write BW           64           Bytes/cycle\n TCP-TCR     Read Bus Width      128          BytesAMD                                  Continued on next page\n\n                                 23",
+      "image": "pages/page-031.png"
+    },
+    {
+      "page": 32,
+      "text_chars": 1227,
+      "image_occurrences": 0,
+      "drawing_count": 65,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "               Table 5.1 – Continued from previous page\n Component     Parameter            Value        Unit        Note\n Interface        Write Bus Width     64           Bytes\n Cache         Tagrams             4\n              Ways                64\n               Cache line           128          Bytes\n                  Total Capacity       32       KB\n               Lookup rate          4             per-cycle\n                Latency FIFO        704             ONLY\n\n\n\n5.1.1. WBINV2 Latency Hiding          USE\n\n5.1.2. Tagram Hash\n\nThe Vector L1 cache’s tagram mapping block parses the incoming thread ad-\n\ndresses from TA and maps them to one of the four cache sets. On MI300, the\n\nset ID is determined by following algorithm.\n\n\nsetID[1:0] = func(instr\\_type, cache\\_swizzle, virtual\\_addr[47:0],\n\n    stride[13:0])        INTERNAL\nbegin\n\n   x = va >> 7; // cache line aligned address\n\n   if ( instr_type == FLAT)\n\n     setID[1] = x[0];           setID[0] = x[1];   AMD\n   else // Buffer instruction\n\n     if (cache_swizzle ==0)\n\n        setID[1] = x[0];   setID[0] = x[1];\n\n     elif (stride == 256)\n\n        setID[1] = x[1];   setID[0] = x[2] ^ x[0];\n\n     elif (stride == 512)\n\n                                 24",
+      "image": "pages/page-032.png"
+    },
+    {
+      "page": 33,
+      "text_chars": 1670,
+      "image_occurrences": 0,
+      "drawing_count": 1,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "        setID[1] = x[2];   setID[0] = x[3] ^ x[0];\n\n     elif (stride == 1024)\n\n        setID[1] = x[3];   setID[0] = x[4] ^ x[0];\n\n     elif (stride == 2048)\n\n        setID[1] = x[4];   setID[0] = x[5] ^ x[0];          ONLY\n     elif (stride == 4096)\n\n        setID[1] = x[5];   setID[0] = x[6] ^ x[0];\n\n     elif (stride == 8192)\n\n        setID[1] = x[6];   setID[0] = x[7] ^ x[0];\n\n     else // non-power-of-2 stride, or stride == 128        USE\n        setID[1] = x[0];    setID[0] = x[1];\n\nend\n\n\n   For buffer instructions with cache swizzle enabled and the stride value is\n\npower-of-2, up to 8KB (256, 512, 1024, 2048, 4096, and 8192) , the 2 LSB bits of\n\nthe stride-size aligned addresses are used to calculate the setID. For 512-byte\n\nstride, VA[10:9] are used to get the setID. The LSB of cache lined address,\n\nVA[7], is XOR’ed with VA[10:9], to further randomize the setID selection.\n\nSimilar calculations apply to other stride values.\n\n   For all flat instructions and buffer instruction with non-power-of-2 strides,\n\nTCP uses VA[8:7], i.e, 2 LSB bits of the cache line address, to calculate the\n\ncache set ID. Note that the setID value is bit flipped from VA[8:7]. Therefore,    INTERNAL\nsequential cache line accesses map to setID 0, 2, 1, 3, and repeat the pattern.\n\n   The use of VA[8:7] for flat and non-power-of-2 strided buffer instruction\n\nleads to signficant chances of tagram hotspotting. Fewer L1 cache line are\n\ntherefore available to providing latency, hence the lower system performance.\n\n   The MI350 enhanced the tagram hash to allow VA[20:7] to be employedforAMDbetter tagram distribution, as shown below.\n\n                                 25",
+      "image": "pages/page-033.png"
+    },
+    {
+      "page": 34,
+      "text_chars": 905,
+      "image_occurrences": 1,
+      "drawing_count": 33,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "            ONLY\n\n\n\n\n\n       Figure 5.1: MI350 Micro Architecture - Vector L1 Cache         USE\n\n\n\n       Tag[1] = va[8]^va[9]^va[11]^va[13]^va[15]^va[17]^va[18]^va[20]\n\n       Tag[0] =\n\n           va[7]^va[9]^va[10]^va[11]^va[12]^va[13]^va[14]^va[16]^va[18]^\n\n           va[19]\n\n\n\n     5.1.3. UTCL1 Page Sizes\n\n      The UTCL1 for the MI350 Vector L1 cache is enhanced to support more page\n\n         sizes options. Table 5.2 lists the supported page sizes for both MI300 and\n\n       MI350.     INTERNAL\n\n                        Table 5.2: MI350 Enhancement - UTCL1 Page Sizes\n\n\nUTCL1 Page Sizes      MI300             MI350\n4KB                   Yes                 Yes\n16KB                  Yes                 Yes\n32KB                  Yes                 Yes\n                                                                        Continued on next page AMD\n\n                                        26",
+      "image": "pages/page-034.png"
+    },
+    {
+      "page": 35,
+      "text_chars": 1343,
+      "image_occurrences": 0,
+      "drawing_count": 118,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "                       Table 5.2 – Continued from previous page\nUTCL1 Page Sizes      MI300             MI350\n64KB                  Yes                 Yes\n128KB              No                  Yes\n256KB              No                  Yes\n512KB              No                  Yes1MB               No                  Yes  ONLY\n2MB                   Yes                 Yes\n4MB               No                  Yes\n8MB               No                  Yes\n16MB              No                  Yes\n32MB              No                  Yes\n64MB              No                  Yes         USE\n128MB             No                  Yes\n\n\n\n\n    5.2. Delta Features\n\n       Table 5.3 lists the new TA,TD, and TCP features incorporated on MI350.\n\n       Refer to [12][10][13]for details.\n\n                              Table 5.3: MI350 Enhancement - TCP\n\nFeature               ID                    Description\nNew  Instruction  Sup-  GFXIPARCH-1333   Add support for\nport                                               buffer load lds dwordx4     INTERNAL\n                                                  global load dwordx4\n                   GFXIPARCH-1076    Support BUFFER ATOMIC PK ADD BF16\n                                                                        Continued on next page\n AMD\n\n                                        27",
+      "image": "pages/page-035.png"
+    },
+    {
+      "page": 36,
+      "text_chars": 2447,
+      "image_occurrences": 0,
+      "drawing_count": 98,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "                       Table 5.3 – Continued from previous page\nFeature               ID                    Description\nTCP latency hiding for  GFXIPARCH-1179     If the opcode  is WBL2/INVL2, we have two options\nWBINVL2                                   with a register bit to decide:\n\n\n                                      The 1st one  is to stop sending following requests to                                              L2, until all the ONLYacknowledgements from L2 have been\n                                                    received.\n\n\n                                      The 2nd one, as the default behavior, is to continue send-\n                                                 ing following requests to L2 as long as the opcodes of\n                                                 these requests are not WBL2/INVL2. If a request with\n                                  WBL2/INVL2 opcodes is detected, it is stalled until the         USE                                                previous WBL2/INVL2 opcode has received all the ac-\n                                           knowledgements from TCCs.\nTCP Tagram Hash     DEGGIGX90-4873   Added new tagram hash algorithm to avoid tagram hot-\n                                                  spotting. Allow register configurable setting.\nMore  UTCL1  Pages  GFXIPARCH-1228    Support 4KB, 32KB, 64KB, 256KB, 2MB, 4MB, 8MB,\nSizes                               128MB\nPerfmon Enhancement   GFXIPARCH-1184    Reenable  latency  measurement  events  (removed  in\n                                         MI300)\n                               TCP PERF SEL TCC READ REQ LATENCY\n                               TCP PERF SEL TCC WRITE REQ HOLE LATENCY\n                               TCP PERF SEL TCC WRITE REQ LATENCY\n                               TCP PERF SEL TCP LATENCY\n                   GFXIPARCH-1197   TA Perfmon enhancement:\n                               TA PERF SEL buffer read LDS wavefronts\n                               TA PERF SEL flat read LDS wavefronts\n                   GFXIPARCH-1154   TCP Perfmon enhancement:\n                               TCP PERF SEL CACHE MISS     INTERNAL\n                   GFXIPARCH-1193   TCP perfmon reduction/rename for “ vol” volatile events\n                   GFXIPARCH-1194   TA perfmon:  fix  ta buffer/flat coalesceable wavefronts\n                                              counting\n AMD\n\n                                        28",
+      "image": "pages/page-036.png"
+    },
+    {
+      "page": 37,
+      "text_chars": 1237,
+      "image_occurrences": 0,
+      "drawing_count": 138,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "Chapter 6          ONLYL2 Cache\n\n\n\n6.1. Micro Architecture        USE\nMI350 and MI300 share the same L2 cache architecture as shown in Figure\n\n6.1. Table 6.1 lists the main architectural parameters for the L2 cache.\n\n                      Table 6.1: MI350 configurtion - TCC\n\n\n Component     Parameter            Value        Unit        Note\n Client-TCC    Read Bus Width      128          Bytes\n Interface     # Read Buses        16\n               Read BW            2048         Bytes/cycle\n                 Write Bus Width     64           Bytes\n          # Write Buses       16\n                 Write BW           1024         Bytes/cycle\n TCC-EA       Read Bus Width      64           Bytes\n Interface     # Read Buses        16\n           EA Read BW        1024         Bytes/cycle\n                 Write Bus Width     64           Bytes    INTERNAL# Write Buses       16\n           EA Write BW        1024         Bytes/cycle\n Cache          Channels            16\n                  Sets                 128\n              Ways                16\n               Cache line           128          Bytes\n                  Total Capacity       4       MB\n                Latency FIFO        512AMD\n\n                                 29",
+      "image": "pages/page-037.png"
+    },
+    {
+      "page": 38,
+      "text_chars": 119,
+      "image_occurrences": 1,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "          ONLY\n        USE\nFigure 6.1: MI350INTERNALLevel-2 cache architecture\nAMD\n\n                                 30",
+      "image": "pages/page-038.png"
+    },
+    {
+      "page": 39,
+      "text_chars": 2004,
+      "image_occurrences": 0,
+      "drawing_count": 267,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "           ONLY   6.2. Delta Features\n\n   6.2.1. CU Clients Support\n\n    The MI350 TCC supports the reduced number of CUs, compared to MI300.   On MI300 there are 40 physical CUs per XCCUSEwith 38 enabled. The MI350\n\n    supports 36 physical CUs with 32 enabled.\n\n                             Table 6.2: MI350 TCC client IDs\n\n#CG  TCR     Cache     Client    Odd  #CG  TCR     Cache     Client    Odd\n       ClientID  ClientID  Name     Even          ClientID  ClientID  Name     Even\nCG0   0         0       SE0TCP0  Even  CG1   0         34      SE2TCP0  Even\n       1         1       SE0TCP1  Odd          1         35      SE2TCP1  Odd\n       2         2       SE0TCP2  Even         2         36      SE2TCP2  Even\n       3         3       SE0TCP3  Odd          3         37      SE2TCP3  Odd\n       4         4       SE0TCP4  Even         4         38      SE2TCP4  Even\n       5         5       SE0TCP5  Odd          5         39      SE2TCP5  Odd\n       6         6       SE0TCP6  Even         6         40      SE2TCP6  Even\n       7         7       SE0TCP7  Odd          7         41      SE2TCP7  Odd\n       8         8       SE0TCP8  Even         8         42      SE2TCP8  Even\n       9         9       SE1TCP0  Odd          9         43      SE3TCP0  Odd       10        10 INTERNALSE1TCP1  Even         10        44      SE3TCP1  Even\n       11        11      SE1TCP2  Odd          11        45      SE3TCP2  Odd\n       12        12      SE1TCP3  Even         12        46      SE3TCP3  Even\n       13        13      SE1TCP4  Odd          13        47      SE3TCP4  Odd\n       14        14      SE1TCP5  Even         14        48      SE3TCP5  Even\n       15        15      SE1TCP6  Odd          15        49      SE3TCP6  Odd\n       16        16      SE1TCP7  Even         16        50      SE3TCP7  Even\n       17        17      SE1TCP8  Odd          17        51      SE3TCP8  Odd AMD                                        Continued on next page\n\n                                     31",
+      "image": "pages/page-039.png"
+    },
+    {
+      "page": 40,
+      "text_chars": 2094,
+      "image_occurrences": 0,
+      "drawing_count": 241,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "                    Table 6.2 – Continued from previous page\n#CG  TCR     Cache     Client    Odd  #CG  TCR     Cache     Client    Odd\n       ClientID  ClientID  Name     Even          ClientID  ClientID  Name     Even\n       18        18      SE0SQC0  Even         18        52      SE2SQC0  Even\n       19        19      SE0SQC1  Odd          19        53      SE2SQC1  Odd\n       20        20      SE0SQC2  Even         20        54      SE2SQC2  Even\n       21        21      SE0SQC3  Odd          21        55      SE2SQC3  Odd\n       22        22      SE0SQC4  Even         22        56      SE2SQC4  Even\n       23        23      SE1SQC0  Odd          23        57      SE3SQC0  Odd\n       24        24      SE1SQC1  Even         24        58      SE3SQC1  Even              ONLY       25        25      SE1SQC2  Odd          25        59      SE3SQC2  Odd\n       26        26      SE1SQC3  Even         26        60      SE3SQC3  Even\n       27        27      SE1SQC4  Odd          27        61      SE3SQC4  Odd\n       28        28      SQG0     Even         28        62      SQG2     Even\n       29        29      SQG1     Odd          29        63      SQG3     Odd           USE\n       30        30                 Even         30        64      RLC      Even\n       31        31     CPG     Odd          31        65       TPI      Odd\n       32        32       PBIST0    Even         32        66      CPF      Even\n       33        33       PBIST1   Odd          33        67      UTCL2   Odd\n\n\n\n\n   6.2.2. Channel Interleaving         INTERNAL\n    The MI350 TCC supports both 7-stack and 8-stack HBM configurations. The\n\n    corresponding channel interleaving equations are set to the following. 4K-hash\n\n    can also be optionally enabled.    AMD\n       1. 16 TCC interleave: PA[11:8]\n\n       2. Memory Interleave 8 stacks\n\n          a) ChanSel[3:0] = Addr[11:8] hashed\n\n          b) DieSel[1:0] = Addr[13:12] hashed\n\n          c) StackSel = Addr[14] hashed\n\n       3. 7 HBM stacks: only support NPS1 mode (harvest specific location)\n\n\n                                     32",
+      "image": "pages/page-040.png"
+    },
+    {
+      "page": 41,
+      "text_chars": 1329,
+      "image_occurrences": 0,
+      "drawing_count": 4,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "     a) ChanSel[3:0] = Addr[11:8] hashed\n\n     b) StackSel[2:0] = Addr[47:12] % 7\n\n   4. TCC set index equation:\n\n     a) HashPA = enable_TCC_4K_hash ? {SPACE, IO, PA[47:12]} ^\n\n         PA[19:16] : {SPACE, IO, PA[47:12]}          ONLY\n     b) MOD7 = HashPA % 7\n\n     c) MOD9 = HashPA % 9\n\n        i. TCC_INDEX[6:1] = MOD * 9 + { IO, PA[47:12]%9}\n\n        ii.  TCC_INDEX[0] = enable_TCC_64K_2M_1G_1T_hash ?\n\n              PA[7] ^ PA[18] ^ PA[25] ^ PA[32] ^ PA[39] ^ PA[46] :        USE\n              PA[7]\n\n        iii.TCC tag= ADDR[47:12]\n\n\n\n6.2.3. 288GB HBM Support\n\nThe HBM size increases to 288GB in MI350, and it causes the dirty-bit SRAM\n\ncan’t cover this HBM size. Then the segment size should be re-defined to sup-\n\nport it. The settings are listed in the table below. Dirty-bit SRAM size in MI350\n\nkeeps the same as previous project, which is 512(depth)*4(banks)*64(width).\n\n1-bit in Drity-bit SRAM indicates the dirty status of 512KB/1MB/2MB/4MB\n\nsegment according to xxEA MAM CTRL.ADRAM MODE.    INTERNAL\n\n\n6.2.4. Hole Arbitration Enhancement\n\nIn mi350, the write performance is lower than target. After checking the wave-\n\nform, it is found the critical path is the hole arbitration. The input of hole\n\narbitration can reach to near 100% duty cycles which means there’re enoughAMD\n\n                                 33",
+      "image": "pages/page-041.png"
+    },
+    {
+      "page": 42,
+      "text_chars": 1289,
+      "image_occurrences": 1,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "          ONLY\n\n\n\n\n\nFigure 6.2: MI350 TCC hole arbitration        USE\n\nrequests waiting for arbitration, while the output of “grant” after arbitration\n\ncan only reach 60%. Obviously, the performance is bounded by the hole ar-\n\nbiter. There’s a 2-stage arbiter in the hole path. The first stage is for TCCs’\n\narbitration which chooses out 8 TCCs among all 16 TCCs. The second stage\n\nimplemented 17 Round-Robin arbiters to avoid client conflict when more than\n\none TCCs are targeting to the same client pair. The client pair is defined as\n\nTCP0/TCP9, TCP1/TCP10 and etc. From the architecture point of view, it\n\nis hard to change the structure and arbitration scheme for hole arbiter in short\n\ntime. However, we find a relatively small change to mitigate it.\n\n    Solution: At the 2nd stage, conflict can be found in one client pair. For ex-\n\nample, if client0 and client9 win in the first level arbiter, then in the second only    INTERNAL\none client in client0/client9 can win in second level arbiter, the same scenario\n\ncould happen in client1&client10, client2&client11, ... client27&client35. if we\n\ncan avoid this conflict, then we can get a little bit performance improvement.\n\n   Figure 6.2 shows the enhanced Hole Arbitration design on MI350.AMD\n\n                                 34",
+      "image": "pages/page-042.png"
+    },
+    {
+      "page": 43,
+      "text_chars": 1936,
+      "image_occurrences": 0,
+      "drawing_count": 127,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "     6.2.5. MI300 Bug Fixes\n\n       Table 6.3 lists the MI300 bugs that are fixed on MI350\n\n                          Table 6.3: MI350 Enhancement - TCC Bug Fixes\n\n       JIRA                       Description       DEGGIGX90-4452        MI300 silicon testing discoversONLYthat TCC is returning stale\n                                  data to a read after WBL2 NC.\n        MI350: DEGGIGX90-4461  Concurrent TCC Allocations to the same GPU Cache Line\n        MI300: DEMI300-4531      address from the Same GC slice with different Way IDs\n                                    breaks HW coherency.\n       DEGGIGX90-4325         Coherency Test Failure - Heterosync fetchadd mutex test\n                                 hangs on SOC lite LSD.       DEGGIGX90-4490        rocFFT test failuresUSEin MI300 A1\n\n\n\n\n     6.2.6. Perfmon Enhancement\n\n       Table 6.4 lists the new features incorporated on MI350. Refer to [11] for details.\n\n                         Table 6.4: MI350 Enhancement - TCC Perfmon\n\nPerfmon           JIRA              Description\nTCC-EA Bandwidth  GFXIPARCH-   TCC PERF SEL EA0 RDREQ DRAM\n                    1155          TCC PERF SEL EA0 WRREQ WRITE DRAM\n                          TCC PERF SEL EA0 WRREQ ATOMIC DRAM\n                          TCC PERF SEL EA0 RDREQ DRAM 32B\n                          TCC PERF SEL EA0 WRREQ WRITE DRAM 32B\n                          TCC PERF SEL EA0 WRREQ ATOMIC DRAM 32B     INTERNAL\n                          TCC PERF SEL EA0 RDREQ GMI 32B\n                          TCC PERF SEL EA0 WRREQ WRITE GMI 32B\n                          TCC PERF SEL EA0 WRREQ ATOMIC GMI 32B\n                          TCC PERF SEL EA0 RDREQ IO 32B\n                          TCC PERF SEL EA0 WRREQ WRITE IO 32B\n                          TCC PERF SEL EA0 WRREQ ATOMIC IO 32B\n                                                                     Continued on next page AMD\n\n                                        35",
+      "image": "pages/page-043.png"
+    },
+    {
+      "page": 44,
+      "text_chars": 2033,
+      "image_occurrences": 0,
+      "drawing_count": 141,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "                      Table 6.4 – Continued from previous page\nPerfmon           JIRA              Description\nClient-TCC  Band-  GFXIPARCH-   TCC PERF SEL READ SECTORS\nwidth               1180          TCC PERF SEL WRITE SECTORS\n                          TCC PERF SEL ATOMIC SECTORS\nCache Bypass      GFXIPARCH-   TCC CACHE BYPASS REQ\n                    1203            ONLY\nMI300      fix     for  DEMI300-4531     Because of DEMI300-4531(the bug fix in MI300A1), the\nCC/RW counting                      meaning of the following 2 perfmon counters has changed\n                                              in MI300A1:\n                          TCC PERF SEL RW REQ = TCC PERF RW REQ +\n                          TCC PERF CC READ REQ\n                          TCC PERF SEL CC REQ = TCC PERF CC WRITE/\n                           ATOMIC REQ                                          In MI350, itUSEwill have an enhanced fix for DEMI300-4531.\n                                          After the new fix, CC probe will have the same behavior\n                                           as RW probe, V -¿ D. So, the above description can be re-\n                                            verted. There is no rtl change, only description change in\n                                                  tcc.rdl. the change is :\n                          TCC PERF SEL RW REQ = TCC PERF RW REQ\n                          TCC PERF SEL CC REQ = TCC PERF CC REQ\nTCC-EA   128Byte  DEMI300-4527   TCC PERF SEL EA0 RDREQ 64B\nRead counting                  TCC PERF SEL EA0 RDREQ 128B\nTCC-EA        Stall  DEMI300-4580   TCC PERF SEL EA0 WRREQ IO CREDIT STALL\ncounting                     TCC PERF SEL EA0 WRREQ GMI CREDIT STALL\n                          TCC PERF SEL EA0 WRREQ DRAM CREDIT STALL\n                          TCC PERF SEL EA0 RDREQ IO CREDIT STALL\n                          TCC PERF SEL EA0 RDREQ GMI CREDIT STALL\n                          TCC PERF SEL EA0 RDREQ DRAM CREDIT STALL     INTERNAL\n AMD\n\n                                        36",
+      "image": "pages/page-044.png"
+    },
+    {
+      "page": 45,
+      "text_chars": 1090,
+      "image_occurrences": 0,
+      "drawing_count": 23,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "Bibliography          ONLY\n [1] MI300 SPI Micro-Architecture Specification , 2024. URL //gfxip/gfx9/\n\n    doc/mi300/design/SIO/SPI/MI300 SPI MAS.docx.\n\n\n [2] MI300 GFX Micro Architecture Specification, 2024. URL //gfxip/gfx9/\n\n    doc/mi300/MI300A GFX MAS.docx.        USE\n [3] MI350 CP Delta Specification, 2024.  URL //gfxip/gfx9/doc/mi350/\n\n    design/CP/MI350 CP Delta Mas.docx.\n\n\n [4] MI350 Dispatch Prewalk Fast Skip, 2024. URL //gfxip/gfx9/doc/mi350/\n\n    design/CP/MI350 Dispatch Prewalk Fast Skip MAS.docx.\n\n\n [5] MI350 LDS Changes, 2024. URL //gfxip/gfx9/doc/mi350/design/SH/\n\n    MI350 LDS.docx.\n\n\n [6] MI350 Shader Features, 2024. URL //gfxip/gfx9/doc/mi350/design/SH/\n\n    MI350 SH features.docx.\n\n\n [7] MI350 SP Changes, 2024.  URL //gfxip/gfx9/doc/mi350/design/SH/    MI350 SP Changes.docx.INTERNAL\n\n\n [8] MI350 SIO Delta Specification, 2024. URL //gfxip/gfx9/doc/mi350/\n\n    design/SIO/MI350 SIO delta.docx.\n\n\n [9] MI-350 SQ Delta Design Specification, 2024. URL //gfxip/gfx9/doc/\n\n    mi350/design/SH/MI350 SQ Delta Design Spec.docx.AMD\n\n                                 37",
+      "image": "pages/page-045.png"
+    },
+    {
+      "page": 46,
+      "text_chars": 624,
+      "image_occurrences": 0,
+      "drawing_count": 14,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "[10] MI350 TA Delta Specification, 2024.  URL //gfxip/gfx9/doc/mi350/\n\n    design/TX/MI350 TA Delta MAS.docx.\n\n\n[11] MI350 TCC/TCA Micro-Architecture Specification, 2024. URL //gfxip/\n\n    gfx9/doc/mi350/design/CMM/MI350 TCC TCA MAS.docx.          ONLY\n\n[12] MI350 TCP Delta Specification, 2024. URL //gfxip/gfx9/doc/mi350/\n\n    design/TX/MI350 TCP Delta MAS.docx.\n\n\n[13] MI350 TD Delta Specification, 2024.  URL //gfxip/gfx9/doc/mi350/\n\n    design/TX/MI350 TD DELTA MAS.doc.        USE\n\n[14] MI350 Mini PRS, 2024. URL //gpuE.er/mi350/doc/PRAS/MI350 Mini\n\n    PRAS.pptx.\n    INTERNAL\nAMD\n\n                                 38",
+      "image": "pages/page-046.png"
+    },
+    {
+      "page": 47,
+      "text_chars": 517,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "Abbreviations          ONLY\nADC Asynchronous Dispatch Controller\n\n\nAI Artificial Intelligence\n\n\nAID Active Interpose DieALU Arithmetic Logic Unit   USE\n\n\nArb Arbiter\n\n\nAXI Advanced eXtensible Interface\n\n\nBF16 Brain Floating Point - 16bit\n\n\nBW Bandwidth\n\n\nCC Coherently Cached\n\n\nCMACC Core MACC\n\n\nCP Command Processor    INTERNALCPAXI Command Processor AXI Block\n\n\nCPC Command Processor - Compute\n\n\nCPF Command Processor - Fetcher\n\n\nCS Compute ShaderCSCAMDCompute Shader Controller\n\n                                 39",
+      "image": "pages/page-047.png"
+    },
+    {
+      "page": 48,
+      "text_chars": 662,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "CSn Compute Shader, the n-th pipe\n\n\nCU Compute Unit\n\n\nDGEMM Double Precision GEMM          ONLY\nDPMACC Double Precision MACC\n\n\nDPP Data Parallel Primitive\n\n\nDPVSP Vector Shader Processer with Double-Precision processingDWord Double Word, 32-bit   USE\n\n\nEA Efficiency Arbiter\n\n\nF16 Half Precision floating point\n\n\nFLOP FLoating-point OPeration\n\n\nFLOPS FLoating-point Operations Per Second\n\n\nFMA Fused Multiply Add\n\n\nGB Gigabyte, or 1 Gigabyte = 109 bytes\n\n\nGCD Graphics Compute Die    INTERNAL\nGDS Global Data Share\n\n\nGEMM General Matrix Multiplication\n\nGiB Gibibyte, 1 Gibibyte = 10243 bytes\n\n\nGPR General Purpose RegisterAMD\n\n                                 40",
+      "image": "pages/page-048.png"
+    },
+    {
+      "page": 49,
+      "text_chars": 651,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "GRBM Graphics Register Bus Manager\n\n\nHBM High Bandwidth Memory\n\n\nHPC High Performance Computing          ONLY\nInstr Instructions\n\n\nIOP Integer OPeration\n\n\nKB Kilobyte, or 1 Kilobyte = 103 bytes        USE\nKiB Kibibyte, 1 Kibibyte = 1024 bytes\n\n\nL1I Level-1 Instruction Cache\n\n\nL2 Level-2 Cache\n\n\nLDS Local Data Share\n\n\nMAC Multiply Accumulate\n\n\nMACC Multiply-Accumulate Unit\n\nMB Megabyte, or 1 Megabyte = 106 bytes\n\n\nME1 Micro Engine, running packet processing firmware on CPC    INTERNAL\n\nMFMA Matrix Fused Multiply Add\n\nMiB Mebibyte, 1 Mebibyte = 10242 bytes\n\n\nML Machine Learning\n\n\nMOP Matrix math OPerationsAMD\n\n                                 41",
+      "image": "pages/page-049.png"
+    },
+    {
+      "page": 50,
+      "text_chars": 497,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "NC Noncoherently Cached\n\n\nPC Parameter Cache\n\n\nQCYCLE Quad Cycle          ONLY\n\nRA Resource Allocator\n\n\nReq Requests\n\n\nRW Coherently Cached with Write        USE\n\nSA Shader Array\n\n\nSALU Scalar ALU\n\n\nSE Shader Engine\n\n\nSGEMM Single Precision GEMM\n\n\nSGPR Scalar GPR\n\n\nSIMD Single Instruction Multiple Data\n\n\nsL1D Scalar Level-1 Data Cache\n\n\nSMACC Side MACC    INTERNAL\nSMEM Scalar Memory\n\n\nSoC System on Chip\n\n\nSP Shader Processor\n\n\nSPI Shader Processor InputAMD\n\n                                 42",
+      "image": "pages/page-050.png"
+    },
+    {
+      "page": 51,
+      "text_chars": 674,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "SQ Shader Sequencer\n\n\nSQC Sequencer Cache\n\n\nSQTT SeQuencer Thread Tracing          ONLY\nTA Texture Addressing Unit\n\n\nTC Texture Cache\n\n\nTCA Texture Cache ArbiterTCC Texture Cache per Channel, as known asUSEL2 Cache\n\n\nTCIU Texture Cache Interface Unit, CP’s interface to memory system\n\n\nTCP Texture Cache per Pipe, as known as vector L1 Cache\n\n\nTCR Texture Cache Router\n\n\nTD Texture Data Unit\n\n\nTG Thread Group\n\n\nTLB Translation Lookaside Buffer\n\n\nUC UnCachedUTC Unified TranslationINTERNALCache, also known as TLB\n\n\nUTCL1 Unified Translation Cache - Level 1\n\n\nUTCL2 Unified Translation Cache - Level 2\n\n\nUtil UtilizationVALUAMDVector ALU\n\n                                 43",
+      "image": "pages/page-051.png"
+    },
+    {
+      "page": 52,
+      "text_chars": 291,
+      "image_occurrences": 0,
+      "drawing_count": 0,
+      "rendered": true,
+      "visual_review": "pending",
+      "text": "VGPR Vector GPR\n\n\nvL1D Vector Level-1 Data Cache\n\n\nVMEM Vector Memory          ONLYVSP Vector Shader Processor\n\n\nWGP Work Group Processor\n\n\nXCD Accelerated Compute Die        USE\nXDL Extreme Deep Learning\n\n\nXNACK Negative Acknowledgement\n    INTERNAL\nAMD\n\n                                 44",
+      "image": "pages/page-052.png"
+    }
+  ]
+}

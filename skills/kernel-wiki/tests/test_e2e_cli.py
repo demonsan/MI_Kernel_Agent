@@ -320,7 +320,7 @@ class TestBuildIndices(unittest.TestCase):
         self.assertTrue(_ok(result), result.stderr)
         idx_path = _REPO_ROOT / "data" / "search_index.json"
         self.assertTrue(idx_path.is_file())
-        data = json.loads(idx_path.read_text())
+        data = json.loads(idx_path.read_text(encoding="utf-8"))
         self.assertIn("pages", data)
         for entry in data["pages"]:
             self.assertIn(entry["classification"], ["private", "internal"])

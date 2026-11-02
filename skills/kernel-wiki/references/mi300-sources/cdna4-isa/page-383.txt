@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+V_ADD_LSHL_U32                                                                        510
+
+Add the first two integer inputs, then given a shift count in the third input, calculate the logical shift left of the
+intermediate result, then store the final result into a vector register.
+
+
+  D0.u32 = ((S0.u32 + S1.u32) << S2.u32[4 : 0].u32)
+
+
+
+
+V_ADD3_U32                                                                             511
+
+Add three unsigned inputs and store the result into a vector register. No carry-in or carry-out support.
+
+
+  D0.u32 = S0.u32 + S1.u32 + S2.u32
+
+
+
+
+V_LSHL_OR_B32                                                                          512
+
+Given a shift count in the second input, calculate the logical shift left of the first input, then calculate the
+bitwise OR of the intermediate result and the third input, then store the final result into a vector register.
+
+
+  D0.u32 = ((S0.u32 << S1.u32[4 : 0].u32) | S2.u32)
+
+
+
+
+V_AND_OR_B32                                                                          513
+
+Calculate bitwise AND on the first two vector inputs, then compute the bitwise OR of the intermediate result
+and the third vector input, then store the final result into a vector register.
+
+
+  D0.u32 = ((S0.u32 & S1.u32) | S2.u32)
+
+
+Notes
+
+Input and output modifiers not supported.
+
+
+
+V_OR3_B32                                                                              514
+
+Calculate the bitwise OR of three vector inputs and store the result into a vector register.
+
+
+  D0.u32 = (S0.u32 | S1.u32 | S2.u32)
+
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     375 of 600

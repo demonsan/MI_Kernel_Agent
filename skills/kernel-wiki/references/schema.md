@@ -30,12 +30,12 @@ The block between `---` fences must be a valid JSON object (parsed with
 
 | Field            | Required | Type            | Description |
 |------------------|----------|-----------------|-------------|
-| `id`             | Yes      | string          | Unique page identifier (kebab-case) |
+| `id`             | Yes      | string          | Unique page identifier (kebab-case). Convention: `source`-type pages drop the `-source` suffix — the file is `<id>-source.md` while the id omits it (e.g. `mi350-perfmon-source.md` → id `mi350-perfmon`). All other types use id = filename |
 | `title`          | Yes      | string          | Human-readable title |
 | `type`           | Yes      | string          | One of: `hardware`, `instruction`, `counter`, `pattern`, `technique`, `integration`, `source` |
 | `classification` | No       | string          | `internal` (default) |
 | `confidence`     | No       | string          | `source-reported` (default), `cross-checked`, `inferred`, `experimental`, `measured` |
-| `arch`           | Yes      | string          | `mi400` or `common` — must match the file's directory under `wiki/<arch>/` |
+| `arch`           | Yes      | string          | `mi300`, `mi350`, `mi400` or `common` — must match the file's directory under `wiki/<arch>/` |
 | `tags`           | No       | array of string | Free-form tags for search/discovery |
 | `ip_blocks`      | No       | array of string | Associated IP blocks (e.g., `SQ`, `TCP`, `GL1C`) |
 | `sources`        | No       | array of string | Source reference IDs |
@@ -94,7 +94,9 @@ Source references are tracked as separate `source`-type pages with:
 ### Arch Partition
 
 Pages are partitioned by architecture under `wiki/<arch>/`:
-- `wiki/mi400/` — MI400-family (MI450, MI430, gfx1250, CDNA4)
+- `wiki/mi300/` — MI300 source-based architecture and bandwidth
+- `wiki/mi350/` — MI350 GFXIP/perfmon and CDNA4 ISA supplement (not MI300 parameters)
+- `wiki/mi400/` — existing MI400-family (MI450, MI430, gfx1250)
 - `wiki/common/` — arch-neutral methodology (no arch-specific constants, selectors, or block names)
 
 Every page carries an `arch` frontmatter field that must match its directory.

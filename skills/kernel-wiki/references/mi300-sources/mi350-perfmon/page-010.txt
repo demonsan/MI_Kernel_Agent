@@ -1,0 +1,58 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ ID     Event                                   Unit    Definition
+ 63    SQ_INSTS_VALU_MFMA_MOPS_I8      IOPs   # of VALU matrix math operations for I8 (add or mul) performed divi-
+                                                           died by 512
+ 64    SQ_INSTS_VALU_MFMA_MOPS_F6F4   FLOPs # of VALU matrix math operations for F6F4 (add or mul) performed
+                                                                 dividied by 512
+ 65    SQ_INSTS_VALU_MFMA_MOPS_F8    FLOPs # of VALU matrix math operations for F8 (add or mul) performed divi-
+                                                           died by 512
+ 66    SQ_INSTS_VALU_MFMA_MOPS_F16    FLOPs # of VALU matrix math operations for F16 (add or mul) performed
+                                                                 dividied by 512
+ 67    SQ_INSTS_VALU_MFMA_MOPS_BF16  FLOPs # of VALU matrix math operations for BF16 (add or mul) performed
+                                                                 dividied by 512
+ 68    SQ_INSTS_VALU_MFMA_MOPS_F32    FLOPs # of VALU matrix math operations for F32 (add or mul) performed
+                                                                 dividied by 512
+ 69    SQ_INSTS_VALU_MFMA_MOPS_XF32  FLOPs # of VALU matrix math operations for XF32 (add or mul) performed
+                                                                 dividied by 512
+ 70    SQ_INSTS_VALU_MFMA_MOPS_F64    FLOPs # of VALU matrix math operations for F64 (add or mul) performed
+                                                                 dividied by 512
+ 71     SQ_INSTS_VALU_FLOPS_FP16        FLOPs # of VALU vector operations on FP16
+ 72     SQ_INSTS_VALU_FLOPS_FP32        FLOPs # of VALU vector operations on FP32
+ 73     SQ_INSTS_VALU_FLOPS_FP64        FLOPs # of VALU vector operations on FP64
+ 74    SQ_INSTS_VALU_FLOPS_FP16_TRANS FLOPs # of VALU vector operations on FP16 transcendal
+ 75    SQ_INSTS_VALU_FLOPS_FP32_TRANS FLOPs # of VALU vector operations on FP32 transcendal
+ 76    SQ_INSTS_VALU_FLOPS_FP64_TRANS FLOPs # of VALU vector operations on FP64 transcendal
+ 77     SQ_INSTS_VALU_IOPS               IOPs   # of VALU vector operations on integers
+
+2.1.5. Pipeline Activities
+
+Table 5. SQ Perfmons: Pipeline Activities
+ ID     Event                          Unit             Definition
+ 78    SQ_WAVE_CYCLES            Qcycles        # of quad-cycles waves stay on CU
+ 79    SQ_WAIT_ANY                 Qcycles        # of quad-cycles spent waiting for anything
+ 80     SQ_WAIT_INST_ANY           Qcycles        # of quad-cycles spent waiting for any instruction issue
+ 81     SQ_ACTIVE_INST_ANY         Qcycles        # of quad-cycles each wave is working on an instruction
+ 82     SQ_ACTIVE_INST_VALU2       Qcycles        # of quad-cycles two VALU instructions are issued
+ 83    SQ_ACTIVE_INST_VMEM       Qcycles        # of quad-cycles the SQ instruction arbiter is working on a VMEM
+                                                                   instruction
+ 84     SQ_ACTIVE_INST_LDS         Qcycles        # of quad-cycles the SQ instruction arbiter is working on a LDS
+                                                                   instruction
+ 85     SQ_ACTIVE_INST_VALU        Qcycles        # of quad-cycles the SQ instruction arbiter is working on a VALU
+                                                                   instruction
+ 86     SQ_ACTIVE_INST_SCA         Qcycles        # of quad-cycles the SQ instruction arbiter is working on a SALU or
+                                     SMEM instruction
+ 87    SQ_ACTIVE_INST_EXP_GDS    Qcycles        # of quad-cycles the SQ instruction arbiter is working on an EXPORT
+                                                              or GDS instruction
+ 88     SQ_ACTIVE_INST_MISC        Qcycles        # of quad-cycles the SQ instruction aribter is working on a BRANCH
+                                                              or SENDMSG instruction
+ 89     SQ_ACTIVE_INST_FLAT        Qcycles        # of quad-cycles the SQ instruction arbiter is working on a FLAT
+                                                                   instruction
+
+
+
+
+
+Ver. 0.2                                                                                  9 of 31

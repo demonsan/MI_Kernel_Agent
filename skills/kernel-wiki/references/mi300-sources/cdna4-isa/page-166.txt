@@ -1,0 +1,60 @@
+CDNA4 Instruction Set Architecture
+
+
+If the offset is specified as an immediate 21-bit constant, the constant is a SIGNED BYTE offset.
+
+
+
+S_BUFFER_STORE_DWORDX4                                                               26
+
+Store 128 bits of data from a scalar register into a scalar buffer surface.
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  MEM[addr].b32 = SDATA[31 : 0];
+  MEM[addr + 4U].b32 = SDATA[63 : 32];
+  MEM[addr + 8U].b32 = SDATA[95 : 64];
+  MEM[addr + 12U].b32 = SDATA[127 : 96]
+
+
+Notes
+
+If the offset is specified as an SGPR, the SGPR contains an UNSIGNED BYTE offset (the 2 LSBs are ignored).
+
+If the offset is specified as an immediate 21-bit constant, the constant is a SIGNED BYTE offset.
+
+
+
+S_DCACHE_INV                                                                           32
+
+Invalidate the scalar (L0) data cache.
+
+
+
+S_DCACHE_WB                                                                            33
+
+Write back dirty data in the scalar (L0) data cache.
+
+
+
+S_DCACHE_INV_VOL                                                                       34
+
+Invalidate the scalar (L0) data cache volatile lines.
+
+
+
+S_DCACHE_WB_VOL                                                                       35
+
+Write back dirty data in the scalar (L0) data cache volatile lines.
+
+
+
+S_MEMTIME                                                                              36
+
+Return current 64-bit timestamp.
+
+
+
+
+
+12.6. SMEM Instructions                                                                               158 of 600

@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+Select the minimum of two signed 64-bit integer inputs, given two values stored in the data register and a
+location in the flat aperture. Update the flat aperture with the selected value. Store the original value from flat
+aperture into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].i64;
+  src = DATA.i64;
+  MEM[addr].i64 = src < tmp ? src : tmp;
+  RETURN_DATA.i64 = tmp
+
+
+
+
+FLAT_ATOMIC_UMIN_X2                                                                  101
+
+Select the minimum of two unsigned 64-bit integer inputs, given two values stored in the data register and a
+location in the flat aperture. Update the flat aperture with the selected value. Store the original value from flat
+aperture into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = src < tmp ? src : tmp;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+FLAT_ATOMIC_SMAX_X2                                                                  102
+
+Select the maximum of two signed 64-bit integer inputs, given two values stored in the data register and a
+location in the flat aperture. Update the flat aperture with the selected value. Store the original value from flat
+aperture into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].i64;
+  src = DATA.i64;
+  MEM[addr].i64 = src >= tmp ? src : tmp;
+  RETURN_DATA.i64 = tmp
+
+
+
+
+FLAT_ATOMIC_UMAX_X2                                                                  103
+
+Select the maximum of two unsigned 64-bit integer inputs, given two values stored in the data register and a
+location in the flat aperture. Update the flat aperture with the selected value. Store the original value from flat
+aperture into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             532 of 600

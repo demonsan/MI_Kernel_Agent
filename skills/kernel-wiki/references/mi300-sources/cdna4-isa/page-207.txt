@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  D0.f32 = S0.f32 + -floor(S0.f32)
+
+
+Notes
+
+0.5ULP accuracy, denormals are accepted.
+
+This is intended to comply with the DX specification of fract where the function behaves like an extension of
+integer modulus; be aware this may differ from how fract() is defined in other domains. For example: fract(-
+1.2) = 0.8 in DX.
+
+Obey round mode, result clamped to 0x3f7fffff.
+
+
+
+V_TRUNC_F32                                                                             28
+
+Compute the integer part of a single-precision float input using round toward zero semantics and store the
+result in floating point format into a vector register.
+
+
+  D0.f32 = trunc(S0.f32)
+
+
+
+
+V_CEIL_F32                                                                               29
+
+Round the single-precision float input up to next integer and store the result in floating point format into a
+vector register.
+
+
+  D0.f32 = trunc(S0.f32);
+  if ((S0.f32 > 0.0F) && (S0.f32 != D0.f32)) then
+      D0.f32 += 1.0F
+  endif
+
+
+
+
+V_RNDNE_F32                                                                            30
+
+Round the single-precision float input to the nearest even integer and store the result in floating point format
+into a vector register.
+
+
+  D0.f32 = floor(S0.f32 + 0.5F);
+  if (isEven(64'F(floor(S0.f32))) && (fract(S0.f32) == 0.5F)) then
+      D0.f32 -= 1.0F
+  endif
+
+
+
+
+
+12.8. VOP1 Instructions                                                                                199 of 600

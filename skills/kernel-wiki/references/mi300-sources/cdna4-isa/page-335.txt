@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Obey round mode, result clamped to 0x3fefffffffffffff.
+
+
+
+V_FREXP_EXP_I32_F32                                                                    435
+
+Extract the exponent of a single-precision float input and store the result as a signed 32-bit integer into a vector
+register.
+
+
+  if ((64'F(S0.f32) == +INF) || (64'F(S0.f32) == -INF) || isNAN(64'F(S0.f32))) then
+      D0.i32 = 0
+  else
+      D0.i32 = exponent(S0.f32) - 127 + 1
+  endif
+
+
+Notes
+
+This operation satisfies the invariant S0.f32 = significand * (2 ** exponent). See also V_FREXP_MANT_F32,
+which returns the significand. See the C library function frexp() for more information.
+
+
+
+V_FREXP_MANT_F32                                                                      436
+
+Extract the binary significand, or mantissa, of a single-precision float input and store the result as a single-
+precision float into a vector register.
+
+
+  if ((64'F(S0.f32) == +INF) || (64'F(S0.f32) == -INF) || isNAN(64'F(S0.f32))) then
+      D0.f32 = S0.f32
+  else
+      D0.f32 = mantissa(S0.f32)
+  endif
+
+
+Notes
+
+This operation satisfies the invariant S0.f32 = significand * (2 ** exponent). Result range is in (-1.0,-0.5][0.5,1.0)
+in normal cases. See also V_FREXP_EXP_I32_F32, which returns integer exponent. See the C library function
+frexp() for more information.
+
+
+
+V_CLREXCP                                                                              437
+
+Clear this wave's exception state in the vector ALU.
+
+
+
+V_MOV_B64                                                                              440
+
+Move data from a 64-bit vector input into a vector register.
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     327 of 600

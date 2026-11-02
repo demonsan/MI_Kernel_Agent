@@ -1,0 +1,24 @@
+   2.2. Delta Features
+
+    Table 2.1 lists the new CP features incorporated on MI350. Refer to [3] and
+
+      [4] for details.
+
+                     Table 2.1: MI350 Enhancement - Commnad Procesor           ONLY
+Feature            ID                    Description
+LDS Configuration    MI350.gfx.055       160-KB LDS capacity support.
+CPDMA FED han-   -               When  RLC   uses  CPDMA   to   load   data
+dling  for RLC Re-                      from   memory   to    register,  CPDMA   cap-
+store                                          tures  FED,  CP  should   set  a   register   field
+                                  (CP DMA PFP CONTROL.RLC DMA ERROR)        USE                                              to  indicate FED happens, block the poison data
+                                              sent  to GRBM  bus. RLC FW  polls the  register
+                                  (CP DMA PFP CONTROL.RLC DMA ERROR),
+                                                 trigger interrupt to IHC when it’s 1.
+Dispatch  prewalker  MI350.gfx.079         Increase CP workgroup launch rate in SPX mode to
+fast skip           GFXIPARCH-1583    improve wave occupancy for short kernels
+Perfmon   Enhance-  GFXIPARCH-1196   Add perfmon for ADC/CNDI launch metrics. Refer
+ment                                         to register spec for the detailed listing: mi350 Register
+                                                Specification     INTERNAL
+ AMD
+
+                                      8

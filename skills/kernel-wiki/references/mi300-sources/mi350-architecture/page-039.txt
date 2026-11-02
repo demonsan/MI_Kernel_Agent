@@ -1,0 +1,31 @@
+           ONLY   6.2. Delta Features
+
+   6.2.1. CU Clients Support
+
+    The MI350 TCC supports the reduced number of CUs, compared to MI300.   On MI300 there are 40 physical CUs per XCCUSEwith 38 enabled. The MI350
+
+    supports 36 physical CUs with 32 enabled.
+
+                             Table 6.2: MI350 TCC client IDs
+
+#CG  TCR     Cache     Client    Odd  #CG  TCR     Cache     Client    Odd
+       ClientID  ClientID  Name     Even          ClientID  ClientID  Name     Even
+CG0   0         0       SE0TCP0  Even  CG1   0         34      SE2TCP0  Even
+       1         1       SE0TCP1  Odd          1         35      SE2TCP1  Odd
+       2         2       SE0TCP2  Even         2         36      SE2TCP2  Even
+       3         3       SE0TCP3  Odd          3         37      SE2TCP3  Odd
+       4         4       SE0TCP4  Even         4         38      SE2TCP4  Even
+       5         5       SE0TCP5  Odd          5         39      SE2TCP5  Odd
+       6         6       SE0TCP6  Even         6         40      SE2TCP6  Even
+       7         7       SE0TCP7  Odd          7         41      SE2TCP7  Odd
+       8         8       SE0TCP8  Even         8         42      SE2TCP8  Even
+       9         9       SE1TCP0  Odd          9         43      SE3TCP0  Odd       10        10 INTERNALSE1TCP1  Even         10        44      SE3TCP1  Even
+       11        11      SE1TCP2  Odd          11        45      SE3TCP2  Odd
+       12        12      SE1TCP3  Even         12        46      SE3TCP3  Even
+       13        13      SE1TCP4  Odd          13        47      SE3TCP4  Odd
+       14        14      SE1TCP5  Even         14        48      SE3TCP5  Even
+       15        15      SE1TCP6  Odd          15        49      SE3TCP6  Odd
+       16        16      SE1TCP7  Even         16        50      SE3TCP7  Even
+       17        17      SE1TCP8  Odd          17        51      SE3TCP8  Odd AMD                                        Continued on next page
+
+                                     31

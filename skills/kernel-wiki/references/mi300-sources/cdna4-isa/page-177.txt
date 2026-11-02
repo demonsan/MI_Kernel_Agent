@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+S_ATOMIC_INC                                                                           139
+
+Increment an unsigned 32-bit integer value from a location in the scalar memory with wraparound to 0 if the
+value exceeds a value in the data register.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u32;
+  src = DATA.u32;
+  MEM[addr].u32 = tmp >= src ? 0U : tmp + 1U;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+S_ATOMIC_DEC                                                                          140
+
+Decrement an unsigned 32-bit integer value from a location in the scalar memory with wraparound to a value
+in the data register if the decrement yields a negative value.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u32;
+  src = DATA.u32;
+  MEM[addr].u32 = ((tmp == 0U) || (tmp > src)) ? src : tmp - 1U;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+S_ATOMIC_SWAP_X2                                                                      160
+
+Swap an unsigned 64-bit integer value in the data register with a location in the scalar memory.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].b64;
+  MEM[addr].b64 = DATA.b64;
+  RETURN_DATA.b64 = tmp
+
+
+
+
+S_ATOMIC_CMPSWAP_X2                                                                  161
+
+Compare two unsigned 64-bit integer values stored in the data comparison register and a location in the scalar
+memory. Modify the memory location with a value in the data source register iff the comparison is equal.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u64;
+  src = DATA[63 : 0].u64;
+  cmp = DATA[127 : 64].u64;
+  MEM[addr].u64 = tmp == cmp ? src : tmp;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+12.6. SMEM Instructions                                                                               169 of 600

@@ -1,0 +1,55 @@
+20                                                                                         Xiaomin Lu
+
+
+between IPs fit that category. The inter-IP stall rates could quickly help narrow down the bottleneck
+identification. For example, the lack of any back pressure from L2 to vL1D could eliminate GL2 as a
+limiting factor, and one shall focus on vL1D and upper stream blocks.
+  The IP micro architecture related events may seem a little obscure to new analyst. Solid un-
+derstanding the GPU performance model is required to properly understand the significance of
+these events. However, the careful analysis of the micro-arch related perfmon events and metrics
+could lead to quick root cause identification of the workload under test. These events sometimes
+serve as "secret sauce" for performance analysis. Some examples include TCP_TAGRAM[0..3]_REQ
+and TCP_ALLOC_STALL_CYCLES. They could help diagnosis TCP capacity stall and tagram
+hot-spotting related issues.
+  For reference, Table 12 and 13 list the key performance events and metrics used in this document.
+
+4.2  Performance Analysis
+
+A workload running on MI300 could be limited by multiple factors, namely, compute bound, memory
+bandwidth bound, memory latency bound, and kernel dispatch bound. A compute bound kernel
+exhibits itself as saturating the compute pipelines, e.g., VALU. A memory bandwidth bound kernel
+saturates the realistically achievable HBM bandwidth. On the other hand a memory latency bound
+kernel will cause the wave fronts to be parked up, unable to fill the deep memory pipe. Finally, a
+dispatch bound kernel will not be able to dispatch kernels as fast as possible due to lack of various
+compute resources. At any stage of optimization, one limiting factor will dominate while others
+still play a role in affecting the target performance. The software optimization could transform
+the workload into one dominated by different limit factors. This section intends to sketch some
+actionable recipes to help diagnosis the issue and speed up the optimization.
+  For ease of disposition, Figure 9 provides a diagnosis tree to sketch the main steps involved in
+MI300 performance analysis, especially for bandwidth limited workloads. It also aims to provide
+some actionable performance analysis methodology that a user could systematically follow. How-
+ever, it is not expected that this tree is the sole process to follow to identify bottlenecks for all
+workloads. Fundamentally, performance analysis is more an art, rather than a mechanical dictionary
+lookup based problem solving.
+
+4.2.1  Roofline Characterization. All performance analysis starts with the initial assessment of
+workload under testing, including achieved FLoating-point Operations Per Second (FLOPS) and
+memory bandwidth. These metrics can sometimes be acquired without resorting to ROCProf. This is
+mostly the case for GEMM micro benchmarks, the number of floating point and integer operations
+and the amount of memory accesses are know a prior. This document assumes the approach of
+profiling based measurement.
+  The achieved memory bandwidth can be measured on the GL2-SoC interface, by counting
+transactions of different sizes during the life of the kernel execution. MI300 memory read requests
+can be of 32-byte, 64-byte, and 128-byte, while the memory write request sizes are of 32-byte and
+64-byte, respectively. Metric TCC_EA_RDREQ_BW and TCC_EA_WRREQ_BW (Table 13) calculate
+the read and write traffic. The total amount of traffic is simply the sum of the two. One can derive the
+aggregated bandwidth in GB/s or Bytes/cycle by normalizing it with the corresponding wall clocks.
+Also note that the measured bandwidth represents total traffic flowing across the demarcation
+interface between GFXIP and SoC. It consists of HBM traffic, system memory traffic, and XGMI
+traffic. The metrics calculate the HBM bandwidth when it is indeed the main traffic type. MI350
+also enables additional perfmon events to measure bandwidth to/from individual target.
+  MI300 provides perfmon events to measure GL2-SoC read/write latency (Metric:TCC_EA_RD_LATENCY,
+TCC_EA_WR_LATENCY).
+
+
+, Vol. 1, No. 1, Article . Publication date: June 2024.

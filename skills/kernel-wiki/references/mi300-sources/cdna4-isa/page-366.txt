@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+Notes
+
+0.5ULP accuracy, denormals are supported.
+
+
+
+V_LERP_U8                                                                              461
+
+Average two 4-D vectors stored as packed bytes in the first two inputs with rounding control provided by the
+third input, then store the result into a vector register. Each byte in the third input acts as a rounding mode for
+the corresponding element; if the LSB is set then 0.5 rounds up, otherwise 0.5 truncates.
+
+
+  tmp = ((S0.u32[31 : 24] + S1.u32[31 : 24] + S2.u32[24].u8) >> 1U << 24U);
+  tmp += ((S0.u32[23 : 16] + S1.u32[23 : 16] + S2.u32[16].u8) >> 1U << 16U);
+  tmp += ((S0.u32[15 : 8] + S1.u32[15 : 8] + S2.u32[8].u8) >> 1U << 8U);
+  tmp += ((S0.u32[7 : 0] + S1.u32[7 : 0] + S2.u32[0].u8) >> 1U);
+  D0.u32 = tmp.u32
+
+
+
+
+V_ALIGNBIT_B32                                                                         462
+
+Align a 64-bit value encoded in the first two inputs to a bit position specified in the third input, then store the
+result into a 32-bit vector register.
+
+
+  D0.u32 = 32'U(({ S0.u32, S1.u32 } >> S2.u32[4 : 0]) & 0xffffffffLL)
+
+
+Notes
+
+              S0 carries the MSBs and S1 carries the LSBs of the value being aligned.   
+
+
+
+V_ALIGNBYTE_B32                                                                       463
+
+Align a 64-bit value encoded in the first two inputs to a byte position specified in the third input, then store the
+result into a 32-bit vector register.
+
+
+  D0.u32 = 32'U(({ S0.u32, S1.u32 } >> (S2.u32[1 : 0] * 8U)) & 0xffffffffLL)
+
+
+Notes
+
+              S0 carries the MSBs and S1 carries the LSBs of the value being aligned.   
+
+
+
+V_MIN3_F32                                                                             464
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     358 of 600

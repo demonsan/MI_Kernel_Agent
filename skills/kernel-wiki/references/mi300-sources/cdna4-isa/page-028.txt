@@ -1,0 +1,58 @@
+CDNA4 Instruction Set Architecture
+
+
+       Decremented by 1 for LDS writes when the data has been written to LDS.
+     ◦Decremented by 1 for each Dword returned from the data-cache (SMEM).
+       Ordering:
+        ▪Instructions of different types are returned out-of-order.
+        ▪Instructions of the same type are returned in the order they were issued, except scalar-memory-
+            reads, which can return out-of-order (in which case only S_WAITCNT 0 is the only legitimate
+            value).
+   • EXP_CNT: VGPR-export count: unused
+
+4.5. Manually Inserted Wait States (NOPs)
+
+The hardware does not check for the following dependencies; they must be resolved by inserting NOPs or
+independent instructions.
+
+                                 Table 11. Required Software-inserted Wait States
+
+ First Instruction                     Second Instruction             Wait   Notes
+S_SETREG <*>                     S_GETREG <same reg>            2
+S_SETREG <*>                      S_SETREG <same reg>            2
+SET_VSKIP                       S_GETREG MODE                2      Reads VSKIP from MODE.
+S_SETREG MODE.vskip                any vector op                    2       Requires two nops or non-vector
+                                                                                          instructions.
+VALU that sets VCC or EXEC          VALU that uses EXECZ or VCCZ as  5
+                                      a data source
+VALU writes SGPR/VCC (readlane, cmp,  V_{READ,WRITE}LANE using that  4
+add/sub, div_scale)                  SGPR/VCC as the lane select
+VALU writes VCC (including v_div_scale) V_DIV_FMAS                    4
+FLAT_STORE_X3                       Write VGPRs holding writedata    1      BUFFER_STORE_* operations that
+FLAT_STORE_X4                     from those instructions.                  use an SGPR for "offset" do not
+FLAT_ATOMIC_{F}CMPSWAP_X2                                                   require any wait states.
+(and global & scratch stores/atomics)
+BUFFER_STORE_DWORD_X3
+BUFFER_STORE_DWORD_X4
+BUFFER_STORE_FORMAT_XYZ
+BUFFER_STORE_FORMAT_XYZW
+BUFFER_ATOMIC_{F}CMPSWAP_X2
+FLAT_STORE_X3                 VALU writes VGPRs holding       2      BUFFER_STORE_* operations that
+FLAT_STORE_X4                         writedata from those instructions.         use an SGPR for "offset" do not
+(and global & scratch stores/atomics)                                                require any wait states.
+FLAT_ATOMIC_{F}CMPSWAP_X2
+BUFFER_STORE_DWORD_X3
+BUFFER_STORE_DWORD_X4
+BUFFER_STORE_FORMAT_XYZ
+BUFFER_STORE_FORMAT_XYZW
+BUFFER_ATOMIC_{F}CMPSWAP_X2
+VALU writes SGPR              VMEM reads that SGPR           5      Hardware assumes that there is no
+                                                                        dependency here. If the VALU
+                                                                                      writes the SGPR that is used by a
+                                                          VMEM, the user must add five wait
+                                                                                                 states.
+SALU writes M0                   S_SENDMSG                     1
+
+
+
+4.5. Manually Inserted Wait States (NOPs)                                                                 20 of 600

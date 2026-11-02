@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MI Kernel Agent — Agent Loop 设计总览</title>
+<style>
+:root{
+  --bg:#f7f8fa; --card:#fff; --ink:#1f2328; --muted:#5b6470; --line:#d6dbe1;
+  --blue:#2f6fde; --blue-bg:#e8f0fd; --green:#1a7f37; --green-bg:#e6f4ea;
+  --amber:#9a6700; --amber-bg:#fff4d6; --red:#c62828; --red-bg:#fdecea;
+  --purple:#6f42c1; --purple-bg:#f1ebfb; --teal:#0f766e; --teal-bg:#e3f4f2;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+code{font-family:var(--mono);font-size:.88em;background:#eef1f4;padding:.08em .35em;border-radius:4px}
+a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+.layout{display:grid;grid-template-columns:250px 1fr;max-width:1380px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:24px 18px;border-right:1px solid var(--line);background:#fbfcfd}
+nav h2{font-size:14px;margin:0 0 10px;color:var(--muted);letter-spacing:.04em}
+nav ol{margin:0;padding-left:18px} nav li{margin:4px 0;font-size:14px}
+main{padding:28px 40px 80px;min-width:0}
+header.hero{position:relative;background:linear-gradient(135deg,#1d3b72,#2f6fde);color:#fff;border-radius:14px;padding:26px 30px;margin-bottom:22px}
+header.hero a.lang{position:absolute;top:18px;right:22px;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:2px 12px;font-size:13px}
+header.hero h1{margin:0 0 6px;font-size:26px}
+header.hero p{margin:4px 0;opacity:.92}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;margin:2px 4px 2px 0;font-weight:600}
+.pill.design{background:var(--amber-bg);color:var(--amber)} .pill.enf{background:var(--green-bg);color:var(--green)}
+.pill.human{background:var(--red-bg);color:var(--red)} .pill.lead{background:var(--blue-bg);color:var(--blue)}
+.pill.legacy{background:#eceff3;color:#57606a}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 26px;margin:0 0 20px}
+section h2{margin:0 0 12px;font-size:21px;border-left:4px solid var(--blue);padding-left:10px}
+section h3{margin:20px 0 8px;font-size:16.5px}
+.note{border-left:4px solid var(--amber);background:var(--amber-bg);padding:10px 14px;border-radius:6px;margin:12px 0}
+.note.red{border-color:var(--red);background:var(--red-bg)} .note.green{border-color:var(--green);background:var(--green-bg)}
+.note.blue{border-color:var(--blue);background:var(--blue-bg)}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+th{background:#f1f4f7}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:13px 15px;background:#fff}
+.card h4{margin:0 0 6px;font-size:15px}
+.card .k{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:6px}
+.card ul{margin:4px 0;padding-left:18px} .card li{margin:2px 0}
+.role-lead{border-top:4px solid var(--blue)} .role-plan{border-top:4px solid var(--teal)}
+.role-arch{border-top:4px solid var(--purple)} .role-impl{border-top:4px solid #d9480f}
+.role-evid{border-top:4px solid var(--green)} .role-rev{border-top:4px solid var(--red)}
+.role-col{border-top:4px solid #57606a} .role-int{border-top:4px solid var(--amber)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:12px 0}
+.flow .st{flex:1 1 150px;border-radius:9px;padding:10px 12px;font-size:13.5px;border:1px solid var(--line)}
+.flow .arrow{align-self:center;color:var(--muted);font-size:20px}
+.st > b:first-child{display:block;font-size:14px;margin-bottom:3px}
+.st.a{background:var(--purple-bg);border-color:#d6c8f2} .st.i{background:#fdeee6;border-color:#f3cdb8}
+.st.e{background:var(--green-bg);border-color:#bfe3c9} .st.l{background:var(--blue-bg);border-color:#c5d8f8}
+.st.h{background:var(--red-bg);border-color:#f3c5c1}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}
+ol.steps>li{counter-increment:s;position:relative;padding:8px 10px 8px 46px;margin:7px 0;border:1px solid var(--line);border-radius:9px;background:#fff}
+ol.steps>li::before{content:counter(s);position:absolute;left:10px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;text-align:center;line-height:26px;font-size:13px}
+.gantt{position:relative;border:1px solid var(--line);border-radius:10px;padding:10px 12px 26px 120px;background:#fff;margin:12px 0}
+.gantt .row{position:relative;height:30px;border-bottom:1px dashed #e5e8ec}
+.gantt .row span.lab{position:absolute;left:-112px;top:5px;font-size:12.5px;color:var(--muted);width:106px;text-align:right}
+.gantt .bar{position:absolute;top:5px;height:20px;border-radius:5px;font-size:11.5px;color:#fff;padding:1px 6px;white-space:nowrap;overflow:hidden}
+.bar.a{background:#7c5cc4} .bar.i{background:#e0662f} .bar.e{background:#2c8a4a} .bar.g{background:#6b7280} .bar.r{background:#c62828}
+.gantt .axis{position:absolute;left:120px;right:12px;bottom:6px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+svg text{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.svgwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px;margin:10px 0}
+.small{font-size:13px;color:var(--muted)}
+.tag{font-family:var(--mono);font-size:12px;background:#eef1f4;border-radius:4px;padding:1px 5px}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:30px}
+@media (max-width:980px){.layout{grid-template-columns:1fr} nav{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)} .grid2,.grid3{grid-template-columns:1fr} main{padding:18px}}
+@media print{nav{display:none}.layout{display:block} section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#overview">总览与两个循环</a></li>
+    <li><a href="#principles">核心不变量</a></li>
+    <li><a href="#states">状态机与阶段门</a></li>
+    <li><a href="#intake">Intake 与 G0/G1</a></li>
+    <li><a href="#roles">角色与权限</a></li>
+    <li><a href="#loop">有界假设循环（9 步）</a></li>
+    <li><a href="#pipeline">候选流水线与失败回路</a></li>
+    <li><a href="#design">设计方法：方案空间与 D1–D3</a></li>
+    <li><a href="#evidence">正确性与测量</a></li>
+    <li><a href="#parallel">并行、worktree 与 GPU</a></li>
+    <li><a href="#state">长程状态与 checkpoint</a></li>
+    <li><a href="#phase2">阶段一出口、语料与阶段二</a></li>
+    <li><a href="#plugin">DSH 插件强制层</a></li>
+    <li><a href="#human">人类边界与停止条件</a></li>
+    <li><a href="#status">现状与已知不一致</a></li>
+    <li><a href="#sources">源文件索引</a></li>
+  </ol>
+</nav>
+<main>
+
+<header class="hero">
+  <a class="lang" href="agent-loop-overview.en.html">English</a>
+  <h1>MI Kernel Agent — Agent Loop 设计总览</h1>
+  <p>一个改进 AMD GPU kernel、并根据运行证据修订自身的多角色 agent。本页汇总当前（2026-10-20）设计，内容来自仓库内的设计文档；有歧义时以源文件为准。</p>
+  <p><span class="pill design">设计稿：agent/ 为 "Defined, not installed"</span><span class="pill enf">强制层：dsh_plugin（DSH 0.2.1，已在本机 web profile 安装并测试）</span><span class="pill human">人类关口：G0/G1 · G5 · 语料接纳 · 阶段二入口 · G7</span></p>
+</header>
+
+<section id="overview">
+  <h2>1. 总览与两个循环</h2>
+  <div class="grid2">
+    <div class="card"><h4>Kernel 循环（单个任务）</h4>
+      <p>从 intake 到晋级："How one kernel task runs, start to promotion"。包括 intake、阶段门、基线、有界假设循环、阶段一出口（原型和/或语料）、可选的阶段二集成，以及恢复。主体在 <code>agent/</code>（loop、roles、policies、method）。</p></div>
+    <div class="card"><h4>Agent 自我改进循环</h4>
+      <p>证据 → <code>improvements/proposals/</code> 提案 → 对冻结基线评估 → 非作者审查 → 接纳、拒绝或延后（记入 <code>improvements/ledger.md</code>）。这个循环 "deliberately not automatic"。单次任务里发现的问题只能经此回流，"never by editing the wiki inside the task"。</p></div>
+  </div>
+  <div class="note blue">层次：<b>设计文档</b>（契约、流程、方法）定义规则 → <b>启动 prompt</b> 把规则交给 Lead → <b>DSH 原生 Agent Teams</b> 提供名册、任务板（DAG、ready、CAS revision）、消息唤醒和并行子代理 → <b>mi-kernel-team 插件</b> 把其中可机器检查的部分变成强制（intake 门、权限、写入范围、广度门、debug 预算等）。</div>
+</section>
+
+<section id="principles">
+  <h2>2. 核心不变量（AGENTS.md）</h2>
+  <div class="grid3">
+    <div class="card"><h4>证据带范围</h4>每个性能结论都写明 code、binary、workload、environment、measurement protocol 和证据。"A claim without them is not a claim."</div>
+    <div class="card"><h4>缺失不是零</h4>先检查 capture 再计算。缺失、"已定义但未采集"、未知语义是三种不同状态，拒绝也是一种结果。</div>
+    <div class="card"><h4>不编造</h4><code>event_name: null</code> 表示未知；未绑定的 counter 保持未绑定；否定性结论要写明检索范围。</div>
+    <div class="card"><h4>实现不自证</h4>验收证据必须来自非作者：Evidence Owner、Checkpoint Reviewer 或人类。</div>
+    <div class="card"><h4>Intake 不可绕过</h4>第一次回复只做 intake；人类本人批准 G0/G1（绑定确切 revision）之前，不组队、不委派、不建任务和 worktree、不构建、不跑 kernel、不测量。</div>
+    <div class="card"><h4>worktree 不是机器</h4>不同 checkout 不隔离 GPU、时钟、全局状态和 cache；同一设备上的可比测量必须串行；未知不等于空闲。</div>
+  </div>
+  <p class="small">另有：不打扰其他租户（不改时钟/电压/全局 profiling 状态、不杀他人作业、不擅自 push）；复用脚本前检查副作用；大体积证据不进 Git；不变量要随任务工作区的 AGENTS.md 一起带入。</p>
+</section>
+
+<section id="states">
+  <h2>3. 状态机与阶段门</h2>
+  <div class="svgwrap">
+  <svg viewBox="0 0 1100 430" style="width:100%;min-width:860px;height:auto;display:block" role="img" aria-label="状态机">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6470"/></marker>
+      <marker id="ard" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b08800"/></marker>
+    </defs>
+    <!-- row 1 -->
+    <g font-size="13" text-anchor="middle">
+      <rect x="20" y="30" width="130" height="40" rx="8" fill="#fdecea" stroke="#e8a59f"/><text x="85" y="55">INTAKE</text>
+      <rect x="200" y="30" width="190" height="40" rx="8" fill="#e8f0fd" stroke="#a9c3f2"/><text x="295" y="55">SPEC_PLAN_APPROVED</text>
+      <rect x="440" y="30" width="190" height="40" rx="8" fill="#e8f0fd" stroke="#a9c3f2"/><text x="535" y="55">BASELINE_VALIDATED</text>
+      <rect x="680" y="30" width="170" height="40" rx="8" fill="#f1ebfb" stroke="#c9b6ee"/><text x="765" y="55">HYPOTHESIS_LOOP</text>
+    </g>
+    <line x1="150" y1="50" x2="198" y2="50" stroke="#5b6470" marker-end="url(#ar)"/>
+    <text x="174" y="24" font-size="11.5" text-anchor="middle" fill="#c62828">G0/G1 人类</text>
+    <line x1="390" y1="50" x2="438" y2="50" stroke="#5b6470" marker-end="url(#ar)"/>
+    <text x="414" y="24" font-size="11.5" text-anchor="middle" fill="#2f6fde">G2</text>
+    <line x1="630" y1="50" x2="678" y2="50" stroke="#5b6470" marker-end="url(#ar)"/>
+    <path d="M850 42 C 900 10, 900 90, 850 60" fill="none" stroke="#6f42c1" marker-end="url(#ar)"/>
+    <text x="765" y="20" font-size="11.5" text-anchor="middle" fill="#6f42c1">滚动窗口：设计→实现→gate→计时→决策→补位</text>
+    <!-- branches from loop -->
+    <path d="M765 70 V100 H520 V128" fill="none" stroke="#5b6470" marker-end="url(#ar)"/>
+    <path d="M520 100 H400 V230 H428" fill="none" stroke="#5b6470" marker-end="url(#ar)"/>
+    <text x="640" y="95" font-size="11.5" fill="#5b6470">原型分支</text>
+    <text x="392" y="165" font-size="11.5" fill="#5b6470" text-anchor="end">语料分支</text>
+    <!-- row 2 prototype -->
+    <g font-size="13" text-anchor="middle">
+      <rect x="430" y="130" width="180" height="40" rx="8" fill="#fff" stroke="#c8ced6"/><text x="520" y="155">PROTOTYPE_CANDIDATE</text>
+      <rect x="640" y="130" width="170" height="40" rx="8" fill="#fff" stroke="#c8ced6"/><text x="725" y="155">PROTOTYPE_REVIEWED</text>
+      <rect x="840" y="130" width="230" height="40" rx="8" fill="#fdecea" stroke="#e8a59f"/><text x="955" y="155">HUMAN_PROTOTYPE_ACCEPTED</text>
+    </g>
+    <line x1="610" y1="150" x2="638" y2="150" stroke="#5b6470" marker-end="url(#ar)"/>
+    <line x1="810" y1="150" x2="838" y2="150" stroke="#5b6470" marker-end="url(#ar)"/>
+    <text x="625" y="124" font-size="11" text-anchor="middle" fill="#2f6fde">G3 提名</text>
+    <text x="725" y="186" font-size="11" text-anchor="middle" fill="#2f6fde">G4 Reviewer</text>
+    <text x="955" y="124" font-size="11" text-anchor="middle" fill="#c62828">G5 人类</text>
+    <!-- row 3 corpus -->
+    <g font-size="13" text-anchor="middle">
+      <rect x="430" y="210" width="180" height="40" rx="8" fill="#fff" stroke="#c8ced6"/><text x="520" y="235">CORPUS_REVIEWED</text>
+      <rect x="640" y="210" width="200" height="40" rx="8" fill="#fdecea" stroke="#e8a59f"/><text x="740" y="235">HUMAN_CORPUS_ADMITTED</text>
+    </g>
+    <line x1="610" y1="230" x2="638" y2="230" stroke="#5b6470" marker-end="url(#ar)"/>
+    <text x="740" y="266" font-size="11" text-anchor="middle" fill="#c62828">单独的人类语料接纳</text>
+    <!-- stage1 -->
+    <rect x="840" y="290" width="230" height="40" rx="8" fill="#e6f4ea" stroke="#9fd2ae"/><text x="955" y="315" font-size="13" text-anchor="middle">STAGE1_COMPLETE</text>
+    <line x1="955" y1="170" x2="955" y2="288" stroke="#5b6470" marker-end="url(#ar)"/>
+    <path d="M840 230 H900 V288" fill="none" stroke="#5b6470" marker-end="url(#ar)"/>
+    <text x="1080" y="250" font-size="11" fill="#5b6470" text-anchor="end">所有已选交付物</text>
+    <text x="1080" y="264" font-size="11" fill="#5b6470" text-anchor="end">都被接纳</text>
+    <!-- phase 2 -->
+    <path d="M955 330 V352 H115 V376" fill="none" stroke="#b08800" stroke-dasharray="5 4" marker-end="url(#ard)"/>
+    <text x="560" y="343" font-size="11.5" text-anchor="middle" fill="#9a6700">可选阶段二：需对精确 G5 原型单独授权集成</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="20" y="378" width="190" height="40" rx="8" fill="#fff4d6" stroke="#e7c770"/><text x="115" y="403">AITER_INTEGRATION</text>
+      <rect x="260" y="378" width="210" height="40" rx="8" fill="#fff4d6" stroke="#e7c770"/><text x="365" y="403">PRODUCTION_REVIEWED</text>
+      <rect x="520" y="378" width="210" height="40" rx="8" fill="#fdecea" stroke="#e8a59f"/><text x="625" y="403">RELEASE_AUTHORIZED</text>
+      <rect x="780" y="378" width="130" height="40" rx="8" fill="#fff4d6" stroke="#e7c770"/><text x="845" y="403">RELEASED</text>
+    </g>
+    <line x1="210" y1="398" x2="258" y2="398" stroke="#b08800" marker-end="url(#ard)"/>
+    <line x1="470" y1="398" x2="518" y2="398" stroke="#b08800" marker-end="url(#ard)"/>
+    <line x1="730" y1="398" x2="778" y2="398" stroke="#b08800" marker-end="url(#ard)"/>
+    <text x="234" y="372" font-size="11" text-anchor="middle" fill="#2f6fde">G6</text>
+    <text x="494" y="372" font-size="11" text-anchor="middle" fill="#c62828">G7 人类</text>
+  </svg>
+  </div>
+  <p class="small">原型分支与语料分支可以同时进行，"neither admits the other"。只做语料的运行可以在 STAGE1_COMPLETE 结束；没有加速时 kernel 结论仍是 <code>NO_IMPROVEMENT_STOP</code>。在已接受的 spec、权限、预算内回到设计或测量不需要重新批准；语义、容差、范围、路由、预算或环境假设变化会使相关证据失效，需要重新批准。G5 之后原型若有改动，需重新验收确切 revision。</p>
+  <h3>阶段门</h3>
+  <table>
+    <tr><th style="width:110px">门</th><th>要求（摘要）</th><th style="width:260px">权限</th></tr>
+    <tr><td><b>G0/G1</b></td><td>所有在用角色的模型/backend 行已确认；交付模式；有限预算；Architect 设计、不相交 writer、Evidence 验证三类并发槽及验证预留；每轮方案空间最小广度和探索预算占比；每候选 bring-up 预算和 correctness-debug 轮数；intent/spec/plan、<code>goal.md</code>、<code>checkpoints.md</code>；冻结的合法域、参考、全输出与数值契约；V0–V6 输入、holdout；长期完成条件；语料策略</td><td><span class="pill human">人类</span>本人发送 <code>MI-G0G1-APPROVED: &lt;exact revisions&gt;</code>；agent 消息不能批准</td></tr>
+    <tr><td><b>G2</b></td><td>Evidence Owner 针对冻结 spec revision <b>一次性</b>建立 golden（oracle、比较器、冻结容差、合法域、V0–V6；公开 golden 用例 + 隐藏 gate 集），另提供 V0–V3 基线正确性、固定环境和未插桩计时协议</td><td>Evidence 签两部分证据；Reviewer 做一次出口评审；Planner 标 MET；Lead 推进</td></tr>
+    <tr><td><b>G3</b></td><td><code>FROZEN</code> 实现（已 bring-up，并对照当前 golden 做过公开用例 debug），绑定构建前的 D1–D3 卡和构建后的 ISA/资源评审；在确切的待计时 binary 上隐藏 gate <code>PASS</code>；有效的未插桩 A/B；held-out 胜者复跑</td><td><span class="pill lead">Lead 提名</span>，不是人类验收</td></tr>
+    <tr><td><b>G4</b></td><td>阶段一 V0–V6 套件 + 冻结 binary 上的隐藏 gate 结果 + 单独签署的计时/ATT/PMC 报告；由<b>一个</b> Checkpoint Reviewer 在 <code>PROPOSED_MET</code> 评审中质疑</td><td>Reviewer <code>ACCEPT</code> 支持 Planner 标 MET；Lead 记录</td></tr>
+    <tr><td><b>G5</b></td><td>人类看到确切的 source/build/spec/evidence revision 后批准原型；<code>integration-brief.md</code> 在阶段二授权前才需要</td><td><span class="pill human">人类</span>；不等于语料接纳或集成授权</td></tr>
+    <tr><td><b>语料接纳</b></td><td>确切的私有语料 manifest、标签、来源、完整性标记、保留的负例、held-out 排除；Evidence 核验引用的 hash；Reviewer 独立抽样</td><td><span class="pill human">单独的人类决定</span>；"review alone does not admit"</td></tr>
+    <tr><td><b>阶段二入口</b></td><td>G5 原型 + 确切的 destination/base/branch、integration brief 与扩展包线、获批的阶段二路由和预算</td><td><span class="pill human">单独的人类集成授权</span></td></tr>
+    <tr><td><b>G6</b></td><td>Evidence 在扩展后的框架/dispatch/fallback 域上重建 V0–V6；单独签署端到端计时、全支持面回归、tuning 有效性；一次 Reviewer 评审</td><td>Reviewer <code>ACCEPT</code> 支持 MET；不允许实现方自证</td></tr>
+    <tr><td><b>G7</b></td><td>确切的集成 revision、destination、branch、披露范围、merge/push 范围</td><td><span class="pill human">单独的人类授权</span></td></tr>
+  </table>
+</section>
+
+<section id="intake">
+  <h2>4. Intake 与 G0/G1</h2>
+  <div class="grid2">
+    <div class="card"><h4>第一次回复只做 intake</h4>
+      <ul>
+        <li>目标与非目标、owner、截止期；阶段一单独进行或附带可选阶段二；交付物（原型、语料或两者）。</li>
+        <li>kernel 语义与参考 revision；workload 分桶与权重；数值策略与容差；每桶目标与回退上限。</li>
+        <li>请求的硬件家族与<b>待验证</b>的确切 device/gfx/toolchain 分开写。</li>
+        <li>模型别名及<b>解析后</b>的 provider/backend/model；有限预算、按角色的并发槽、预留的验证预算。</li>
+        <li>明确询问是否授权 "bounded in-scope autonomous multi-design exploration after G0/G1"。</li>
+      </ul></div>
+    <div class="card"><h4>必须给出逐角色的模型/backend 表</h4>
+      <ul>
+        <li>覆盖 Lead、Planner、Architect、Implementor 及其 writers、一个 Independent Evidence Owner、（选了语料时）Collector、一个全新的 Checkpoint Reviewer；阶段二 Integration Owner 标为 <code>deferred</code>。</li>
+        <li>每行：别名、解析后的身份、成本档位、能否接收内部数据、fallback、确认栏。解析不了就标 <code>unresolved</code>，"never guess"。</li>
+        <li>Reviewer 必须独立且用不同 backend；"a same-name fork is not independent"。</li>
+        <li>"Do not instantiate a role whose row is unconfirmed."</li>
+      </ul></div>
+  </div>
+  <h3>强制方式（mi-kernel-team 插件）</h3>
+  <div class="flow">
+    <div class="st h"><b>人类启动消息带 <span class="tag">MI-INTAKE</span></b>该会话进入 intake 门（也可以在配置 <code>intakeRootSessionIds</code> 里强制开启）</div><div class="arrow">→</div>
+    <div class="st l"><b>门开着：Lead 只能做 intake</b>以下工具被拒：<code>spawn_teammate</code> <code>replace_teammate</code> <code>team_task_create</code> <code>subagent</code> <code>subagent_fork</code> <code>workflow</code> <code>create_worktree</code> <code>mi_design_round</code> <code>mi_candidate_pipeline</code> <code>mi_correctness_debug_round</code>；只读工作允许</div><div class="arrow">→</div>
+    <div class="st h"><b>人类本人发送</b><span class="tag">MI-G0G1-APPROVED: &lt;revisions/hashes&gt;</span><br>只认根会话中 <code>source.kind === 'user'</code> 的消息；teammate、子代理、转发消息、Lead 自己的文字都不算</div><div class="arrow">→</div>
+    <div class="st e"><b>放行</b>Lead 上下文显示 "Intake: G0/G1 approved by the human (…)"；<span class="tag">MI-G0G1-REVOKED</span> 会重新关门</div>
+  </div>
+  <div class="note">限制：shell 命令（如 <code>pwsh</code>）不会被拦截，批准前不构建、不运行只能靠规则约束；但组队和委派已被拦住，团队无法在批准前开工。</div>
+</section>
+
+<section id="roles">
+  <h2>5. 角色与权限</h2>
+  <div class="grid2">
+    <div class="card role-lead"><h4>Orchestrator / Lead</h4>
+      <div class="k">负责</div>运行状态、任务 DAG、预算、阶段门、任务包、决策；Team 任务板（<b>唯一</b>能建任务和指派的人）；运行时 goal；每轮开方案空间轮，按 Design pipeline 主动补设计；gate FAIL 后开 debug 轮；triage 第一接收人。
+      <div class="k">不得</div>改 kernel；代替独立职能认证；自签人类批准；把明显的实现 bug 转给 Architect；G0/G1 前组队或委派。</div>
+    <div class="card role-plan"><h4>Planner</h4>
+      <div class="k">负责</div>intent/spec；<code>records/goal.md</code>、<code>records/checkpoints.md</code>、每个 checkpoint 记录；冻结 <code>PROPOSED_MET</code> 提案；Reviewer ACCEPT 后<b>唯一</b>能标 <code>MET</code>。
+      <div class="k">不得</div>私改已验收的目标、容差、参考；操纵运行时 goal；分派硬件工作；把状态写成叙述而不是"已试方案 + 效果"。</div>
+    <div class="card role-arch"><h4>Kernel Architect &amp; Performance Analyst</h4>
+      <div class="k">负责</div>方案空间轮（<code>design-space.md</code> + <code>sketch-F&lt;n&gt;.md</code>）；把选中的 sketch 升级为 D1–D3 卡；瓶颈归因（ATT-first）；triage 时回答 <code>IMPL_BUG</code> 或 <code>DESIGN_FLAW</code>；阶段二负责参数化设计。
+      <div class="k">不得</div>改 kernel；把假设当事实；把解析排序当测量；批准自己的报告。</div>
+    <div class="card role-impl"><h4>Kernel Implementation Owner + writers</h4>
+      <div class="k">负责</div>原型代码；每个候选一个 writer、一个 worktree；端到端 bring-up（在 GPU 上编译并跑通，golden 建立后做公开用例 debug）；编译后 ASM 效果审查；每次迭代记 manifest；gate FAIL 后自己 debug。
+      <div class="k">不得</div>改冻结的 golden、读隐藏 gate 集；自称正确；跑 rocprof/ATT/PMC 或用 bring-up 耗时排名；G5 前改 aiter。</div>
+    <div class="card role-evid"><h4>Independent Evidence Owner</h4>
+      <div class="k">负责</div>每个 spec revision 建一次 golden（公开用例 + 隐藏 gate 集）；在确切 binary 上跑一次隐藏 gate；未插桩 A/A–A/B、V4/V6、held-out 复跑；ATT/PMC 采集；<code>correctness.md</code> 与 <code>measurement.md</code> 分开签署；节点独占的 profiler 作业。
+      <div class="k">不得</div>改 kernel 或 worktree（只读）；自己开 debug 或 re-gate 任务；按候选重做测试；泄露隐藏输入；把 gate PASS 当收益或把无效计时当负例。</div>
+    <div class="card role-rev"><h4>Checkpoint Reviewer（按需调用）</h4>
+      <div class="k">负责</div>对冻结的 <code>PROPOSED_MET</code> 做一次新鲜上下文复核，也是唯一的 G4/G6 对抗性审查者；结论为 <code>ACCEPT / NEEDS_EVIDENCE / REJECT / REVIEW_UNAVAILABLE</code>。
+      <div class="k">独立性</div>独立于作者和 Evidence；使用不同的获批 backend；fork 作者上下文不算独立；不复测 GPU。</div>
+    <div class="card role-col"><h4>Corpus Collector（选了语料时）</h4>
+      <div class="k">负责</div>用脚本无损采集全员 session 日志（含短命子代理）；整理带标签样本和技巧卡；完整性握手。
+      <div class="k">不得</div>用模型改写原始日志冒充轨迹；自签标签；改 kernel；向未批准的 provider 输出内部材料。</div>
+    <div class="card role-int"><h4>aiter Integration Owner（阶段二）</h4>
+      <div class="k">前提</div>精确的 G5、单独的集成授权、integration-handoff 双方回执。
+      <div class="k">负责</div>移植、按 Class A/B/C 扩展支持面、dispatch 启发式、tuning；Class C 回流阶段一，需要新的 G5。</div>
+  </div>
+  <h3>权限规则</h3>
+  <ul>
+    <li><b>只有 Lead 创建 teammate、建任务、指派任务。</b>teammate 只能 <code>complete</code> 自己的任务，只给 <code>lead</code> 和自己的子代理发消息，工作只派给<b>自己的</b>子代理（插件强制）。</li>
+    <li><b>不自证：</b>"自测不是验收"；triage "is diagnosis, not certification"；<code>ready-for-downstream</code> 不是正确性或收益认证。</li>
+    <li><b>谁签什么：</b>Planner 签 spec、goal、checkpoint、<code>PROPOSED_MET</code>，并负责标 MET；Architect 签 design-space、D1–D3、analysis；Implementor 签 implementation 和 iteration manifest；Evidence 分开签 correctness 和 measurement；Reviewer 签 review；Lead 签 decision、best-known、negatives，并<b>记录</b>人类批准（"评审通过是证据，不是人类批准"）。</li>
+    <li><b>事实来源：</b>"任务板状态只是调度状态；私有版本化产物及其批准记录才是语义事实"。</li>
+  </ul>
+</section>
+
+<section id="loop">
+  <h2>6. 有界假设循环（阶段一，G2 之后）</h2>
+  <p>G2 之后运行一个 "rolling window of independently designed candidates"。不同候选的设计、writer、独立测试和 CPU 分析可以重叠，只有任务 DAG 依赖和实际的 GPU 资源冲突会让它们串行。日常的范围内步骤不询问人类。</p>
+  <ol class="steps">
+    <li><b>先画方案空间，再自动选择。</b>Lead 调用 <code>mi_design_round</code>；Architect 在一条消息里为每个方案族或维度各起一个子代理，外加一个 red-team，合并成 <code>design-space.md</code>。插件按最小广度把关完成：默认 ≥4 个族（被排除的也算）、≥3 个维度、≥1 个 SKETCHED、有排序和 red-team、≥3 个子代理。Lead 按信息增益和<b>机制多样性</b>从图中选候选，调用 <code>mi_candidate_pipeline(…, sketch)</code>。不凑数，但必须展示考虑过的全部方案。</li>
+    <li><b>升级 sketch 并完成设计，然后才实现。</b>ATT/PMC 用来细化，不卡构思（需要 trace 判定的族标 <code>NEEDS-DIAGNOSIS</code>）。Architect 冻结 D1–D3 卡；Lead 检查完整性、spec 兼容性和预算后才派给 Implementor。这是 Lead 的日常内部门，不需要人类逐个投票。</li>
+    <li><b>实现并检查编译效果。</b>writer 只在自己候选的隔离 worktree 里实现；核对预测与实际生成的 ASM、寄存器、LDS、等待和屏障；每次迭代记 manifest（prompt、A/B 源码、日志、hash）；bring-up 在 G0/G1 规定的预算内完成，退出状态为 <code>FROZEN</code> / <code>NEEDS_TRIAGE</code> / <code>FAILED</code>。</li>
+    <li><b>计时前先过 gate，失败先退回实现者，再 triage。</b>Evidence 在确切的待计时 binary 上跑<b>一次</b>隐藏 gate；FAIL 时带公开复现用例退回原 writer（见第 7 节）。</li>
+    <li><b>常规测量。</b>使用获批的未插桩协议（warmup、重复次数、计时方式、执行顺序、cache、温度）；同一会话内在同一 binary 上跑 V4/V6，V4 失败使计时作废；报告集中趋势加离散度，"not the minimum observed time"。</li>
+    <li><b>只在需要时诊断。</b>先用最窄的 ATT 定位 PC 和 stall，再用能区分竞争解释的最小 PMC 集；新机制通过一张<b>新的</b> D1–D3 卡回到 Architect。</li>
+    <li><b>先检查 capture，再算指标。</b>拒绝、缺失、未观测、语义未知都是 gap，不是零。</li>
+    <li><b>分析。</b>Architect 给出有范围的结论；Evidence 把正确性和测量分开记录；Planner 提出 checkpoint 出口时，交给一个 Checkpoint Reviewer。</li>
+    <li><b>决策、持久化、自动补位。</b>对每个候选决定保留、拒绝、重测或提名，扣除预算，更新 manifest 和负例记录，然后<b>立即</b>派发下一个就绪任务。设计不领先于实现时立即开新一轮 <code>mi_design_round</code>，保持"就绪设计 ≥ 空闲 writer 槽"。</li>
+  </ol>
+  <div class="note">停止：遇到第一个适用的上限就停止，包括实验数、GPU 时间、模型成本、墙钟时间、重试次数、连续 N 轮无改进，或者安全阻断、剩余预算内无法消除的不确定性。不能靠给重试改名或多开 worker 来扩大预算。中断结果有 <code>PAUSED</code>、<code>BLOCKED</code>、<code>BUDGET_EXHAUSTED</code>、<code>NO_IMPROVEMENT_STOP</code>、<code>STOPPED_SAFETY</code>，都不证明已达最优；"a failed gate … never silently converts to a pass"。</div>
+</section>
+
+<section id="pipeline">
+  <h2>7. 候选流水线与失败回路</h2>
+  <p>每个候选由 <code>mi_candidate_pipeline</code> 建一条带依赖的三段任务链，并建一个 worktree：<code>&lt;repo&gt;/worktrees/mi/&lt;candidate&gt;</code>，分支 <code>mi/&lt;candidate&gt;</code>。每段任务都带 <span class="tag">mi-owner</span> <span class="tag">mi-stage</span> <span class="tag">mi-candidate</span> 标签和写入范围；任务一就绪，插件就把它指派给标签里的负责人并唤醒，派发消息中注明交接的 worktree。</p>
+  <div class="flow">
+    <div class="st a"><b>design（Architect）</b>把 sketch 升级为 D1–D3 卡<br>写入范围：<code>records/experiments/&lt;id&gt;/design</code></div><div class="arrow">→</div>
+    <div class="st i"><b>writer（Implementor）</b>在 worktree 里实现并 bring-up，golden 公开用例 debug → <code>FROZEN</code><br>写入范围：worktree + implementation 记录；工作目录自动切进 worktree</div><div class="arrow">→</div>
+    <div class="st e"><b>perf（Evidence Owner）</b>隐藏 gate 一次 → 未插桩计时 + V4/V6 → held-out 复跑；需要时 ATT→PMC<br>写入范围：只有 evidence 记录（worktree 只读）</div><div class="arrow">→</div>
+    <div class="st l"><b>决策（Lead）</b>KEEP / REJECT / RETEST / NEW_DESIGN；G3 提名</div>
+  </div>
+  <h3>隐藏 gate FAIL 之后</h3>
+  <div class="flow">
+    <div class="st e"><b>Evidence 记录 FAIL</b>用例 ID、V 家族、误差类别、一个<b>公开</b>复现用例（绝不给隐藏值）；不调查原因；完成任务并告知 Lead</div><div class="arrow">→</div>
+    <div class="st l"><b>Lead：<code>mi_correctness_debug_round</code></b>为原 writer 在同一 worktree 建 debug 任务，为 Evidence 建依赖它的 re-gate 任务（"routing, not triage"）</div><div class="arrow">→</div>
+    <div class="st i"><b>原 writer debug</b>修复后的 binary 是新身份，"no inherited gate or timing"</div><div class="arrow">→</div>
+    <div class="st e"><b>re-gate</b>再跑一次隐藏 gate</div>
+  </div>
+  <div class="flow">
+    <div class="st h"><b>轮数用完（默认 <code>maxDebugRounds</code> = 2，工具会拒绝）或怀疑不是实现 bug</b>Implementor 写 <code>triage-request.md</code></div><div class="arrow">→</div>
+    <div class="st l"><b>Lead triage</b>退回 Implementor（可附有限额外预算）· 请 Architect 判定 <code>IMPL_BUG</code> 或 <code>DESIGN_FLAW</code>（后者出新的 D1–D3 revision 或拒绝）· spec 问题交 Planner（实质变化交人类）· golden 问题交 Evidence（版本化失效）· 作为负例停止</div>
+  </div>
+  <p class="small">公开用例通过但隐藏 gate 失败，说明公开用例太弱，由 Evidence 在下一个 golden revision 中加强。在 golden 建立前冻结、或对照旧 golden revision 冻结的候选，要退回 Implementor 补做 debug 后重新冻结。</p>
+</section>
+
+<section id="design">
+  <h2>8. 设计方法：方案空间与 D1–D3</h2>
+  <div class="grid2">
+    <div class="card"><h4>方案空间轮（先发散）</h4>
+      <ul>
+        <li>模板中每个族一个标题：<code>### F&lt;n&gt;: &lt;name&gt; | axis: &lt;axis&gt; | status: &lt;STATUS&gt;</code>。</li>
+        <li>维度（axis）：memory-access-layout、tiling-blocking、pipelining-overlap、instruction-selection、fusion-epilogue、algorithmic-reformulation、work-decomposition、occupancy-resources、synchronization、launch-dispatch、other。</li>
+        <li>状态：<code>SKETCHED</code> · <code>REJECTED</code>（附理由，"evidence of breadth, not filler"）· <code>NEEDS-DIAGNOSIS</code>（写明由哪个 trace 或 counter 判定）。</li>
+        <li>必须有 <code>## Ranking</code>（预期收益 × 置信度、成本、信息价值）和 <code>## Red-team</code>（对首选方案最强的反驳）。</li>
+        <li>sketch 只是筛选材料，"never an implementation handoff"。</li>
+      </ul></div>
+    <div class="card"><h4>D1–D3 设计卡（再收敛）</h4>
+      <ul>
+        <li><b>D1 数学与数值等价：</b>从完整合法域出发写出逐步映射；每步标注 <code>bitwise-identical</code>、<code>mathematically equivalent</code> 或 <code>within tolerance</code>（三者不可互换）；附反例和一个独立 falsifier。等价性未解决的算法改动不能进入实现。</li>
+        <li><b>D2 资源预测：</b>对每个 bucket × gfx 预测计算量、数据流量、并行形状、VGPR/AGPR/SGPR/LDS/spill、时间包络；gfx950 与 gfx1250 不能共用常量；编译后填"预测 vs 实测"表。</li>
+        <li><b>D3 数据流与同步：</b>给出依赖 DAG，至少覆盖 load → transform → compute → reduction/epilogue → store，以及 fallback、tail、等待和内存顺序；"A barrier alone is not proof of memory completion"；附一个 negative control。</li>
+      </ul></div>
+  </div>
+  <h3>设计门</h3>
+  <table>
+    <tr><th>时机</th><th>要求</th><th>谁检查</th></tr>
+    <tr><td>选候选之前</td><td>方案空间图达到最小广度（插件在 ideation 任务完成时检查）</td><td>插件 + Lead</td></tr>
+    <tr><td>首次构建或实质性重设计之前</td><td>完整的 D1–D3 卡、pinned spec 和参考、架构依据表、假设、预期的 ASM/资源/PMC 信号、verifier falsifier、open risks</td><td>Architect 撰写，Lead 检查后派发；"neither self-certifies correctness"</td></tr>
+    <tr><td>构建之后、交给 Evidence 之前</td><td>预测 vs 实际编译结果对照表；bring-up 完成；golden 公开用例 debug 并记录 golden revision；状态为 FROZEN、NEEDS_TRIAGE 或 FAILED</td><td>Implementor</td></tr>
+    <tr><td>隐藏 gate PASS 且计时有效之后</td><td>正确性与测量结论</td><td>Evidence 裁决，Reviewer 质疑一次</td></tr>
+  </table>
+</section>
+
+<section id="evidence">
+  <h2>9. 正确性与测量</h2>
+  <div class="grid2">
+    <div class="card"><h4>golden 与 V0–V6</h4>
+      <p>golden 包括参考/oracle、比较器、冻结的容差、合法域和 V0–V6 套件，每个冻结 spec revision 只建立一次；"Nothing in the suite is rebuilt per candidate"。</p>
+      <table>
+        <tr><th>V</th><th>内容</th><th>可见性</th></tr>
+        <tr><td>V0</td><td>完整合法域契约，覆盖选中和未选中的 dispatch</td><td>公开</td></tr>
+        <tr><td>V1</td><td>Evidence 控制的私有变化输入（salt）</td><td>隐藏</td></tr>
+        <tr><td>V2</td><td>系统性的边界与压力族</td><td>公开</td></tr>
+        <tr><td>V3</td><td>全元素比较，输出预填 sentinel，比较器带负对照自检</td><td>公开</td></tr>
+        <tr><td>V4</td><td>计时后在同一 binary 上替换输入和状态</td><td>Evidence 计时会话内</td></tr>
+        <tr><td>V5</td><td>外部或真实数据的端到端 holdout；不可得时报 <code>INCONCLUSIVE</code></td><td>隐藏</td></tr>
+        <tr><td>V6</td><td>结果绑定到各项 hash，改动后重测；阶段二不继承阶段一的 PASS</td><td>—</td></tr>
+      </table></div>
+    <div class="card"><h4>测量与诊断</h4>
+      <ul>
+        <li>正确性先于排名；收益只看<b>未插桩</b>的 benchmark；profiler 计时永远不用于排名。</li>
+        <li>只和同环境的有效 baseline 比较；报告离散度和全部排除项；不用最小值排名。</li>
+        <li>胜出者要做新鲜的 held-out 复跑；组合优化作为新候选重新测量。</li>
+        <li><b>ATT-first：</b>冻结的 baseline 与实际执行路径 → 有界 ATT → 有针对性的 PMC → 同架构的 kernel-wiki → 可证伪的 D1–D3 卡 → Implementor。ATT 不可用或无法解释时，才使用带标记的 PMC-only fallback。</li>
+        <li>诊断行要写出身份链：source → symbol → code object → ATT PC → PMC pass → wiki page。</li>
+        <li>迭代证据：派发前冻结实际送达的 prompt（SHA-256）、两臂源码和构建日志原文、原始日志 hash；<code>manifest.json</code> 状态为 <code>COMPLETE</code> 或 <code>INCOMPLETE</code>。</li>
+      </ul></div>
+  </div>
+</section>
+
+<section id="parallel">
+  <h2>10. 并行、worktree 与 GPU</h2>
+  <p><b>一个设计，三条独立通道；多个设计同时推进。</b>Architect 可以在 writer_i 构建时设计 design_i+1；多个 writer 在互不相交的 worktree 里并发；Evidence 按到达顺序处理 FROZEN 候选。各角色的并发上限在 G0/G1 一次定好。</p>
+  <div class="gantt" aria-label="滚动窗口示意">
+    <div class="row"><span class="lab">Architect</span>
+      <div class="bar a" style="left:0%;width:16%">方案空间轮 r1</div>
+      <div class="bar a" style="left:17%;width:12%">D1–D3 c1</div>
+      <div class="bar a" style="left:30%;width:12%">D1–D3 c2</div>
+      <div class="bar a" style="left:52%;width:16%">方案空间轮 r2</div>
+      <div class="bar a" style="left:69%;width:12%">D1–D3 c3</div></div>
+    <div class="row"><span class="lab">writer A (c1)</span>
+      <div class="bar i" style="left:30%;width:20%">实现 + bring-up</div>
+      <div class="bar r" style="left:66%;width:9%">debug 轮</div></div>
+    <div class="row"><span class="lab">writer B (c2)</span>
+      <div class="bar i" style="left:43%;width:22%">实现 + bring-up</div>
+      <div class="bar i" style="left:82%;width:16%">c3 实现</div></div>
+    <div class="row"><span class="lab">Evidence</span>
+      <div class="bar e" style="left:4%;width:12%">golden（一次）</div>
+      <div class="bar e" style="left:51%;width:7%">c1 gate✗</div>
+      <div class="bar e" style="left:66%;width:10%">c2 gate✓ + 计时</div>
+      <div class="bar e" style="left:77%;width:7%">c1 re-gate</div></div>
+    <div class="row"><span class="lab">GPU 调度</span>
+      <div class="bar g" style="left:4%;width:12%">baseline</div>
+      <div class="bar g" style="left:30%;width:35%">单卡 bring-up 预留（逐卡）</div>
+      <div class="bar g" style="left:66%;width:17%">计时 / rocprof（节点独占）</div></div>
+    <div class="axis"><span>G2 之后</span><span>时间 →</span><span>checkpoint 出口</span></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h4>子代理扇出</h4>
+      <ul>
+        <li>所有获批 teammate 都可以在任务包、预算和写入范围内并行起子代理；在同一条消息里一起启动即为并行。</li>
+        <li>深度：Lead 0 → teammate 1 → child 2（<code>maxDepth: 2</code>）；同一个 Lead 的整棵树共享 <code>maxActiveSubagents</code>（本机配置为 40）。</li>
+        <li>典型拆法：Architect 按族/维度各起一个子代理再加 red-team；Evidence 把用例准备、ATT 解码、PMC 解析分给不同 child。</li>
+        <li>默认 fork；需要独立性的工作用 fresh。子代理只产出提案和中间结果，不拥有权威产物。</li>
+      </ul></div>
+    <div class="card"><h4>worktree 与 GPU</h4>
+      <ul>
+        <li>每个候选一个 worktree，每个 worktree 同时只有一个写入者；派发消息带 <code>Worktree handoff:</code> 和 <code>You may write only inside: …</code>。</li>
+        <li>GPU 作业经<b>一个</b>资源权威排队。<code>single-gpu</code> 作业可以在不同的空闲卡上并发，同一张卡不重叠；<code>node-exclusive</code> 作业（任何 rocprofv3 PMC/ATT、多卡测试）运行时节点上不能有其他 GPU 作业。</li>
+        <li>没有调度器和逐卡锁时，GPU 执行降级为串行；CPU 侧的设计和构建并行不受影响。</li>
+        <li>"A failed probe is <code>unknown</code>, not idle"；全局时钟、电压等操作需要单独的人类授权。</li>
+      </ul></div>
+  </div>
+</section>
+
+<section id="state">
+  <h2>11. 长程状态与 checkpoint</h2>
+  <table>
+    <tr><th>记录</th><th>所有者</th><th>作用</th></tr>
+    <tr><td><code>records/goal.md</code></td><td>Planner</td><td>一句话长期目标，带可检验的完成条件</td></tr>
+    <tr><td><code>records/checkpoints.md</code></td><td>Planner</td><td>checkpoint 索引；只有一个 active checkpoint，带短期目标和出口条件</td></tr>
+    <tr><td><code>evidence/runs/&lt;run-id&gt;/checkpoints/&lt;id&gt;.md</code></td><td>Planner</td><td>每个 checkpoint 一份记录：Attempted / Effect / Ruled out / Evidence / Next；"Ruled out" 用来防止原地打转</td></tr>
+    <tr><td>Team 任务板</td><td>Lead</td><td>任务、<code>mi-*</code> 标签、<code>blocked_by</code>、预算；工作台账的权威来源（取代 0.1.x 时代的 <code>branch-ledger.md</code>）</td></tr>
+    <tr><td>运行时 goal</td><td>Lead</td><td>"an anchor, not a memory"；轮数上限默认 256</td></tr>
+    <tr><td><code>mi-team:work</code> 上下文</td><td>插件</td><td>每个成员的必需上下文，压缩后重新注入</td></tr>
+  </table>
+  <ul>
+    <li><b>每轮预检：</b>派发或恢复任务前，Lead 读 goal、checkpoint 索引、active 记录、<code>mi-team:work</code> 和任务板，与实际状态对账。状态过期或矛盾时暂停派发，请 Planner 修复，不自己编一个短期目标。</li>
+    <li><b>checkpoint 变更：</b>每个受影响的 session 都要提交 ACK：<code>CONTINUE_UNCHANGED / RESCOPE_PENDING_APPROVAL / PAUSE / CANCEL / SUPERSEDE</code>，"inactive is not ACK"。</li>
+    <li><b>出口评审：</b>
+      <ol>
+        <li>Planner 冻结一份不可变的 <code>PROPOSED_MET</code> 提案。</li>
+        <li>Lead 先只给 Reviewer 出口标准和原始证据，等它写出只看证据的 checklist 后，再给提案，避免锚定。</li>
+        <li>Reviewer 出报告和 <code>.json</code> 回执。</li>
+        <li>Lead 运行 <code>checkpoint-review-gate.mjs</code> 做字节级预检。</li>
+        <li>Planner 标 <code>MET</code>。</li>
+      </ol>
+      <code>ACCEPT</code> 不等于 G5、G7 或语料接纳。</li>
+  </ul>
+</section>
+
+<section id="phase2">
+  <h2>12. 阶段一出口、语料与阶段二</h2>
+  <div class="grid3">
+    <div class="card"><h4>阶段一</h4>在 playground 中进行；交付物是原型（G5）和/或私有语料（单独的人类接纳）。"不以 aiter 集成成功作为阶段一完成条件"。只有要求后续集成时，才需要参数化设计和扩展包线；包线的角点必须验证，"An unvalidated envelope corner is not evidence"。</div>
+    <div class="card"><h4>语料</h4>无损采集与整理是两个操作；采集不能用模型复述日志。完整性握手：<code>expected / present / missing / live / excluded</code>，有缺失就标 <code>INCOMPLETE</code>。样本标签为 <code>verified-positive / verified-negative / inconclusive</code>；"invalid measurement is not a negative"；held-out 不进训练集。</div>
+    <div class="card"><h4>阶段二（可选）</h4>前提是 G5 + 单独的集成授权 + integration-handoff 双方回执。由专职的 Integration Owner 负责；change class A/B/C（T3 一律按 C 处理，C 回流阶段一）；编译时间、二进制体积、tuning GPU 时间三重预算；Evidence 转为"覆盖与回归优先"，重建证据；收尾为 G6，再加 G7。</div>
+  </div>
+</section>
+
+<section id="plugin">
+  <h2>13. DSH 0.2.1 插件强制层（<code>dsh_plugin/</code>，mi-kernel-team）</h2>
+  <p>插件不改 kernel、不跑 GPU、不判定正确性，也不替代任何人类审批。它只把可以机器检查的规则变成工具层面的拦截或自动化。</p>
+  <table>
+    <tr><th style="width:190px">机制</th><th>作用</th></tr>
+    <tr><td>团队范围</td><td>团队在以下情况算加入：任务板上出现第一个带 <code>mi-owner:</code> 或 <code>mi-stage:</code> 标签的任务；根会话在 <code>includeRootSessionIds</code> 里；或者是 intake 会话。未加入的团队只提供 Lead 工具；<code>excludeRootSessionIds</code> 里的团队插件完全不碰（本机排除了另一个使用自有连续性插件的任务团队）。</td></tr>
+    <tr><td>intake 门</td><td>见第 4 节：<code>MI-INTAKE</code> 标记 → 拦截 10 个组队、委派、建任务的工具 → 只有人类本人的 <code>MI-G0G1-APPROVED</code> 能放行。</td></tr>
+    <tr><td>自动派发</td><td>就绪、无负责人、带 <code>mi-owner</code> 的任务，插件以 Lead 权限指派给该 teammate 并发消息唤醒；消息里写明 <code>Worktree handoff:</code> 和写入范围。DSH 本身不会在任务就绪时启动负责人。</td></tr>
+    <tr><td>工作上下文</td><td><code>mi-team:work</code>：teammate 看到自己的任务、worktree、写入范围和子代理；Lead 看到统计、待决事项和 Design pipeline 深度提示。压缩后重新注入。</td></tr>
+    <tr><td>Lead 独占任务权</td><td>teammate 只能 complete 自己的任务；建任务、claim/release/edit/reassign/delete、横向消息、调用 <code>create_worktree</code> 都会被拒。</td></tr>
+    <tr><td>写入范围</td><td>teammate <b>及其子代理</b>的 <code>write</code>/<code>edit</code> 只能写进当前进行中任务的 <code>write_scopes</code>。</td></tr>
+    <tr><td><code>mi_design_round</code></td><td>建 ideation 任务；完成时检查广度：族数 ≥ <code>minDesignFamilies</code>(4)，维度数 ≥ <code>minDesignAxes</code>(3)，至少一个 SKETCHED，有 Ranking 和 Red-team，子代理数 ≥ <code>minIdeationSubagents</code>(3)。</td></tr>
+    <tr><td><code>mi_candidate_pipeline</code></td><td>建 design → writer → perf 任务链；worktree 优先用 DSH worktree 服务创建（沙箱内执行 git、禁用仓库 hook 和 filter、完成后恢复 Lead 目录），没挂载服务时退回同样安全的 git；已有则复用；派发 writer/debug 时把负责人的工作目录切进 worktree；<code>sketch</code> 可选，填了必须来自已完成轮次的 SKETCHED 族。</td></tr>
+    <tr><td><code>mi_correctness_debug_round</code></td><td>为原 writer 在同一 worktree 开 debug 任务，并开被它阻塞的 re-gate 任务；超过 <code>maxDebugRounds</code>(2) 就拒绝，转为 Lead triage。</td></tr>
+  </table>
+  <div class="grid2">
+    <div class="note red"><b>不强制的部分：</b>shell 命令的写入和执行（包括 intake 期间的构建和运行）；worktree 的删除和清理；跨 DSH 进程的协调；唤醒失败后的重试。</div>
+    <div class="note green"><b>测试状态：</b>单元测试 21/21；用真实 DSH 0.2.1 服务做的集成测试 7/7（含真实 WorktreeService、伪造批准无效、压缩后重新注入、重启后恢复）；在 GUI 上做过在线验证（自动派发、越界写入拦截、worktree 服务、writer 工作目录切换）。插件尚未经过独立评估。</div>
+  </div>
+</section>
+
+<section id="human">
+  <h2>14. 人类边界与停止条件</h2>
+  <div class="grid2">
+    <div class="card"><h4>需要人类</h4><ul>
+      <li>G0/G1、精确的 G5、私有语料接纳、阶段二入口、G7。</li>
+      <li>冻结语义或容差的实质变化；扩大范围或预算；新的模型或数据路由；缺少权限。</li>
+      <li>新的硬件全局状态操作；未解决的安全问题；没有独立 Reviewer 路由、需要限定 revision 的豁免时。</li>
+    </ul></div>
+    <div class="card"><h4>不打扰人类</h4><ul>
+      <li>在有效假设之间做选择；分配已批准的槽位。</li>
+      <li>预期内的实验失败；按 ATT/PMC 做的常规重设计；预算内的重试和 bring-up 迭代。</li>
+      <li>逐个候选的正确性判定和测量；非实质的 triage 处置；Reviewer 的反馈。</li>
+      <li>"A <code>REVIEW_UNAVAILABLE</code> waiver never supplies a PASS."</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="status">
+  <h2>15. 现状与已知不一致</h2>
+  <table>
+    <tr><th>组件</th><th>状态</th></tr>
+    <tr><td><code>agent/</code>（循环、角色、策略、方法）</td><td><span class="pill design">Defined, not installed</span>：设计稿；控制项为 "Advisory, not enforced"，插件已覆盖的部分除外</td></tr>
+    <tr><td><code>dsh_plugin/</code></td><td><span class="pill enf">已安装并测试</span>（本机 web profile；单元 21、集成 7、GUI 在线验证）；"尚未经过独立评估"</td></tr>
+    <tr><td><code>agent/runtime/</code>（0.1.x 守卫）</td><td><span class="pill legacy">遗留</span>：已被插件取代，不要挂载</td></tr>
+    <tr><td><code>evaluation/cases/kernel-team.md</code></td><td>离线评估案例 E01–E228（另有 E03a–e），是纸面案例，不是已执行的测试</td></tr>
+    <tr><td>改进循环</td><td>只在知识层落地；尚无冻结 baseline 和已记录的 run</td></tr>
+  </table>
+  <div class="note"><b>整理时发现的文档不一致（尚未修正）：</b>
+    <ul>
+      <li><code>dsh_plugin/README.md</code> 的"状态"一节写集成测试 4/4，"测试"一节写 7 个用例；以 7 为准。</li>
+      <li><code>IMPLEMENTATION_STATUS.md</code> 仍把 <code>improvements/</code> 标为 "Reserved, empty"（实际已有 ledger 和约 19 份提案），组件表里也没有 <code>dsh_plugin/</code>。</li>
+      <li><code>docs/architecture.md</code> 的 "What exists today" 比 IMPLEMENTATION_STATUS 更旧（仍把 <code>agent/</code>、<code>evaluation/</code> 写成 reserved）。</li>
+      <li><code>agent/method/performance.md</code> 没有定义 A/A；"A/A/A/B protocol" 只出现在 <code>att-first-diagnosis.md</code>。</li>
+      <li><code>agent/loop/branches.md</code> 中 Lead 的 <code>branch-ledger.md</code> 已是 DSH 0.1.x 遗留；权威台账是 Team 任务板。</li>
+    </ul></div>
+</section>
+
+<section id="sources">
+  <h2>16. 源文件索引</h2>
+  <div class="grid2">
+    <div class="card"><h4>循环与阶段</h4><ul>
+      <li><a href="../agent/loop/task-loop.md">agent/loop/task-loop.md</a>：intake、状态与门、角色、基线、假设循环、出口、阶段二、恢复</li>
+      <li><a href="../agent/loop/autonomous-exploration.md">agent/loop/autonomous-exploration.md</a>：滚动窗口与人类边界</li>
+      <li><a href="../agent/loop/two-phase.md">agent/loop/two-phase.md</a> · <a href="../agent/loop/corpus.md">corpus.md</a></li>
+      <li><a href="../agent/loop/checkpoints.md">agent/loop/checkpoints.md</a> · <a href="../agent/loop/checkpoint-review.md">checkpoint-review.md</a> · <a href="../agent/loop/branches.md">branches.md</a></li>
+    </ul></div>
+    <div class="card"><h4>角色与策略</h4><ul>
+      <li><a href="../agent/roles/contracts.md">agent/roles/contracts.md</a>：角色契约、产物归属、移交闸门</li>
+      <li><a href="../agent/policies/parallelism.md">agent/policies/parallelism.md</a> · <a href="../agent/policies/bring-up-and-triage.md">bring-up-and-triage.md</a></li>
+      <li><a href="../agent/policies/gpu-scheduling.md">agent/policies/gpu-scheduling.md</a> · <a href="../agent/policies/change-classes.md">change-classes.md</a></li>
+    </ul></div>
+    <div class="card"><h4>方法</h4><ul>
+      <li><a href="../agent/method/kernel-design.md">kernel-design.md</a> · <a href="../agent/method/design-space.template.md">design-space.template.md</a></li>
+      <li><a href="../agent/method/verifier-test-construction.md">verifier-test-construction.md</a> · <a href="../agent/method/att-first-diagnosis.md">att-first-diagnosis.md</a></li>
+      <li><a href="../agent/method/iteration-evidence.md">iteration-evidence.md</a> · <a href="../agent/method/performance.md">performance.md</a></li>
+    </ul></div>
+    <div class="card"><h4>强制、启动与评估</h4><ul>
+      <li><a href="../dsh_plugin/README.md">dsh_plugin/README.md</a>：插件安装、配置、验证</li>
+      <li><a href="../prompts/kernel-team-launch.md">prompts/kernel-team-launch.md</a> · <a href="../prompts/kernel-team-launch-short.md">kernel-team-launch-short.md</a></li>
+      <li><a href="../AGENTS.md">AGENTS.md</a> · <a href="rsi-loop.md">docs/rsi-loop.md</a> · <a href="architecture.md">docs/architecture.md</a></li>
+      <li><a href="../evaluation/cases/kernel-team.md">evaluation/cases/kernel-team.md</a> · <a href="../IMPLEMENTATION_STATUS.md">IMPLEMENTATION_STATUS.md</a></li>
+    </ul></div>
+  </div>
+</section>
+
+<footer>MI Kernel Agent · Agent Loop 设计总览 · 2026-10-20 · 由仓库设计文档汇总，内容以源文件为准 · <a href="agent-loop-overview.en.html">English version</a></footer>
+</main>
+</div>
+</body>
+</html>

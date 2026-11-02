@@ -1,0 +1,60 @@
+4                                                                                          Xiaomin Lu
+
+
+                 Table 2. MI300 GPU System Architecture and Theoretical Performance
+
+
+                     Architecture                 CDNA3  CDNA3  CDNA3  CDNA3
+              GPU Chip               Unit     MI300A  MI300X  MI308    MI3501
+  Clocking2         SCLK               MHz     1300     1300     1420     1000
+                UCLK              MHz     1250     1250     1250     1000
+  Compute          AIDs                               4        4        4        4
+  Configuration      XCDs                              6        8        4        8
+                   SEs/XCD                           4        4        4        4
+                  CUs/XCD                           38       38       20       32
+                        Total CUs                           288      304      80       256
+  CU              SIMDs                              4        4        4        4
+  Configuration      LDS                 KB       64       64       64       128
+                     Wavefront Size            Threads  64       64       64       64
+                 Max workgroup Size                 2048     2048     2048     2048
+                 Max Waves per CU                   32       32       32       32
+                 SIMD Pair-LDS Bus Width   Bytes     64       64       64       128
+                   CU-vL1D Bus Width        Bytes     64       64       64       64
+  Vector-L1 Cache     Cacheline Size              Bytes     128      128      128      128
+  Configuration       Capacity              KB       32       32       32       32
+                         Sets                                4        4        4        4
+                         Associativity            Ways     64       64       64       64
+                    vL1D-L2 Read Bus Width    Bytes     128      128      128      128
+                    vL1D-L2 Write Bus Width   Bytes     64       64       64       64
+  L2 Cache            Cacheline Size              Bytes     128      128      128      128
+  Configuration       Capacity            MB       4        4        4        4
+                     Channels                           16       16       16       16
+                        Sets/channel                        128      128      128      128
+                         Associativity            Ways     16       16       16       16
+                    L2-EA Read Bus Width      Bytes     64       64       64       64
+                    L2-EA Write Bus Width     Bytes     64       64       64       64
+  LLC                Cacheline Size              Bytes     64       64       64       64
+  Configuration       Capacity            MB       256      256      256      256
+                     Channels                           128      128      128      128
+                        Sets/channel                        2048     2048     2048     2048
+                         Associativity            Ways     16       16       16       16
+                 LLC-UMC Bus Width       Bytes     64       64       64       64
+  HBM                Stacks                              8        8        8        8
+  Configuration       Type                      HBM3   HBM3   HBM3   HBM3
+                         Interface                     Bits      8192     8192     8192     8192
+                       Capacity               GB3
+                    Bandwidth                TB/s
+
+
+
+
+2.2  Theoretical Bandwidth
+
+MI300 is a highly complex parallel compute system with many levels of caches matched with high
+bandwidth HBM. To evaluate the theoretical, as well as software attainable, memory bandwidths,
+
+2Reference numbers only. The actual operating frequencies on an SoC may vary.
+3All bandwidth units are metric, i.e., 1GB=109 bytes and 1TB=1012 bytes.
+
+
+, Vol. 1, No. 1, Article . Publication date: June 2024.

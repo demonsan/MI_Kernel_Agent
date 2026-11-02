@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+Atomic operations are arithmetic operations that combine data from VGPRs and data in LDS, and write the
+result back to LDS. Atomic operations have the option of returning the LDS "pre-op" value to VGPRs.
+
+The table below lists and briefly describes the LDS instruction fields.
+
+                                        Table 57. LDS Instruction Fields
+
+Field                                          Size  Description
+OP                                         7    LDS opcode.
+GDS                                       1     0 = LDS, 1 = Reserved.
+OFFSET0                                   8    Immediate offset, in bytes. Instructions with one address combine
+                                                   the offset fields into a single 16-bit unsigned offset: {offset1,
+OFFSET1                                   8      offset0}. Instructions with two addresses (for example: READ2) use
+                                                   the offsets separately as two 8- bit unsigned offsets.
+                                   VDS  8
+                                    T
+VGPR to which result is written: either from   ADD 8
+LDS-load or atomic return value.           R
+VGPR that supplies the byte address offset.    DAT  8
+                                      A0
+VGPR that supplies first data source.        DAT  8
+                                      A1
+VGPR that supplies second data source.            ( M0  32 Implied use of M0. M0[16:0] contains the byte-size of the LDS
+                                                                )     segment. This is used to clamp the final address.
+
+All LDS operations require that M0 be initialized prior to use. M0 contains a size value that can be used to
+restrict access to a subset of the allocated LDS range. If no clamping is wanted, set M0 to 0xFFFFFFFF.
+
+                                      Table 58. LDS Indexed Load/Store
+
+Load / Store                                  Description
+DS_READ_{B32,B64,B96,B128,U8,I8,U16,I16}     Read one value per thread; sign extend to Dword, if signed.
+DS_READ2_{B32,B64}                       Read two values at unique addresses.
+DS_READ2ST64_{B32,B64}                   Read 2 values at unique addresses; offset *= 64.
+DS_WRITE_{B32,B64,B96,B128,B8,B16}          Write one value.
+DS_WRITE2_{B32,B64}                         Write two values.
+DS_WRITE2ST64_{B32,B64}                    Write two values, offset *= 64.
+DS_WRXCHG2_RTN_{B32,B64}                Exchange GPR with LDS-memory.
+DS_WRXCHG2ST64_RTN_{B32,B64}            Exchange GPR with LDS-memory; offset *= 64.
+DS_PERMUTE_B32                          Forward permute. Does not write any LDS memory.
+                                                LDS[dst] = src0
+                                               returnVal = LDS[thread_id]
+                                         where thread_id is 0..63.
+DS_BPERMUTE_B32                        Backward permute. Does not actually write any LDS memory.
+                                               LDS[thread_id] = src0
+                                         where thread_id is 0..63, and returnVal = LDS[dst].
+
+Single Address Instructions
+
+
+  LDS_Addr = LDS_BASE + VGPR[ADDR] + {InstrOffset1,InstrOffset0}
+
+
+Double Address Instructions
+
+
+
+11.3. LDS Access                                                                                       97 of 600

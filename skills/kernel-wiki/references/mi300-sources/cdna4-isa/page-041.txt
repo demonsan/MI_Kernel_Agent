@@ -1,0 +1,56 @@
+CDNA4 Instruction Set Architecture
+
+6.2.1.1. Literal Expansion to 64 bits
+
+Literal constants are 32-bits, but they can be used as sources which normally require 64-bit data:
+
+   • 64 bit float: the lower 32-bit are padded with zero.
+   • 64-bit unsigned integer: zero extended to 64 bits
+   • 64-bit signed integer: sign extended to 64 bits
+
+6.2.2. Instruction Outputs
+
+VALU instructions typically write their results to VGPRs specified in the VDST field of the microcode word. A
+thread only writes a result if the associated bit in the EXEC mask is set to 1.
+
+All V_CMPX instructions write the result of their comparison (one bit per thread) to both an SGPR (or VCC) and
+the EXEC mask.
+
+Instructions producing a carry-out (integer add and subtract) write their result to VCC when used in the VOP2
+form, and to an arbitrary SGPR-pair when used in the VOP3 form.
+
+When the VOP3 form is used, instructions with a floating-point result can apply an output modifier (OMOD
+field) that multiplies the result by: 0.5, 1.0, 2.0 or 4.0. Optionally, the result can be clamped (CLAMP field) to
+the range [0.0, +1.0].
+
+Output modifiers apply only to floating point results and are ignored for integer or bit results. Output modifiers
+are not compatible with output denormals: if output denormals are enabled, then output modifiers are
+ignored. If output denormals are disabled, then the output modifier is applied and denormals are flushed to
+zero. Output modifiers are not IEEE compatible: -0 is flushed to +0. Output modifiers are ignored if the IEEE
+mode bit is set to 1.
+
+In the table below, all codes can be used when the vector source is nine bits; codes 0 to 255 can be the scalar
+source if it is eight bits; codes 0 to 127 can be the scalar source if it is seven bits; and codes 256 to 511 can be the
+vector source or destination.
+
+                                         Table 23. Instruction Operands
+
+Value      Name                      Description
+0-101        SGPR                       0 .. 101
+102         FLAT_SCRATCH_LO           Flat Scratch[31:0].
+103         FLAT_SCRATCH_HI           Flat Scratch[63:32].
+104        XNACK_MASK_LO
+105        XNACK_MASK_HI
+106         VCC_LO                        vcc[31:0].
+107         VCC_HI                        vcc[63:32].
+108-123      TTMP0 to TTMP 15          Trap handler temps (privileged).
+124        M0
+125           reserved
+126         EXEC_LO                      exec[31:0].
+127         EXEC_HI                      exec[63:32].
+128           0
+
+
+
+
+6.2. Operands                                                                                          33 of 600

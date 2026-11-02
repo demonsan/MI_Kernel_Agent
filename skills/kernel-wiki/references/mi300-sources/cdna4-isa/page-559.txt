@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+GLOBAL_ATOMIC_MIN_F64                                                                 80
+
+Select the minimum of two double-precision float inputs, given two values stored in the data register and a
+location in the global aperture. Update the global aperture with the selected value. Store the original value
+from global aperture into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].f64;
+  src = DATA.f64;
+  MEM[addr].f64 = src < tmp ? src : tmp;
+  RETURN_DATA.f64 = tmp
+
+
+
+
+GLOBAL_ATOMIC_MAX_F64                                                                 81
+
+Select the maximum of two double-precision float inputs, given two values stored in the data register and a
+location in the global aperture. Update the global aperture with the selected value. Store the original value
+from global aperture into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].f64;
+  src = DATA.f64;
+  MEM[addr].f64 = src > tmp ? src : tmp;
+  RETURN_DATA.f64 = tmp
+
+
+
+
+GLOBAL_ATOMIC_PK_ADD_BF16                                                            82
+
+Add a packed 2-component BF16 float value in the data register to a location in the global aperture. Store the
+original value from global aperture into a vector register iff the SC0 bit is set.
+
+
+  tmp = MEM[ADDR];
+  src = DATA;
+  dst[31 : 16].bf16 = tmp[31 : 16].bf16 + src[31 : 16].bf16;
+  dst[15 : 0].bf16 = tmp[15 : 0].bf16 + src[15 : 0].bf16;
+  MEM[ADDR] = dst.b32;
+  RETURN_DATA = tmp
+
+
+Notes
+
+Floating-point addition handles NAN/INF/denorm.
+
+
+
+GLOBAL_ATOMIC_SWAP_X2                                                                96
+
+
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             551 of 600

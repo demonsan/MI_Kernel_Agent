@@ -1,0 +1,36 @@
+               Table 4.3: MI350 Performance - Compute (XDL)
+
+
+ Instruction             M K K  MI300X  MI350X
+ V MFMA F32 16X16X32 BF16           16  16  32   32        16
+ V MFMA I32 16X16X64 I8              16  16  64   32        16
+ V MFMA F32 16X16X32 F16            16  16  32   32        16 V MFMA F32 32X32X16 BF16           32  32  16 ONLY64        32
+ V MFMA I32 32X32X32 I8              32  32  32   64        32
+ V MFMA F32 32X32X16 F16            32  32  16   64        32
+ V MFMA F32 16x16x128 F8F6F4        16  16  128  64        32
+ V MFMA F32 32x32x64 F8F6F4         32  32  64   128       64
+ V MFMA F64 4X4X4 F64               4   4   4    16        16
+ V MFMA F64 16X16X4 F64             16  16  4    32        64        USE
+ V SMFMAC F32 16X16X64 BF16        16  16  64   32        16
+ V SMFMAC I32 16X16X128 I8           16  16  128  32        16
+ V SMFMAC F32 16x16x128 BF8 BF8     16  16  128  32        16
+ V SMFMAC F32 16x16x128 BF8 FP8     16  16  128  32        16
+ V SMFMAC F32 16x16x128 FP8 BF8     16  16  128  32        16
+ V SMFMAC F32 16x16x128 FP8 FP8     16  16  128  32        16
+ V SMFMAC F32 16X16X64 F16          16  16  64   32        16
+ V SMFMAC F32 32X32X32 BF16        32  32  32   64        32
+ V SMFMAC I32 32X32X64 I8            32  32  64   64        32
+ V SMFMAC F32 32x32x64 BF8 BF8      32  32  64   64        32
+ V SMFMAC F32 32x32x64 BF8 FP8      32  32  64   64        32
+ V SMFMAC F32 32x32x64 FP8 BF8      32  32  64   64        32
+ V SMFMAC F32 32x32x64 FP8 FP8      32  32  64   64        32
+ V SMFMAC F32 32X32X32 F16          32  32  32   64        32    INTERNAL
+
+
+4.1.1.3. Transcendental
+
+The MI350 also doubles the transcendental compute performance. Table 4.4
+
+lists the execution cycles for all supported transcendental instructions.AMD
+
+                                 15

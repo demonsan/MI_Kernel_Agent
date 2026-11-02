@@ -1,0 +1,56 @@
+CDNA4 Instruction Set Architecture
+
+12.15. FLAT, Scratch and Global Instructions
+
+The bitfield map of the FLAT format is:
+
+
+
+
+
+      where:
+
+      OP     = Instruction Opcode.
+      ADDR   = Source of flat address VGPR.
+      DATA   = Source data.
+      VDST   = Destination VGPR.
+      NV     = Access to non-volatile memory.
+      SADDR  = SGPR holding address or offset
+      SEG    = Instruction type: Flat, Scratch, or Global
+      LDS    = Data is transferred between LDS and Memory, not VGPRs.
+      OFFSET = Immediate address byte-offset.
+      SC      = Scope
+      NT      = Non-Temporal
+
+
+12.15.1. Flat Instructions
+
+Flat instructions look at the per-workitem address and determine for each work item if the target memory
+address is in global, private or scratch memory.
+
+FLAT_LOAD_UBYTE                                                                        16
+
+Load 8 bits of unsigned data from the flat aperture, zero extend to 32 bits and store the result into a vector
+register.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  VDATA.u32 = 32'U({ 24'0U, MEM[addr].u8 })
+
+
+
+
+FLAT_LOAD_SBYTE                                                                        17
+
+Load 8 bits of signed data from the flat aperture, sign extend to 32 bits and store the result into a vector
+register.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  VDATA.i32 = 32'I(signext(MEM[addr].i8))
+
+
+
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             520 of 600

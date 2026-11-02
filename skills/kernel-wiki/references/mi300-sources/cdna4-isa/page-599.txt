@@ -1,0 +1,58 @@
+CDNA4 Instruction Set Architecture
+
+
+  Description    Sub-Dword Addressing. This is a second dword which can follow VOPC instructions (in
+                  place of a literal constant) to control selection of sub-dword (16-bit) operands. Use of
+            SDWA is indicated by assigning the SRC0 field to SDWA, and then the actual VGPR used as
+                  source-zero is determined in SDWA instruction word. This version has a scalar
+                   destination.
+
+                                            Table 92. SDWAB Fields
+
+Field Name              Bits       Format or Description
+SRC0                      [39:32]      Real SRC0 operand (VGPR).
+SDST                      [46:40]      Scalar GPR destination.
+SD                         [47]         Scalar destination type: 0 = VCC, 1 = normal SGPR.
+SRC0_SEL                 [50:48]      Source 0 select. Same options as DST_SEL.
+SRC0_SEXT                [51]         Sign extend modifier for source 0.
+SRC0_NEG                 [52]        1 = negate source 0.
+SRC0_ABS                 [53]        1 = Absolute value of source 0.
+S0                          [55]        0 = source 0 is VGPR, 1 = is SGPR.
+SRC1_SEL                 [58:56]     Same options as SRC0_SEL.
+SRC1_SEXT                [59]         Sign extend modifier for source 1.
+SRC1_NEG                 [60]        1 = negate source 1.
+SRC1_ABS                 [61]        1 = Absolute value of source 1.
+S1                          [63]        0 = source 1 is VGPR, 1 = is SGPR.
+
+13.3.9. DPP
+
+
+
+
+  Format      DPP
+
+  Description    Data Parallel Primitives. This is a second dword which can follow VOP1, VOP2 or VOPC
+                   instructions (in place of a literal constant) to control selection of data from other lanes.
+
+                                             Table 93. DPP Fields
+
+Field Name              Bits       Format or Description
+SRC0                      [39:32]      Real SRC0 operand (VGPR).
+DPP_CTRL                [48:40]      See next table: "DPP_CTRL Enumeration"
+BC                         [51]       Bounds Control: 0 = do not write when source is out of range, 1 = write.
+SRC0_NEG                 [52]        1 = negate source 0.
+SRC0_ABS                 [53]        1 = Absolute value of source 0.
+SRC1_NEG                 [54]        1 = negate source 1.
+SRC1_ABS                 [55]        1 = Absolute value of source 1.
+BANK_MASK             [59:56]     Bank Mask Applies to the VGPR destination write only, does not impact the thread
+                              mask when fetching source VGPR data.
+                                     27==0: lanes[12:15, 28:31, 44:47, 60:63] are disabled
+                                     26==0: lanes[8:11, 24:27, 40:43, 56:59] are disabled
+                                     25==0: lanes[4:7, 20:23, 36:39, 52:55] are disabled
+                                     24==0: lanes[0:3, 16:19, 32:35, 48:51] are disabled
+                                       Notice: the term "bank" here is not the same as we used for the VGPR bank.
+
+
+
+
+13.3. Vector ALU Formats                                                                              591 of 600

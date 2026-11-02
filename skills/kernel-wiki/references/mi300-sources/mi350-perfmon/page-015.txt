@@ -1,0 +1,55 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ ID     Event                                        Unit    Definition
+ 213   TCP_UTCL1_STALL_LFIFO_NO_RES         Cycles # of cycles UTCL1 stalls due to no resident pages and waiting for
+                                               UTCL2 return
+ 214   TCP_UTCL1_STALL_UTCL2_REQ_OUT_OF_-  Cycles # of cycles UTCL1 stalls due to backpressure from UTCL2
+      CREDITS
+ 215   TCP_CLIENT_UTCL1_INFLIGHT             #      Accumulated # of inflight UTCl1 requests
+ 216   TCP_UTCL1_SERIALIZATION_STALL          Cycles # of cycles UTCL1 lookup requests are serialized
+
+2.3. GL2 Perfmon Events
+
+2.3.1. TCA Perfmon Events
+
+Table 13. TCA Perfmon Events List
+ ID     Event                                   Unit    Definition
+ 217   TCA_CYCLE                           Cycles  # of free running TCC arbiter cycles
+ 218   TCA_BUSY                            Cycles  # of cycles TCC arbiter is processing requests
+
+2.3.2. GL2C Perfmon Events
+
+Table 14. TCC Perfmon Events List
+ ID     Event                                        Unit    Definition
+ 219   TCC_CYCLE                                Cycles # of free runnin TCC cycles
+ 220   TCC_BUSY                                 Cycles # of cycless TCC is processing pending requests
+ 221   TCC_READ_SECTORS                      Bytes  Amount of TCC read traffic in unit of 32-byte
+ 222   TCC_WRITE_SECTORS                      Bytes  Amount of TCC write traffic in unit of 32-byte
+ 223   TCC_ATOMIC_SECTORS                    Bytes  Amount of TCC atomic traffic in unit of 32-byte
+ 224   TCC_REQ                               #      # of requests received from all clients
+ 225   TCC_STREAMING_REQ                   #      # of streaming requests
+ 226   TCC_BYPASS_REQ                       #      # of bypass requests
+ 227   TCC_NC_REQ                           #      # of noncoherently cached requests
+ 228   TCC_UC_REQ                           #      # of uncached requests
+ 229   TCC_CC_REQ                           #      # coherently cached requests
+ 230   TCC_RW_REQ                           #      # of coherently cached with write requests
+ 231   TCC_PROBE                            #      # of probe requests
+ 232   TCC_PROBE_ALL                        #      # of external probe requests
+ 233   TCC_READ                              #      # of read requests
+ 234   TCC_WRITE                             #      # of write requests
+ 235   TCC_ATOMIC                            #      # of atomic requests
+ 236   TCC_HIT                                #      # of cache hits
+ 237   TCC_MISS                              #      # of cache misses. UC reads count as misses.
+ 238   TCC_WRITEBACK                        #      # of cache lines writetten back to main memory. This includes
+                                                               writebacks of dirty lines and uncached write/atomic requests.
+ 239   TCC_LATENCY_FIFO_FULL                  Cycles # of cycles the latency fifo is full
+ 240   TCC_SRC_FIFO_FULL                       Cycles # of cycles the source write data FIFO is full
+ 241   TCC_EA0_WRREQ                       #      # of write requests sent to EA
+ 242   TCC_EA0_WRREQ_64B                   #      # of 64-byte write requests sent to EA
+
+
+
+
+Ver. 0.2                                                                                 14 of 31

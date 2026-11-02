@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+Swap an unsigned 32-bit integer value in the data register with a location in a data share.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].b32;
+  MEM[addr].b32 = DATA.b32;
+  RETURN_DATA.b32 = tmp
+
+
+
+
+DS_WRXCHG2_RTN_B32                                                                    46
+
+Swap two unsigned 32-bit integer values in the data registers with two locations in a data share.
+
+
+  addr1 = ADDR_BASE.u32 + OFFSET0.u32 * 4U;
+  addr2 = ADDR_BASE.u32 + OFFSET1.u32 * 4U;
+  tmp1 = MEM[addr1].b32;
+  tmp2 = MEM[addr2].b32;
+  MEM[addr1].b32 = DATA.b32;
+  MEM[addr2].b32 = DATA2.b32;
+  // Note DATA2 can be any other register
+  RETURN_DATA[31 : 0] = tmp1;
+  RETURN_DATA[63 : 32] = tmp2
+
+
+
+
+DS_WRXCHG2ST64_RTN_B32                                                                47
+
+Swap two unsigned 32-bit integer values in the data registers with two locations in a data share. Treat each
+offset as an index and multiply by a stride of 64 elements (256 bytes) to generate an offset for each DS address.
+
+
+  addr1 = ADDR_BASE.u32 + OFFSET0.u32 * 256U;
+  addr2 = ADDR_BASE.u32 + OFFSET1.u32 * 256U;
+  tmp1 = MEM[addr1].b32;
+  tmp2 = MEM[addr2].b32;
+  MEM[addr1].b32 = DATA.b32;
+  MEM[addr2].b32 = DATA2.b32;
+  // Note DATA2 can be any other register
+  RETURN_DATA[31 : 0] = tmp1;
+  RETURN_DATA[63 : 32] = tmp2
+
+
+
+
+DS_CMPST_RTN_B32                                                                       48
+
+Compare an unsigned 32-bit integer value in the data comparison register with a location in a data share, and
+modify the memory location with a value in the data source register if the comparison is equal.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].b32;
+  src = DATA2.b32;
+
+
+
+12.12. LDS Instructions                                                                                 468 of 600

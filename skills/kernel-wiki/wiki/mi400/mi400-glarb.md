@@ -90,7 +90,7 @@ GLXSS P16 shows:
 ## Tuning Interpretation
 
 - **High GLARB↔GL2 interface stall + GLARB arbitration stall** → Downstream GL2A/GL2C/EA backpressure. Check GL2/EA counters.
-- **High GLARB bandwidth + low GL2 utilization** → Efficient aggregation; GL2 path is the bottleneck.
+- **High GLARB request traffic + low reported GL2 utilization** → a candidate contributor only; neither efficient physical aggregation nor an exclusive GL2 bottleneck follows without matched units/windows, controlled timing and ruled-out alternatives. See [measured validation](mi450-pmc-measured-validation.md).
 - **GLARB arbitration inefficiency + imbalanced GL1 channels** → GL1 hash distribution or CTA phase causing concentration. See `mi400-gl1a-gl1c` for GL1 channel hash.
 
 ## Uncertainty

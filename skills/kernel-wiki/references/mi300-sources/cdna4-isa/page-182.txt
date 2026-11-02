@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+V_SUBREV_F32                                                                             3
+
+Subtract the first floating point input from the second input and store the result into a vector register.
+
+
+  D0.f32 = S1.f32 - S0.f32
+
+
+Notes
+
+0.5ULP precision, denormals are supported.
+
+
+
+V_FMAC_F64                                                                               4
+
+Multiply two floating point inputs and accumulate the result into the destination register using fused multiply
+add.
+
+
+  D0.f64 = fma(S0.f64, S1.f64, D0.f64)
+
+
+
+
+V_MUL_F32                                                                                5
+
+Multiply two floating point inputs and store the result into a vector register.
+
+
+  D0.f32 = S0.f32 * S1.f32
+
+
+Notes
+
+0.5ULP precision, denormals are supported.
+
+
+
+V_MUL_I32_I24                                                                            6
+
+Multiply two signed 24-bit integer inputs and store the result as a signed 32-bit integer into a vector register.
+
+
+  D0.i32 = 32'I(S0.i24) * 32'I(S1.i24)
+
+
+Notes
+
+This opcode is expected to be as efficient as basic single-precision opcodes since it utilizes the single-precision
+floating point multiplier. See also V_MUL_HI_I32_I24.
+
+
+
+V_MUL_HI_I32_I24                                                                         7
+
+
+
+12.7. VOP2 Instructions                                                                                174 of 600

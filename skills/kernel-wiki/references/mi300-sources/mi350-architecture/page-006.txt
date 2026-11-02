@@ -1,0 +1,33 @@
+         4.2.2  LDS  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   20
+
+
+5  Vector L1 Cache                                        23
+
+5.1  Micro Architecture   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   23
+
+         5.1.1  WBINV2 Latency Hiding  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   24          ONLY
+
+         5.1.2  Tagram Hash .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   24
+
+         5.1.3  UTCL1 Page Sizes .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   26
+
+5.2  Delta Features .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   276 L2 Cache     USE       29
+
+6.1  Micro Architecture   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   29
+
+6.2  Delta Features .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   31
+
+         6.2.1  CU Clients Support   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   31
+
+         6.2.2  Channel Interleaving .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   32
+
+         6.2.3  288GB HBM Support  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   33
+
+         6.2.4  Hole Arbitration Enhancement .  .  .  .  .  .  .  .  .  .  .  .  .   33
+
+         6.2.5  MI300 Bug Fixes .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   35
+
+         6.2.6  Perfmon Enhancement   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   35    INTERNAL
+AMD
+
+                                         vi

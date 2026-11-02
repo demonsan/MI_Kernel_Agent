@@ -1,0 +1,426 @@
+[
+  {
+    "page": 1,
+    "figures": [],
+    "observations": [
+      "封面明确写Version 0.2, January 21, 2024、Xiaomin Lu。",
+      "蓝字标注AMD Official Use Only - AMD Internal Distribution Only；背景箭头与AMD标志不是技术图。"
+    ],
+    "limitations": [
+      "封面日期与后续修订顺序、PDF元数据不一致；未据此订正年份。"
+    ]
+  },
+  {
+    "page": 2,
+    "figures": [],
+    "observations": [
+      "Specification Agreement为法律文本；页眉AMD标志不是技术图。",
+      "印刷页1对应物理PDF第2页。"
+    ],
+    "limitations": [
+      "不把协议页当作性能事件或硬件行为证据。"
+    ]
+  },
+  {
+    "page": 3,
+    "figures": [],
+    "observations": [
+      "协议续页、Disclaimer、版权及AMD地址；两个AMD标志均非技术图。"
+    ],
+    "limitations": [
+      "未访问文中的网站。"
+    ]
+  },
+  {
+    "page": 4,
+    "figures": [],
+    "observations": [
+      "目录列出第2章事件定义、第3章增强项及Level Counting附录。",
+      "目录使用印刷页码，比本审阅的物理页码小1。"
+    ],
+    "limitations": [
+      "目录页码不能直接充当物理PDF页码。"
+    ]
+  },
+  {
+    "page": 5,
+    "figures": [],
+    "observations": [
+      "图目录仅列Figure 1；表目录列Table 1至Table 22。",
+      "本页只有目录和页眉标志，没有实际技术图。"
+    ],
+    "limitations": []
+  },
+  {
+    "page": 6,
+    "figures": [
+      "Document History修订表"
+    ],
+    "observations": [
+      "v0.1为Sep 22, 2024；v0.2为Jan 21, 2024，备注Add MI350 new perfmons list。",
+      "视觉核对确认日期倒序不是文本抽取错位。"
+    ],
+    "limitations": [
+      "无法仅靠本文确定正确的v0.2年份。"
+    ]
+  },
+  {
+    "page": 7,
+    "figures": [],
+    "observations": [
+      "Introduction称事件approved for ROCProf tool integration，定义改写自硬件RDL。",
+      "页眉标志之外无技术图表。"
+    ],
+    "limitations": [
+      "批准集成不等于本环境rocprof绑定、selector或编程已验证。"
+    ]
+  },
+  {
+    "page": 8,
+    "figures": [
+      "Table 1: SQ Instruction Mix，ID 1–37"
+    ],
+    "observations": [
+      "列顺序为ID、Event、Unit、Definition；ID为表内编号。",
+      "SQ_INSTS_VALU_MFMA含I8/F6F4/F8/F16/BF16/F32/XF32/F64分类。",
+      "VMEM_RD/WR定义明确including FLAT。"
+    ],
+    "limitations": [
+      "指令计数不提供每条指令的运算量、时间或profiler selector。"
+    ]
+  },
+  {
+    "page": 9,
+    "figures": [
+      "Table 1续表，ID 38–44",
+      "Table 2: Wave Counting",
+      "Table 3: LDS Accesses",
+      "Table 4标题（正文在P10）"
+    ],
+    "observations": [
+      "Wave LT_64/LT_48/LT_32/LT_16是嵌套阈值，不是表面上独立的区间。",
+      "LDS BANDWIDTH三行Unit写Bytes，Definition明确bytes divided by 64。",
+      "LDS bank/address conflict为Cycles；memory violations为Threads。"
+    ],
+    "limitations": [
+      "换行连字符须与字段拼接区分；未把BANDWIDTH当bytes/s。"
+    ]
+  },
+  {
+    "page": 10,
+    "figures": [
+      "Table 4: FLOPs and IOPs Counting",
+      "Table 5: Pipeline Activities，ID 78–89"
+    ],
+    "observations": [
+      "MFMA_MOPS各dtype行Definition为add or mul操作数除512；非矩阵VALU FLOPS/IOPS行没有该缩放说明。",
+      "Table 5的Unit为Qcycles；VALU2行为两个VALU指令issued。"
+    ],
+    "limitations": [
+      "不从Unit列FLOPs推导每秒速率；不把所有VALU计数统一乘512。"
+    ]
+  },
+  {
+    "page": 11,
+    "figures": [
+      "Table 5续表，ID 90–96",
+      "Table 6: Instruction Cache and Scalar Data Cache",
+      "Table 7标题（正文在P12）"
+    ],
+    "observations": [
+      "MFMA_BUSY与MFMA_COEXEC为cycles；VMEM/SMEM/SALU INST_CYCLES为Qcycles。",
+      "COEXEC定义是MFMA busy同时normal VALU instruction issued。",
+      "SQC_DCACHE_MISSES的Definition确实印为lookup hits，与名称矛盾。",
+      "SQ_IFETCH与SQC_ICACHE_REQ分别在SQ、SQC测量。"
+    ],
+    "limitations": [
+      "SQC miss定义冲突保留；不擅自把hits改misses。"
+    ]
+  },
+  {
+    "page": 12,
+    "figures": [
+      "Table 7: SQ Level Counting",
+      "Table 8: Compute Unit Activities",
+      "Table 9: Texture Addresser，ID 129–145"
+    ],
+    "observations": [
+      "SQ_ACCUM_PREV每4 cycles累积，HIRES每cycle累积；LEVEL项是inflight数量。",
+      "SQ_BUSY_CU_CYCLES为QCycles，其余两个SQ周期项为Cycles。",
+      "TA_*WAVEFRONTS定义指令数；TA_BUFFER_ATOMMIC_WAVEFRONTS保留源拼写。"
+    ],
+    "limitations": [
+      "未获得SQ level配对寄存器位置、累加溢出和实例数量。"
+    ]
+  },
+  {
+    "page": 13,
+    "figures": [
+      "Table 9续表，ID 146–148",
+      "Table 10: Texture Data",
+      "Table 11: TCP，ID 157–177"
+    ],
+    "observations": [
+      "TD_LOAD_WAVEFRONT定义包含load/store/atomic，不能按名字仅解读load。",
+      "TD_WRITE_ACKT_WAVEFRONT在本表如此拼写。",
+      "TCP free-running、busy、TD/TCR阻塞、tag conflict、LFIFO/RFIFO等与TA请求计数分列。"
+    ],
+    "limitations": [
+      "这些局部stall不能单独定位端到端瓶颈。"
+    ]
+  },
+  {
+    "page": 14,
+    "figures": [
+      "Table 11续表，ID 178–203",
+      "Table 12: UTCL1，ID 204–212"
+    ],
+    "observations": [
+      "TCP总cache-line accesses、cache misses、TCP完成指令周期、TCC响应周期是不同计数对象。",
+      "TCP_TCC_READ_REQ_LATENCY包括reads与atomics with return；WRITE包括writes与atomics without return。",
+      "UTCL1 permission miss、miss under miss与多种stall分别列示。"
+    ],
+    "limitations": [
+      "延迟表未给精确起始/结束握手或可直接执行的平均延迟公式。"
+    ]
+  },
+  {
+    "page": 15,
+    "figures": [
+      "Table 12续表，ID 213–216",
+      "Table 13: TCA",
+      "Table 14: TCC，ID 219–242"
+    ],
+    "observations": [
+      "UTCL1字段拼写TCP_UTCL1_STALL_LFIFO_NO_RES。",
+      "章节名GL2C，表名TCC；TCC_SECTORS定义32-byte单位。",
+      "TCC_MISS包括UC reads；TCC_WRITEBACK包括dirty lines及uncached write/atomic。"
+    ],
+    "limitations": [
+      "TCP_CLIENT_UTCL1_INFLIGHT虽列#，定义为accumulated inflight；采样节拍未列。"
+    ]
+  },
+  {
+    "page": 16,
+    "figures": [
+      "Table 14续表，ID 243–280"
+    ],
+    "observations": [
+      "EA read请求按32/64/128B分别计#；目的地DRAM/GMI/IO流量用32-byte单位。",
+      "EA WRREQ/ATOMIC/RDREQ LEVEL定义为累积inflight，而不是末时刻快照。",
+      "EA credit stalls区分IO/GMI/DRAM；DRAM write与atomic单列。"
+    ],
+    "limitations": [
+      "文档未把目的地类别完整映射到本机HBM、远端GPU或PCIe，也未列实例聚合规则。"
+    ]
+  },
+  {
+    "page": 17,
+    "figures": [
+      "Table 15: SPI，ID 281–315"
+    ],
+    "observations": [
+      "CS0–CS3有独立window/busy/workgroup/wave计数；CSN默认pipe0。",
+      "WINDOW_VALID由perfcounter_start开启。",
+      "wave/VGPR/SGPR full行为SIMDs，不是Cycles。"
+    ],
+    "limitations": [
+      "不能把不同pipe或不同Unit的资源失败项直接合成停顿百分比。"
+    ]
+  },
+  {
+    "page": 18,
+    "figures": [
+      "Table 15续表，ID 316–357"
+    ],
+    "observations": [
+      "LDS/BAR/BULKY full为累计CUs，TGLIM/WVLIM为Cycles。",
+      "Queue0–7与pipe0–3组成二维occupancy名称；另有各pipe总occupancy。",
+      "SPI_SWC_CSC_WR为launch时SGPR初始化cycles。"
+    ],
+    "limitations": [
+      "源表没有说明SPI occupancy是快照还是何种累积模式。"
+    ]
+  },
+  {
+    "page": 19,
+    "figures": [
+      "Table 15续表，ID 358–361",
+      "Table 16: Command Processor",
+      "Table 17首行GRBM_COUNT"
+    ],
+    "observations": [
+      "SPI VGPR初始化有bus0/bus1分项。",
+      "CPC ADC若干项明确multi-xcc mode；CPC_LTE_ALL注明only Master XCD cares。",
+      "CPC发送到SPI的workgroups是计数，stall/busy是cycles。"
+    ],
+    "limitations": [
+      "CPC_SYNC_FIFO_FULL_LEVEL文字不够明确，不能仅凭LEVEL命名解释累积算法。"
+    ]
+  },
+  {
+    "page": 20,
+    "figures": [
+      "Table 17续表，ID 391–400"
+    ],
+    "observations": [
+      "GRBM_GUI_ACTIVE及CP/SPI/TA/GDS/TC/CPC/CPF/UTCL2/EA busy均列Cycles。",
+      "GRBM_TC_BUSY涵盖Level-1 or Level-2。"
+    ],
+    "limitations": [
+      "全局busy不是各局部busy相加，也不是HBM带宽。"
+    ]
+  },
+  {
+    "page": 21,
+    "figures": [
+      "Table 18: New CPC Events",
+      "Table 19: New SPI Events起始"
+    ],
+    "observations": [
+      "增强表只有ID、Block、Event三列；ID从1重新开始。",
+      "增强CPC项包含已在定义章出现的CPC_ALWAYS_COUNT等。"
+    ],
+    "limitations": [
+      "增强表序号不是selector，也不能将其与正文400行简单相加为独立事件数。"
+    ]
+  },
+  {
+    "page": 22,
+    "figures": [
+      "Table 19续表，增强ID 35–80"
+    ],
+    "observations": [
+      "SPI增强项列出四pipe的32个queue occupancy、4个pipe occupancy和VGPR初始化/波占用项。",
+      "表格不带Unit或Definition列。"
+    ],
+    "limitations": [
+      "增强名单本身不足以补全采样语义。"
+    ]
+  },
+  {
+    "page": 23,
+    "figures": [
+      "Table 20: New SQ Events",
+      "Table 21: New TA/TD/TCP Events起始"
+    ],
+    "observations": [
+      "新增名单含F6F4/MOPS、VALU2、LDS/FLOPS分项及SQ FIFO full、SQC MISSES_DUPLICATE。",
+      "TD_write_ack_wavefront与TD_td_sp_traffic保留混合大小写；TCP_UTCL1_THRASHING_STALL仅列名称。"
+    ],
+    "limitations": [
+      "部分name-only项未在定义章给出单位/定义；TD名字与Table 10不一致，不认定别名。"
+    ]
+  },
+  {
+    "page": 24,
+    "figures": [
+      "Table 21续表",
+      "Table 22: New TCC Events"
+    ],
+    "observations": [
+      "增强名单写TCP_UTCL1_STALL_LFIFO_NOT_RES，与定义表NO_RES不同。",
+      "TCP_TCC_WRITE_REQ_HOLE_LATENCY仅列名称。",
+      "TCC增强名单包含sector与DRAM/GMI/IO目的地32B流量项。"
+    ],
+    "limitations": [
+      "name-only项不具备可验证的单位/端点/selector；NO_RES/NOT_RES未自行合并。"
+    ]
+  },
+  {
+    "page": 25,
+    "figures": [],
+    "observations": [
+      "仅Appendix分隔页与页眉AMD标志，没有技术图表。"
+    ],
+    "limitations": []
+  },
+  {
+    "page": 26,
+    "figures": [
+      "Figure 1: Level Counter measurement",
+      "积分公式 I(T)=∫₀ᵀL(t)dt"
+    ],
+    "observations": [
+      "Event1–Event5横条表示重叠持续区间；竖虚线t穿过Event1、Event2、Event4，因此L(t)=3。",
+      "图中T从首事件开始至末事件结束；L(t)是瞬时并发数量，不是累计事件数。",
+      "公式图像明确写I(T)，并且积分上限T下限0；文本抽取遗漏公式。"
+    ],
+    "limitations": [
+      "P27将派生公式分子写为L(T)，与本页I(T)不一致；不能默改源文。"
+    ]
+  },
+  {
+    "page": 27,
+    "figures": [
+      "平均wave life/occupancy公式与累加器脚注"
+    ],
+    "observations": [
+      "源公式确实写Average wavefront life=L(T)/N、occupancy=L(T)/T。",
+      "脚注说明HIRES每cycle、另一累加器每fourth cycle，本文默认HIRES。"
+    ],
+    "limitations": [
+      "L(T)/N与L(T)/T同P26积分符号不一致；I(T)替代方案只能标inferred。"
+    ]
+  },
+  {
+    "page": 28,
+    "figures": [],
+    "observations": [
+      "References列5项内部寄存器/架构/计数器资料路径；页眉标志非技术图。"
+    ],
+    "limitations": [
+      "未访问任何内网URL或共享路径，不能视为已交叉核验。"
+    ]
+  },
+  {
+    "page": 29,
+    "figures": [
+      "Glossary术语对照"
+    ],
+    "observations": [
+      "MOP解释为Matrix math OPerations；MFMA为Matrix Fused Multiply Add；SP为SIMD Pair。"
+    ],
+    "limitations": [
+      "术语解释不提供微架构实例数量或吞吐。"
+    ]
+  },
+  {
+    "page": 30,
+    "figures": [
+      "Glossary术语与GB/GiB数值公式"
+    ],
+    "observations": [
+      "TCP解释vector L1 Cache，TCC解释L2 Cache；DW为32-bit。",
+      "图像补全GB=10^9 bytes、GiB=1024^3 bytes；QCYCLE为Quad Cycle。"
+    ],
+    "limitations": [
+      "只作本源术语，不移植MI400层级命名。"
+    ]
+  },
+  {
+    "page": 31,
+    "figures": [
+      "Glossary术语与MB/MiB/KB/KiB数值公式"
+    ],
+    "observations": [
+      "图像补全MB=10^6、MiB=1024^2、KB=10^3、KiB=1024 bytes。",
+      "CSn解释n-th pipe；BW仅展开Bandwidth。"
+    ],
+    "limitations": [
+      "名称BW本身不是原始计数器单位或速率定义。"
+    ]
+  },
+  {
+    "page": 32,
+    "figures": [
+      "Glossary FLOP/IOP/FLOPS/TCA/RDL"
+    ],
+    "observations": [
+      "FLOP为操作，FLOPS为每秒操作；TCA为Texture Cache Arbiter；RDL为Register Definition Language。"
+    ],
+    "limitations": [
+      "Table 4中的FLOPs计数不能因词尾或名称直接当FLOPS速率。"
+    ]
+  }
+]

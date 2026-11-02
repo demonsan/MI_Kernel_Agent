@@ -1,0 +1,47 @@
+GRBM Graphics Register Bus Manager
+
+
+HBM High Bandwidth Memory
+
+
+HPC High Performance Computing          ONLY
+Instr Instructions
+
+
+IOP Integer OPeration
+
+
+KB Kilobyte, or 1 Kilobyte = 103 bytes        USE
+KiB Kibibyte, 1 Kibibyte = 1024 bytes
+
+
+L1I Level-1 Instruction Cache
+
+
+L2 Level-2 Cache
+
+
+LDS Local Data Share
+
+
+MAC Multiply Accumulate
+
+
+MACC Multiply-Accumulate Unit
+
+MB Megabyte, or 1 Megabyte = 106 bytes
+
+
+ME1 Micro Engine, running packet processing firmware on CPC    INTERNAL
+
+MFMA Matrix Fused Multiply Add
+
+MiB Mebibyte, 1 Mebibyte = 10242 bytes
+
+
+ML Machine Learning
+
+
+MOP Matrix math OPerationsAMD
+
+                                 41

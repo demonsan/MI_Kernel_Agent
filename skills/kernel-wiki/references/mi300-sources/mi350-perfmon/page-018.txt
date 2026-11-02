@@ -1,0 +1,57 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ID     Event                                   Unit    Definition
+316    SPI_RA_LDS_CU_FULL_CSN         CUs    Accumulated # of CUs resource requests in a pipe fail to allocate
+                                                  LDS, default pipe:0
+317    SPI_RA_BAR_CU_FULL_CSN         CUs    Accumulated # of CUs resource requests in a pipe fail to allocate Bar-
+                                                                          riers, default pipe:0
+318    SPI_RA_BULKY_CU_FULL_CSN       CUs    Accumulated # of CUs resource requests in a pipe fail to allocate
+                                                               Bulky, default pipe:0
+319    SPI_RA_TGLIM_CU_FULL_CSN         Cycles  # of cycles resource requests in a pipe fail to allocate resources due
+                                                                  to workgroup limit, default pipe:0
+320    SPI_RA_WVLIM_STALL_CSN            Cycles  # of cycles resource requests in a pipe fail to allocate resources due
+                                                wave limmit, default pipe:0
+321   SPI_CSQ_P0_Q0_OCCUPANCY        #     Wave occupancy in Queue0 of pipe0
+322   SPI_CSQ_P0_Q1_OCCUPANCY        #     Wave occupancy in Queue1 of pipe0
+323   SPI_CSQ_P0_Q2_OCCUPANCY        #     Wave occupancy in Queue2 of pipe0
+324   SPI_CSQ_P0_Q3_OCCUPANCY        #     Wave occupancy in Queue3 of pipe0
+325   SPI_CSQ_P0_Q4_OCCUPANCY        #     Wave occupancy in Queue4 of pipe0
+326   SPI_CSQ_P0_Q5_OCCUPANCY        #     Wave occupancy in Queue5 of pipe0
+327   SPI_CSQ_P0_Q6_OCCUPANCY        #     Wave occupancy in Queue6 of pipe0
+328   SPI_CSQ_P0_Q7_OCCUPANCY        #     Wave occupancy in Queue7 of pipe0
+329   SPI_CSQ_P1_Q0_OCCUPANCY        #     Wave occupancy in Queue0 of pipe1
+330   SPI_CSQ_P1_Q1_OCCUPANCY        #     Wave occupancy in Queue1 of pipe1
+331   SPI_CSQ_P1_Q2_OCCUPANCY        #     Wave occupancy in Queue2 of pipe1
+332   SPI_CSQ_P1_Q3_OCCUPANCY        #     Wave occupancy in Queue3 of pipe1
+333   SPI_CSQ_P1_Q4_OCCUPANCY        #     Wave occupancy in Queue4 of pipe1
+334   SPI_CSQ_P1_Q5_OCCUPANCY        #     Wave occupancy in Queue5 of pipe1
+335   SPI_CSQ_P1_Q6_OCCUPANCY        #     Wave occupancy in Queue6 of pipe1
+336   SPI_CSQ_P1_Q7_OCCUPANCY        #     Wave occupancy in Queue7 of pipe1
+337   SPI_CSQ_P2_Q0_OCCUPANCY        #     Wave occupancy in Queue0 of pipe2
+338   SPI_CSQ_P2_Q1_OCCUPANCY        #     Wave occupancy in Queue1 of pipe2
+339   SPI_CSQ_P2_Q2_OCCUPANCY        #     Wave occupancy in Queue2 of pipe2
+340   SPI_CSQ_P2_Q3_OCCUPANCY        #     Wave occupancy in Queue3 of pipe2
+341   SPI_CSQ_P2_Q4_OCCUPANCY        #     Wave occupancy in Queue4 of pipe2
+342   SPI_CSQ_P2_Q5_OCCUPANCY        #     Wave occupancy in Queue5 of pipe2
+343   SPI_CSQ_P2_Q6_OCCUPANCY        #     Wave occupancy in Queue6 of pipe2
+344   SPI_CSQ_P2_Q7_OCCUPANCY        #     Wave occupancy in Queue7 of pipe2
+345   SPI_CSQ_P3_Q0_OCCUPANCY        #     Wave occupancy in Queue0 of pipe3
+346   SPI_CSQ_P3_Q1_OCCUPANCY        #     Wave occupancy in Queue1 of pipe3
+347   SPI_CSQ_P3_Q2_OCCUPANCY        #     Wave occupancy in Queue2 of pipe3
+348   SPI_CSQ_P3_Q3_OCCUPANCY        #     Wave occupancy in Queue3 of pipe3
+349   SPI_CSQ_P3_Q4_OCCUPANCY        #     Wave occupancy in Queue4 of pipe3
+350   SPI_CSQ_P3_Q5_OCCUPANCY        #     Wave occupancy in Queue5 of pipe3
+351   SPI_CSQ_P3_Q6_OCCUPANCY        #     Wave occupancy in Queue6 of pipe3
+352   SPI_CSQ_P3_Q7_OCCUPANCY        #     Wave occupancy in Queue7 of pipe3
+353   SPI_CSQ_P0_OCCUPANCY            #     Wave occupancy in pipe0
+354   SPI_CSQ_P1_OCCUPANCY            #     Wave occupancy in pipe1
+355   SPI_CSQ_P2_OCCUPANCY            #     Wave occupancy in pipe2
+356   SPI_CSQ_P3_OCCUPANCY            #     Wave occupancy in pipe3
+357   SPI_SWC_CSC_WR                    Cycles  # of cycles to initialize SGPRs for wave launching
+
+
+
+
+Ver. 0.2                                                                                 17 of 31

@@ -1,0 +1,55 @@
+CDNA4 Instruction Set Architecture
+
+9.1.5.3. Proposed Use Cases for Swizzled Addressing
+
+Here are few proposed uses of swizzled addressing in common graphics buffers.
+
+                                       Table 47. Swizzled Buffer Use Cases
+
+               DX11 Raw        Dx11 Structured   Dx11 Structured   Scratch     Ring /      Const Buffer
+                Uav OpenCL         (literal offset)      (gpr offset)                    stream-out
+                   Buffer Object
+inst_vgpr_offset_e  T               F              T              T         T         T
+n
+inst_vgpr_index_en F              T              T               F          F          F
+const_stride       na                <api>              <api>               scratchSize  na         na
+const_add_tid_ena F               F               F              T         T          F
+ble
+const_buffer_swizz F              T              T              T          F          F
+ le
+const_elem_size   na                4                 4                 4 or 16      na          4
+const_index_stride na                16                16                64
+
+9.1.6. 16-bit Memory Operations
+
+The D16 buffer instructions allow a kernel to load or store just 16 bits per work item between VGPRs and
+memory. There are two variants of these instructions:
+
+   • D16 loads data into or stores data from the lower 16 bits of a VGPR.
+   • D16_HI loads data into or stores data from the upper 16 bits of a VGPR.
+
+For example, BUFFER_LOAD_UBYTE_D16 reads a byte per work-item from memory, converts it to a 16-bit
+integer, then loads it into the lower 16 bits of the data VGPR.
+
+When ECC is enabled 16-bit memory loads write the full 32-bit VGPR. Unused bits are set to zero.
+
+9.1.7. Alignment
+
+For Dword or larger reads or writes, the two LSBs of the byte-address are ignored, thus forcing Dword
+alignment.
+
+9.1.8. Buffer Resource
+
+The buffer resource describes the location of a buffer in memory and the format of the data in the buffer. It is
+specified in four consecutive SGPRs (four aligned SGPRs) and sent to the texture cache with each buffer
+instruction.
+
+The table below details the fields that make up the buffer resource descriptor.
+
+                                      Table 48. Buffer Resource Descriptor
+
+
+
+
+
+9.1. Vector Memory Buffer Instructions                                                                   82 of 600

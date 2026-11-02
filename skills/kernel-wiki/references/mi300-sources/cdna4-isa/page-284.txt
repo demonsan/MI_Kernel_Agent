@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+Compute the dot product of two packed 2-D half-precision float inputs in the single-precision float domain, add
+a single-precision float value from the third input and store the result into a vector register.
+
+
+  tmp = S2.f32;
+  tmp += f16_to_f32(S0[15 : 0].f16) * f16_to_f32(S1[15 : 0].f16);
+  tmp += f16_to_f32(S0[31 : 16].f16) * f16_to_f32(S1[31 : 16].f16);
+  D0.f32 = tmp
+
+
+
+
+V_DOT2_I32_I16                                                                           38
+
+Compute the dot product of two packed 2-D signed 16-bit integer inputs in the signed 32-bit integer domain,
+add a signed 32-bit integer value from the third input and store the result into a vector register.
+
+
+  tmp = S2.i32;
+  tmp += i16_to_i32(S0[15 : 0].i16) * i16_to_i32(S1[15 : 0].i16);
+  tmp += i16_to_i32(S0[31 : 16].i16) * i16_to_i32(S1[31 : 16].i16);
+  D0.i32 = tmp
+
+
+
+
+V_DOT2_U32_U16                                                                         39
+
+Compute the dot product of two packed 2-D unsigned 16-bit integer inputs in the unsigned 32-bit integer
+domain, add an unsigned 32-bit integer value from the third input and store the result into a vector register.
+
+
+  tmp = S2.u32;
+  tmp += u16_to_u32(S0[15 : 0].u16) * u16_to_u32(S1[15 : 0].u16);
+  tmp += u16_to_u32(S0[31 : 16].u16) * u16_to_u32(S1[31 : 16].u16);
+  D0.u32 = tmp
+
+
+
+
+V_DOT4_I32_I8                                                                            40
+
+Compute the dot product of two packed 4-D signed 8-bit integer inputs in the signed 32-bit integer domain, add
+a signed 32-bit integer value from the third input and store the result into a vector register.
+
+
+  tmp = S2.i32;
+  tmp += i8_to_i32(S0[7 : 0].i8) * i8_to_i32(S1[7 : 0].i8);
+  tmp += i8_to_i32(S0[15 : 8].i8) * i8_to_i32(S1[15 : 8].i8);
+  tmp += i8_to_i32(S0[23 : 16].i8) * i8_to_i32(S1[23 : 16].i8);
+  tmp += i8_to_i32(S0[31 : 24].i8) * i8_to_i32(S1[31 : 24].i8);
+  D0.i32 = tmp
+
+
+
+
+
+12.10. VOP3P Instructions                                                                              276 of 600

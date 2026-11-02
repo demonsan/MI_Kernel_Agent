@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+S_AND_B64                                                                               13
+
+Calculate bitwise AND on two scalar inputs, store the result into a scalar register and set SCC iff the result is
+nonzero.
+
+
+  D0.u64 = (S0.u64 & S1.u64);
+  SCC = D0.u64 != 0ULL
+
+
+
+
+S_OR_B32                                                                                14
+
+Calculate bitwise OR on two scalar inputs, store the result into a scalar register and set SCC iff the result is
+nonzero.
+
+
+  D0.u32 = (S0.u32 | S1.u32);
+  SCC = D0.u32 != 0U
+
+
+
+
+S_OR_B64                                                                                15
+
+Calculate bitwise OR on two scalar inputs, store the result into a scalar register and set SCC iff the result is
+nonzero.
+
+
+  D0.u64 = (S0.u64 | S1.u64);
+  SCC = D0.u64 != 0ULL
+
+
+
+
+S_XOR_B32                                                                               16
+
+Calculate bitwise XOR on two scalar inputs, store the result into a scalar register and set SCC iff the result is
+nonzero.
+
+
+  D0.u32 = (S0.u32 ^ S1.u32);
+  SCC = D0.u32 != 0U
+
+
+
+
+S_XOR_B64                                                                               17
+
+Calculate bitwise XOR on two scalar inputs, store the result into a scalar register and set SCC iff the result is
+nonzero.
+
+
+  D0.u64 = (S0.u64 ^ S1.u64);
+
+
+
+12.1. SOP2 Instructions                                                                                 104 of 600

@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+Notes
+
+NEG[1:0] and ABS[1:0] must be zero. CLAMP is not supported. Round toward nearest even semantics.
+
+
+
+V_MFMA_F32_32X32X8_F16                                                                 76
+
+Multiply the 32x8 matrix in the first input by the 8x32 matrix in the second input and add the 32x32 matrix in
+the third input using fused multiply add. Store the resulting matrix into vector registers.
+
+
+  D = A (32x8) * B (8x32) + C (32x32)
+
+
+Each operand contains a single matrix whose elements are distributed across all lanes of the wave. A single
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+Matrices A and B are half-precision float format. Matrices C and D are single-precision float format.
+
+Notes
+
+This instruction performs 8 passes.
+
+
+
+V_MFMA_F32_16X16X16_F16                                                                77
+
+Multiply the 16x16 matrix in the first input by the 16x16 matrix in the second input and add the 16x16 matrix in
+the third input using fused multiply add. Store the resulting matrix into vector registers.
+
+
+  D = A (16x16) * B (16x16) + C (16x16)
+
+
+Each operand contains a single matrix whose elements are distributed across all lanes of the wave. A single
+matrix multiply is computed and the row-column dot products are distributed across the vector ALU for higher
+performance.
+
+Matrices A and B are half-precision float format. Matrices C and D are single-precision float format.
+
+Notes
+
+This instruction performs 4 passes.
+
+
+
+V_SMFMAC_F32_32X32X64_BF8_FP8                                                         78
+
+Multiply the 32x64 sparse matrix in the first input by the 64x32 matrix in the second input and accumulate the
+result into the 32x32 matrix stored in the destination registers using fused multiply add. Sparse indexes for the
+first matrix are given in the third input.
+
+
+
+
+12.10. VOP3P Instructions                                                                              290 of 600

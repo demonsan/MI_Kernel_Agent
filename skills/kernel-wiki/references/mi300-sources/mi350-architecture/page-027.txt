@@ -1,0 +1,40 @@
+                              Table 4.7: MI350 Enhancement - SP
+
+Feature               ID                    Description
+FP8/FP6/FP4   scaled  GFXIPARCH-1083  V MFMA LD SCALE B32
+format support                    V MFMA F32 16x16x128 F8F6F4
+                             V MFMA F32 32x32x64 F8F6F4
+Align FP8 format with  GFXIPARCH-1068NV/ARM/INTL        ONLY
+Randomize   stochastic  GFXIPARCH-1078   New Instruction: V PRNG B32
+rounding
+Conversion instructions  GFXIPARCH-1086    Conversion between F32 and F8/F6/F4
+between  VALU  and  GFXIPARCH-1075    Conversion between F16/BF16 and F8/F6/F4
+XDL                GFXIPARCH-1165    Conversion between F32 and F16/BF16
+                   GFXIPARCH-1396    Conversion between INT32 and INT8Tensor throughput En-  GFXIPARCH-1067   FP16:USE2x improvement over MI300
+hancement           GFXIPARCH-1185   BF16: 2x improvement over MI300
+                   GFXIPARCH-1232    IU8/F8: 2x improvement over MI300
+                                          F6/F4: new support for MI350
+                                         TF32: support dropped
+XDL Co-execution
+2x DGEMM ALU Re-
+moval
+LDS Capacity increase                           Increase from 64KB(MI300) to 126KB (MI350)
+Async data load from                GLOBAL LOAD LDS DWORD existing (keep)
+Global to LDS                     GLOBAL LOAD LDS DWORDX3 new instruction
+                              GLOBAL LOAD LDS DWORDX4 new instruction
+                               BUFFER LOAD DWORD  with  LDS=1  existing
+                                                (keep)
+                               BUFFER LOAD DWORDX4 with LDS=1 new sup-
+                                              port (add flag)
+                               BUFFER LOAD DWORDX3 with LDS=1 new sup-
+                                              port (add flag)
+RNE support for BF16                  New instructions:     INTERNAL
+Atomic-add for BF16                  DOT2 F32 BF16
+                               DOT2C F32 BF16
+                               BUFFER ATOMIC PK ADD BF16
+BITOP3 instructions                    New instructions:
+                             V BITOPT3 B32
+                             V BITOPT3 B16
+                                                                     Continued on next page AMD
+
+                                     19

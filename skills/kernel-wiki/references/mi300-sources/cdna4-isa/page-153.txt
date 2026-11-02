@@ -1,0 +1,66 @@
+CDNA4 Instruction Set Architecture
+
+
+
+      PC = PC + signext(SIMM16.i16 * 16'4) + 4LL
+  else
+      PC = PC + 4LL
+  endif
+
+
+
+
+S_BARRIER                                                                               10
+
+Synchronize waves within a threadgroup.
+
+If not all waves of the threadgroup have been created yet, waits for entire group before proceeding. If some
+waves in the threadgroup have already terminated, this waits on only the surviving waves. Barriers are legal
+inside trap handlers.
+
+Barrier instructions do not wait for any counters to go to zero before issuing. If the barrier is being used to
+protect an outstanding memory operation use the appropriate S_WAITCNT instruction before the barrier.
+
+
+
+S_SETKILL                                                                                11
+
+Kill this wave if the least significant bit of the immediate constant is 1.
+
+Used primarily for debugging kill wave host command behavior.
+
+
+
+S_WAITCNT                                                                               12
+
+Wait for the counts of outstanding local data share, vector memory and export instructions to be at or below
+the specified levels.
+
+
+  SIMM16[3:0] = vmcount (vector memory operations) lower bits [3:0],
+
+
+
+
+  SIMM16[6:4] = export/mem-write-data count,
+
+
+
+
+  SIMM16[11:8] = LGKMcnt (scalar-mem/GDS/LDS count),
+
+
+
+
+  SIMM16[15:14] = vmcount (vector memory operations) upper bits [5:4].
+
+
+
+
+S_SETHALT                                                                               13
+
+Set or clear the HALT status bit.
+
+
+
+12.5. SOPP Instructions                                                                                145 of 600

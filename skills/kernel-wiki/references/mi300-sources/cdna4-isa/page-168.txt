@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  cmp = DATA[63 : 32].u32;
+  MEM[addr].u32 = tmp == cmp ? src : tmp;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+S_BUFFER_ATOMIC_ADD                                                                   66
+
+Add two unsigned 32-bit integer values stored in the data register and a location in a scalar buffer surface.
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u32;
+  MEM[addr].u32 += DATA.u32;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+S_BUFFER_ATOMIC_SUB                                                                   67
+
+Subtract an unsigned 32-bit integer value stored in the data register from a value stored in a location in a scalar
+buffer surface.
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u32;
+  MEM[addr].u32 -= DATA.u32;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+S_BUFFER_ATOMIC_SMIN                                                                  68
+
+Select the minimum of two signed 32-bit integer inputs, given two values stored in the data register and a
+location in a scalar buffer surface. Update the scalar buffer with the selected value.
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].i32;
+  src = DATA.i32;
+  MEM[addr].i32 = src < tmp ? src : tmp;
+  RETURN_DATA.i32 = tmp
+
+
+
+
+S_BUFFER_ATOMIC_UMIN                                                                  69
+
+Select the minimum of two unsigned 32-bit integer inputs, given two values stored in the data register and a
+location in a scalar buffer surface. Update the scalar buffer with the selected value.
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+
+
+
+12.6. SMEM Instructions                                                                               160 of 600

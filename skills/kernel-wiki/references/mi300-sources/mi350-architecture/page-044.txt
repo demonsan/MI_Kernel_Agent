@@ -1,0 +1,31 @@
+                      Table 6.4 – Continued from previous page
+Perfmon           JIRA              Description
+Client-TCC  Band-  GFXIPARCH-   TCC PERF SEL READ SECTORS
+width               1180          TCC PERF SEL WRITE SECTORS
+                          TCC PERF SEL ATOMIC SECTORS
+Cache Bypass      GFXIPARCH-   TCC CACHE BYPASS REQ
+                    1203            ONLY
+MI300      fix     for  DEMI300-4531     Because of DEMI300-4531(the bug fix in MI300A1), the
+CC/RW counting                      meaning of the following 2 perfmon counters has changed
+                                              in MI300A1:
+                          TCC PERF SEL RW REQ = TCC PERF RW REQ +
+                          TCC PERF CC READ REQ
+                          TCC PERF SEL CC REQ = TCC PERF CC WRITE/
+                           ATOMIC REQ                                          In MI350, itUSEwill have an enhanced fix for DEMI300-4531.
+                                          After the new fix, CC probe will have the same behavior
+                                           as RW probe, V -¿ D. So, the above description can be re-
+                                            verted. There is no rtl change, only description change in
+                                                  tcc.rdl. the change is :
+                          TCC PERF SEL RW REQ = TCC PERF RW REQ
+                          TCC PERF SEL CC REQ = TCC PERF CC REQ
+TCC-EA   128Byte  DEMI300-4527   TCC PERF SEL EA0 RDREQ 64B
+Read counting                  TCC PERF SEL EA0 RDREQ 128B
+TCC-EA        Stall  DEMI300-4580   TCC PERF SEL EA0 WRREQ IO CREDIT STALL
+counting                     TCC PERF SEL EA0 WRREQ GMI CREDIT STALL
+                          TCC PERF SEL EA0 WRREQ DRAM CREDIT STALL
+                          TCC PERF SEL EA0 RDREQ IO CREDIT STALL
+                          TCC PERF SEL EA0 RDREQ GMI CREDIT STALL
+                          TCC PERF SEL EA0 RDREQ DRAM CREDIT STALL     INTERNAL
+ AMD
+
+                                        36

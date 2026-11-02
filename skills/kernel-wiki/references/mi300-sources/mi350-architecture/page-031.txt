@@ -1,0 +1,36 @@
+Chapter 5          ONLYVector L1 Cache
+
+
+
+5.1. Micro Architecture        USE
+The MI350 shares the same Vector L1 cache architecture as the MI300 SoC.
+
+Figure 5.1 shows high-level architectural model. The two SoCs also have the
+
+identical CU-L1 and L1-L2 interface bus widths. They deliver the same peak
+
+interface bandwidth, as well as the L1 cache lookup rate, as shown in Table
+
+5.1.
+
+   The MI350 improves the MI350’s L1 cache performance in two areas: (1)
+
+Improves the latency hiding for write-back and invalidation; (2) Enhances
+
+the tagram hashing logic to reduce the tagram hot-spotting issue observed
+
+on MI300.
+
+   In addition the MI350 also incorporates additional perfmon events to allow
+
+better performance visibility.    INTERNAL                      Table 5.1: MI350 configurtion - TCP
+
+
+ Component     Parameter            Value        Unit        Note
+ Client-TCP    Read Bus Width      64           Bytes
+ Interface       Read BW            64           Bytes/cycle
+                 Write Bus Width     64           Bytes
+                 Write BW           64           Bytes/cycle
+ TCP-TCR     Read Bus Width      128          BytesAMD                                  Continued on next page
+
+                                 23

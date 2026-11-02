@@ -1,0 +1,41 @@
+Chapter 1          ONLYMI350 Architecture Overview
+
+
+
+
+The MI350 SoC is an another incarnation within the GFX9 family. It is built
+
+upon the CDNA3.5 architecture, a close relative of MI300 which is based off        USE
+the CDNA3 architecture. The product level summary of the MI350 SoC is
+
+described in [14]. Figure 1.1 shows the physical arrangement of AID, XCD,
+
+and HBM.
+
+   The MI350 SoC is multi-chiplet based and consists of 4 AIDs. Each AID
+
+hosts two XCDs, along with 4MB L2 cache per XCD. The MI350 SoC delivers
+
+the following major features update, on top of the MI300 offerings:
+
+
+   1. 36 physical CUs (32 active) per XCD, enabling 256 CUs per package,
+
+   2. Double the matrix multiplication compute rates for FP16/BF16/F8/Int8
+
+     data types,
+
+   3. Increase the LDS capacity from 64KB per CU to 160KB,
+
+   4. Double the LDS Read bandwidth,    INTERNAL   5. Double the transcendental compute rate,
+
+   6. Increase the HBM capacity from 192GB to 288GB,
+
+   7. Improve the HBM bandwidth from 5.1 TB/s to 8.0 TB/s,
+
+
+   In addition to the above, MI350 also incorporates many micro-achitecture
+
+design enhancements, fixes MI300 defects, and enhances the perfmon eventsforAMDeach IP block.
+
+                                 1

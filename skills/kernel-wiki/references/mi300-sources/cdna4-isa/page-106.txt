@@ -1,0 +1,60 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  LDS_Addr0 = LDS_BASE + VGPR[ADDR] + InstrOffset0*ADJ +
+  LDS_Addr1 = LDS_BASE + VGPR[ADDR] + InstrOffset1*ADJ
+     Where ADJ = 4 for 8, 16 and 32-bit data types; and ADJ = 8 for 64-bit.
+
+
+Note that LDS_ADDR1 is used only for READ2*, WRITE2*, and WREXCHG2*.
+
+The address comes from VGPR, and both ADDR and InstrOffset are byte addresses.
+
+At the time of wavefront creation, LDS_BASE is assigned to the physical LDS region owned by this wavefront or
+work-group.
+
+Specify only one address by setting both offsets to the same value. This causes only one read or write to occur
+and uses only the first DATA0.
+
+LDS Atomic Ops
+
+DS_<atomicOp> OP, OFFSET0, OFFSET1, VDST, ADDR, Data0, Data1
+
+Data size is encoded in atomicOp: byte, word, Dword, or double.
+
+
+  LDS_Addr0 = LDS_BASE + VGPR[ADDR] + {InstrOffset1,InstrOffset0}
+
+
+ADDR is a Dword address. VGPRs 0,1 and dst are double-GPRs for doubles data.
+
+VGPR data sources can only be VGPRs or constant values, not SGPRs.
+
+Denormal behavior for floating point atomics is controlled via the MODE register’s FP_DENORM field. The
+rounding mode is fixed at "round to nearest even".
+
+11.4. MFMA Transpose Load from LDS
+
+These instructions allow the user to perform matrix transpose while transferring 16, 8, 6 or 4-bit data from LDS
+to VGPRs. The operation takes two instructions with different LDS addresses and VGPR destinations.
+
+Prior to executing these instructions the EXEC mask must be set to all 1’s. It is required that the LDS address be
+aligned to the data size. Any DS op reading or writing 64-bit or larger data must use an even-aligned VGPR,
+however DS_READ_B96_TR_B6 does not require even-VGPR alignment.
+
+DS_READ_B64_TR_B16      Used for either column major matrix A or row major matrix B data load to 2 VGPRs.
+                          Element size is 16b. Two instruction load a complete matrix. The first loads K=0..3 and
+                              K=8..11 into two VGPRs, and the next loads K=4..7 and 12..15. Each lane (one VGPR) holds 4
+                             consecutive M or N values.
+DS_READ_B64_TR_B8       Used for either column major matrix A or row major matrix B data load to 2 VGPRs.
+                          Element size is 8b. Two instruction load a complete matrix. The first loads K values (0..7,
+                                  16..23, 32..39 and 48..55) into two VGPRs, and the next instruction loads the other K values.
+DS_READ_B64_TR_B4       Used for either column major matrix A or row major matrix B data load to 2 VGPRs.
+                          Element size is 4b. Two instruction load a complete matrix. The first loads K values (0..15,
+                                 32..47) into two VGPRs, and the next instruction loads the other K values.
+
+
+
+11.4. MFMA Transpose Load from LDS                                                                    98 of 600

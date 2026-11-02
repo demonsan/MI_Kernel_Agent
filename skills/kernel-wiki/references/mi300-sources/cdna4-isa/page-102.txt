@@ -1,0 +1,31 @@
+CDNA4 Instruction Set Architecture
+
+
+These instructions also allow direct data movement between LDS and memory without going through VGPRs.
+
+Since these instructions do not access LDS, only VM_CNT is used, not LGKM_CNT. It is not possible for a
+Scratch instruction to access LDS; thus, no error or aperture checking is done.
+
+10.6. Data
+
+FLAT instructions can use zero to four consecutive Dwords of data in VGPRs and/or memory. The DATA field
+determines which VGPR(s) supply source data (if any), and the VDST VGPRs hold return data (if any). No data-
+format conversion is done.
+
+10.7. Scratch Space (Private)
+
+Scratch (thread-private memory) is an area of memory defined by the aperture registers. When an address falls
+in scratch space, additional address computation is automatically performed by the hardware. The kernel must
+provide additional information for this computation to occur in the form of the FLAT_SCRATCH register.
+
+The FLAT_SCRATCH address is automatically sent with every FLAT request.
+
+FLAT_SCRATCH is a 64-bit, byte address. The shader composes the value by adding together two separate
+values: the base address, which can be passed in via an initialized SGPR, or perhaps through a constant buffer,
+and the per-wave allocation offset (also initialized in an SGPR).
+
+
+
+
+
+10.6. Data                                                                                             94 of 600

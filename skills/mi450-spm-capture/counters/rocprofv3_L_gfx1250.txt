@@ -1,0 +1,1889 @@
+GPU     :	0
+Name    :	gfx1250
+configs :
+   Method              :	host_trap
+   Unit                :	time
+   Min_Interval        :	512
+   Max_Interval        :	18446744073709551615
+   Flags               :	none
+
+
+   Method              :	stochastic
+   Unit                :	cycle
+   Min_Interval        :	256
+   Max_Interval        :	1048576
+   Flags               :	interval pow2
+
+
+
+
+GPU     :	0
+Name    :	gfx1250
+configs :
+   Type                :	SAMPLE_INTERVAL_SCLK_CYCLES
+   Minimum_Interval    :	1
+   Maximum_Interval    :	65536
+
+
+   Type                :	SAMPLE_INTERVAL_REFCLK_CYCLES
+   Minimum_Interval    :	1
+   Maximum_Interval    :	65536
+
+
+
+
+GPU:0
+Name:gfx1250
+Counter_Name        :	processor_id_low
+Description         :	Constant value processor_id_low from agent properties
+
+
+Counter_Name        :	capability
+Description         :	Constant value capability from agent properties
+
+
+Counter_Name        :	local_mem_size
+Description         :	Constant value local_mem_size from agent properties
+
+
+Counter_Name        :	size
+Description         :	Constant value size from agent properties
+
+
+Counter_Name        :	unique_id
+Description         :	Constant value unique_id from agent properties
+
+
+Counter_Name        :	min_latency
+Description         :	Constant value min_latency from agent properties
+
+
+Counter_Name        :	weight
+Description         :	Constant value weight from agent properties
+
+
+Counter_Name        :	node_from
+Description         :	Constant value node_from from agent properties
+
+
+Counter_Name        :	version_major
+Description         :	Constant value version_major from agent properties
+
+
+Counter_Name        :	version_minor
+Description         :	Constant value version_minor from agent properties
+
+
+Counter_Name        :	mem_clk_max
+Description         :	Constant value mem_clk_max from agent properties
+
+
+Counter_Name        :	num_xcc
+Description         :	Constant value num_xcc from agent properties
+
+
+Counter_Name        :	width
+Description         :	Constant value width from agent properties
+
+
+Counter_Name        :	flags
+Description         :	Constant value flags from agent properties
+
+
+Counter_Name        :	size_in_bytes
+Description         :	Constant value size_in_bytes from agent properties
+
+
+Counter_Name        :	array_count
+Description         :	Constant value array_count from agent properties
+
+
+Counter_Name        :	num_gws
+Description         :	Constant value num_gws from agent properties
+
+
+Counter_Name        :	simd_id_base
+Description         :	Constant value simd_id_base from agent properties
+
+
+Counter_Name        :	max_waves_per_simd
+Description         :	Constant value max_waves_per_simd from agent properties
+
+
+Counter_Name        :	sdma_fw_version
+Description         :	Constant value sdma_fw_version from agent properties
+
+
+Counter_Name        :	gfx_target_version
+Description         :	Constant value gfx_target_version from agent properties
+
+
+Counter_Name        :	max_bandwidth
+Description         :	Constant value max_bandwidth from agent properties
+
+
+Counter_Name        :	cpu_core_id_base
+Description         :	Constant value cpu_core_id_base from agent properties
+
+
+Counter_Name        :	cache_line_size
+Description         :	Constant value cache_line_size from agent properties
+
+
+Counter_Name        :	level
+Description         :	Constant value level from agent properties
+
+
+Counter_Name        :	min_bandwidth
+Description         :	Constant value min_bandwidth from agent properties
+
+
+Counter_Name        :	location_id
+Description         :	Constant value location_id from agent properties
+
+
+Counter_Name        :	wave_front_size
+Description         :	Constant value wave_front_size from agent properties
+
+
+Counter_Name        :	lds_size_in_kb
+Description         :	Constant value lds_size_in_kb from agent properties
+
+
+Counter_Name        :	simd_count
+Description         :	Constant value simd_count from agent properties
+
+
+Counter_Name        :	fw_version
+Description         :	Constant value fw_version from agent properties
+
+
+Counter_Name        :	recommended_transfer_size
+Description         :	Constant value recommended_transfer_size from agent properties
+
+
+Counter_Name        :	simd_per_cu
+Description         :	Constant value simd_per_cu from agent properties
+
+
+Counter_Name        :	association
+Description         :	Constant value association from agent properties
+
+
+Counter_Name        :	mem_banks_count
+Description         :	Constant value mem_banks_count from agent properties
+
+
+Counter_Name        :	latency
+Description         :	Constant value latency from agent properties
+
+
+Counter_Name        :	max_latency
+Description         :	Constant value max_latency from agent properties
+
+
+Counter_Name        :	cpu_cores_count
+Description         :	Constant value cpu_cores_count from agent properties
+
+
+Counter_Name        :	io_links_count
+Description         :	Constant value io_links_count from agent properties
+
+
+Counter_Name        :	domain
+Description         :	Constant value domain from agent properties
+
+
+Counter_Name        :	max_engine_clk_fcompute
+Description         :	Constant value max_engine_clk_fcompute from agent properties
+
+
+Counter_Name        :	caches_count
+Description         :	Constant value caches_count from agent properties
+
+
+Counter_Name        :	simd_arrays_per_engine
+Description         :	Constant value simd_arrays_per_engine from agent properties
+
+
+Counter_Name        :	cache_lines_per_tag
+Description         :	Constant value cache_lines_per_tag from agent properties
+
+
+Counter_Name        :	gds_size_in_kb
+Description         :	Constant value gds_size_in_kb from agent properties
+
+
+Counter_Name        :	cu_per_simd_array
+Description         :	Constant value cu_per_simd_array from agent properties
+
+
+Counter_Name        :	type
+Description         :	Constant value type from agent properties
+
+
+Counter_Name        :	max_slots_scratch_cu
+Description         :	Constant value max_slots_scratch_cu from agent properties
+
+
+Counter_Name        :	vendor_id
+Description         :	Constant value vendor_id from agent properties
+
+
+Counter_Name        :	device_id
+Description         :	Constant value device_id from agent properties
+
+
+Counter_Name        :	heap_type
+Description         :	Constant value heap_type from agent properties
+
+
+Counter_Name        :	drm_render_minor
+Description         :	Constant value drm_render_minor from agent properties
+
+
+Counter_Name        :	num_sdma_engines
+Description         :	Constant value num_sdma_engines from agent properties
+
+
+Counter_Name        :	node_to
+Description         :	Constant value node_to from agent properties
+
+
+Counter_Name        :	num_sdma_xgmi_engines
+Description         :	Constant value num_sdma_xgmi_engines from agent properties
+
+
+Counter_Name        :	num_sdma_queues_per_engine
+Description         :	Constant value num_sdma_queues_per_engine from agent properties
+
+
+Counter_Name        :	hive_id
+Description         :	Constant value hive_id from agent properties
+
+
+Counter_Name        :	num_cp_queues
+Description         :	Constant value num_cp_queues from agent properties
+
+
+Counter_Name        :	max_engine_clk_ccompute
+Description         :	Constant value max_engine_clk_ccompute from agent properties
+
+
+Counter_Name        :	CHA_BUSY
+Description         :	Count busy cycles. Not windowable.
+Block               :	CHA
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CHA_CYCLE
+Description         :	Number of cycles. Not windowable.
+Block               :	CHA
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CHC_REQ_READ
+Description         :	Sum of REQ_READ_32B, REQ_READ_64B, REQ_READ_128B, REQ_READ_256B
+Block               :	CHC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CHC_REQ_READ_32B
+Description         :	Number of read requests with logical size 32B
+Block               :	CHC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CHC_REQ_READ_64B
+Description         :	Number of read requests with logical size 64B
+Block               :	CHC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CHC_REQ_READ_128B
+Description         :	Number of read requests with logical size 128B
+Block               :	CHC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CHC_REQ_READ_256B
+Description         :	Number of read requests with logical size 256B
+Block               :	CHC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CPC_CPC_STAT_BUSY
+Description         :	CPC Busy.
+Block               :	CPC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CPC_CPC_STAT_IDLE
+Description         :	CPC Idle.
+Block               :	CPC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CPC_CPC_STAT_STALL
+Description         :	CPC Stalled.
+Block               :	CPC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CPC_CPC_TCIU_BUSY
+Description         :	CPC TCIU interface Busy.
+Block               :	CPC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CPC_CPC_TCIU_IDLE
+Description         :	CPC TCIU interface Idle.
+Block               :	CPC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CPC_CPC_UTCL2IU_BUSY
+Description         :	CPC UTCL2 interface Busy.
+Block               :	CPC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CPC_CPC_UTCL2IU_IDLE
+Description         :	CPC UTCL2 interface Idle.
+Block               :	CPC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CPC_ME1_BUSY_FOR_PACKET_DECODE
+Description         :	Me1 busy for packet decode.
+Block               :	CPC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CPC_ME1_DC0_SPI_BUSY
+Description         :	CPC Me1 Processor Busy.
+Block               :	CPC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CPC_ALWAYS_COUNT
+Description         :	Always Count.
+Block               :	CPC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CPF_CPF_STAT_BUSY
+Description         :	CPF Busy.
+Block               :	CPF
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	CU_NUM
+Description         :	CU_NUM
+Expression          :	simd_count/simd_per_cu
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0]
+
+
+Counter_Name        :	FETCH_SIZE
+Description         :	The total kilobytes fetched from the video memory. This is measured with all extra fetches and any cache or memory effects taken into account.
+Expression          :	(GL2C_EA_RDREQ_32B_sum*32+GL2C_EA_RDREQ_64B_sum*64+GL2C_EA_RDREQ_128B_sum*128+GL2C_EA_RDREQ_256B_sum*256)/1024
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0]
+
+
+Counter_Name        :	FetchSize
+Description         :	The total kilobytes fetched from the video memory. This is measured with all extra fetches and any cache or memory effects taken into account.
+Expression          :	FETCH_SIZE
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0]
+
+
+Counter_Name        :	GLARBC_CYCLE
+Description         :	Number of cycles. Not windowable.
+Block               :	GLARBC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:23] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	GLARBC_BUSY
+Description         :	Number of cycles with a request pending. Not Windowed.
+Block               :	GLARBC
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:23] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	GL1A_BUSY
+Description         :	Number of cycles. Not windowable.
+Block               :	GL1A
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	GL1A_CYCLE
+Description         :	Number of cycles. Not windowable.
+Block               :	GL1A
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	GL1C_GL2_REQ_READ_LEVEL
+Description         :	Number of cycles in-flight for reads, atomics with return, NOP_RTN0. Average GL2 read latency = GL1C_PERF_SEL_GL2_REQ_READ_LEVEL/SUM_OF_REQ_COUNTERS
+Block               :	GL1C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:11] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	GL1C_GL2_REQ_WRITE_LEVEL
+Description         :	Number of cycles in-flight for writes, atomics without return, NOP_ACK. Average GL2 read latency = GL1C_PERF_SEL_GL2_REQ_WRITE_LEVEL/SUM_OF_REQ_COUNTERS
+Block               :	GL1C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:11] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	GL2A_BUSY
+Description         :	Number of cycles we have a request pending. Not windowable.
+Block               :	GL2A
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:25] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2A_CYCLE
+Description         :	Number of cycles. Not windowable.
+Block               :	GL2A
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:25] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_EA_ATOMIC_DRAM
+Description         :	Number of GL2C/EA atomic requests (either 32-byte, 64-byte, 96-byte or 128-byte) destined for DRAM (MC).
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_EA_RDREQ
+Description         :	Number of GL2C/EA read requests (either 32-byte or 64-byte or 128-byte) for all clients.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_EA_RDREQ_128B
+Description         :	Number of 128-byte GL2C/EA read requests
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_EA_RDREQ_128B_sum
+Description         :	Number of 128-byte GL2C/EA read requests. Sum over GL2C instances.
+Expression          :	reduce(GL2C_EA_RDREQ_128B,sum)
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0]
+
+
+Counter_Name        :	GL2C_EA_RDREQ_256B
+Description         :	Number of 256-byte GL2C/EA read requests
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_EA_RDREQ_256B_sum
+Description         :	Number of 256-byte GL2C/EA read requests. Sum over GL2C instances.
+Expression          :	reduce(GL2C_EA_RDREQ_256B,sum)
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0]
+
+
+Counter_Name        :	GL2C_EA_RDREQ_32B
+Description         :	Number of 32-byte GL2C/EA read requests
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_EA_RDREQ_32B_sum
+Description         :	Number of 32-byte GL2C/EA read requests. Sum over GL2C instances.
+Expression          :	reduce(GL2C_EA_RDREQ_32B,sum)
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0]
+
+
+Counter_Name        :	GL2C_EA_RDREQ_64B
+Description         :	Number of 64-byte GL2C/EA read requests
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_EA_RDREQ_64B_sum
+Description         :	Number of 64-byte GL2C/EA read requests. Sum over GL2C instances.
+Expression          :	reduce(GL2C_EA_RDREQ_64B,sum)
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0]
+
+
+Counter_Name        :	GL2C_EA_WRREQ
+Description         :	Number of transactions (all sizes) going over the GL2C_EA_WRREQ interface for all clients. This does not include probe commands.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_EA_WRREQ_STALL
+Description         :	Number of cycles a write request was stalled.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_EA_WRREQ_LEVEL
+Description         :	The sum of the number of EA write requests in flight for all clients. This is primarily meant for measure average EA write latency. Average write latency = GL2C_PERF_SEL_EA_WRREQ_LEVEL/GL2C_PERF_SEL_EA_WRREQ.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_EA_WR_UNCACHED_32B
+Description         :	Number of 32-byte write/atomic going over the EA_wrreq interface due to uncached traffic. Note that CC mtypes can produce uncached requests, and those are included in this. A 64-byte request will be counted as 2; 128-byte as 4; 256-byte as 8.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_HIT
+Description         :	Number of cache hits
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_MISS
+Description         :	Number of cache misses.  UC reads count as misses.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GPU_UTIL
+Description         :	Percentage of the time that GUI is active
+Expression          :	100*reduce(GRBM_GUI_ACTIVE,max)/reduce(GRBM_COUNT,max)
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0]
+
+
+Counter_Name        :	GRBM_COUNT
+Description         :	Tie High - Count Number of Clocks
+Block               :	GRBM
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	GRBM_CPC_BUSY
+Description         :	The Command Processor Compute (CPC) is busy.
+Block               :	GRBM
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	GRBM_CP_BUSY
+Description         :	Any of the Command Processor (CPG/CPC/CPF) blocks are busy.
+Block               :	GRBM
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	GRBM_GUI_ACTIVE
+Description         :	The GUI is Active
+Block               :	GRBM
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	GRBM_SPI_BUSY
+Description         :	Any of the Shader Pipe Interpolators (SPI) are busy in the shader engine(s).
+Block               :	GRBM
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	GRBM_UTCL2_BUSY
+Description         :	The Unified Translation Cache Level-2 (UTCL2) block is busy.
+Block               :	GRBM
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	GRBMA_COUNT
+Description         :	Tie High - Count Number of Clocks
+Block               :	GRBMA
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GRBMA_SPI_BUSY
+Description         :	Any of the Shader Pipe Interpolators (SPI OR SQG) are busy.
+Block               :	GRBMA
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GRBMH_COUNT
+Description         :	Tie High - Count Number of Clocks
+Block               :	GRBMH
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	GRBMH_SPI_BUSY
+Description         :	Any of the Shader Pipe Interpolators (SPI OR SQG) are busy.
+Block               :	GRBMH
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SPI_CSN_BUSY
+Description         :	Number of clocks with outstanding waves (SPI or SH). Requires SPI_DEBUG_CNTL.DEBUG_PIPE_SEL to select source, DEBUG_PIPE_SEL = 1, source is CS1; DEBUG_PIPE_SEL = 2, source is CS2; DEBUG_PIPE_SEL = 3, source is CS3; default, source is CS0;
+Block               :	SPI
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SPI_CSN_NUM_THREADGROUPS
+Description         :	Number of threadgroups launched. Requires SPI_DEBUG_CNTL.DEBUG_PIPE_SEL to select source, DEBUG_PIPE_SEL = 1, source is CS1; DEBUG_PIPE_SEL = 2, source is CS2; DEBUG_PIPE_SEL = 3, source is CS3; default, source is CS0;
+Block               :	SPI
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SPI_CSN_WAVE
+Description         :	Number of waves. Requires SPI_DEBUG_CNTL.DEBUG_PIPE_SEL to select source, DEBUG_PIPE_SEL = 1, source is CS1; DEBUG_PIPE_SEL = 2, source is CS2; DEBUG_PIPE_SEL = 3, source is CS3; default, source is CS0;
+Block               :	SPI
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SPI_CSN_WINDOW_VALID
+Description         :	Clock count enabled by perfcounter_start event. Requires SPI_DEBUG_CNTL.DEBUG_PIPE_SEL to select source, DEBUG_PIPE_SEL = 1, source is CS1; DEBUG_PIPE_SEL = 2, source is CS2; DEBUG_PIPE_SEL = 3, source is CS3; default, source is CS0;
+Block               :	SPI
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SPI_RA_LDS_CU_FULL_CSN
+Description         :	Sum of CU where LDS can't take csn wave when !fits. Source is RA0
+Block               :	SPI
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SPI_RA_REQ_NO_ALLOC
+Description         :	Arb cycles with requests but no allocation. Source is RA0
+Block               :	SPI
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SPI_RA_REQ_NO_ALLOC_CSN
+Description         :	Arb cycles with CSn req and no CSn alloc. Source is RA0
+Block               :	SPI
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SPI_SWC_CSN_WR
+Description         :	Number of clocks to write CSC waves to SGPRs Requires SPI_DEBUG_CNTL.DEBUG_PIPE_SEL to select source, DEBUG_PIPE_SEL = 0, source is CS0; DEBUG_PIPE_SEL = 1, source is CS1; DEBUG_PIPE_SEL = 2, source is CS2; DEBUG_PIPE_SEL = 3, source is CS3; DEBUG_PIPE_SEL = 4, source is CS4; DEBUG_PIPE_SEL = 5, source is CS5; DEBUG_PIPE_SEL = 6, source is CS6; DEBUG_PIPE_SEL = 7, source is CS7; default, source is CS0;
+Block               :	SPI
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SPI_VWC_CSN_WR
+Description         :	Number of clocks to write CSC waves to VGPRs (need to multiply this value by 4) Requires SPI_DEBUG_CNTL.DEBUG_PIPE_SEL to select source, DEBUG_PIPE_SEL = 1, source is CS1; DEBUG_PIPE_SEL = 2, source is CS2; DEBUG_PIPE_SEL = 3, source is CS3; DEBUG_PIPE_SEL = 4, source is CS4; DEBUG_PIPE_SEL = 5, source is CS5; DEBUG_PIPE_SEL = 6, source is CS6; DEBUG_PIPE_SEL = 7, source is CS7; default, source is CS0;
+Block               :	SPI
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_DCACHE_TC_INFLIGHT_LEVEL
+Description         :	Level Counter: number of outstanding data requests to TC {level, No-Masking, nondeterministic, C2}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_DCACHE_BUSY_CYCLES
+Description         :	 Clock cycles while cache is reporting that it is busy. (No-Masking, nondeterministic, unwindowed)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_DCACHE_HITS
+Description         :	Number of cache hits. (per-SQ, per-Bank, nondeterministic)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_DCACHE_INPUT_VALID_READYB
+Description         :	Input stalled by SQC (per-SQ, nondeterministic, unwindowed)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_DCACHE_MISSES
+Description         :	Number of cache misses, includes uncached requests. (per-SQ, per-Bank, nondeterministic)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_DCACHE_MISSES_DUPLICATE
+Description         :	Number of misses that were duplicates (access to a non-resident, miss pending CL). (per-SQ, per-Bank, nondeterministic)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_DCACHE_REQ
+Description         :	Number of requests (post-bank-serialization). (per-SQ, per-Bank)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_DCACHE_REQ_READ_1
+Description         :	Number of constant cache 1 dw read requests. (per-SQ)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_DCACHE_REQ_READ_16
+Description         :	Number of constant cache 16 dw read requests. (per-SQ)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_DCACHE_REQ_READ_2
+Description         :	Number of constant cache 2 dw read requests. (per-SQ)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_DCACHE_REQ_READ_4
+Description         :	Number of constant cache 4 dw read requests. (per-SQ)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_DCACHE_REQ_READ_8
+Description         :	Number of constant cache 8 dw read requests. (per-SQ)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_ICACHE_BUSY_CYCLES
+Description         :	Clock cycles while cache is reporting that it is busy. (No-Masking, nondeterministic, unwindowed)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_ICACHE_HITS
+Description         :	Number of cache hits. (per-SQ, per-Bank, nondeterministic)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_ICACHE_INPUT_VALID_READYB
+Description         :	 Input stalled by SQC (per-SQ, nondeterministic, unwindowed)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_ICACHE_MISSES
+Description         :	Number of cache misses, includes uncached requests. (per-SQ, per-Bank, nondeterministic)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_ICACHE_MISSES_DUPLICATE
+Description         :	Number of misses that were duplicates (access to a non-resident, miss pending CL). (per-SQ, per-Bank, nondeterministic)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_ICACHE_REQ
+Description         :	Number of requests. (per-SQ, per-Bank)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_TC_DATA_READ_REQ
+Description         :	Number of data read requests to the TC (No-Masking, nondeterministic)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_TC_INST_REQ
+Description         :	Number of instruction requests to the texture cache (TC).
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_TC_REQ
+Description         :	Total number of TC requests that were issued by instruction and constant caches. (No-Masking, nondeterministic)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQC_TC_STALL
+Description         :	Valid request stalled TC request interface (no-credits). (No-Masking, nondeterministic, unwindowed)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQG_BUSY_CYCLES
+Description         :	Number of clock cycles SQG is reporting that it is busy (per shader engine). SQG_PERF_SEL_BUSY_CYCLES.
+Block               :	SQG
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQG_CYCLES
+Description         :	Number of SQG clock cycles (per shader engine). SQG_PERF_SEL_CYCLES.
+Block               :	SQG
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQG_ITEMS
+Description         :	Sum of work items processed by SQG-tracked waves. Useful for computing average wave occupancy across pipeline stages (per shader engine). SQG_PERF_SEL_ITEMS.
+Block               :	SQG
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQG_MSG
+Description         :	Number of S_SENDMSG instructions issued by waves observed by SQG (per shader engine). SQG_PERF_SEL_MSG.
+Block               :	SQG
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQG_REFCLKS
+Description         :	Number of SQG reference clock cycles (per shader engine). SQG_PERF_SEL_REFCLKS.
+Block               :	SQG
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQG_WAVES_INITIAL_PREFETCH
+Description         :	Number of waves that issued an initial instruction prefetch (per shader engine). SQG_PERF_SEL_WAVES_INITIAL_PREFETCH.
+Block               :	SQG
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQG_WAVES_RESTORED
+Description         :	Number of waves restored by context-switch (per shader engine). SQG_PERF_SEL_WAVES_RESTORED.
+Block               :	SQG
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQG_WAVES_SAVED
+Description         :	Number of waves saved by context-switch (per shader engine). SQG_PERF_SEL_WAVES_SAVED.
+Block               :	SQG
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_BUSY_CYCLES
+Description         :	Number of clock cycles there are active waves in a shader engine (as reported by the distributed sequencer). This value does not denote the number of active waves, only the clock cycle in which any wave is present in a SE. This value is returned on a per-shader engine basis in clock cycles.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_CYCLES
+Description         :	Clock cycles. Value is returned per-SIMD.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_IFETCH_LEVEL
+Description         :	Number of inflight instruction fetch requests from the cache. This is a value returned per-shader engine. Best used with accumulate() functions as part of a derived counter.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_IFETCH_REQS
+Description         :	Number of instruction fetch requests to SQC cache. {nondeterministic, unwindowed}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INSTS_BRANCH_TAKEN_HIT_IS
+Description         :	Number of Branch instructions issued which were taken and hit is the IS memory.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INSTS_FLAT
+Description         :	Total number of FLAT instructions issued. When used in combination with SQ_ACTIVE_INST_FLAT (cycle count for executing instructions) the average latency of FLAT instruction execution can be calculated (SQ_ACTIVE_INST_FLAT / SQ_INSTS). This value is returned per-SE (aggregate of values in SIMDs in the SE).
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INSTS_LDS
+Description         :	Total number of LDS instructions issued (including FLAT). This value is returned per-SE (aggregate of values in SIMDs in the SE). See AMD ISAs for more information on LDS instructions.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INSTS_SALU
+Description         :	Total Number of SALU (Scalar ALU) instructions issued. This value is returned per-SE (aggregate of values in SIMDs in the SE). See AMD ISAs for more information on SALU instructions.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INSTS_SENDMSG
+Description         :	Total number of Sendmsg (typically an interrupt to the CPU host) instructions issued. This value is returned per-SE (aggregate of values in SIMDs in the SE). See AMD ISAs for more information on Sendmsg instructions.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INSTS_SMEM
+Description         :	Total number of SMEM (Scalar Memory Read) instructions issued. This value is returned per-SE (aggregate of values in SIMDs in the SE). See AMD ISAs for more information on SMEM instructions.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INSTS_SMEM_NORM
+Description         :	Number of SMEM instructions issued normalized to match the level of memory accessed (i.e. scratch, global, etc). This normalized value is designed to give a hint of high cost memory actions being used. The formula used to calculate this value is the following (INST_COUNT *2 for load/store; INST_COUNT*2 atomic; INST_COUNT*2 memtime; INST_COUNT*4 wb/inv). This value is returned per-SE (aggregate of values in SIMDs in the SE).
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INSTS_VALU
+Description         :	The number of VALU (Vector ALU) instructions issued. The value is returned per-SE (aggregate of values in SIMDs in the SE). See AMD ISAs for more information on VALU instructions.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INSTS_VALU_EXEC_SKIPPED
+Description         :	Number of valu instructions completely skipped (wave32, or both halves of a wave64). {nondeterministic}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INSTS_VALU_TRANS32
+Description         :	Number of 32-bit transcendental VALU instructions issued (the type which can be co-executed with main-pipe instructions) excluding skipped instructions. {emulated}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INST_CYCLES_VMEM
+Description         :	The number of cycles needed to send addr and data for VMEM (lds, buffer, image, flat, scratch, global) instructions, windowed by perf_en. This value is returned on a per-SE (aggregate of values in SIMDs in the SE) basis with units in quad-cycles(4 cycles).
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INST_CYCLES_VMEM_LOAD
+Description         :	Number of cycles needed to send addr and data for VMEM loads (lds, buffer, image, flat, scratch, global) instructions. {emulated, C1}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INST_CYCLES_VMEM_STORE
+Description         :	Number of cycles needed to send addr and data for VMEM stores & atomics (lds, buffer, image, flat, scratch, global) instructions. {emulated, C1}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INST_LEVEL_LDS
+Description         :	Number of in-flight LDS instructions. This value represents the number of instructions each wave spends executing instructions accessing the local data store (data shared between SIMDs on the same CU). Set next counter to ACCUM_PREV and divide by INSTS_LDS for average latency. Includes FLAT instructions. This value is returned on a per-SE (aggregate of values in SIMDs in the SE) basis.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INST_LEVEL_SMEM
+Description         :	Number of in-flight SMEM instructions (*2 load/store; *2 atomic; *2 memtime; *4 wb/inv). Set next counter to ACCUM_PREV and divide by INSTS_SMEM for average latency per smem request. Falls slightly short of total request latency because some fetches are divided into two requests that may finish at different times and this counter collects the average latency of the two. This value is returned on a per-SE (aggregate of values in SIMDs in the SE) basis.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_ITEMS
+Description         :	Number of valid items per wave. This value is returned on a per-SE (aggregate of values in SIMDs in the SE) basis.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_ITEMS_VALU
+Description         :	number of active threads per VALU instruction (0-64).{emulated}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_ITEM_CYCLES_VALU
+Description         :	Number of item-cycles used to execute VALU operations (similar to INST_CYCLES_VALU but multiplied by number of active workitems). {emulated, C1}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_LEVEL_WAVES
+Description         :	Track the number of waves. Set ACCUM_PREV for the next counter to use this. This value is returned on a per-SIMD basis.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_WAIT_ANY
+Description         :	Number of wave-cycles spent waiting for anything (per-simd, nondeterministic). Units in quad-cycles(4 cycles)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_WAIT_INST_ANY
+Description         :	Number of wave-cycles spent waiting for any instruction issue. Units in quad-cycles(4 cycles).
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_WAVES_32
+Description         :	Count number of wave32s sent to SQs. {emulated, global, C1}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_WAVES
+Description         :	Count number of waves sent to distributed sequencers (SQs). This value represents the number of waves that are sent to each SQ. This only counts new waves sent since the start of collection (for dispatch profiling this is the timeframe of kernel execution, for agent profiling it is the timeframe between start_context and read counter data). A sum of all SQ_WAVES values will give the total number of waves started by the application during the collection timeframe. Returns one value per-SE (aggregates of SIMD values).
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_WAVES_sum
+Description         :	Gives the total number of waves currently enqueued by the application during the collection timeframe (for dispatch profiling this is the timeframe of kernel execution, for agent profiling it is the timeframe between start_context and read counter data). See SQ_WAVES for more details.
+Expression          :	reduce(SQ_WAVES,sum)
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0]
+
+
+Counter_Name        :	SQ_WAVE_CYCLES
+Description         :	The cycles spent executing waves in the CUs. This value is reported per-SE (aggregates of SIMD values) and is nondeterministic. Units are in quad-cycles (4 cycles). Useful for determining how much time is spent executing wave code vs overhead/waiting. Low cycle count relative to actual number of cycles processed by the CU can indicate that the CU is stalling or is overloaded.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INST_CYCLES_VALU_WMMA
+Description         :	Number of cycles of work sent for wmma. {emulated}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INSTS_VEC32_VALU_WMMA
+Description         :	Number of valu WMMA instructions issued per vec32. {emulated}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_VALU_WMMA_FLOP_FP32
+Description         :	SGEMM flop, only report 1 per issue cycle, it stands for 128 Ops per SIMD32. {emulated, windowed, deterministic}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_VALU_WMMA_FLOP_FP16
+Description         :	HPGEMM flop, only report 1 per issue cycle, it stands for 2048 Ops per SIMD32, sparse will report 2 per issue cycle.. {emulated, windowed, deterministic}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_VALU_WMMA_FLOP_FP8
+Description         :	FP8 GEMM flop, only report 1 per issue cycle, it stands for 4096 Ops per SIMD32, sparse will report 2 per issue cycle. Count as FP8 is the largest input data type (other input is FP4, FP6 or FP8).. {emulated, windowed, deterministic}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_VALU_WMMA_FLOP_FP6
+Description         :	FP6 GEMM flop, only report 1 per issue cycle, it stands for 8192 Ops per SIMD32, sparse will report 2 per issue cycle (but there is no sparse currently). Count as FP6 is the largest input data type (other input is FP4 or FP6).. {emulated, windowed, deterministic}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_VALU_WMMA_FLOP_FP4
+Description         :	FP4 GEMM flop, only report 1 per issue cycle, it stands for 8192 Ops per SIMD32, sparse will report 2 per issue cycle (but there is no sparse currently). Count as FP4 if both sources are FP4.. {emulated, windowed, deterministic}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_VALU_WMMA_FLOP_F6F4
+Description         :	F6 or F4 GEMM flop, only report 1 per issue cycle, it stands for 4096 Ops per SIMD32, sparse will report 2 per issue cycle. Mixed precision WMMA counts as FLOP_F6F4 if input operands are only F6 and F4 (not F8). If any are F8, it counts as FLOP_F8. {emulated, windowed, deterministic}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_VALU_WMMA_FLOP_BF16
+Description         :	BF16GEMM flop, only report 1 per issue cycle, it stands for 2048 Ops per SIMD32, sparse will report 2 per issue cycle.. {emulated, windowed, deterministic}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_VALU_WMMA_FLOP_I8
+Description         :	I8GEMM flop, only report 1 per issue cycle, it stands for 4096 Ops per SIMD32, sparse will report 2 per issue cycle.. {emulated, windowed, deterministic}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INSTS_VEC32_LDS_ATOMIC_RTN
+Description         :	Number of wave32 LDS atomics with return instructions issued. Wave64 may count 1 or 2, depending on what gets issued. {emulated, C1}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TA_BUSY_avr
+Description         :	TA block is busy. Average over TA instances.
+Expression          :	reduce(TX_VCA_VCA_BUSY,avr)
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0]
+
+
+Counter_Name        :	TX_VCA_ADDR_STALLED_BY_VMW_CYCLES
+Description         :	Cycles any row addr path stalled by TC. Perf_windowing not supported for this counter.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VCA_BUFFER_ATOMIC_WAVEFRONTS
+Description         :	Buffer atomic vec32 packets processed by VCA.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VCA_BUFFER_LOAD_WAVEFRONTS
+Description         :	Buffer load vec32 packets processed by VCA.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VCA_BUFFER_STORE_WAVEFRONTS
+Description         :	Buffer store vec32 packets processed by VCA.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VCA_BUFFER_TOTAL_CYCLES
+Description         :	Buffer cycles issued to TC.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VCA_BUFFER_WAVEFRONTS
+Description         :	Buffer vec32 packets processed by VCA both rows.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VCA_FLAT_ATOMIC_WAVEFRONTS
+Description         :	Flat atomic vec32 packets processed by VCA.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VCA_FLAT_LOAD_WAVEFRONTS
+Description         :	Flat load vec32 packets processed by VCA.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VCA_FLAT_STORE_WAVEFRONTS
+Description         :	Flat store vec32 packets processed by VCA.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VCA_FLAT_WAVEFRONTS
+Description         :	Flat vec32 packets processed by VCA both rows.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VCA_TOTAL_WAVEFRONTS
+Description         :	Total vec32 packets processed by VCA both rows.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VCD_TD_BUSY
+Description         :	TD is processing or waiting for data. Perf_Windowing not supported for this counter.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VCD_VMW_DATA_STALL
+Description         :	TD is stalled waiting for TC data. Perf_Windowing not supported for this counter.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_ATOMIC_SETCONFLICT_STALL
+Description         :	Set conflict stall on an atomic
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_DATA_FIFO_STALL
+Description         :	TCP stalls VCA req due to data fifo full
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_GATE_EN1
+Description         :	TCP interface clocks are turned on. Not Windowed.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_GATE_EN2
+Description         :	TCP core clocks are turned on. Not Windowed.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_GL1_PENDING_STALL
+Description         :	RQ Arbitration stall due to waiting for response from GL1. Not Windowed. Row0 Event
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_GL1_REQ_ATOMIC_WITHOUT_RET
+Description         :	Total atomic without return requests to GL1.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_GL1_REQ_ATOMIC_WITH_RET
+Description         :	Total atomic with return requests to GL1.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_GL1_REQ_READ
+Description         :	Total read requests to GL1.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_GL1_REQ_READ_128B
+Description         :	Total read requests to GL1 with 128B size.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_GL1_REQ_READ_64B
+Description         :	Total read requests to GL1 with 64B size.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_GL1_REQ_WRITE
+Description         :	Total write requests to GL1.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_GL1_VMW_BACK_PRESSURE
+Description         :	TCP has request to send to GL1 but it is out of credits. Not Windowed.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_GL1_VMW_RDRET_STALL
+Description         :	Write to cache stalled by read return from GL1. Row0 Event
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_GL1_VMW_RDRET_STALL_ROW1
+Description         :	Write to cache stalled by read return from GL1. Row1 event
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_LFIFO_STALL
+Description         :	Memory latency fifo full. Row0 Event
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_LFIFO_STALL_ROW1
+Description         :	Memory latency fifo full. Row1 Event
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_MEM_REQ_FIFO_STALL
+Description         :	Stall due to memory request fifo full
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_READ_SETCONFLICT_STALL
+Description         :	Set conflict stall on a read
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_REQ
+Description         :	Total cache line accesses
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_REQ_MISS
+Description         :	Total cache requests that missed
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_REQ_READ
+Description         :	Total cache read requests
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_REQ_WRITE
+Description         :	Total cache write requests
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_UTCL0_LFIFO_FULL
+Description         :	Count of cycles UTCL0 LFIFO is full
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_UTCL0_MISS_UNDER_MISS
+Description         :	Count of UTCL0 Miss under Misses or Duplicate Misses
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_UTCL0_PERMISSION_MISS
+Description         :	Count of UTCL0 Permission Misses
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_UTCL0_REQUEST
+Description         :	Count of Requests to UTCL0
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_UTCL0_STALL_INFLIGHT_MAX
+Description         :	Count of cycles UTCL0 is stalled due to Inflight Max
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_UTCL0_STALL_LFIFO_NOT_RES
+Description         :	Count of cycles UTCL0 is stalled due to LFIFO entry not Resident
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_UTCL0_STALL_MULTI_MISS
+Description         :	Count of cycles UTCL0 is stalled due to arbitrated multiple misses
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_UTCL0_STALL_THRASHING_STALL
+Description         :	Count of stalls caused by stall-based thrashing feature in each probe.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_UTCL0_STALL_UTCL1_REQ_OUT_OF_CREDITS
+Description         :	Count of cycles UTCL0 is stalled due to insufficient credits to UTCL1
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_UTCL0_TRANSLATION_HIT
+Description         :	Count of UTCL0 Translation Hits
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_UTCL0_TRANSLATION_MISS
+Description         :	Count of UTCL0 Translation Misses
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_UTCL0_UTCL1_INFLIGHT
+Description         :	Count of inflight UTCL1 requests. Not windowed.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_VCA_REQ_STATE_READ
+Description         :	Number of state reads (start of a wave instruction)
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_VCD_DATA_CYCLE_STALL
+Description         :	Read pipe stall due to TC_TD data interface cycling
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_VMW_VCA_REQ_STALL
+Description         :	TCP stalls VCA req interface.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_VMW_LATENCY
+Description         :	Total TCP instruction latency (from first clock of instruction entering to first clock of instruction leaving), divide by TX_VMW_VCA_REQ_STATE_READ to average instruction latency.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VMW_WRITE_SETCONFLICT_STALL
+Description         :	Set conflict stall on a write
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	TX_VCA_VCA_BUSY
+Description         :	Cycles VCA block is busy. Perf_windowing not supported for this counter.
+Block               :	TCP
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	WRITE_SIZE
+Description         :	The total kilobytes written to the video memory. This is measured with all extra fetches and any cache or memory effects taken into account.
+Expression          :	GL2C_WRITE_SECTORS_sum*32/1024
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0]
+
+
+Counter_Name        :	WriteSize
+Description         :	The total kilobytes written to the video memory. This is measured with all extra fetches and any cache or memory effects taken into account.
+Expression          :	WRITE_SIZE
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0]
+
+
+Counter_Name        :	GL2C_ALL_GCR_INV_EVICT
+Description         :	Number of cache line evictions/invalidations due to gcr request.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_ALL_GCR_WB_WRITEBACK
+Description         :	Number of cache line writeback due to gcr request.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_ATOMIC_SECTORS
+Description         :	Total number of 32B data sectors in atomic requests
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_BYPASS_REQ
+Description         :	total number of client bypass requests. This is measured at tag block.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_EA_ATOMIC
+Description         :	Number of transactions going over the EA_wrreq interface that are actually atomic requests for all clients.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_EA_ATOMIC_LEVEL
+Description         :	The sum of the number of EA atomics in flight for all clients. This is primarily meant for measure average EA atomic latency. Average atomic latency = GL2C_PERF_SEL_EA_WRREQ_ATOMIC_LEVEL/GL2C_PERF_SEL_EA_WRREQ_ATOMIC.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_EA_RDREQ_LEVEL
+Description         :	The sum of the number of GL2C/EA read requests in flight for all clients. This is primarily meant for measure average EA read latency. Average read latency = GL2C_PERF_SEL_EA_RDREQ_LEVEL/GL2C_PERF_SEL_EA_RDREQ.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_EA_RD_UNCACHED_32B
+Description         :	Number of uncached write/atomic requests issued to main memory.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_IB_REQ
+Description         :	Number of requests through the IB. This measures the raw request count from graphics clients going to this GL2C.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_IB_STALL
+Description         :	Number of cycles the IB output was stalled.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_LATENCY_FIFO_FULL
+Description         :	Number of cycles the latency fifo was full.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_NC_REQ
+Description         :	Number of NC mytpe requests of all types. This is measured at output_fifos block.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_NORMAL_EVICT
+Description         :	Number of evictions due to requests that are not invalidate or probe requests.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_NORMAL_WRITEBACK
+Description         :	Number of writebacks due to requests that are not writeback requests.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_READ_SECTORS
+Description         :	total number of 32B data sectors in read requests.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_RW_REQ
+Description         :	Number of RW mtype requests of all types. This is measured at output_fifos block.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_SRC_FIFO_FULL
+Description         :	Number of cycles the src fifo was expected to be full as measured at the IB block.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_TAG_STALL
+Description         :	Number of cycles the normal request pipeline in the tag was stalled for any reason. Normally, stalls of this nature are measured exactly from one point the pipeline, but that is not the case for this counter. Probes can stall the pipeline at a variety of places, and there is no single point that can reasonably measure the total stalls accurately.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_TOO_MANY_EA_WRREQS_STALL
+Description         :	Number of cycles the GL2C could not send a EA write request because it already reached its maximum number of pending EA write requests.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_WRITEBACK
+Description         :	Number of dirty lines written back to main memory.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_WRITE_32_REQ
+Description         :	Number of 32 byte write requests, includes re-compressed writes. This is measured at the output_fifos block.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_WRITE_SECTORS
+Description         :	total number of 32B data sectors in write requests.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_WRITE_SECTORS_sum
+Description         :	Total number of 32B data sectors in write requests. Sum over GL2C instances.
+Expression          :	reduce(GL2C_WRITE_SECTORS,sum)
+SPM                 :	Not Supported
+Dimensions          :	DIMENSION_INSTANCE[0:0]
+
+
+Counter_Name        :	GL2C_ATOMIC
+Description         :	Number of atomic requests of all types. This is measured at output_fifos block.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_BUSY
+Description         :	Number of cycles we have a request pending. Not windowable.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_CYCLE
+Description         :	Number of cycles. Not windowable.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_EA_RDREQ_DRAM
+Description         :	Number of GL2C/EA read requests (either 32-byte, 64-byte, 96-byte or 128-byte or 256-byte) destined for DRAM (MC).
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_EA_WRREQ_DRAM
+Description         :	Number of GL2C/EA write requests (either 32-byte, 64-byte, 96-byte or 128-byte) destined for DRAM (MC).
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_READ
+Description         :	Number of read requests, including compressed reads and metadata reads. This is measured at output_fifos block.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_READ_32_REQ
+Description         :	Number of uncompressed 32 byte read requests. This is measured at the output_fifos block.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_REQ
+Description         :	Number of requests of all types. This is measured at the tag block. This may be more than the number of requests arriving at the GL2C, but it is a good indication of the total amount of work that needs to be performed.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_STREAM_REQ
+Description         :	NUMBER OF Stream Requests.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	GL2C_WRITE
+Description         :	Number of write requests. This is measured at the output_fifos block.
+Block               :	GL2C
+SPM                 :	Supported
+Dimensions          :	DIMENSION_INSTANCE[0:103] DIMENSION_AID[0:1]
+
+
+Counter_Name        :	SQC_ICACHE_INFLIGHT_LEVEL
+Description         :	Level count total outstanding transactions in instruction cache (per-SQ, nondeterministic)
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INSTS_ALL
+Description         :	Number of all instructions issued. {emulated, C1}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INSTS_TEX
+Description         :	Number of image and buffer instructions issued.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INSTS_VALU_TRANS
+Description         :	Number of transcendental VALU instructions issued.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INST_CYCLES_LDS
+Description         :	Number of cycles needed to send addr and data for LDS indexed instructions.
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INST_CYCLES_TEX
+Description         :	Number of cycles needed to send addr and data for TEX (buffer, image) instructions. {emulated}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+
+Counter_Name        :	SQ_INST_CYCLES_FLAT
+Description         :	Number of cycles needed to send addr and data for FLAT (flat, scratch, global) instructions. {emulated}
+Block               :	SQ
+SPM                 :	Supported
+Dimensions          :	DIMENSION_WGP[0:8] DIMENSION_SHADER_ARRAY[0:1] DIMENSION_SHADER_ENGINE[0:1] DIMENSION_XCC[0:7]
+
+

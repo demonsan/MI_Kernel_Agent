@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = (!isNAN(64'F(S0.f32)) && !isNAN(64'F(S1.f32)));
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_U_F32                                                                           88
+
+Set the per-lane condition code to 1 iff the first input is not orderable to the second input. Store the result into
+the EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = (isNAN(64'F(S0.f32)) || isNAN(64'F(S1.f32)));
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_NGE_F32                                                                         89
+
+Set the per-lane condition code to 1 iff the first input is not greater than or equal to the second input. Store the
+result into the EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = !(S0.f32 >= S1.f32);
+  // With NAN inputs this is not the same operation as <
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_NLG_F32                                                                         90
+
+Set the per-lane condition code to 1 iff the first input is not less than or greater than the second input. Store the
+result into the EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = !(S0.f32 <> S1.f32);
+  // With NAN inputs this is not the same operation as ==
+  // D0 = VCC in VOPC encoding.
+
+
+
+
+V_CMPX_NGT_F32                                                                         91
+
+Set the per-lane condition code to 1 iff the first input is not greater than the second input. Store the result into
+the EXEC mask and to VCC or a scalar register.
+
+
+  EXEC.u64[laneId] = D0.u64[laneId] = !(S0.f32 > S1.f32);
+  // With NAN inputs this is not the same operation as <=
+
+
+
+
+12.9. VOPC Instructions                                                                                239 of 600

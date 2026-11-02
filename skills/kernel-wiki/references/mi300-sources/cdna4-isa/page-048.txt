@@ -1,0 +1,22 @@
+CDNA4 Instruction Set Architecture
+
+
+CVT_PK_F16_F32                                                     ASHR_PK_I8_I32
+CVT_PK_BF16_F32                                                  ASHR_PK_U8_I32
+CVT_F32_BF16
+
+Convert instructions with SCALE add an 8-bit exponent bias (E8M0, bias of 127) to each F4/F6/F8 value. Each
+exponent bias is shared by a block of 32 values along the K dimension.
+
+For example, conversion from FP32 to FP6 (16x16x128):
+   • Source data is in VGPRs 0..31, with K=0..31 for M=0 in lane0, M=1 in lane1 etc up to M=15 in lane 15; then
+    K=32..63 in lanes 16..31; K=64..96 in lanes 32..48; and K=96..127 in lanes 48..63.
+   • Result data is in VGPRs 0..5, with K and M distributed similarly (lanes0..15 has K=0..31 and M=0..15).
+   • Exponent biases: the VGPR holds one set of exponent biases in bits [30:23] (typical float32 exponent
+    position).
+
+
+
+
+
+6.7. Packed Math                                                                                       40 of 600

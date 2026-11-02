@@ -1,0 +1,61 @@
+CDNA4 Instruction Set Architecture
+
+
+S_MEMREALTIME                                                                         37
+
+Return current 64-bit RTC.
+
+
+
+S_DCACHE_DISCARD                                                                       40
+
+Discard one dirty scalar (L0) data cache line. A cache line is 64 bytes.
+
+Typically, dirty cachelines (one which have been written by the shader) are written back to memory, but this
+instruction allows the shader to invalidate and not write back cachelines which it has previously written. This
+is a performance optimization to be used when the shader knows it no longer needs that data.
+
+Address is calculated the same as S_STORE_DWORD, except the 6 LSBs are ignored to get the 64 byte aligned
+address. LGKM count is incremented by 1 for this opcode.
+
+
+
+S_DCACHE_DISCARD_X2                                                                    41
+
+Discard two consecutive dirty scalar (L0) data cache lines. A cache line is 64 bytes.
+
+Typically, dirty cachelines (one which have been written by the shader) are written back to memory, but this
+instruction allows the shader to invalidate and not write back cachelines which it has previously written. This
+is a performance optimization to be used when the shader knows it no longer needs that data.
+
+Address is calculated the same as S_STORE_DWORD, except the 6 LSBs are ignored to get the 64 byte aligned
+address. LGKM count is incremented by 2 for this opcode.
+
+
+
+S_BUFFER_ATOMIC_SWAP                                                                  64
+
+Swap an unsigned 32-bit integer value in the data register with a location in a scalar buffer surface.
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].b32;
+  MEM[addr].b32 = DATA.b32;
+  RETURN_DATA.b32 = tmp
+
+
+
+
+S_BUFFER_ATOMIC_CMPSWAP                                                              65
+
+Compare two unsigned 32-bit integer values stored in the data comparison register and a location in a scalar
+buffer surface. Modify the memory location with a value in the data source register iff the comparison is equal.
+
+
+  addr = CalcScalarBufferAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u32;
+  src = DATA[31 : 0].u32;
+
+
+
+12.6. SMEM Instructions                                                                               159 of 600

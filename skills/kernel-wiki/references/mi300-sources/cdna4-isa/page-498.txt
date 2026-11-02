@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+DS_READ_B64                                                                            118
+
+Load 64 bits of data from a data share into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  RETURN_DATA[31 : 0] = MEM[addr + OFFSET.u32].b32;
+  RETURN_DATA[63 : 32] = MEM[addr + OFFSET.u32 + 4U].b32
+
+
+
+
+DS_READ2_B64                                                                           119
+
+Load 64 bits of data from one location in a data share and then 64 bits of data from a second location in a data
+share and store the results into a 128-bit vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  RETURN_DATA[31 : 0] = MEM[addr + OFFSET0.u32 * 8U].b32;
+  RETURN_DATA[63 : 32] = MEM[addr + OFFSET0.u32 * 8U + 4U].b32;
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  RETURN_DATA[95 : 64] = MEM[addr + OFFSET1.u32 * 8U].b32;
+  RETURN_DATA[127 : 96] = MEM[addr + OFFSET1.u32 * 8U + 4U].b32
+
+
+
+
+DS_READ2ST64_B64                                                                       120
+
+Load 64 bits of data from one location in a data share and then 64 bits of data from a second location in a data
+share and store the results into a 128-bit vector register. Treat each offset as an index and multiply by a stride
+of 64 elements (256 bytes) to generate an offset for each DS address.
+
+
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  RETURN_DATA[31 : 0] = MEM[addr + OFFSET0.u32 * 512U].b32;
+  RETURN_DATA[63 : 32] = MEM[addr + OFFSET0.u32 * 512U + 4U].b32;
+  addr = CalcDsAddr(ADDR.b32, 0x0, 0x0);
+  RETURN_DATA[95 : 64] = MEM[addr + OFFSET1.u32 * 512U].b32;
+  RETURN_DATA[127 : 96] = MEM[addr + OFFSET1.u32 * 512U + 4U].b32
+
+
+
+
+DS_ADD_RTN_F64                                                                        124
+
+Add a double-precision float value in the data register to a location in a data share. Store the original value from
+data share into a vector register.
+
+
+  tmp = MEM[ADDR].f64;
+  MEM[ADDR].f64 += DATA.f64;
+  RETURN_DATA = tmp
+
+
+
+
+
+12.12. LDS Instructions                                                                                 490 of 600

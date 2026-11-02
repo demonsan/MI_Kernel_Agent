@@ -1,0 +1,55 @@
+CDNA4 Instruction Set Architecture
+
+
+  Description    Vector instruction taking two inputs and producing a comparison result. Can be followed
+                by a 32- bit literal constant. Vector Comparison operations are divided into three groups:
+
+                               • those which can use any one of 16 comparison operations,
+                               • those which can use any one of 8, and
+                               • those which have a single comparison operation.
+
+The final opcode number is determined by adding the base for the opcode family plus the offset from the
+compare op. Every compare instruction writes a result to VCC (for VOPC) or an SGPR (for VOP3). Additionally,
+compare instruction have variants that also writes to the EXEC mask. The destination of the compare result is
+VCC when encoded using the VOPC format, and can be an arbitrary SGPR when encoded in the VOP3 format.
+
+Comparison Operations
+
+                                        Table 81. Comparison Operations
+
+Compare Operation    Opcode     Description
+                          Offset
+Sixteen Compare Operations (OP16)
+F                      0          D.u = 0
+LT                     1          D.u = (S0 < S1)
+EQ                     2          D.u = (S0 == S1)
+LE                     3          D.u = (S0 <= S1)
+GT                     4          D.u = (S0 > S1)
+LG                     5          D.u = (S0 <> S1)
+GE                     6          D.u = (S0 >= S1)
+O                      7          D.u = (!isNaN(S0) && !isNaN(S1))
+U                      8          D.u = (!isNaN(S0) || !isNaN(S1))
+NGE                   9          D.u = !(S0 >= S1)
+NLG                   10         D.u = !(S0 <> S1)
+NGT                   11         D.u = !(S0 > S1)
+NLE                   12         D.u = !(S0 <= S1)
+NEQ                   13         D.u = !(S0 == S1)
+NLT                   14         D.u = !(S0 < S1)
+TRU                   15         D.u = 1
+Eight Compare Operations (OP8)
+F                      0          D.u = 0
+LT                     1          D.u = (S0 < S1)
+EQ                     2          D.u = (S0 == S1)
+LE                     3          D.u = (S0 <= S1)
+GT                     4          D.u = (S0 > S1)
+LG                     5          D.u = (S0 <> S1)
+GE                     6          D.u = (S0 >= S1)
+TRU                   7          D.u = 1
+
+                                             Table 82. VOPC Fields
+
+
+
+
+
+13.3. Vector ALU Formats                                                                              573 of 600

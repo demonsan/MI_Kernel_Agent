@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+
+DS_INC_RTN_U64                                                                         99
+
+Increment an unsigned 64-bit integer value from a location in a data share with wraparound to 0 if the value
+exceeds a value in the data register. Store the original value from data share into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = tmp >= src ? 0ULL : tmp + 1ULL;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+DS_DEC_RTN_U64                                                                        100
+
+Decrement an unsigned 64-bit integer value from a location in a data share with wraparound to a value in the
+data register if the decrement yields a negative value. Store the original value from data share into a vector
+register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = ((tmp == 0ULL) || (tmp > src)) ? src : tmp - 1ULL;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+DS_MIN_RTN_I64                                                                         101
+
+Select the minimum of two signed 64-bit integer inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value. Store the original value from data share
+into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+  tmp = MEM[addr].i64;
+  src = DATA.i64;
+  MEM[addr].i64 = src < tmp ? src : tmp;
+  RETURN_DATA.i64 = tmp
+
+
+
+
+DS_MAX_RTN_I64                                                                        102
+
+Select the maximum of two signed 64-bit integer inputs, given two values stored in the data register and a
+location in a data share. Update the data share with the selected value. Store the original value from data share
+into a vector register.
+
+
+  addr = CalcDsAddr(ADDR.b32, OFFSET0.b32, OFFSET1.b32);
+
+
+12.12. LDS Instructions                                                                                 485 of 600

@@ -1,0 +1,56 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ ID     Event                          Unit             Definition
+ 90    SQ_INST_CYCLES_VMEM_WR  Qcycles        # of quad-cycles needed to send addr and cmd data for VMEM write
+                                                                 instructions
+ 91    SQ_INST_CYCLES_VMEM_RD  Qcycles        # of quad-cycles needed to send addr and cmd data for VMEM read
+                                                                 instructions
+ 92    SQ_INST_CYCLES_SMEM      Qcycles        # of quad-cycles needed to execute scalar memory reads
+ 93    SQ_INST_CYCLES_SALU       Qcycles        # of quad-cycles needed to execute non-memory read scalar opera-
+                                                                  tions
+ 94    SQ_VALU_MFMA_BUSY_CY-     cycles         # of cycles the MFMA ALU is busy
+       CLES
+ 95    SQ_VALU_MFMA_COEXEC_CY- cycles         # of cycles in which MFMA VALU was busy and a normal VALU
+       CLES                                                  instruction was issued
+ 96    SQ_THREAD_CYCLES_VALU    Cycles         # of VALU is in used times number of active threads
+
+2.1.6. Instruction Cache and Scalar Data Cache
+
+Table 6. SQ Perfmons: Instruction Cache and Scalar Data Cache
+ ID     Event                          Unit             Definition
+ 97    SQ_IFETCH                  #             # of instruction fetch requests measured from SQ
+ 98    SQC_ICACHE_REQ            #             # of instruction fetch requests measured from SQC
+ 99    SQC_ICACHE_HITS           #             # of instruction cache lookup hits
+ 100    SQC_ICACHE_MISSES         #             # of instruction cache lookup misses
+ 101   SQC_DCACHE_REQ           #             # of scalar data cache lookups
+ 102   SQ_INSTS_SMEM_NORM      #             # of normalized scalar data cache requests, used for SMEM latency
+                                                  measurement
+ 103   SQC_DCACHE_HITS           #             # of scalar data cache lookup hits
+ 104   SQC_DCACHE_MISSES        #             # of scalar data cache lookup hits
+ 105   SQC_DCACHE_ATOMIC        #             # of scalar data cache atomic requests
+ 106   SQC_DCACHE_REQ_READ_1   #             # of dwordx1 requests from scalar data cache
+ 107   SQC_DCACHE_REQ_READ_2   #             # of dwordx2 requests from scalar data cache
+ 108   SQC_DCACHE_REQ_READ_4   #             # of dwordx4 requests from scalar data cache
+ 109   SQC_DCACHE_REQ_READ_8   #             # of dwordx8 requests from scalar data cache
+ 110   SQC_DCACHE_REQ_READ_16  #             # of dwordx16 requests from scalar data cache
+ 111   SQC_TC_REQ                #             # of L2 cache requests issued by instruction and constant caches
+ 112   SQC_TC_INST_REQ           #             # of L2 cache requests issued by instruction cache
+ 113   SQC_TC_DATA_READ_REQ     #             # of L2 cache read requests issued by scalar data cache
+ 114   SQC_TC_DATA_WRITE_REQ    #             # of L2 cache write requests issued by scalar data cache
+ 115    SQC_TC_DATA_ATOMIC_REQ   #             # of L2 cache atomic requests issued by scalar data caches
+ 116    SQC_DCACHE_INPUT_-        Cycles         # of cycles SQ requsts to scalar data cache are stalled
+       VALID_READYB
+                                                                                                    ////
+ 117    SQC_TC_STALL                Cycles         # of cycles SQC requsts to L2 cache are stalled ////
+
+2.1.7. Level Counting and Latency Measurement
+
+Table 7. SQ Perfmons: Level Counting
+
+
+
+
+
+Ver. 0.2                                                                                 10 of 31

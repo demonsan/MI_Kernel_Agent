@@ -1,7 +1,7 @@
 # 参数化设计与 tuning 搜索空间剪枝 — DRAFT
 
-> INTERNAL-ONLY。阶段一的设计交付物规范。
-> 变更分级见 [change-classes.md](../policies/change-classes.md)；阶段划分见 [two-phase.md](../loop/two-phase.md)。
+> INTERNAL-ONLY。**仅在申请可选的阶段二集成时**，此文要求对已验收阶段一原型补齐的设计交付物；独立语料/原型出口不因此被阻断。
+> 变更分级见 [change-classes.md](../policies/change-classes.md)；阶段划分见 [two-phase.md](../loop/two-phase.md)。所有候选在实现前已按 [D1–D3 设计卡](kernel-design.md) 做本候选数学等价/资源估算/数据流 DAG；本文只在申请阶段二时补充**跨 shape 的参数轴、扩展包线及剪枝算法**，不能替代前置设计卡。
 
 ## 1. 目标：让集成「天生就是 Class A」
 
@@ -13,7 +13,7 @@
 | 灰色地带 | 每次都要判级、都要双 worker 介入 | 显著收窄 |
 | Class B 的含义 | 常态 | **设计缺口的信号** |
 
-所以阶段一必须回答：
+所以**若要进入阶段二**，阶段一或后续准备阶段必须回答：
 
 > 这个 kernel 打算支持多大的 tile 范围？
 > 哪些流水行为可以由模板参数调节，哪些是固定结构？
@@ -21,7 +21,7 @@
 
 阶段二只在这个已设计、已验证的范围内工作。范围外的需求走回流，而不是就地扩展。
 
-## 2. 阶段一交付物：参数化设计
+## 2. 阶段二申请前的阶段一原型补充交付物：参数化设计
 
 `records/parameterization-design.md`，由 Kernel Architect 拥有：
 
@@ -64,7 +64,7 @@
 
 **未被验证的包线角点不是证据。**
 
-阶段一在 G5 前应至少对包线做角点采样：最小 tile、最大 tile、
+申请阶段二集成授权前，应至少对包线做角点采样：最小 tile、最大 tile、
 以及若干代表性中间点，验证它们**可编译、可运行、结果正确**——
 即使不对它们做完整性能优化。
 
@@ -167,7 +167,7 @@
 | 交付物 | 所有者 | 阶段 |
 |---|---|---|
 | `records/parameterization-design.md` | Kernel Architect | 阶段一 |
-| 包线角点验证结果 | Architect + Prototype Verification Worker | 阶段一 |
+| 包线角点正确性/测量结果 | Architect 提需求、Implementor 完成角点 bring-up（编译通过、能在 GPU 上运行；golden 确立后还须完成公开 golden 用例的初步 debug 才移交；见 [bring-up-and-triage](../policies/bring-up-and-triage.md)）、Evidence Owner 跑隐藏 gate 并独立出具分离报告 | 阶段二授权准备 |
 | `records/tuning-filter.md` | Kernel Architect | 阶段一 |
 | 过滤器执行与 perftune 结果 | aiter Integration Owner | 阶段二 |
 | 过滤器审计与修订 | Kernel Architect | 跨阶段 |

@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Scale a single-precision float input using the exponent provided by the third single-precision float input, then
+convert the values to an FP8 float value with stochastic rounding using seed data from the second input. Store
+the result into 8 bits of a vector register using OPSEL[3:2] to determine which byte of the destination to
+overwrite.
+
+
+  scale = 32'U(exponent(S2.f32));
+  tmp = f32_to_fp8_sr_scale(S0.f32, S1.u32, scale.u8);
+  dstbyte = OPSEL[3 : 2].i32 * 8;
+  VGPR[laneId][VDST.u32][dstbyte + 7 : dstbyte].fp8 = tmp;
+  // Other destination bits are preserved
+
+
+
+
+V_CVT_SCALEF32_SR_BF8_F32                                                             568
+
+Scale a single-precision float input using the exponent provided by the third single-precision float input, then
+convert the values to a BF8 float value with stochastic rounding using seed data from the second input. Store
+the result into 8 bits of a vector register using OPSEL[3:2] to determine which byte of the destination to
+overwrite.
+
+
+  scale = 32'U(exponent(S2.f32));
+  tmp = f32_to_bf8_sr_scale(S0.f32, S1.u32, scale.u8);
+  dstbyte = OPSEL[3 : 2].i32 * 8;
+  VGPR[laneId][VDST.u32][dstbyte + 7 : dstbyte].bf8 = tmp;
+  // Other destination bits are preserved
+
+
+
+
+V_CVT_SCALEF32_PK_F32_FP8                                                             569
+
+Convert from a packed 2-component FP8 float input to a packed single-precision float value, then scale the
+packed values using the exponent provided by the second single-precision float input. Store the result into a
+vector register.
+
+
+  scale = 32'U(exponent(S1.f32));
+  srcword = OPSEL[0].i32 * 16;
+  src = VGPR[laneId][SRC0.u32][srcword + 15 : srcword].b16;
+  tmp0 = fp8_to_f32_scale(src[7 : 0].fp8, scale.u8);
+  tmp1 = fp8_to_f32_scale(src[15 : 8].fp8, scale.u8);
+  D0[31 : 0].f32 = tmp0;
+  D0[63 : 32].f32 = tmp1
+
+
+
+
+V_CVT_SCALEF32_PK_F32_BF8                                                             570
+
+Convert from a packed 2-component BF8 float input to a packed single-precision float value, then scale the
+packed values using the exponent provided by the second single-precision float input. Store the result into a
+vector register.
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     381 of 600

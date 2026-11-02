@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+Notes
+
+Functional examples:
+
+
+  S_FLBIT_I32_B32(0x00000000) => 0xffffffff
+  S_FLBIT_I32_B32(0x0000cccc) => 16
+  S_FLBIT_I32_B32(0xffff3333) => 0
+  S_FLBIT_I32_B32(0x7fffffff) => 1
+  S_FLBIT_I32_B32(0x80000000) => 0
+  S_FLBIT_I32_B32(0xffffffff) => 0
+
+
+
+
+S_FLBIT_I32_B64                                                                          19
+
+Count the number of leading "0" bits before the first "1" in a scalar input and store the result into a scalar
+register. Store -1 if there are no "1" bits.
+
+
+  tmp = -1;
+  // Set if no ones are found
+  for i in 0 : 63 do
+      // Search from MSB
+      if S0.u64[63 - i] == 1'1U then
+          tmp = i;
+          break
+      endif
+  endfor;
+  D0.i32 = tmp
+
+
+
+
+S_FLBIT_I32                                                                              20
+
+Count the number of leading bits that are the same as the sign bit of a scalar input and store the result into a
+scalar register. Store -1 if all input bits are the same.
+
+
+  tmp = -1;
+  // Set if all bits are the same
+  for i in 1 : 31 do
+      // Search from MSB
+      if S0.u32[31 - i] != S0.u32[31] then
+          tmp = i;
+          break
+      endif
+  endfor;
+  D0.i32 = tmp
+
+
+Notes
+
+Functional examples:
+
+
+
+
+12.3. SOP1 Instructions                                                                                 125 of 600

@@ -1,0 +1,19 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+  FLOP         FLoating-point OPeration
+
+  IOP           Integer OPeration
+
+  FLOPS       FLoating-point Operations Per Second
+
+  TCA          Texture Cache Arbiter
+
+  RDL          Register Definition Language
+
+
+
+
+
+Ver. 0.2                                                                                 31 of 31

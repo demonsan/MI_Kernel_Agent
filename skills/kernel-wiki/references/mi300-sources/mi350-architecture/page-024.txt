@@ -1,0 +1,38 @@
+     Table 4.4: MI350 Performance - Compute (Transcendental)
+
+
+     Opcode           MI300X  MI350X  Note
+    V SIN F16             16 cycles   8 cycles
+    V COS F16
+    V EXP F16    V RCP F16       ONLY
+    V SQRT F16
+    V RSQ F16
+    V LOG F16
+    V SIN F32             16 cycles   8 cycles
+    V COS F32
+    V EXP F32        USE    V RCP F32
+    V SQRT F32
+    V RSQ F32
+    V LOG F32
+    V RCP IFLAG F32
+
+
+
+
+4.1.2. VGPR and SGPR
+
+MI350 and MI300 have the identical register file configuration for both VGPR
+
+and SGPR, as shown in Table 4.5.
+
+                  Table 4.5: MI350 Architecture - VGPR and SGPR    INTERNAL
+                    Architecture             CDNA3   CDNA3.5
+             GPU IP                 GFX9     GFX9.5
+             GPU Chip          Unit   MI300X  MI350X
+                    Process Size            TSMC N5  TSMC N3p
+       Vector       VGPR Memory/SIMD KB     128        128
+       Register     VGPR Memory/CU   KB     512        512
+        File         VGPRs/SIMD      #       512        512
+                                                    Continued on next pageAMD
+
+                                 16

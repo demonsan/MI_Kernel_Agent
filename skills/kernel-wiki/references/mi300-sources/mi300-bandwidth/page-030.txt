@@ -1,0 +1,15 @@
+30                                                                                         Xiaomin Lu
+
+
+  The aggregation of a performance counter over all instances is generally used to analyze the
+system performance. The derived metrics of general form <base_hardware_counter>_sum are thus
+used to denote those aggregations. For example, the derived counter of tcc_hit_sum is the L2 cache
+hit count aggregated over all L2 cache channels. All aggregated counters are available in the XML
+configuration file.
+  This document freely references these aggregated counters without individual clarification.
+
+
+
+
+
+, Vol. 1, No. 1, Article . Publication date: June 2024.

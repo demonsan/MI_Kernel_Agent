@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+S_CBRANCH_CDBGUSER                                                                    24
+
+If the user debug flag is set then jump to a constant offset relative to the current PC.
+
+The literal argument is a signed DWORD offset relative to the PC of the next instruction.
+
+
+  if WAVE_STATUS.COND_DBG_USER.u32 != 0U then
+      PC = PC + signext(SIMM16.i16 * 16'4) + 4LL
+  else
+      PC = PC + 4LL
+  endif
+
+
+
+
+S_CBRANCH_CDBGSYS_OR_USER                                                            25
+
+If either the system debug flag or the user debug flag is set then jump to a constant offset relative to the current
+PC.
+
+The literal argument is a signed DWORD offset relative to the PC of the next instruction.
+
+
+  if (WAVE_STATUS.COND_DBG_SYS || WAVE_STATUS.COND_DBG_USER) then
+      PC = PC + signext(SIMM16.i16 * 16'4) + 4LL
+  else
+      PC = PC + 4LL
+  endif
+
+
+
+
+S_CBRANCH_CDBGSYS_AND_USER                                                           26
+
+If both the system debug flag and the user debug flag are set then jump to a constant offset relative to the
+current PC.
+
+The literal argument is a signed DWORD offset relative to the PC of the next instruction.
+
+
+  if (WAVE_STATUS.COND_DBG_SYS && WAVE_STATUS.COND_DBG_USER) then
+      PC = PC + signext(SIMM16.i16 * 16'4) + 4LL
+  else
+      PC = PC + 4LL
+  endif
+
+
+
+
+S_ENDPGM_SAVED                                                                        27
+
+End of program; signal that a wave has been saved by the context-switch trap handler and terminate
+wavefront.
+
+
+12.5. SOPP Instructions                                                                                148 of 600

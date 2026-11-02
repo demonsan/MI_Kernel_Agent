@@ -114,7 +114,11 @@ Architectural facts the SPG *does* supply:
 > Those are **wave-private architectural counters**, not Perfmon registers —
 > see `mi400-dependency-counters` §0.
 
-### Coverage gaps confirmed by this pass
+### D165 measured status (2026-10-08)
+
+This historical source/extraction pass created no catalog binding; later E8/E12/E13 selected hardware events were measured independently. See [measured validation](mi450-pmc-measured-validation.md) for exact code/SO/CO/shape/host/epoch and hashes. Raw SQ levels need a validated integration route; GL1/GLARB/EA fields already described as cycles-in-flight must not be double-integrated. Same-pass complete target sets, nonzero denominators, known work and matched correctness are required before formulas. Physical ROW/channel/instance coordinates are not established from VA stride or workgroup wave parity. Scope-zero is not proof of absent capability or successful optimization; own A/A is descriptive, not a portable5% CI.
+
+### Coverage gaps confirmed by this historical pass
 
 No coverage family in the reviewed material observes:
 **GPR bank / source-cache port conflicts** · **barrier latency or arrival skew** ·
@@ -139,7 +143,7 @@ No coverage family in the reviewed material observes:
 | GL2A | 4 | |
 | GL2C | 4 | |
 | EA | 2 | |
-| UTCL1 | 4 | |
+| UTCL1 | not stated in spec Table 1 | Old tooling/planning value4 is not established by the cited Table1; validate a target pass separately. |
 
 All IP blocks can be profiled simultaneously. Each register can be programmed to count different events. Counter-register counts limit simultaneously selected events within that block.
 
@@ -169,7 +173,7 @@ Since counter budgets are limited per block and some blocks share registers (GL0
 **Collect**:
 - GL1A: arbiter utilization, latency, stalls
 - GL1C: unicast tracker utilization/BW/out-of-buffer, multicast transaction/BW/timeout/late arrival/early exit
-- GLARBA: request BW, arbitration efficiency
+- GLARBA: request arbitration, per-port/channel request and stall counts, in-flight levels; byte-sized request fields are in GLARBC, not a GLARBA byte counter.
 - GLARBC: GLARB↔GL2 interface BW, request latency, interface stalls
 **Primary question**: Is request tracking or return/arb contention limiting?
 

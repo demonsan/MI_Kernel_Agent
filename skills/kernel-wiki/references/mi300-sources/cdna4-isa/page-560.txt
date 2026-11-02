@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Swap an unsigned 64-bit integer value in the data register with a location in the global aperture. Store the
+original value from global aperture into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].b64;
+  MEM[addr].b64 = DATA.b64;
+  RETURN_DATA.b64 = tmp
+
+
+
+
+GLOBAL_ATOMIC_CMPSWAP_X2                                                            97
+
+Compare two unsigned 64-bit integer values stored in the data comparison register and a location in the global
+aperture. Modify the memory location with a value in the data source register iff the comparison is equal. Store
+the original value from global aperture into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].u64;
+  src = DATA[63 : 0].u64;
+  cmp = DATA[127 : 64].u64;
+  MEM[addr].u64 = tmp == cmp ? src : tmp;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+GLOBAL_ATOMIC_ADD_X2                                                                  98
+
+Add two unsigned 64-bit integer values stored in the data register and a location in the global aperture. Store
+the original value from global aperture into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].u64;
+  MEM[addr].u64 += DATA.u64;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+GLOBAL_ATOMIC_SUB_X2                                                                  99
+
+Subtract an unsigned 64-bit integer value stored in the data register from a value stored in a location in the
+global aperture. Store the original value from global aperture into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].u64;
+  MEM[addr].u64 -= DATA.u64;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             552 of 600

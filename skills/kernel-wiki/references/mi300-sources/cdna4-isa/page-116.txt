@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  SCC = D0.u64 != 0ULL
+
+
+
+
+S_ASHR_I32                                                                              32
+
+Given a shift count in the second scalar input, calculate the arithmetic shift right (preserving sign bit) of the
+first scalar input, store the result into a scalar register and set SCC iff the result is nonzero.
+
+
+  D0.i32 = 32'I(signext(S0.i32) >> S1[4 : 0].u32);
+  SCC = D0.i32 != 0
+
+
+
+
+S_ASHR_I64                                                                              33
+
+Given a shift count in the second scalar input, calculate the arithmetic shift right (preserving sign bit) of the
+first scalar input, store the result into a scalar register and set SCC iff the result is nonzero.
+
+
+  D0.i64 = (signext(S0.i64) >> S1[5 : 0].u32);
+  SCC = D0.i64 != 0LL
+
+
+
+
+S_BFM_B32                                                                               34
+
+Calculate a bitfield mask given a field offset and size and store the result in a scalar register.
+
+
+  D0.u32 = (((1U << S0[4 : 0].u32) - 1U) << S1[4 : 0].u32)
+
+
+
+
+S_BFM_B64                                                                               35
+
+Calculate a bitfield mask given a field offset and size and store the result in a scalar register.
+
+
+  D0.u64 = (((1ULL << S0[5 : 0].u32) - 1ULL) << S1[5 : 0].u32)
+
+
+
+
+S_MUL_I32                                                                               36
+
+Multiply two signed 32-bit integer inputs and store the result into a scalar register.
+
+
+  D0.i32 = S0.i32 * S1.i32
+
+
+
+
+12.1. SOP2 Instructions                                                                                 108 of 600

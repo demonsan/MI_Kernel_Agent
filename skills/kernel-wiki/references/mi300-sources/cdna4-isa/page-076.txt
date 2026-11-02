@@ -1,0 +1,59 @@
+CDNA4 Instruction Set Architecture
+
+
+First Instruction                Second Instruction       Required Comments
+                                                        Waits
+V_MFMA_16x16x4_F64 Write VGPR V_MFMA_16x16x4_F64     0         the two V_MFMA must be the same number
+                                 read VGPR as Source C               passes and vDst and vSrc start from the same
+                                     exactly same with 1st vDst                offset.
+                         S/DGEMM read VGPR as    17        overlapped, different VGPR access sequence
+                                 Source C overlapped with
+                                                     1st vDst
+                          XDL read VGPR as Source  0         2 HW Waits
+                          C overlapped with 1st vDst
+                          V_SMFMA* read VGPR for  0       V_SMFMA reads vdst for Matrix C.
+                                  Matrix C overlapped with
+                                                     1st vDst
+                         S/DGEMM read VGPR as    19      No internal forwarding path, need to wait
+                                SrcA or SrcB                         previous V_MFMA commit result to VGPR
+                          XDL read VGPR as SrcA or  19
+                                SrcB
+                          V_SMFMA* read VGPR as   19      V_SMFMA uses srcC address for extra Index C
+                                SrcA or SrcB or Index SrcC           Reads
+                         VALU read/write VGPR     19
+
+                         (RAW + WAW)
+                           VM, LDS, FLAT and Export 18      No internal forwarding path, need to wait
+                              Read VGPR overlapped               previous V_MFMA commit result to VGPR
+                                  with 1st vDst
+V_MFMA_4x4x4_F64 Write VGPR   V_MFMA_4x4x4_F64, read  4         4x4x4 needs to do accumulation, so the write
+                          VGPR as Source C exactly          VGPR is later than normal XDL 4x4x4, so
+                            same with 1st vDst                  needs extra wait
+                         S/DGEMM read VGPR as    4         overlapped, different VGPR access sequence
+                                 Source C overlapped with
+                                                     1st vDst
+                          XDL read VGPR as Source  0         2 HW Waits
+                          C overlapped with 1st vDst
+                         V_SMFMA read VGPR for   0       V_SMFMA reads vdst for Matrix C.
+                                  Matrix C overlapped with
+                                                     1st vDst
+                         S/DGEMM read VGPR as    6       No internal forwarding path, need to wait
+                                SrcA or SrcB                         previous V_MFMA commit result to VGPR
+                          XDL read VGPR as SrcA or  6         Already have 2 hardware waits, so only needs
+                                SrcB                               1 software waits.
+                          V_SMFMA* read VGPR as   6       V_SMFMA uses srcC address for extra Index C
+                                SrcA or SrcB or Index SrcC           Reads
+                         VALU read/write VGPR     6         Already have 2 hardware waits, so only needs
+                         (RAW + WAW)                      1 software wait.
+                           VM, LDS, FLAT and Export 9       No internal forwarding path, need to wait
+                              Read VGPR overlapped               previous V_MFMA commit result to VGPR
+                                  with 1st vDst
+
+V_CMPX* write EXEC MASK      V_MFMA*                4         Doesn’t support execution mask forwarding
+                                                                     with XDL/DGEMM
+
+
+
+
+
+7.6. Dependency Resolution: Required Independent Instructions                                             68 of 600

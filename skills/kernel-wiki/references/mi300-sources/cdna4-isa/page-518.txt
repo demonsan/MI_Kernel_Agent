@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  RETURN_DATA.f64 = tmp
+
+
+
+
+BUFFER_ATOMIC_MAX_F64                                                                 81
+
+Select the maximum of two double-precision float inputs, given two values stored in the data register and a
+location in a buffer surface. Update the buffer surface with the selected value. Store the original value from
+buffer surface into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].f64;
+  src = DATA.f64;
+  MEM[addr].f64 = src > tmp ? src : tmp;
+  RETURN_DATA.f64 = tmp
+
+
+
+
+BUFFER_ATOMIC_PK_ADD_BF16                                                            82
+
+Add a packed 2-component BF16 float value in the data register to a location in a buffer surface. Store the
+original value from buffer surface into a vector register iff the SC0 bit is set.
+
+
+  tmp = MEM[ADDR];
+  src = DATA;
+  dst[31 : 16].bf16 = tmp[31 : 16].bf16 + src[31 : 16].bf16;
+  dst[15 : 0].bf16 = tmp[15 : 0].bf16 + src[15 : 0].bf16;
+  MEM[ADDR] = dst.b32;
+  RETURN_DATA = tmp
+
+
+Notes
+
+Floating-point addition handles NAN/INF/denorm.
+
+
+
+BUFFER_ATOMIC_SWAP_X2                                                                96
+
+Swap an unsigned 64-bit integer value in the data register with a location in a buffer surface. Store the original
+value from buffer surface into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].b64;
+  MEM[addr].b64 = DATA.b64;
+  RETURN_DATA.b64 = tmp
+
+
+
+
+BUFFER_ATOMIC_CMPSWAP_X2                                                             97
+
+
+
+12.13. MUBUF Instructions                                                                             510 of 600

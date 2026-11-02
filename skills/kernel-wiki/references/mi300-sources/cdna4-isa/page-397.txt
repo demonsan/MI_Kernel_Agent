@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  D0[31 : 16].f16 = tmp1
+
+
+
+
+V_CVT_SCALEF32_PK_BF16_FP4                                                            593
+
+Convert from a packed 2-component FP4 float input to a packed BF16 float value, then scale the packed values
+using the exponent provided by the second single-precision float input. Store the result into a vector register.
+The value to convert is loaded from 8 bits of the input using OPSEL[1:0] to determine which byte to read.
+
+
+  scale = 32'U(exponent(S1.f32));
+  srcbyte = OPSEL[1 : 0].i32 * 8;
+  src = VGPR[laneId][SRC0.u32][srcbyte + 7 : srcbyte].b8;
+  tmp0 = fp4_to_bf16_scale(src[3 : 0].fp4, scale.u8);
+  tmp1 = fp4_to_bf16_scale(src[7 : 4].fp4, scale.u8);
+  D0[15 : 0].bf16 = tmp0;
+  D0[31 : 16].bf16 = tmp1
+
+
+
+
+V_CVT_SCALEF32_2XPK16_FP6_F32                                                         594
+
+Scale packed 16-component single-precision float vectors from two source inputs using the exponent provided
+by the third single-precision float input, then convert the values to a packed 32-component FP6 float value.
+Store the result into a vector register.
+
+
+  scale = 32'U(exponent(S2.f32));
+  declare tmp : 192'B;
+  for pass in 0 : 15 do
+      dOffset = pass * 12;
+      sOffset = pass * 32;
+      // Note that S0 and S1 inputs are interleaved in the packed result.
+      tmp[dOffset + 5 : dOffset].fp6 = f32_to_fp6_scale(S0[sOffset + 31 : sOffset].f32, scale.u8);
+      tmp[dOffset + 11 : dOffset + 6].fp6 = f32_to_fp6_scale(S1[sOffset + 31 : sOffset].f32, scale.u8)
+  endfor;
+  D0[191 : 0] = tmp.b192
+
+
+
+
+V_CVT_SCALEF32_2XPK16_BF6_F32                                                         595
+
+Scale packed 16-component single-precision float vectors from two source inputs using the exponent provided
+by the third single-precision float input, then convert the values to a packed 32-component BF6 float value.
+Store the result into a vector register.
+
+
+  scale = 32'U(exponent(S2.f32));
+  declare tmp : 192'B;
+  for pass in 0 : 15 do
+      dOffset = pass * 12;
+      sOffset = pass * 32;
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     389 of 600

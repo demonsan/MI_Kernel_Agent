@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  else
+      D0 = { 16'0, tmp.f16 }
+  endif
+
+
+Notes
+
+Supports round mode, exception flags, saturation.
+
+If OPSEL[3] is 0 Result is written to 16 LSBs of destination VGPR and hi 16 bits are written as 0 (this is different
+from V_MAD_F16).
+
+If OPSEL[3] is 1 Result is written to 16 MSBs of destination VGPR and lo 16 bits are preserved.
+
+
+
+V_MAD_LEGACY_U16                                                                     491
+
+Multiply add of unsigned short values. Has non-standard rule for OPSEL.
+
+
+  tmp = S0.u16 * S1.u16 + S2.u16;
+  if OPSEL.u4[3] then
+      D0 = { tmp.u16, D0[15 : 0] }
+  else
+      D0 = { 16'0, tmp.u16 }
+  endif
+
+
+Notes
+
+Supports saturation (unsigned 16-bit integer domain).
+
+If OPSEL[3] is 0 Result is written to 16 LSBs of destination VGPR and hi 16 bits are written as 0 (this is different
+from V_MAD_U16).
+
+If OPSEL[3] is 1 Result is written to 16 MSBs of destination VGPR and lo 16 bits are preserved.
+
+
+
+V_MAD_LEGACY_I16                                                                      492
+
+Multiply add of signed short values. Has non-standard rule for OPSEL.
+
+
+  tmp = S0.i16 * S1.i16 + S2.i16;
+  if OPSEL.u4[3] then
+      D0 = { tmp.i16, D0[15 : 0] }
+  else
+      D0 = { 16'0, tmp.i16 }
+  endif
+
+
+Notes
+
+Supports saturation (signed 16-bit integer domain).
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     369 of 600

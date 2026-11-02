@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+
+V_MIN_F16                                                                               46
+
+Select the minimum of two half-precision float inputs and store the result into a vector register.
+
+
+  if (WAVE_MODE.IEEE && isSignalNAN(64'F(S0.f16))) then
+      D0.f16 = 16'F(cvtToQuietNAN(64'F(S0.f16)))
+  elsif (WAVE_MODE.IEEE && isSignalNAN(64'F(S1.f16))) then
+      D0.f16 = 16'F(cvtToQuietNAN(64'F(S1.f16)))
+  elsif isNAN(64'F(S0.f16)) then
+      D0.f16 = S1.f16
+  elsif isNAN(64'F(S1.f16)) then
+      D0.f16 = S0.f16
+  elsif ((64'F(S0.f16) == +0.0) && (64'F(S1.f16) == -0.0)) then
+      D0.f16 = S1.f16
+  elsif ((64'F(S0.f16) == -0.0) && (64'F(S1.f16) == +0.0)) then
+      D0.f16 = S0.f16
+  else
+      // Note: there's no IEEE case here like there is for V_MAX_F16.
+      D0.f16 = S0.f16 < S1.f16 ? S0.f16 : S1.f16
+  endif
+
+
+Notes
+
+IEEE compliant. Supports denormals, round mode, exception flags, saturation.
+
+
+
+V_MAX_U16                                                                              47
+
+Select the maximum of two unsigned 16-bit integer inputs and store the selected value into a vector register.
+
+
+  D0.u16 = S0.u16 >= S1.u16 ? S0.u16 : S1.u16
+
+
+
+
+V_MAX_I16                                                                               48
+
+Select the maximum of two signed 16-bit integer inputs and store the selected value into a vector register.
+
+
+  D0.i16 = S0.i16 >= S1.i16 ? S0.i16 : S1.i16
+
+
+
+
+V_MIN_U16                                                                               49
+
+Select the minimum of two unsigned 16-bit integer inputs and store the selected value into a vector register.
+
+
+
+
+
+12.7. VOP2 Instructions                                                                                186 of 600

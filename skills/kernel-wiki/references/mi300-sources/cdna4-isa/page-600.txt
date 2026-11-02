@@ -1,0 +1,53 @@
+CDNA4 Instruction Set Architecture
+
+
+Field Name              Bits       Format or Description
+ROW_MASK              [63:60]    Row Mask Applies to the VGPR destination write only, does not impact the thread
+                              mask when fetching source VGPR data.
+                                     31==0: lanes[63:48] are disabled (wave 64 only)
+                                     30==0: lanes[47:32] are disabled (wave 64 only)
+                                     29==0: lanes[31:16] are disabled
+                                     28==0: lanes[15:0] are disabled
+
+                                       Table 94. DPP_CTRL Enumeration
+
+DPP_Cntl       Hex    Function                                                Description
+Enumeration     Value
+DPP_QUAD_PER  000-    pix[n].srca = pix[(n&0x3c)+ dpp_cntl[n%4*2+1 : n%4*2]].srca  Full permute of four threads.
+M*             0FF
+DPP_UNUSED    100    Undefined                                               Reserved.
+DPP_ROW_SL*    101-10F if ((n & 0xf) < (16-cntl[3:0])) pix[n].srca = pix[n +          Row shift left by 1-15 threads.
+                               cntl[3:0]].srca else use bound_cntl
+DPP_ROW_SR*    111-11F if ((n&0xf) >= cntl[3:0]) pix[n].srca = pix[n - cntl[3:0]].srca else Row shift right by 1-15 threads.
+                         use bound_cntl
+DPP_ROW_RR*   121-12F if ((n&0xf) >= cnt[3:0]) pix[n].srca = pix[n - cntl[3:0]].srca else Row rotate right by 1-15 threads.
+                             pix[n].srca = pix[n + 16 - cntl[3:0]].srca
+DPP_WF_SL1*    130       if (n<63) pix[n].srca = pix[n+1].srca else use bound_cntl      Wavefront left shift by 1 thread.
+DPP_WF_RL1*    134       if (n<63) pix[n].srca = pix[n+1].srca else pix[n].srca =        Wavefront left rotate by 1
+                             pix[0].srca                                                  thread.
+DPP_WF_SR1*    138       if (n>0) pix[n].srca = pix[n-1].srca else use bound_cntl       Wavefront right shift by 1
+                                                                                       thread.
+DPP_WF_RR1*    13C      if (n>0) pix[n].srca = pix[n-1].srca else pix[n].srca =          Wavefront right rotate by 1
+                             pix[63].srca                                                 thread.
+DPP_ROW_MIRR  140     pix[n].srca = pix[15-(n&f)].srca                            Mirror threads within row.
+OR*
+DPP_ROW_HALF  141     pix[n].srca = pix[7-(n&7)].srca                             Mirror threads within row (8
+_MIRROR*                                                                               threads).
+DPP_ROW_BCAST 142       if (n>15) pix[n].srca = pix[n & 0x30 - 1].srca                  Broadcast 15th thread of each
+15*                                                                   row to next row.
+DPP_ROW_BCAST 143       if (n>31) pix[n].srca = pix[n & 0x20 - 1].srca                  Broadcast thread 31 to rows 2
+31*                                                                     and 3.
+DPP_ROW*       150 -    pix[n].srca = pix[(n & 0xfffffff0)+count].srca;                Broadcast thread 0-15 within a
+                 15F                                                    row to the whole row.
+
+Note that for 64-bit input data the only legal DPP type is "DPP_ROW*".
+
+13.4. LDS format
+
+13.4.1. DS
+
+
+
+
+
+13.4. LDS format                                                                                      592 of 600

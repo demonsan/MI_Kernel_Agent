@@ -1,0 +1,41 @@
+AMD Instinct™MI300 GPU Memory Bandwidth                                                             25
+
+
+
+
+
+                                        Fig. 10. Wavefront resource usage
+
+
+
+
+
+  SPI wave dispatch is resource constrained, a wave is not ready for dispatch until the resource
+requirements for all waves in the same workgroup are satisfied. For each managed resource listed in
+Table 4, MI300 provides a corresponding perfmon to the resource depletion occurrence. For example,
+SPI_RA_VGPR_SIMD_FULL_CSN accumulates every cycles the number of SIMDs whose VGPRs
+are fully allocated and cannot accommodate a new wave. Similarly, SPI_RA_LDS_CU_FULL_CSN
+accumulates every cycles the number of CUs which do not have LDS for new workgroup. The
+comparison of absolute counter values between different depletion occurrences may not make
+sense, give that they have different units. However, the dominantly high counting of one category,
+e.g., LDS depletion, points to the limiting resource affecting the wave dispatch.
+  The per-workgroup/wave resource usage is captured by ROCProf. A sample profiling output
+is shown in Figure 10. Note that on M300, the VGPR usage is sum of archVGPR and accumVGPR.
+In this example, a total 240 VGPRs are used. As such, with a max of 512 VGPRs, each SIMD can
+accommodate 2 waves to satisfy the VGPR constraint. Similarly, the workgroup’s LDS consumption
+is 27KB, resulting in a max of 2 workgroups/CU. Given that the workgroup size is 4 waves/group,
+the max wave occupancy is 2 waves/SIMD and 8 waves/CU to meet all constraints.
+
+
+5 SUMMARY
+
+This document provides the high level view of GFXIP performance models for MI300 family SOCs,
+including MI300A, MI300X, MI308, and MI350X. It aims to illustrate both theoretical and attainable
+memory bandwidths at each memory hierarchy. The detailed software visible performance models
+equips engineers with better understanding of the underlying limiting factors for the workload
+under optimization. The actionable performance analysis methodology, along with the customer
+visible perfmon events and metrics, are also shared to help systematic workload characterization
+and optimization on AMD GPUs.
+
+
+                                                                                                                                   , Vol. 1, No. 1, Article . Publication date: June 2024.

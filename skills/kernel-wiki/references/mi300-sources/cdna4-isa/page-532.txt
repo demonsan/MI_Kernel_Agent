@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+FLAT_LOAD_UBYTE_D16                                                                   32
+
+Load 8 bits of unsigned data from the flat aperture, zero extend to 16 bits and store the result into the low 16
+bits of a 32-bit vector register.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  VDATA[15 : 0].u16 = 16'U({ 8'0U, MEM[addr].u8 });
+  // VDATA[31:16] is preserved.
+
+
+
+
+FLAT_LOAD_UBYTE_D16_HI                                                                33
+
+Load 8 bits of unsigned data from the flat aperture, zero extend to 16 bits and store the result into the high 16
+bits of a 32-bit vector register.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  VDATA[31 : 16].u16 = 16'U({ 8'0U, MEM[addr].u8 });
+  // VDATA[15:0] is preserved.
+
+
+
+
+FLAT_LOAD_SBYTE_D16                                                                    34
+
+Load 8 bits of signed data from the flat aperture, sign extend to 16 bits and store the result into the low 16 bits
+of a 32-bit vector register.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  VDATA[15 : 0].i16 = 16'I(signext(MEM[addr].i8));
+  // VDATA[31:16] is preserved.
+
+
+
+
+FLAT_LOAD_SBYTE_D16_HI                                                                 35
+
+Load 8 bits of signed data from the flat aperture, sign extend to 16 bits and store the result into the high 16 bits
+of a 32-bit vector register.
+
+
+  addr = CalcFlatAddr(ADDR.b32, OFFSET.b32);
+  VDATA[31 : 16].i16 = 16'I(signext(MEM[addr].i8));
+  // VDATA[15:0] is preserved.
+
+
+
+
+FLAT_LOAD_SHORT_D16                                                                   36
+
+Load 16 bits of unsigned data from the flat aperture and store the result into the low 16 bits of a 32-bit vector
+
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             524 of 600

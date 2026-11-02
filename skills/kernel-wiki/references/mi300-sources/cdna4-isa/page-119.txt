@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  D0.u32 = 32'U((64'U(S0.u32) * 64'U(S1.u32)) >> 32U)
+
+
+
+
+S_MUL_HI_I32                                                                            45
+
+Multiply two signed integers and store the high 32 bits of the result into a scalar register.
+
+
+  D0.i32 = 32'I((64'I(S0.i32) * 64'I(S1.i32)) >> 32U)
+
+
+
+
+S_LSHL1_ADD_U32                                                                        46
+
+Calculate the logical shift left of the first input by 1, then add the second input, store the result into a scalar
+register and set SCC iff the summation results in an unsigned overflow.
+
+
+  tmp = (64'U(S0.u32) << 1U) + 64'U(S1.u32);
+  SCC = tmp >= 0x100000000ULL ? 1'1U : 1'0U;
+  // unsigned overflow.
+  D0.u32 = tmp.u32
+
+
+
+
+S_LSHL2_ADD_U32                                                                        47
+
+Calculate the logical shift left of the first input by 2, then add the second input, store the result into a scalar
+register and set SCC iff the summation results in an unsigned overflow.
+
+
+  tmp = (64'U(S0.u32) << 2U) + 64'U(S1.u32);
+  SCC = tmp >= 0x100000000ULL ? 1'1U : 1'0U;
+  // unsigned overflow.
+  D0.u32 = tmp.u32
+
+
+
+
+S_LSHL3_ADD_U32                                                                        48
+
+Calculate the logical shift left of the first input by 3, then add the second input, store the result into a scalar
+register and set SCC iff the summation results in an unsigned overflow.
+
+
+  tmp = (64'U(S0.u32) << 3U) + 64'U(S1.u32);
+  SCC = tmp >= 0x100000000ULL ? 1'1U : 1'0U;
+  // unsigned overflow.
+  D0.u32 = tmp.u32
+
+
+
+
+
+12.1. SOP2 Instructions                                                                                 111 of 600

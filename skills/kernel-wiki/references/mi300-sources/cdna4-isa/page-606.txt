@@ -1,0 +1,58 @@
+CDNA4 Instruction Set Architecture
+
+13.6.1. FLAT
+
+
+
+
+
+  Format       FLAT
+
+  Description   FLAT Memory Access
+
+                                            Table 101. FLAT Fields
+
+Field Name              Bits       Format or Description
+OFFSET                    [12:0]       Address offset
+                                       Scratch, Global: 13-bit signed byte offset
+                                FLAT: 12-bit unsigned offset (MSB is ignored)
+LDS                        [13]        0 = normal, 1 = transfer data between LDS and memory instead of VGPRs and
+                              memory.
+SEG                       [15:14]     Memory Segment (instruction type): 0 = flat, 1 = scratch, 2 = global.
+SC0                        [16]        Scope bit 0
+NT                         [17]        Non-Temporal
+OP                         [24:18]     Opcode. See tables below for FLAT, SCRATCH and GLOBAL opcodes.
+SC1                        [25]        Scope bit 1
+ENCODING               [31:26]     Must be: 110111
+ADDR                     [39:32]    VGPR which holds address or offset. For 64-bit addresses, ADDR has the LSB’s and
+                            ADDR+1 has the MSBs. For offset a single VGPR has a 32 bit unsigned offset.
+                                  For FLAT_*: specifies an address.
+                                  For GLOBAL_* and SCRATCH_* when SADDR is 0x7f: specifies an address.
+                                  For GLOBAL_* and SCRATCH_* when SADDR is not 0x7f: specifies an offset.
+DATA                     [47:40]    VGPR which supplies data.
+SADDR                    [54:48]      Scalar SGPR which provides an address of offset (unsigned). Set this field to 0x7f to
+                                       disable use.
+                               Meaning of this field is different for Scratch and Global:
+                                FLAT: Unused
+                                       Scratch: use an SGPR for the address instead of a VGPR
+                                      Global: use the SGPR to provide a base address and the VGPR provides a 32-bit byte
+                                            offset.
+ACC                        [55]      VDATA is Accumulation VGPR
+VDST                      [63:56]      Destination VGPR for data returned from memory to VGPRs.
+
+                               Table 102. FLAT Opcodes
+
+Opcode # Name                       Opcode # Name
+16       FLAT_LOAD_UBYTE              69       FLAT_ATOMIC_UMIN
+17       FLAT_LOAD_SBYTE              70       FLAT_ATOMIC_SMAX
+18       FLAT_LOAD_USHORT            71       FLAT_ATOMIC_UMAX
+19       FLAT_LOAD_SSHORT            72       FLAT_ATOMIC_AND
+20      FLAT_LOAD_DWORD            73       FLAT_ATOMIC_OR
+21      FLAT_LOAD_DWORDX2          74       FLAT_ATOMIC_XOR
+22      FLAT_LOAD_DWORDX3          75       FLAT_ATOMIC_INC
+23      FLAT_LOAD_DWORDX4          76       FLAT_ATOMIC_DEC
+24       FLAT_STORE_BYTE              77       FLAT_ATOMIC_ADD_F32
+
+
+
+13.6. Flat Formats                                                                                     598 of 600

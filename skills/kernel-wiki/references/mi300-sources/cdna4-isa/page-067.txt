@@ -1,0 +1,57 @@
+CDNA4 Instruction Set Architecture
+
+
+       type
+    ◦For convert ops requiring a Stochastic Rounding Value over multiple passes, an updated random
+      number is generated every pass.
+        ▪Multipass: FP32, FP16 or BF16 to FP4 or FP6
+      ▪The VGPR holding the PRNG is not updated; the new pseudo-random value is created internally via
+         V_PRNG_B32 but not written
+
+Converts from 8-bit formats and SDWA in VOP1:
+   • SRC0 must be set to “SDWA”, and the SRC0 VGPR is specified in the SDWA word as is the SRC0_SELECT
+   which specifies which bytes to be converted. The other SDWA fields are ignored.
+
+Converts with Scale:
+   • Conversion from F4/F6/F8 do not support input modifiers
+   • Conversion from F32 supports MODE-based denormal control; F4/F6/F8 allows denorms regardless of
+  MODE
+   • Conversion to F4/F6 does not support FP16_OVFL, while to F8 does
+   • Convert ops do not support OMOD or DPP
+   • The scale is an E8M0 exponent with a bias of 127
+   • The scale can come from a VGPR or an inline-constant (float exponent portion is used).
+
+If a value exceeds the FP4/FP6 representable range after rounding, the value is clamped/saturated to the
+maximum FP4/FP6 magnitude, preserving the sign. During conversion to FP4/FP6, if a value has magnitude
+less than the minimum subnormal magnitude of FP4/FP6 after rounding, the value is converted to zero.
+
+CVT_SR_FP8_F32 and CVT_SR_BF8_F32 OP_SEL usage:
+
+   Op_sel[3:2] == 00: dest_vgpr[31:0] = {prev_dst_vgpr[31:8], result[7:0]}
+   Op_sel[3:2] == 01: dest_vgpr[31:0] = {prev_dst_vgpr[31:16], result[7:0], prev_dst_vgpr[7:0]}
+   Op_sel[3:2] == 10: dest_vgpr[31:0] = {prev_dst_vgpr[31:24], result[7:0], prev_dst_vgpr[15:0]}
+   Op_sel[3:2] == 11: dest_vgpr[31:0] = {result[7:0], prev_dst_vgpr[23:0]}
+
+CVT_SR_FP8_F32 OP_SEL usage:
+
+   Uses Src0 and Src1 as inputs supplied by the VOP3 encoding, it adds the two operands with attention to
+   not use msbs of src1 mantissa based on opcode and dependent on the F8 data type for the stochastic
+   round before converting to F8 type. Then OP_SEL bits 3 and 2 are repurposed for this 8b write op and
+   used to steer the resulting 8 bits into the correct byte lane of the 32b output preserving the remaining 24b
+   of the destination.
+
+CVT_*FP8_F32 and CVT*_BF8_F32 FP16_OVFL rule
+   The FP16_OVFL flag is applied to data conversions from F32 to FP8/BF8 formats. The overflow behaviour is
+   specified in the table below:
+
+CVT_SR_* and CVT_PK_* support only VGPRs as inputs, not SGPRs, literal or inline constants.
+
+                                                                   Destination Value
+                                                FP8                             BF8
+            Source Value           FP16_OVFL=1     FP16_OVFL=0     FP16_OVFL=1     FP16_OVFL=0
+NaN                         NaN           NaN           NaN           NaN
+±Inf                           ±max_E4M3      NaN            ±max_E5M2        ±Inf
+
+
+
+7.3. BF8 / FP8 and Smaller Formats and Conversions                                                        59 of 600

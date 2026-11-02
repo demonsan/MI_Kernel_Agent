@@ -1,0 +1,38 @@
+Contents          ONLY
+
+1 MI350 Architecture Overview                             1
+
+
+2 Command Processor                                     7
+
+2.1  Micro Architecture   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .    7        USE         2.1.1   Dispatch Prewalk Fast Skip   .  .  .  .  .  .  .  .  .  .  .  .  .  .    7
+
+2.2  Delta Features .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .    8
+
+
+3  Shader IO Subsystem                                     9
+
+3.1  Micro Architecture   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .    9
+
+3.2  Delta Features .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   11
+
+
+4  Shader Engine                                          13
+
+4.1  Mircro Architecture .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   13
+
+         4.1.1  Compute   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   13
+
+                 4.1.1.1  Data Types and Compute Pipelines  .  .  .  .   13
+
+                 4.1.1.2   Vector and Tensor  .  .  .  .  .  .  .  .  .  .  .  .  .  .   14    INTERNAL
+
+                 4.1.1.3   Transcendental  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   15
+
+         4.1.2  VGPR and SGPR   .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   16
+
+         4.1.3  LDS  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   17
+
+4.2  Delta Features .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   18AMD4.2.1  SP  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .   18
+
+                                v

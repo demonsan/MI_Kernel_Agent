@@ -1,0 +1,58 @@
+2                                                                                          Xiaomin Lu
+
+
+                           Table 1. MI GPUs Compute vs. HBM Bandwidth
+
+
+                SoC   Compute Units (CUs) HBM Bandwidth (TB/s)
+
+               MI250X          220                       3.2
+               MI300X          304                       5.1
+                 MI308           80                        5.1
+                 MI350           256                       8.1
+
+
+
+micro-architecture implementation. The solid understanding of the details is critical for productive
+workload performance analysis and optimizations.
+  This white paper aims to shed some light on the MI300 performance model and actionable
+analysis methodology to help ease the challenge. Unless otherwise noted, the term MI300 refers to
+all silicons in the same family, including MI300A, MI300X, MI308, and MI350.
+  The rest of the paper is organized as follows. Section 2 provides an overview of the MI300 SoC
+system architecture and the theoretical roofline bandwidths at each memory hierarchy. Section
+3 covers the software attainable memory bandwidths. It details the software visible performance
+model for each major component, including frontend wave dispatch, compute unit, Vector Level-
+1 Data Cache (vL1D) cache, and Level-2 Cache (L2) cache. Section 4 describes the actionable
+performance analysis methodology. It is built upon the high level GPU performance models and
+the performance events available from ROCProfiler[4]. Some practical analysis recipes are also
+provided to allow systematic workload characterization and bottlenecks identification by using key
+performance events and metrics accessible to most developers.
+
+2  MI300 THEORETICAL BANDWIDTH
+
+2.1  Performance Architecture
+
+The high-level MI300 performance architecture is shown in Figure 1. MI300 is built offmulti-die
+chiplet SoC architecture [1]. An SoC is configured with multiple Active IO Dies (AIDs), each hosting
+1-2 Accelerator Complex Dies (XCDs) and system infrastructure blocks. All dies are interconnected
+with AMD Infinity Fabric™and connect to 8 stacks of High Bandwidth Memory (HBM). In addition,
+AMD Infinity Cache™is also enabled between the data fabric and HBM, acting as the non-coherent
+Last Level Cache (LLC).
+  Each XCD contains a cluster of 4 Shader Engines (SEs) sharing a 16-channel L2 cache with
+hardware enforced coherency. The SE provides the main compute horsepower via SoC specific,
+configurable number of Compute Units (CUs), each having a dedicated vL1D.
+  The CU is a building block for 64-thread wavefront computing. Each CU is constructed with four
+Single Instruction Multiple Data (SIMD) units, one Scalar ALU (SALU) unit, one SeQuencer (SQ),
+one Local Data Share (LDS) and the associated Vector GPRs (VGPRs) and Scalar GPRs (SGPRs).
+The SIMD unit enables both vector and matrix operations for various integer and floating-point
+data formats, fully supporting Machine Learning (ML) and High Performance Computing (HPC)
+applications. Each SIMD unit is shared by 8 waves to allow better memory latency hiding and
+higher compute efficiency. The SALU unit implements scalar operations shared by all threads in
+the wavefront. Each CU contains 32-lane Static Random Access Memory (SRAM) based LDS to
+allow data sharing among waves in a workgroup. The SQ manages all wave slots and the resources
+(VGPR, SGPR, LDS, etc). It interfaces with Shader Processor Input (SPI) and is responsible for
+wave dispatch, execution, and wave retirement. At each cycle, SQ can issue up to 5 classes of
+instructions with all dependencies resolved, achieving a max Instructions Per Cycle (IPC) of 5. The
+
+
+, Vol. 1, No. 1, Article . Publication date: June 2024.

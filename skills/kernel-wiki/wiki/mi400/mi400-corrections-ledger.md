@@ -998,6 +998,118 @@ counting window exceeds the dispatch, so any PMC-derived fraction is a
 - **No new hardware claim beyond C32**, which rests on trace measurement whose full
   provenance stays in the private task records.
 
+## 44. Dynamic VGPR read as a per-wave ceiling — it is a different feature, and MI450 lacks it (2026-09-30)
+
+| Field | Content |
+|---|---|
+| **What the wiki asserted** | `mi400-occupancy-resources` §"Two hard constraints": *"a kernel may use up to 1024 VGPRs via `S_SET_VGPR_MSB`, **or** Dynamic VGPR allocation (≤256/wave), **but not both**"* — called a *"genuine occupancy fork"*. Unresolved question 7 was marked *"partly answered — Dynamic VGPR's ceiling is now known (256 per wave)"*. The stepping table read `Dynamic VGPR (≤256/wave) \| mentioned; MI450-specific support **not stated**`. |
+| **What contradicts it** | SPG **§1.1.1.1, printed 3** (physical 12), in the list of Navi4 features MI400 drops: *"• **Dynamic VGPRs are not supported**: `https://ontrack-internal.amd.com/browse/DEGFXMI400-6784`"*. |
+| **Two errors, compounding** | (1) *"not stated"* was wrong — the SPG states it plainly, on a page the earlier pass did not open. (2) **"Dynamic VGPR" was misread as "the per-wave VGPR ceiling".** It is SPI's ability to give **different waves in one workgroup different VGPR counts**; the 256 is that feature's own cap, inherited from Navi4. |
+| **Why the misreading was easy** | §3.3.2.3 printed 34 puts both numbers in one sentence, belonging to different mechanisms: *"Compute waves (wave32) may be allocated **up to 1024 VGPRs**. (Graphics waves are limited to 256 VGPRs), and **Dynamic-VGPR can still use at most 256 VGPRs per wave**."* The AMD-only note on printed 35 (*"Does not work with Dynamic VGPR Allocation"*) is **inherited Navi4 text** — same class as the wave64 text §5 tells the reader to ignore. |
+| **Correct statement** | `S_SET_VGPR_MSB` + VGPR-indexing raises **one wave's** addressable range to **1024** (replacing MI300's ACCUM_OFFSET) and **is supported**. Dynamic VGPR **is not supported on MI450**. There is no fork: one branch does not exist. Every wave in a workgroup gets the **same** allocation, which may be up to 1024. |
+| **Claims invalidated** | The "occupancy fork" row and paragraph (rewritten with the correction inline); unresolved question 7 (**closed as "feature absent"**, not "partly answered"); the stepping-table row. |
+| **Also corrected downstream** | `data/mi450_bottleneck_pmc.json` `runtime_variables.vgpr_per_simd` conflated two quantities that share the value 1024: the **per-SIMD physical pool** and the **per-wave addressable ceiling**. A wave using all 1024 occupies the SIMD alone. Allocation granularity added: 64 blocks, **8 wave32 VGPRs per block** on a 1024-VGPR part (§3.3.2.1 printed 33). The `register-pressure` bottleneck page gained the consequence: there is **no "give some waves fewer VGPRs to fit more"** path on MI450. |
+| **Sources searched** | SPG full text for `dynamic.{0,25}VGPR` / `VGPR.{0,25}dynamic` / `S_ALLOC_VGPR` / `VGPR_ALLOC` / `dealloc` (6 hits, each read in context); §1.1.1.1 printed 2–4 removal/addition lists read in full; §3.3.2.1 printed 32–33; §3.3.2.3 printed 34–35; §3.4.10 `GPR_ALLOC` printed 45. |
+| **Found by** | Corpus sweep for negative claims (`skills/kernel-wiki/scripts/bottleneck_pmc.py` `check_absence_claims` + a full-corpus scan), then human correction of the reviewer's own misreading of what Dynamic VGPR is. |
+| **Status** | **Resolved.** |
+
+> **Method note.** The sweep that surfaced this flagged the *wording* (`not stated`) but could not
+> have caught the second error: the page had **read** the right sentence and split it wrong. A
+> mechanical check tests whether a search was recorded, not whether it was understood.
+
+## 45. First on-machine capture — `BUSY_CYCLES` domain, `WAVE_CYCLES` unit, VMP prerequisite (2026-09-30)
+
+**Run:** `ctheliosr-rck-g02-g21-10.rck.dcgpu`, gfx1250 **A0**, ROCm 20260810 / clang 23.0.0git,
+rocprofv3 1.3.5, single GPU (`HIP_VISIBLE_DEVICES=0`), **VMP armed**.
+Kernel: serial dependent FMA chain via inline asm — **4096 VALU/wave, known analytically**.
+waves/WG swept 1 / 2 / 4 with per-wave work held constant (durations 36.3 / 35.7 / 37.1 µs,
+ratio 1.000 / 0.986 / 1.023 ⇒ the waves genuinely ran in parallel on 1/2/4 SIMDs).
+
+| w/WG | `INSTS_VALU` | ratio | `BUSY_CYCLES` | ratio | `WAVE_CYCLES` | ratio |
+|---|---|---|---|---|---|---|
+| 1 | 4,101 | 1.000 | 2,552,698 | 1.000 | 86,821 | 1.000 |
+| 2 | 8,202 | **2.000** | 2,670,848 | **1.046** | 170,337 | **1.962** |
+| 4 | 16,404 | **4.000** | 2,961,827 | **1.160** | 357,472 | **4.117** |
+
+Ground truth holds: `INSTS_VALU` 16,404 vs analytic 4 × 4096 = 16,384 (**ratio 1.001**; the
+extra ~20 are prologue/epilogue).
+
+| Field | Content |
+|---|---|
+| **What the wiki asserted** | `SQ_PERF_SEL_BUSY_CYCLES` is **per-SQ (one per SIMD)** — repo-judged from Perfmon P15's `SQ/SIMD0..3` diagram, with the stated risk "if it is per-WGP, occupancy ratios are off by 4×". |
+| **What contradicts it** | **Neither branch is right.** Per-SQ summation ⇒ 1:2:4. Flat SE-level "any SQ busy" ⇒ 1:1:1. Measured **1 : 1.046 : 1.160**. |
+| **Correct statement** | Approximately SE-level, but **grows ~16% with SIMD occupancy**. Worse than the 4× that was feared: **not a constant factor removable after the fact, but a drift that depends on waves/WG**. Metrics dividing a per-SQ numerator by it (`issue_stall_*`, `wmma_pipe_util`, `vmem_arb_full`) are comparable **only between runs with the same waves/WG**. |
+| **Confirmed, not refuted** | `SQ_PERF_SEL_WAVE_CYCLES` is a **wave·cycle** quantity: `WAVE_CYCLES / (waves × kernel_ns)` = **2.395 / 2.383 / 2.409** across the three points (≈ shader clock in GHz). The caveat added earlier from vendor text (*"Incremented by number of living (valid) waves each cycle"*) is now **measured**, not inferred. |
+| **New hazard** | **Without VMP arming, whole counter blocks read exactly `0`, with no error.** `INSTS_VALU`, `INST_CYCLES_VALU`, `WAVE_CYCLES`, `SQG_PERF_SEL_CYCLES` were all 0 while `WAVES`, `BUSY_CYCLES`, `GRBM_GUI_ACTIVE` carried plausible values — **a zero is indistinguishable from a measurement**. Arming (no umr present): as root write `0x400` to `0x3B120 + xcd*0x40000` for 8 XCDs via debugfs `amdgpu_regs`. ⚠ Arming **also changes `BUSY_CYCLES` itself** (same w=4: 1,100,897 → 2,961,827, 2.7×) ⇒ pre/post-arm data must never be mixed. |
+| **Toolchain finding** | **`gfx1250-strict` does not exist in this ROCm** (`unsupported HIP gpu architecture`; `--print-supported-cpus` lists only gfx1250 / gfx1251 / gfx12-5-generic). Upstream LLVM has `FeatureGFX1250_STRICT`; this release does not expose it. Recorded on `mi450-isa-a0-errata` — **"in the source" ≠ "on this machine"**. |
+| **Method finding** | The first kernel's serial FMA chain was **algebraically folded** by the compiler (4096 iterations → **one** `v_fma_f32`); `#pragma clang loop unroll(disable)` stops unrolling, not constant folding. Without reading the disassembly, the "analytic ground truth" would have been fiction. Fixed with an inline-asm barrier. |
+| **Operational finding** | rocprofv3 succeeds singly but **hangs from the 3rd consecutive invocation** (exit 137 under `timeout -s KILL`; plain `timeout` cannot kill it — SIGTERM is ignored inside `waitpid()`). `pkill -9 -f rocprofv3` before each call. **No MES/ring hang signature at any point**; GPUs idle and clean at handback. |
+| **Claims invalidated** | The per-SQ judgement in `mi450_bottleneck_pmc.json` (`SQ_VS_SQG`) and the open question framing the choice as per-SQ vs per-WGP. Both replaced. |
+| **Status** | **Resolved** for the unit/domain questions. The *cause* of the 16% drift stays open — needs waves/WG = 3 and a cross-WGP sweep to separate. |
+
+> **Why this run mattered more than its size.** Two of the four findings are not about a
+> counter's value but about **whether a number means anything at all**: an unarmed VMP yields
+> zeros that look like data, and a folded loop yields a ground truth that was never computed.
+> Both would have passed every mechanical check in this repo.
+
+## 46. "CU" is two sizes, and `SQ_BUSY_CYCLES` is per-WGP ×256 (2026-10-01, B0)
+
+**Run:** `heliosp-1b114-d07-2.mnb.dcgpu`, gfx1250 **B0**, ROCm 20260240 / HIP 7.16.26351,
+rocprofv3, VMP armed via **umr v1.0.11** (`-vmp 0` required; this host's debugfs `amdgpu_regs`
+is read-only, so the A0 host's write path does not transfer).
+
+### 46a. The CU/WGP hierarchy, corrected by the human
+
+```
+SIMD → CU (2 SIMD) → WGP (2 CU = 4 SIMD) → SA (8 WGP) → SE (2 SA = 16 WGP)
+     → XCD (2 SE = 32 WGP) → AID (4 XCD = 128 WGP) → socket (2 AID = 256 WGP)
+```
+⇒ **256 WGP / 512 CU / 1024 SIMD per socket.**
+
+| Field | Content |
+|---|---|
+| **What the wiki asserted** | Entry 44-era text on `mi400-soc-topology`: *"The `SIMD_ID` bitfield comment in SPG §3.4.10 (`[0] = CU within WGP`) is **legacy naming** — it labels a position bit inside the WGP and does not imply a separate cache scope."* |
+| **What contradicts it** | On MI400 a **CU is a SIMD pair = half a WGP**. The bitfield is literally accurate: `SIMD_ID[0]` selects the CU within the WGP, `SIMD_ID[1]` the SIMD within the CU (2 × 2 = 4). |
+| **How the error was made** | Earlier in the same session the reviewer inferred "1 WGP = 2 CUs, each with its own VMEM pipe ⇒ **two cache boundaries**". The human rebutted **only the cache-scope half**. The reviewer then retracted the *whole* inference and wrote the CU off as legacy naming — **treating a partial rebuttal as a total one**. The CU half was right all along. |
+| **What this explains** | Perfmon P7's pairing (`SIMD0+SIMD1 → TXA0`, `SIMD2+SIMD3 → TXA1`) is not arbitrary: **the pipe boundary is the CU boundary**. Each CU owns an Addresser/DMA, CL Coalesce and LFIFO(640); the two converge on one Tag Lookup, one Cache RAM, one LDS. It also explains the per-pipe direct-copy quota being shared by exactly 2 SIMDs (= 1 CU), and `waveid & 1` selecting the pipe. |
+| **"CU" is overloaded, both uses valid** | MI300-era rows (`34 physical / 32 enabled CUs per XCC`) use CU = **WGP**; the MI400 SPG uses CU = **SIMD pair**. Reading the former with the latter's meaning yields 17 WGP/XCD, contradicting the required 32 — a terminology clash, not a source defect. **Recorded as an overload rather than resolved in favour of one side.** |
+
+### 46b. `SQ_PERF_SEL_BUSY_CYCLES` quantified
+
+Three experiments, each with analytic ground truth (`INSTS_VALU` = waves × 4096, measured
+ratio **1.0015** at every point):
+
+| Swept | `BUSY_CYCLES` response |
+|---|---|
+| waves/WG 1 → 4 (1 → 4 SIMD busy) | **1 : 1.002 : 1.007** |
+| workgroups 1 → 256 (1 → 256 WGP busy) | **1 : 1.02** |
+| **duration** (iters 1k/4k/16k, occupancy fixed) | **linear**; increment method gives N = 251.2 / 251.6 |
+
+Least squares: **`BUSY_CYCLES` = 251.55 × kernel_cycles + 3.58e6**, three-point fit ±0.09%.
+**251.55 ≈ 256 = active WGPs per socket** (1.7% low; WGPs do not start/stop in lockstep).
+
+| Field | Content |
+|---|---|
+| **Correct statement** | One instance **per WGP**, already summed over all 256; **idle WGPs count too**. It measures elapsed time × instance count, not occupancy. |
+| **Vendor text is misleading** | *"Clock cycles while any SQs in **SE** reporting busy"*. Taken literally that implies 16 instances; the data says ~256. **Reading the word "SE" at face value is wrong by 16×.** |
+| **Consequence** | A per-SIMD numerator ÷ this ≈ true fraction / 256. `issue_stall_*`, `wmma_pipe_util`, `vmem_arb_full` are **not** "stall fractions". Use `WAVE_CYCLES` (wave·cycle, independently confirmed three times) or `kernel_cycles × active WGPs`. |
+| **Method note** | The first two sweeps changed **occupancy** — the one variable this counter ignores. Three sessions of occupancy sweeps could not have identified it. Only sweeping **duration** did. *When a counter will not move, change what it is made of, not more of what it ignores.* |
+| **Supersedes** | Ledger 45's "per-SQ, drifts 16% with occupancy" (taken on an A0 card already corrupted by an out-of-bounds kernel) **and** this session's intermediate "it is SE level" (the vendor's word, adopted without checking the magnitude — the arithmetic `BUSY/kernel_cycles = 292.6` matches neither 16 nor 1024). |
+
+### 46c. Also measured
+
+- **Noise floor** (5 identical launches): `INSTS_VALU` and `WAVES` **CV = 0.000%**;
+  `WAVE_CYCLES` **1.79%**; `BUSY_CYCLES` **2.45%**; duration **3.26%**.
+  ⇒ an A/B effect must exceed ~5% (2σ) on cycle-type counters to be readable.
+- **`WAVES` misreports intermittently.** One of five identical launches reported **16,672**
+  waves instead of 256 (`Grid_Size` unchanged at 8192); an A2 point reported 1,552. The
+  counter carries `{emulated}`. **Anything dividing by `WAVES` must cross-check against launch
+  parameters.**
+- **`gfx1250-strict` is absent on the B0 host too** — so its absence is a ROCm-version fact,
+  not a stepping fact.
+- **rocprofv3 stability differs sharply by host**: 11 consecutive collections succeeded here;
+  the A0 host hung after 2–3.
+
 ## Cross-links
 - Source registry: see `mi400-sources-registry`
 - SPG performance entry index: see `spg-performance-index`
@@ -1015,3 +1127,52 @@ counting window exceeds the dispatch, so any PMC-derived fraction is a
 - GL1A/GL1C (counter budget): see `mi400-gl1a-gl1c`
 - GLARB (return flow): see `mi400-glarb`
 - GL2/EA (NPS, capacity): see `mi400-gl2-ea`
+## 47. D165 measured PMC validation and bounded corrections (2026-10-08)
+
+**Status: applied/evaluation in progress; independent implementer2 review pending, not self-admitted.** HumanD165 requestedCPUonly/no corpus/no GPU. [Proposal](<../../../../improvements/proposals/2026-10-08-pmc-measured-validation.md>) and [new measuredpage](mi450-pmc-measured-validation.md) record exactscope/evidencepaths+SHA. Existing entries46a–c andallolder paragraphs above are preservedbyte-for-byte; this newentry supersedes overbroadphysicalinstance/noisethreshold conclusions without rewriting their historical records.
+
+|Audit ID / prior assertion|Contradicting or limiting evidence|Found by|Resolution|
+|---|---|---|---|
+|W01 / **All 74 counters are `binding_status: unbound`.** The currently reviewed/extracted Perfmon catalog does not include event selectors or rocprof event names. Image-table verification is pending for slides P16, P18, P19, P20, P22, P23, P25, P26 — the original PPTX may contain event names not captured in text conversion. Actual eve… (fullpre-editquoteinaudit)|perfmon_spec/WIKI_VS_SPEC.md D93 alreadyimageverifiedbudget/Table3; REV11_FINAL_VERIFICATION.json has1762actualPMC/SHAchecks; latest245/246tested.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OUTDATED — Keep74catalogIDsunbound; distinguishcatalogmappingfromhardwareeventruntimevalidation. Image-onlysourceconversionisnotastill-pendingclaimforalllaterreviews.|
+|W02 / archived the profiler's runtime `config.yaml`, and VMP arming is unverifiable|E13/preflight_E13.log andvmp_arm_E13.log showrawIDLE/VMP0→8/MES0; e6_hooklogs+final_state_E13.log bindcurrentboot.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OUTDATED — HardwareeventinstrumentstatewasrecordedinacceptedE8/E12/E13. Fullperinstance/select-registerbindingstillopen; archivingconfigalonecannotproveallprogrammedslots.|
+|W03 / - **Reading**: they are **different selectors targeting the same physical|D93§3recordsidenticalWAIT_BARRIER/INST_BARRIER_STALL; equalitydoesnotidentifyphysicalwire. E12 SALU W1/W4ISSUE=PIPE35506/39455.33 butW8ISSUE~1.287MvsPIPE47160.33.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — Identicalcapturedvaluesareacorrelation/possiblealias,notphysical-wireproof; avoidadd/subtractasindependentcorroborationuntilwiring/isolationverified.|
+|W04 / - **runtime_binding**：NOT VERIFIED. No MI450 PMC run backs this map. Counter definitions exist in the bundled config, but resolution by rocprofv3, pass grouping, instance/normalisation semantics, units and magnitudes are all unconfirmed. Validate with the stage-0 runbook before quoting any number.|PMCAB_LATEST.md245tested/179response/66scopedzero/MSGblocked; REV11 eightfamilies1876cases.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OUTDATED — Raweventsubsetandexplicitpassgroupsnowmeasured; generatedbottleneckformulas/productionoptimizationclaimsnotallvalidated. Linktomeasuredvalidationpageandexactscope.|
+|W05 / 1. **分母是否可靠** —— 实测：`BUSY_CYCLES` = 251.55 × kernel周期（每 WGP 一实例，空闲 WGP 也计数）⇒ per-SIMD 分子除以它 ≈ 真实占比/256，且随占用漂移；`WAVE_CYCLES` 是真正的 wave·cycle 分母（三次独立验证）；`VMW_BUSY` 是整个 TCP，LDS 比值会被无关 VMEM 流量稀释。|E13 G1/BUSYchangeswithR/fullmatchedcontrols; D160_BOUND_READINESS.md leavesinstancebindingopen. Historical251.55fitwithoutinstanceIDsdoesnotprove256physicalinstances/idlecounting.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — Keep251.55historicalempiricalfitasthatworkloadonly; do notderivephysicalinstancecount,universal/256utilizationorassertWAVE_CYCLESfixforallunits.|
+|W06 / > **效应量门槛**：噪声底实测 CV —— 指令计数 0.000%、`WAVE_CYCLES` 1.79%、`BUSY_CYCLES` 2.45%、kernel 时长 3.26% ⇒ **周期类指标的 A/B 差值需 > 5%（约 2σ）才可读**；指令计数类可单次比较。|E12/E13ownAApercohort,maxdescriptive/notCI; IFETCHtargetW8~80vscontrol1;sparseEA32controlalso>0.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — Noportable5%or2sigmafloor; reportn3range/SD+ownAAatfixedpass/shape/host, do nottransfernoise/cohortorduration.|
+|W07 / - **rocprofv3 连续调用会卡死**（实测）：单次 100% 成功，连跑 3 次以上全部超时（exit 137）。必须**每次调用前 `pkill -9 -f rocprofv3`**，且用 `timeout -s KILL`——普通 `timeout` 发 SIGTERM，它卡在 `waitpid()` 不响应。加 `sleep` 无效。|E12/E13thousandsofserialPMCcallscompletedwithstrictown-token/starttimecleanup; AGENTS.md forbidsforeigntermination.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|WRONG — Retainhistoricalwaitpidfailurewithscope; no broadpkillbyname. UseauthorizedownedPG/PIDtokenbirthboundedcleanupandstop-on-timeout.|
+|W08 / - **`TX_PERF_SEL_*`（block TCP）每 WGP 一个实例，已跨两条 pipe 聚合**（本仓库确认）。带 `_ROW0/_ROW1` 后缀的是分 pipe 变体；无后缀者为合计，不要再乘 2。|configTX_VMW_LFIFO_STALLdescriptionRow0; perfmon_spec.utf8.txt2320–2326Row0/ROW1; LDS_BANK_CONFLICTsaysLDS0+LDS1.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|WRONG — Readperselectorfullqualification; unsuffixedmayRow0orsum, suffixisnotgenericreducer. ReturnedinstanceIDs/pipebindingremainunverified.|
+|W09 / - **P7 的 `SIMD0..3` 与 `HW_ID1.SIMD_ID` 的值不等同**（本仓库确认）⇒ **不能靠读 `HW_ID1` 反推 pipe**。pipe 判定只能用 `waveid & 1`（SPI 轮转派发：wave0→SIMD0, wave1→SIMD2, wave2→SIMD1, wave3→SIMD3, …；P7 显示 SIMD0+SIMD1→TXA0、SIMD2+SIMD3→TXA1）。|Spec1770–1772pairsSIMD0+2vs1+3; D126_R7 actualendpointmetadata/all4SIMD/WGmapping verifiedperscope, notuniversalWGit parity→physicalrow.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — PA/SIMDnumbering/WGwaveidordinalandprofilerrowIDsareseparate; useactualendpointmapping+samepasswitness, no universalparityrule.|
+|W10 / / `wmma_flop_mix` WMMA FLOP 的数据类型构成 / `SQ_PERF_SEL_VALU_WMMA_FLOP_{FP4,FP6,FP8,BF16,FP16,FP32,FP64,I4,I8} 各自的值（并列比较，不求和）`<br>⚠ ⚠**这些不是 FLOP 数，是 issue-cycle 数**。Perfmon P16（IMAGE-VERIFIED）逐行原文：*"only report **1 per issue cycle**"*，每种精度对应一个固定的 Ops/SIMD32 常数：FP32→128、FP64→64、FP16/BF16→2048、FP8→4096、I8→4096、FP6→8192、FP4→8192、I4→8192… (fullpre-editquoteinaudit)|SPGA0F8/F4half-performanceisthroughputfact, notcounter-weightdefinition. E13fourtypesexactweightsFP32128/FP16BF162048/FP84096 inmeasuredB0scope.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — Do nothalveFLOPweightfromhalfthroughputalone; A0weightneedsseparatecountingverification. ReportonlymeasuredspecificnativeB0shapes.|
+|W11 / / `hbm_rd_bytes` GL2→EA DRAM 读字节 / `reduce(GL2C_PERF_SEL_EA_RDREQ_DRAM,sum)*32`<br>⚠ 字节总量，除以 kernel_ns 得带宽。是 GL2→EA 的请求侧，不是 DRAM 控制器计数。 / bytes / 是 / ⏳ unvalidated（未上机） / gfx1250-config:GL2C_EAHBMRdBW /|D160G2_DRAM×32read/logical1.192..1.198, RWread0.785..0.815, write1.4374..1.4378; ratiosdoNOTequatephysicalHBMformula.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — Keepvendor×32expressionasrequest-sidebyte-model; logicalbytes/bus/HBMdifferent, no universalachieved-HBMBWclaimuntilpacketunit/timewindowcalibrated.|
+|W12 / / 加预取（“Prefetch more data”） / 预取把 miss 延迟挪到计算之前；CU-scoped 与 GL2-scoped 落点不同。 / **先确认预取真的发出**：prefetch_cu_scoped / prefetch_gl2_scoped 由 0 变非零。再看 vmem_load_lat 下降、gl2_hit 上升。若两个 prefetch 计数器都不动，说明改写没生效——不要继续调深度。⚠ 预取过量会挤占 GL0/GL1 容量：同时观察 gl0_capacity_stall 与 gl1_back_pressure，两者上升即说明已经过头。 /|ScopedzeroinsyntheticfixtureswithvalidISA/payloadisnotabsence; ASYNCrequest16384/directMAX0; noisolatedprefetchproofinthiscountertest.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — No change in namedprefetchcountermeansnotconfirmedbythisobservable; checkISA/targetset/driver/asyncpayloadbeforedecidingcodehadnoeffect.|
+|W13 / / `async_inflight_max` async direct-copy 因撞在飞上限而降级的次数 / `TX_PERF_SEL_VCA_ASYNC_DIRECT_MAX_INFLIGHT`<br>⚠ ⚠**名字会误导——它不是“最大在飞数”，而是“因撞上限而降级”的事件计数**。厂商原文：*"Async request cycle supported direct copy but was **handled as indirect due to hitting the direct inflight limit**"* ⇒ 每次直拷被迫降级就 +1。**值为 0 表示没撞到上限（好事），不是“没有在飞请求”**；按“最大在飞数”解读会把好结… (fullpre-editquoteinaudit)|E12_ASYNC_LOAD_WAVEFRONT16384/LDSLOAD16384, DIRECT_REQUEST/MAX0inallW1/4/8D1/8/32; validownedpayload.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — 0 onlymeansnorecordedlimit-demotioninthatvalidscope; directpathmaynotbeactive/predicateunreached. Notinflight0andnotautomaticallygood.|
+|W14 / - **否定 / 转向**：这些计数器仍然是 0 → 改写没有生效，先解决“路径没走上”，不要继续调参数。|E12_ASYNCactualglobal_load_async_to_lds_b128/fullwordCKPASS, namedDIRECTcounters0; E12_TDM16384instruction/waitpositive/FIFO0.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|WRONG — 0cannotrefutefunctionalpathalone; combineactualISA/source/fullcopyCKanddirecttargetavailability/predicate. Noautomaticfallthroughconclusion.|
+|W15 / / `gl0_gl1_rd_bw` GL0→GL1 读字节 / `reduce(TX_PERF_SEL_VMW_GL1_REQ_READ_64B,sum)*64 + reduce(TX_PERF_SEL_VMW_GL1_REQ_READ_128B,sum)*128`<br>⚠ 是字节总量不是 GB/s：要除以 kernel_ns 才是带宽。低到底噪(~2e3)说明走了直通 LDS 路径而没经 WGP cache。 / bytes / 是 / ⏳ unvalidated（未上机） / gfx1250-config:GL0_GL1ReadBandwidth /|E12ASYNC READ_REQ~98560/genericMISS147968/direct0; no portable2e3noise-floor; namedbytepathzeroisnotuniversalproof.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — Lowcounteriscompatiblenotexclusivepathproof; useownscopebaselineandfullasyncoutputs, no importednoise floor.|
+|W16 / / `multicast_downgrade` multicast→unicast 降级率 / `reduce(GL1C_PERF_SEL_REQ_MULTICAST_DOWNGRADE,sum)/reduce(GL1C_PERF_SEL_BUSY,max)`<br>⚠ 降级说明 multicast 没吃到：要么 cluster 没组成，要么 workgroup_mask 用法不对。注意 §4.10：workgroup_mask≠0 在非 cluster 场景下在 MI450/MI430 上会挂或损坏数据。 / ratio / 是 / ⏳ unvalidated（未上机） / gfx1250-config:GL1CMulticastToUnicastD… (fullpre-editquoteinaudit)|D132/D153 exactregisteredcapacity/fullmemberoutputsverified; D153MASKpairMC24Nvsfull12NandDOWNGRADE0; otherresourcecausesnotexcluded.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — Downgradeclasscounterdoesnotuniquelyidentifybadcluster/mask; keepstrictsafeclusterproofandrequest/timeout/resourcecorroboration. No unsafeoutclusterprobe.|
+|W17 / - **否定 / 转向**：multicast_rd_bytes 已占主导 → multicast 已生效，瓶颈在别处。|D153fullMC/UCsameNcountspositive; bothlogicalrequestcategoriescountnotconsumers/trafficbytes. AllEARLY/TRACKER/DOWNGRADE0.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — PositiveMCrequestconfirmsscopedroutingonly; notfullbenefit/nobottleneck. Useexactbytes/payload/membership/timingandcache-returnscope.|
+|W18 / / Per-instance register width = 32 bits / **CONSISTENT-WITH-MODEL** — **no register spec, no counter-definition field and no architectural constant in any available source states the PMC counter width** /|D93 Table1verified #64-bitPerfmon (SQ8) vs16/32-bitSPMseparate; definitiondoesnotproveobservedACCUMsoftwareclampwidth.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OUTDATED — SpecTable1states64-bitperfmonregistercount; observed32-bitceilingsnotphysicalwidthcertificate—couldbehighresmode/profiler/clamp/aggregation. DistinguishnormalPMC/SPM/recordwidth.|
+|W19 / / `programming-verified` / **false** — no rocprofv3 `config.yaml` has been archived alongside a capture of these events; **slot adjacency is therefore unverified**, which is a specific and material gap for this pair; VMP arming unverified /|E13RAW22SPECGOhashes/vmprecords; successfulDERIVED2 all19PMCtarget=wavecycles+1, oldAPPENDmissing19.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OUTDATED — Keepoldcapturerefusalhistorical; newSHA-boundconfigs+instrumentstateexist. Rawpairslotprogrammingnotdirectlyproven; derivedintegrationvalidatedonlysinglewave.|
+|W20 / - **Instances are summed** by typical collection paths before the value reaches|E13INSTANCEID/physicalmappingopen; G1 WMMAcyclesweightsFP3216perop/FP16BF16FP8 8peropwithvec32exact—empiricalrecordreductionnotfullinstanceproof.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — RecordactualSDKreducerandeventshape; do notassertallSQcountersalwayssummedorinferphysicalinstanceIDs. Work-sentcyclecountnotwalltime/latency.|
+|W21 / / `lds_access_lat` LDS 访问延迟 / `reduce(SQ_PERF_SEL_INST_LEVEL_LDS,sum)/reduce(SQ_PERF_SEL_INSTS_LDS,sum)`<br>⚠ ⚠ 分子 `{level}` 是**在飞指令数逐周期累加**，分母是**指令条数** ⇒ 商为“平均在飞延迟”。该式成立的前提是**窗口内进出平衡**；若 kernel 结束时仍有在飞指令，尾部会被截断、延迟被低估。 / cycles / 是 / ⏳ unvalidated（未上机） / gfx1250-config:LDSAccessLatency /|D93§5.4specrequiresAccum(INST_LEVEL_LDS); E13RAWLEVEL0vsderivedwavelevel=WAVE_CYCLES+1 demonstratesrawlevelnotautomaticallyintegrated.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|WRONG — RawSQlevelrequiresvalidatedaccumulate/slotroute; vendorrawLEVEL/INSTratioisuncalibratedwithoutintegration. Do notdoubleaccumulateGL1/EAalreadycyclesinflight.|
+|W22 / / `wave_life` wave 平均存活周期 / `reduce(SQ_PERF_SEL_WAVE_CYCLES,max)/reduce(SQ_PERF_SEL_WAVES,max)`<br>⚠ 分母 `SQ_PERF_SEL_WAVE_CYCLES` 是 **wave·cycle（wave 数 × 周期）**，不是单纯的周期数 —— 厂商原文 *"Incremented by **number of living (valid) waves each cycle**"*，**已实测确认**（2026-09-30，gfx1250 A0）：waves/WG = 1/2/4 时 `WAVE_CYCLES / (waves × kernel_ns)` … (fullpre-editquoteinaudit)|DisplayedformulaWAVE_CYCLES/WAVES: WAVE_CYCLESisthenumerator; configWAVES4vswave-cycle14; units differ.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|WRONG — Correctnounnumerator,retainwave·cycle/waveformulaandclock/scopequalifications; notfixedconstantconversionoruniversalbusydenominator.|
+|W23 / / 检查 barrier 使用：barrier 槽位也会限制驻留 / SPI 的 barrier 资源独立于 VGPR/LDS，可能先耗尽。 / ra_barrier_full > 0 即坐实；去掉不必要的 barrier 后该值下降。 /|RawpositiveRArecordonlylocalstalls/alloccondition; attributionrulesrequireisolation/accounting/alternatives; noproductionkernelbarriercausalitytested.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — Positivebarrierallocsignalrecordslocalresourcepressure,notsoleend-to-endbottleneck; verifylegalbarrierlifetimes/resourcevariation+timing.|
+|W24 / > remain unbound**, so none of these observables is available as a programmed selector today.|245of246hardwaretargetscollectedwhile74conceptcatalogrecords remainunbound. Thesearedifferentnamespaces.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OUTDATED — Catalogunbounddoesnotmeanconfighardwareeventsunavailable. Linkseparatemeasuredsubset; instance/unit/physicalattributionstillopen.|
+|W25 / - **High GLARB bandwidth + low GL2 utilization** → Efficient aggregation; GL2 path is the bottleneck.|Hightraffic+lowutilisnotexclusivecausality; G2HBMformulaunverified, GL1/TCP/GLARBlevelsnotuniversalunits.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — Candidatecontributoronly; physicalaggregation/bottleneckneedsisolation+timing+ruled-outalternatives.|
+|W26 / / UTCL1 / 4 / /|D93§1.3Table1noUTCL1row; mayhaveindependentpackingassumptionbutnotthisspecbudgetproof.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — MarkUTCL1budgetnotstatedinthisspecTable1, distinguishcatalog/profilertoolspecificclaimedlimit; do notlabelsourceverified4.|
+|W27 / - GLARBA: request BW, arbitration efficiency|D93§6.12GLARBArequestarb/inflightcyclefields; byte-sizefieldsinGLARBC; specGLARBCreadbucketandE12ARB3burst0/portcountspositive.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|WRONG — GLARBArequestarbitration/inflightcycles; requestbyte-modelinGLARBCandnotabsoluteBWunitcert.|
+|W28 / > the same block, same group, same pass reads non-zero — proving the counter|Positivecompanionblockshowsactivitynotparticulartargetselectorprogramming; DERIVEDledgerok/companionWAVES1buttargetmissing, rawLEVEL0whilederivedsuccess.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — Sameblockpositivecontrolisnecessarycorroborationnotselector/unitproof; targetexistence/fullcounterset/rawconfigidentitystillrequired.|
+|W29 / / `wmma_flop_mix` WMMA FLOP 的数据类型构成 / `SQ_PERF_SEL_VALU_WMMA_FLOP_{FP4,FP6,FP8,BF16,FP16,FP32,FP64,I4,I8} 各自的值（并列比较，不求和）`<br>⚠ ⚠**这些不是 FLOP 数，是 issue-cycle 数**。Perfmon P16（IMAGE-VERIFIED）逐行原文：*"only report **1 per issue cycle**"*，每种精度对应一个固定的 Ops/SIMD32 常数：FP32→128、FP64→64、FP16/BF16→2048、FP8→4096、I8→4096、FP6→8192、FP4→8192、I4→8192… (fullpre-editquoteinaudit)|E13fourdtype everyprimarysample raw×128/2048/4096=2MNK×Nops; vec32=Nops/control0.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|CONSISTENT-but-now-measured — Addexactmeasurednative16x16xK/wave32/FP32accweights+code/SOCO/hostepochsha; no broadenedA0/anyshape.|
+|W30 / / Unit / **requests** / **Confirmed**: *"**Number of** multicast/unicast **requests**"* /|D132p1/4/16 MC128/256counts1/4/16; D153N/gapmergecountsandpair24N/full12N, 37584memberrecords.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|CONSISTENT-but-now-measured — Addlimitedmeasuredlogicalrequestresponse withcurrentSSA/input/identity, keepnon-HBM/non-consumercountqualification.|
+|W31 / / **Bank index** / **`ADDR[7:2]`** /|D126R7fullactualendpointchecks showload/RAWfields differperROW; physicalbankbitssourceconfirmednotnumercalunitcertificate.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|CONSISTENT-but-now-measured — Keep64bankssourcefact; addmeasuredRAWvsbankconflict/membershipscope anddo notassignprofilerROWfromWGparity.|
+|W32 / - **否定 / 转向**：icache_hit 接近 1 → 取指不是问题。|E12IFETCHlargefootprint actualrequeststallW872.67/80.67vscontrol2.67/1; misses/wait/inputstallpatternsco-vary, buthitratioalonecannotexcludefetch/arb/routingissue.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OVERSTATED — Highmeasuredhitratiosdoesnotexcludeifetch/arb/localstall; useWAIT_IFETCH/actualcodefootprint/currenttargetset/owncontrols.|
+|W33 / > **证据状态**：计数器名与表达式为 **source-reported**，逐个核对自本仓库随 `mi450-pmc-collect` 技能分发的 gfx1250 计数器定义（`skills/mi450-pmc-collect/counters/config.yaml`，5768 条全部 gfx1250）；凡该文件中不存在的名字一律不写入本表。瓶颈→指标的映射是分析结论（**inferred**）。**本表尚未在 MI450 上跑过**：每个指标的 stage-0 结论均为 `unvalidated`，pass 分组、单位、量级、实例归一化全部未验证。下方“候选手段”是机制假设，不是实测结论，**不得当作已验证的优化建议引用**。采集前必须先做 … (fullpre-editquoteinaudit)|All13mi450-bottleneckpages sharebanner; E8/E12/E13syntheticPMCsubsetvalidated. Formula/real-kerneloptimizationnotallmeasured.|Architect CPUaudit / priorD93speccomparison; independentreviewpending|OUTDATED — ReplaceglobalnoMI450runswithpartialevent-calibrationstatus; keepuntestedformulasunvalidatedandproductiontechniqueshypotheses.|
+
+### D165 admissions / preserved gaps
+
+- Original246targets245collected/179response/66scopedzero/MSG1blocked; not5768definitionsallmeasured. All74conceptcatalogIDsremainunbound; namedruntimeeventsseparate.
+- NativeWMMAtypedweight128/2048/4096exactperprimarysampleinE13B0shape; sourceA0halfthroughputnotproofweight÷2. Memoryrequest/logical~128B empirical, DRAM×32physicalHBMnotcertified; samewindowlatencyrelativeonly.
+- RAWLEVEL0notoccupancy0; oldAPPEND19PMCtargetmissingNOT_ADMITTED/not0; NEWcombined-dirDERIVED2singlewaveintegral=WAVE_CYCLES+1. Noarbitrarymultiwave/slot/instancecert.
+- No-suffixTCPmayRow0ortotaldependingselector; no universalWGwaveparity→physicalROW. Equalcountervaluesfit/correlationnotphysicalwire; historical251.55fitdoesnotunique256instanceproof; source64-bitperfmonvsSPMwidthdistinct.
+- Positivecompanionmandatorycorroborationbutnotcompletecounterset/selectorproof. Ownn3/AAremaincohort-specific; noportable5%2sigma threshold orsingle-countskip rule.
+- Prohibitedgeneralpkillremovedfromcurrentguidance; historicalwaitpidfailuresretained, authorizedstrictown-PIDtoken/starttimeboundedcleanuponly. NoGPU/commit/pushinD165.
+- [CompleteD165audit](<../../../../../stage0_pmc_atlas/design/PMCAB/D165_WIKI_AUDIT.md>), [status](<../../../../../stage0_pmc_atlas/design/PMCAB/PMC_VALIDATION_STATUS.md>) and [frozenbefore](<../../../../../stage0_pmc_atlas/design/PMCAB/D165_WIKI_BEFORE/SNAPSHOT.json>) carrydelta/evidence; unrelatedoccupancy/topologypagesunchanged.

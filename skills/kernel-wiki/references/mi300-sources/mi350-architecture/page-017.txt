@@ -1,0 +1,38 @@
+Chapter 3          ONLYShader IO Subsystem
+
+
+
+3.1. Micro Architecture        USE
+Figure 3.1 shows the MI350 SPI micro architecture [1], identical to MI300.
+
+   The SPI is responsible for unrolling workgroups dispatched by the ADC
+
+from the CP into wavefronts. It then dispatches the resulting wavefronts to
+
+each CU within the corresponding SE.
+
+   The SPI interfaces with the command processor through four hardware
+
+pipes. Each pipe consists of 8 hardware queues. Therefore, each SPI engine
+
+manages a total of 32 hardware queues. The wave controller is located at the
+
+frontend of SPI. It receives workgroup dispatch commands from CP via one of
+
+the hardware queues. To ensure the workgroup dispatch order between SPIs,
+
+There is dedicated inter-SPI interface to allow cooperative handshaking. A
+
+workgroup will not be unrolled until it wins resource allocation. In addition,waves in a workgroupINTERNALare not dispatched to the associated SE, until the first
+
+wave of the previous workgroup has been dispatched.
+
+   Resource management lies in the center of SPI processing. A workgroup
+
+has to wait for all requested resources are available before being dispatched.
+
+The resources under SPI management are VGPR. SGPR, wave slots, LDS
+
+buffer, barrier, scratch buffer, and bulky flag. Table 3.1 list all SPI managedAMD
+
+                                 9

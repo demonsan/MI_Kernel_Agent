@@ -1,0 +1,53 @@
+CDNA4 Instruction Set Architecture
+
+12.8.1. VOP1 using VOP3 encoding
+
+Instructions in this format may also be encoded as VOP3. This allows access to the extra control bits (e.g. ABS,
+OMOD) in exchange for not being able to use a literal constant. The VOP3 opcode is: VOP2 opcode + 0x140.
+
+
+
+
+
+12.9. VOPC Instructions
+
+The bitfield map for VOPC is:
+
+
+
+
+
+      where:
+
+      SRC0  = First operand for instruction.
+      VSRC1 = Second operand for instruction.
+      OP    = Instructions.
+      All VOPC instructions can alternatively be encoded in the VOP3A format.
+
+
+Compare instructions perform the same compare operation on each lane (workItem or thread) using that
+lane’s private data, and producing a 1 bit result per lane into VCC or EXEC.
+
+Instructions in this format may use a 32-bit literal constant which occurs immediately after the instruction.
+
+Most compare instructions fall into one of two categories:
+
+   • Those which can use one of 16 compare operations (floating point types). "{COMPF}"
+   • Those which can use one of 8 compare operations (integer types). "{COMPI}"
+
+The opcode number is such that for these the opcode number can be calculated from a base opcode number
+for the data type, plus an offset for the specific compare operation.
+
+                  Table 59. Float Compare Operations
+
+Compare Operation  Opcode Offset  Description
+F                    0             D.u = 0
+LT                   1             D.u = (S0 < S1)
+EQ                   2             D.u = (S0 == S1)
+LE                   3             D.u = (S0 <= S1)
+GT                   4             D.u = (S0 > S1)
+LG                   5             D.u = (S0 <> S1)
+
+
+
+12.9. VOPC Instructions                                                                                220 of 600

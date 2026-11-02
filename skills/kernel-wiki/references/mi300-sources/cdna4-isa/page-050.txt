@@ -1,0 +1,57 @@
+CDNA4 Instruction Set Architecture
+
+
+and the B[b,:,:] are 1 × 32 matrices of floats.
+
+The input and output values for an MFMA can be stored either in the standard architectural vector registers
+(VGPRs) or accumulation VGPRs (AccVGPRs), which are additional registers exclusive to the matrix core unit.
+The register file that the registers holding matrices A and B are controlled by the low and high bits,
+respectively, of the ACC field of a MFMA instruction (0 for VGPRs, 1 for AccVGPRs), while the ACC_CD bit
+determines if the C and D matrices are stored in VGPRs (0) or AccVGPRs (1). Data can be moved to and from
+AGPRs using the V_ACCVGPR_* instructions.
+
+Note that the registers holding input or output data for a MFMA instruction must be contiguous, and that the
+first register must be aligned to the number of registers required as the input or output. For instance, if an
+instruction requires four input registers for matrix A, registers 4 through 7 may be used (by setting SRC0 to 4)
+but not registers 5 through 8.
+
+7.1.1. Notation
+
+When indexing values that have multiple blocks, M[b,i,j] is the value in block b, row i, and column j of the
+value M, where matrices are zero-indexed.
+
+When describing the inputs and outputs of an MFMA operation, they are written as matrices with each column
+representing a different lane in a wavefront and each row representing a different register (or logical item) that
+a lane has.
+
+For example, consider the following pair of matrices A
+
+                                              A[0,0,0]           A[0,0,1]
+                                              A[0,1,0]           A[0,1,1]
+                      …        …
+                                             A[0,31,0]          A[0,31,1]
+                                                               ----                       ----
+                                              A[1,0,0]           A[0,0,1]
+                      …        …
+                                             A[1,31,0]          A[1,31,1]
+
+When the value is written as:
+
+                         Lane 0    Lane 1   …        Lane 31    Lane 32  …        Lane 63
+      Register 0               A[0,0,0]     A[0,1,0]  …           A[0,31,0]    A[1,0,0]  …           A[1,31,0]
+      Register 1               A[0,0,1]     A[0,1,1]  …           A[0,31,1]    A[1,0,1]  …           A[1,31,1]
+
+this means that each lane of a wavefront holds two values across two contiguous registers, which are the two
+values of a row of one of the blocks of A, with the first 32 lanes holding a different row from block 0 and the
+second 32 lanes holding successive rows of block 1.
+
+This specification writes matrices in their storage layout.
+
+When showing register layouts, this spec assumes the first register is 0.
+
+Unless otherwise specified, the division operator rounds down (takes the floor).
+
+
+
+
+7.1. Matrix fused-multiply-add (MFMA)                                                                   42 of 600

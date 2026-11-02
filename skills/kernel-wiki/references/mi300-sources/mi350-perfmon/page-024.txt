@@ -1,0 +1,50 @@
+Machine Instinct™ MI350 Performance Monitoring: Events and Metrics
+
+
+
+ 118               TCP                TCP_UTCL1_STALL_LRU_INFLIGHT
+ 119               TCP                TCP_UTCL1_STALL_MULTI_MISS
+ 120               TCP                TCP_UTCL1_LFIFO_FULL
+ 121               TCP                TCP_UTCL1_STALL_LFIFO_NOT_RES
+ 122               TCP               TCP_UTCL1_STALL_UTCL2_REQ_OUT_OF_CREDITS
+ 123               TCP                TCP_CLIENT_UTCL1_INFLIGHT
+ 124               TCP               TCP_TAGRAM0_REQ
+ 125               TCP               TCP_TAGRAM1_REQ
+ 126               TCP               TCP_TAGRAM2_REQ
+ 127               TCP               TCP_TAGRAM3_REQ
+ 128               TCP               TCP_TCP_LATENCY
+ 129               TCP               TCP_TCC_READ_REQ_LATENCY
+ 130               TCP               TCP_TCC_WRITE_REQ_LATENCY
+ 131               TCP               TCP_TCC_WRITE_REQ_HOLE_LATENCY
+
+3.5. TCC
+
+Table 22. New Perfmon Events in MI350: TCC
+ ID                      Block                  Event
+ 132               TCC              TCC_READ_SECTORS
+ 133               TCC               TCC_WRITE_SECTORS
+ 134               TCC               TCC_ATOMIC_SECTORS
+ 135               TCC               TCC_BYPASS_REQ
+ 136               TCC                TCC_LATENCY_FIFO_FULL
+ 137               TCC                TCC_SRC_FIFO_FULL
+ 138               TCC               TCC_EA0_RDREQ_64B
+ 139               TCC               TCC_EA0_RDREQ_128B
+ 140               TCC               TCC_IB_REQ
+ 141               TCC                TCC_IB_STALL
+ 142               TCC              TCC_EA0_WRREQ_WRITE_DRAM
+ 143               TCC              TCC_EA0_WRREQ_ATOMIC_DRAM
+ 144               TCC               TCC_EA0_RDREQ_DRAM_32B
+ 145               TCC               TCC_EA0_RDREQ_GMI_32B
+ 146               TCC               TCC_EA0_RDREQ_IO_32B
+ 147               TCC               TCC_EA0_WRREQ_WRITE_DRAM_32B
+ 148               TCC               TCC_EA0_WRREQ_ATOMIC_DRAM_32B
+ 149               TCC               TCC_EA0_WRREQ_WRITE_GMI_32B
+ 150               TCC               TCC_EA0_WRREQ_ATOMIC_GMI_32B
+ 151               TCC               TCC_EA0_WRREQ_WRITE_IO_32B
+ 152               TCC               TCC_EA0_WRREQ_ATOMIC_IO_32B
+
+
+
+
+
+Ver. 0.2                                                                                 23 of 31

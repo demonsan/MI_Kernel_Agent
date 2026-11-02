@@ -1,0 +1,56 @@
+CDNA4 Instruction Set Architecture
+
+7.5.1.3. Sparse Matrix Index Layout
+
+BF16 Layouts for Matrix A : A is a sparse matrix (2 out of every 4k = 0) and packed as A[16][32] (for
+SMFMAC_F32_16x16x64_BF16) or A[32][16] (SMFMAC_F32_32x32x32_BF16).
+
+F16/BF16 Layout for
+Matrix B
+ B[64][16]               row0              row1                row2                row3
+                            thr 0-15               thr 16-31                thr 32-47                thr48-63
+                 N = [0-15]        N = [0-15]         N = [0-15]         N = [0-15]
+v0                       k=0-1                k=8-9                  k=16-17                k=24-25
+v1                       k=2-3                k=10-11                k=18-19                k=26-27
+v2                       k=4-5                k=12-13                k=20-21                k=28-29
+v3                       k=6-7                k=14-15                k=22-23                k=30-31
+v4                       k=32-33              k=40-41                k=48-49                k=56-57
+v5                       k=34-35              k=42-43                k=50-51                k=58-59
+v6                       k=36-37              k=44-45                k=52-53                k=60-61
+v7                       k=38-39              k=46-47                k=54-55                k=62-63
+
+B[32][32]             row0             row1               row2               row3
+                          thr 0-15             thr 16-31              thr 32-47              thr48-63
+                 N = [0-15]        N = [16-31]        N = [0-15]         N = [16-31]
+v0                       k=0-1                k=0-1                  k=8-9                  k=8-9
+v1                       k=2-3                k=2-3                  k=10-11                k=10-11
+v2                       k=4-5                k=4-5                  k=12-13                k=12-13
+v3                       k=6-7                k=6-7                  k=14-15                k=14-15
+v4                       k=16-17              k=16-17                k=24-25                k=24-25
+v5                       k=18-19              k=18-19                k=26-27                k=26-27
+v6                       k=20-21              k=20-21                k=28-29                k=28-29
+v7                       k=22-23              k=22-23                k=30-31                k=30-31
+
+F16/BF16 Index Layout :
+
+Index layouts map SRCA Matrix elements that are not sparse to indicate which 2/4 k values are non-zero.
+Layout below maps directly to SRCA Matrix (opcode reads 4 VGPRS shown as V0-V3 as an example)
+
+              Row0              Row1              Row2              Row3
+ [31:30]             Set1 V3[31:16]            Set1 V3[31:16]            Set1 V3[31:16]            Set1 V3[31:16]
+ [29:28]             Set1 V3[15:0]             Set1 V3[15:0]             Set1 V3[15:0]             Set1 V3[15:0]
+ [27:26]             Set1 V2[31:16]            Set1 V2[31:16]            Set1 V2[31:16]            Set1 V2[31:16]
+ [25:24]             Set1 V2[15:0]             Set1 V2[15:0]             Set1 V2[15:0]             Set1 V2[15:0]
+ [23:22]             Set1 V1[31:16]            Set1 V1[31:16]            Set1 V1[31:16]            Set1 V1[31:16]
+ [21:20]             Set1 V1[15:0]             Set1 V1[15:0]             Set1 V1[15:0]             Set1 V1[15:0]
+ [19:18]             Set1 V0[31:16]            Set1 V0[31:16]            Set1 V0[31:16]            Set1 V0[31:16]
+ [17:16]             Set1 V0[15:0]             Set1 V0[15:0]             Set1 V0[15:0]             Set1 V0[15:0]
+ [15:14]             Set0 V3[31:16]            Set0 V3[31:16]            Set0 V3[31:16]            Set0 V3[31:16]
+ [13:12]             Set0 V3[15:0]             Set0 V3[15:0]             Set0 V3[15:0]             Set0 V3[15:0]
+ [11:10]             Set0 V2[31:16]            Set0 V2[31:16]            Set0 V2[31:16]            Set0 V2[31:16]
+ [9:8]               Set0 V2[15:0]             Set0 V2[15:0]             Set0 V2[15:0]             Set0 V2[15:0]
+ [7:6]               Set0 V1[31:16]            Set0 V1[31:16]            Set0 V1[31:16]            Set0 V1[31:16]
+
+
+
+7.5. Sparse Matrices                                                                                    64 of 600

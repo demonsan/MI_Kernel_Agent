@@ -1,0 +1,75 @@
+28                                                                                         Xiaomin Lu
+
+
+                                   Table 13. MI300 Perfmon Metrics
+
+
+
+0      IP Block    Metric                                   Unit      Definition
+
+1    GRBM    GPU_WALL_CLK                         Cycles   GRBM_GUI_COUNT
+2    GRBM    GPU_BUSY                              Cycles   GRBM_GUI_ACTIVE
+3    SQ       SQ_WAVE_LIFE                          Cycles    4 * SQ_WAVE_CYCLES
+4    SQ      SQ_VMEM_CMD_STALL_RATE                SQ_VMEM_TA_CMD_FIFO_FULL / SQ_BUSY
+5    SQ      SQ_VMEM_ADDR_STALL_RATE               SQ_VMEM_TA_ADDR_FIFO_FULL / SQ_BUSY
+6    SQ       SQ_VMEM_DATA_STALL_RATE                SQ_VMEM_TA_DATA_FIFO_FULL / SQ_BUSY
+7    SQ      SQ_VMEM_WAIT_RATE                     SQ_WAIT_INST_VMEM / SQ_WAVE_CYCLES
+8    SQ      SQ_VMEM_LATENCY                    Cycles   SQ_INST_LEVEL_VMEM / SQ_INSTS_VMEM
+9    TA      TA_BUF_ADDR_COALESCE_RATE                 4 * TA_BUFFER_WAVEFRONTS / TA_BUFFER_TOTAL_CYCLES
+10   TCP      TCP_BUSY                               Cycles   TCP_GATE_EN2
+11   TCP      TCP_MISS                              #      TCP_TAGRAM0_REQ + TCP_TAGRAM1_REQ + TCP_TAGRAM2_REQ +
+                                                   TCP_TAGRAM3_REQ
+12   TCP      TCP_HIT                               #       TCP_TOTAL_CACHE_ACCESSES - TCP_MISS
+13   TCP      TCP_REQ_FORCE_MISS_EVICT_RATE    #       (TCP_TOTAL_MISS_EVICT_READ + TCP_TOTAL_MISS_EVICT_WRITE  )  /
+                                                      TCP_TOTAL_ACCESSES
+14   TCP      TCP_HIT_RATE                            TCP_HIT / TCP_TOTAL_CACHE_ACCESCES
+15   TCP     TCP_TCC_RD_BW                       Bytes     128 * TCP_TCC_READ_REQ + 64 * TCP_TCC_ATOMIC_WITH_RET_REQ
+16   TCP     TCP_TCC_WR_BW                       Bytes     64 * TCP_TCC_WRITE_REQ + 64 * TCP_TCC_ATOMIC_WITHOUT_RET_REQ
+17   TCP     TCP_TCC_BW                           Bytes   TCP_TCC_RD_BW + TCP_TCC_WR_BW
+18   TCP      TCP_TCC_REQ_RATE                        TCP_MISS / TCP_BUSY
+19   TCP      TCP_SET_FULL_STALL_RATE                 TCP_ALLOC_STALL_CYCLE / TCP_BUSY
+20   TCP      TCP_TCR_TCP_STALL_RATE                  TCP_TCR_TCP_STALL_CYCLES / TCP_BUSY
+21   TCP      TCP_TA_ADDR_STALL_RATE                 TCP_TCP_TA_ADDR_STALL_CYCLES / TCP_BUSY
+22   TCP      TCP_TA_DATA_STALL_RATE                  TCP_TCP_TA_DATA_STALL_CYCLES / TCP_BUSY
+23   TCP      TCP_LFIFO_STALL_RATE                      TCP_LFIFO_STALL_CYCLES / TCP_BUSY
+24   TCP      TCP_RFIFO_STALL_RATE                      TCP_RFIFO_STALL_CYCLES / TCP_BUSY
+25   TCP      TCP_TCP_TD_STALL_RATE                   TCP_TD_TCP_STALL_CYCLES / TCP_BUSY
+26    UTCL1    UTC1_MISS_RATE                          TCP_UTCL1_TRANSLATION_MISS / TCP_UTCL1_REQUEST
+27    UTCL1    UTCL1_LATENCY                        Cycles   TCP_CLIENT_UTCL1_INFLIGHT / TCP_UTCl_REQUEST
+28    UTCL1    UTCL1_UTCL2_LATENCY                Cycles   TCP_UTCL1_UTCL2_INFLIGHT / TCP_UTCl_TRANSLATION_MISS
+29    UTCL1    UTCL1_INFLIGHT_STALL_RATE               TCP_UTCL1_STALL_INFLIGHT_MAX / TCP_BUSY
+30    UTCL1    UTCL1_LFIFO_FULL_STALL_RATE              TCP_UTCL1_LFIFO_FULL / TCP_BUSY
+31    UTCL1    UTCL1_THRASH_STALL_RATE                TCP_UTCL1_THRASHING_STALL / TCP_BUSY
+32    UTCL1    UTCL1_LFIFO_NOT_RES_STALL_RATE           TCP_UTCL1_STALL_LFIFO_NOT_RES / TCP_BUSY
+33   TCC     TCC_STREAM_REQ                     #       TCC_STREAMING_REQ
+34   TCC     TCC_LRU_REQ                         #      TCC_REQ - TCC_STREAMING_REQ5
+35   TCC     TCC_EA_RDREQ_64B                   #       TCC_EA0_RDREQ - TCC_EA0_RDREQ_32B - TCC_BUBBLE
+36   TCC     TCC_EA_RDREQ_BW                    Bytes    32*TCC_EA0_RDREQ_32B + 64*TCC_EA_RDREQ_64B + 128*TCC_BUBBLE
+37   TCC     TCC_EA_WRREQ_BW                    Bytes    32*(TCC_EA0_WRREQ - TCC_EA0_WRREQ_64B) + 64*TCC_EA0_WRREQ_64B
+38   TCC      TCC_TAG_STALL_RATE                     TCC_TAG_STALL / TCC_BUSY
+39   TCC      TCC_HIT_RATE                           TCC_HIT / (TCC_HIT + TCC_MISS)
+40   TCC     TCC_EA_RD_LATENCY                  Cycles   TCC_EA0_RDREQ_LEVEL / (TCC_EA0_RDREQ + TCC_BUBBLE)
+41   TCC     TCC_EA_WR_LATENCY                  Cycles   TCC_EA0_WRREQ_LEVEL / TCC_EA0_WRREQ
+42   TCC      TCC_IB_STALL_RATE                        TCC_IB_STALL / TCC_BUSY
+
+
+  As shown in Figure 11, multiple occurrences of some perfmon event can happen at the same
+time, e.g., multiple outstanding LDS instructions are issued. Two interesting derived metrics about
+the perfmon event are:
+   • Average duration of an perfmon event (Latency).
+   • Average outstanding occurrences (Occupancy).
+  For wavefront execution on CUs, the corresponding metrics are:
+   • Average wavefront life.
+   • Average number of active wavefronts on the Shader Engine.
+  Level counters are designed for these purposes. A level counter measures the value of the event
+at a sampling instant. For example, SQ_LEVEL_WAVES measures the number of inflight wavefronts
+at sampling instant t. In Figure 11, there are 3 active events at time t, hence the corresponding level
+counter value is 3.
+ A separate hardware accumulator6, SQ_ACCUM_PREV_HIRES, is always paired with the level
+counter.
+
+6There are actually two accumulators: SQ_ACCUM_PREV_HIRES and SQ_ACCUM_PREV. One accumulates the level
+counter every cycles, while the other accumulates every fourth cycle. This document uses high resolution one by default.
+
+
+, Vol. 1, No. 1, Article . Publication date: June 2024.

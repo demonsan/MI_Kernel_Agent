@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  VDATA[31 : 16].i16 = 16'I(signext(MEM[addr].i8));
+  // VDATA[15:0] is preserved.
+
+
+
+
+BUFFER_LOAD_SHORT_D16                                                                 36
+
+Load 16 bits of unsigned data from a buffer surface and store the result into the low 16 bits of a 32-bit vector
+register.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[15 : 0].b16 = MEM[addr].b16;
+  // VDATA[31:16] is preserved.
+
+
+
+
+BUFFER_LOAD_SHORT_D16_HI                                                              37
+
+Load 16 bits of unsigned data from a buffer surface and store the result into the high 16 bits of a 32-bit vector
+register.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[31 : 16].b16 = MEM[addr].b16;
+  // VDATA[15:0] is preserved.
+
+
+
+
+BUFFER_LOAD_FORMAT_D16_HI_X                                                          38
+
+Load 1-component formatted data from a buffer surface, convert the data to packed 16 bit integral or floating
+point format, then store the result into the high 16 bits of a 32-bit vector register. The resource descriptor
+specifies the data format of the surface.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[31 : 16].b16 = 16'B(ConvertFromFormat(MEM[addr + ChannelOffsetX()]));
+  // Mem access size depends on format
+  // VDATA[15:0].b16 is preserved.
+
+
+
+
+BUFFER_STORE_FORMAT_D16_HI_X                                                         39
+
+Convert 16 bits of data from the high 16 bits of a 32-bit vector input register into 1-component formatted data
+and store the data into a buffer surface. The instruction specifies the data format of the surface, overriding the
+resource descriptor.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  MEM[addr + ChannelOffsetX()] = ConvertToFormat(32'B(VDATA[31 : 16].b16));
+
+
+
+12.13. MUBUF Instructions                                                                             504 of 600

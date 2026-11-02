@@ -1,0 +1,44 @@
+# normalization — source-level candidates by architecture
+
+Pinned ROCm/aiter `475cf0f607d71010a02288094f20e97254d7d2d2`. [Back to overview](<../index.md>). Listed architecture is only an explicit path tag or unresolved. PR links come from the local file Git history.
+
+## gfx1250 (2)
+
+| Backend | File / role | Origin PR | Latest touching PR |
+|---|---|---|---|
+| Gluon | [source](<../../../../aiter/aiter/ops/triton/_gluon_kernels/gfx1250/norm/fused_add_rmsnorm_pad.py>) `aiter/ops/triton/_gluon_kernels/gfx1250/norm/fused_add_rmsnorm_pad.py` (implementation-candidate) | [#4146](https://github.com/ROCm/aiter/pull/4146) | [#4146](https://github.com/ROCm/aiter/pull/4146) |
+| Gluon | [source](<../../../../aiter/aiter/ops/triton/_gluon_kernels/gfx1250/norm/fused_rmsnorm_add.py>) `aiter/ops/triton/_gluon_kernels/gfx1250/norm/fused_rmsnorm_add.py` (implementation-candidate) | [#3444](https://github.com/ROCm/aiter/pull/3444) | [#3444](https://github.com/ROCm/aiter/pull/3444) |
+
+## unresolved (29)
+
+| Backend | File / role | Origin PR | Latest touching PR |
+|---|---|---|---|
+| HIP/C++ | [source](<../../../../aiter/csrc/kernels/fused_qk_rmsnorm_group_quant.cu>) `csrc/kernels/fused_qk_rmsnorm_group_quant.cu` (implementation-candidate) | [#2527](https://github.com/ROCm/aiter/pull/2527) | [#4958](https://github.com/ROCm/aiter/pull/4958) |
+| HIP/C++ | [source](<../../../../aiter/csrc/kernels/gated_rmsnorm_quant_kernels.cu>) `csrc/kernels/gated_rmsnorm_quant_kernels.cu` (implementation-candidate) | [#2499](https://github.com/ROCm/aiter/pull/2499) | [#3844](https://github.com/ROCm/aiter/pull/3844) |
+| HIP/C++ | [source](<../../../../aiter/csrc/kernels/groupnorm.cu>) `csrc/kernels/groupnorm.cu` (implementation-candidate) | [#1742](https://github.com/ROCm/aiter/pull/1742) | [#3875](https://github.com/ROCm/aiter/pull/3875) |
+| HIP/C++ | [source](<../../../../aiter/csrc/kernels/rmsnorm_quant_kernels.cu>) `csrc/kernels/rmsnorm_quant_kernels.cu` (implementation-candidate) | [#1907](https://github.com/ROCm/aiter/pull/1907) | [#5480](https://github.com/ROCm/aiter/pull/5480) |
+| Opus | [source](<../../../../aiter/csrc/kernels/rmsnorm/rmsnorm_opus_norm.hpp>) `csrc/kernels/rmsnorm/rmsnorm_opus_norm.hpp` (kernel-template-or-helper) | [#4059](https://github.com/ROCm/aiter/pull/4059) | [#4059](https://github.com/ROCm/aiter/pull/4059) |
+| Opus | [source](<../../../../aiter/csrc/kernels/rmsnorm/rmsnorm_opus_norm_bf16.cu>) `csrc/kernels/rmsnorm/rmsnorm_opus_norm_bf16.cu` (implementation-candidate) | [#4059](https://github.com/ROCm/aiter/pull/4059) | [#4059](https://github.com/ROCm/aiter/pull/4059) |
+| Opus | [source](<../../../../aiter/csrc/kernels/rmsnorm/rmsnorm_opus_norm_entry.cu>) `csrc/kernels/rmsnorm/rmsnorm_opus_norm_entry.cu` (implementation-candidate) | [#4059](https://github.com/ROCm/aiter/pull/4059) | [#4059](https://github.com/ROCm/aiter/pull/4059) |
+| Opus | [source](<../../../../aiter/csrc/kernels/rmsnorm/rmsnorm_opus_norm_fp16.cu>) `csrc/kernels/rmsnorm/rmsnorm_opus_norm_fp16.cu` (implementation-candidate) | [#4059](https://github.com/ROCm/aiter/pull/4059) | [#4059](https://github.com/ROCm/aiter/pull/4059) |
+| Opus | [source](<../../../../aiter/csrc/kernels/rmsnorm/rmsnorm_opus_norm_fp32.cu>) `csrc/kernels/rmsnorm/rmsnorm_opus_norm_fp32.cu` (implementation-candidate) | [#4059](https://github.com/ROCm/aiter/pull/4059) | [#4059](https://github.com/ROCm/aiter/pull/4059) |
+| Opus | [source](<../../../../aiter/csrc/kernels/rmsnorm/rmsnorm_opus_quant.cu>) `csrc/kernels/rmsnorm/rmsnorm_opus_quant.cu` (implementation-candidate) | [#4059](https://github.com/ROCm/aiter/pull/4059) | [#4059](https://github.com/ROCm/aiter/pull/4059) |
+| Python-dispatch | [source](<../../../../aiter/aiter/ops/fused_qk_rmsnorm_group_quant.py>) `aiter/ops/fused_qk_rmsnorm_group_quant.py` (public-dispatch) | [#2527](https://github.com/ROCm/aiter/pull/2527) | [#4403](https://github.com/ROCm/aiter/pull/4403) |
+| Python-dispatch | [source](<../../../../aiter/aiter/ops/gated_rmsnorm_fp8_group_quant.py>) `aiter/ops/gated_rmsnorm_fp8_group_quant.py` (public-dispatch) | [#2499](https://github.com/ROCm/aiter/pull/2499) | [#4403](https://github.com/ROCm/aiter/pull/4403) |
+| Python-dispatch | [source](<../../../../aiter/aiter/ops/gated_rmsnorm_fp8_per_token_quant.py>) `aiter/ops/gated_rmsnorm_fp8_per_token_quant.py` (public-dispatch) | [#3844](https://github.com/ROCm/aiter/pull/3844) | [#4403](https://github.com/ROCm/aiter/pull/4403) |
+| Python-dispatch | [source](<../../../../aiter/aiter/ops/groupnorm.py>) `aiter/ops/groupnorm.py` (public-dispatch) | [#1742](https://github.com/ROCm/aiter/pull/1742) | [#4403](https://github.com/ROCm/aiter/pull/4403) |
+| Python-dispatch | [source](<../../../../aiter/aiter/ops/norm.py>) `aiter/ops/norm.py` (public-dispatch) | [#72](https://github.com/ROCm/aiter/pull/72) | [#4403](https://github.com/ROCm/aiter/pull/4403) |
+| Python-dispatch | [source](<../../../../aiter/aiter/ops/rmsnorm.py>) `aiter/ops/rmsnorm.py` (public-dispatch) | [#72](https://github.com/ROCm/aiter/pull/72) | [#4434](https://github.com/ROCm/aiter/pull/4434) |
+| Triton | [source](<../../../../aiter/aiter/ops/triton/_triton_kernels/fusions/fused_rmsnorm_indexed_adaln.py>) `aiter/ops/triton/_triton_kernels/fusions/fused_rmsnorm_indexed_adaln.py` (implementation-candidate) | [#4659](https://github.com/ROCm/aiter/pull/4659) | [#5154](https://github.com/ROCm/aiter/pull/5154) |
+| Triton | [source](<../../../../aiter/aiter/ops/triton/_triton_kernels/fusions/mhc_fused_post_pre_delayed_rmsnorm.py>) `aiter/ops/triton/_triton_kernels/fusions/mhc_fused_post_pre_delayed_rmsnorm.py` (implementation-candidate) | [#5824](https://github.com/ROCm/aiter/pull/5824) | [#5885](https://github.com/ROCm/aiter/pull/5885) |
+| Triton | [source](<../../../../aiter/aiter/ops/triton/_triton_kernels/normalization/fused_add_rmsnorm_pad.py>) `aiter/ops/triton/_triton_kernels/normalization/fused_add_rmsnorm_pad.py` (implementation-candidate) | [#1638](https://github.com/ROCm/aiter/pull/1638) | [#5099](https://github.com/ROCm/aiter/pull/5099) |
+| Triton | [source](<../../../../aiter/aiter/ops/triton/_triton_kernels/normalization/fused_rmsnorm_add.py>) `aiter/ops/triton/_triton_kernels/normalization/fused_rmsnorm_add.py` (implementation-candidate) | [#3444](https://github.com/ROCm/aiter/pull/3444) | [#5099](https://github.com/ROCm/aiter/pull/5099) |
+| Triton | [source](<../../../../aiter/aiter/ops/triton/_triton_kernels/normalization/norm.py>) `aiter/ops/triton/_triton_kernels/normalization/norm.py` (implementation-candidate) | [#1638](https://github.com/ROCm/aiter/pull/1638) | [#5099](https://github.com/ROCm/aiter/pull/5099) |
+| Triton | [source](<../../../../aiter/aiter/ops/triton/_triton_kernels/normalization/rmsnorm.py>) `aiter/ops/triton/_triton_kernels/normalization/rmsnorm.py` (implementation-candidate) | [#1638](https://github.com/ROCm/aiter/pull/1638) | [#5305](https://github.com/ROCm/aiter/pull/5305) |
+| Triton | [source](<../../../../aiter/aiter/ops/triton/fusions/fused_rmsnorm_indexed_adaln.py>) `aiter/ops/triton/fusions/fused_rmsnorm_indexed_adaln.py` (python-kernel-or-dispatch) | [#4659](https://github.com/ROCm/aiter/pull/4659) | [#4659](https://github.com/ROCm/aiter/pull/4659) |
+| Triton | [source](<../../../../aiter/aiter/ops/triton/fusions/mhc_fused_post_pre_delayed_rmsnorm.py>) `aiter/ops/triton/fusions/mhc_fused_post_pre_delayed_rmsnorm.py` (python-kernel-or-dispatch) | [#5824](https://github.com/ROCm/aiter/pull/5824) | [#5824](https://github.com/ROCm/aiter/pull/5824) |
+| Triton | [source](<../../../../aiter/aiter/ops/triton/normalization/fused_add_rmsnorm_pad.py>) `aiter/ops/triton/normalization/fused_add_rmsnorm_pad.py` (python-kernel-or-dispatch) | [#1638](https://github.com/ROCm/aiter/pull/1638) | [#5574](https://github.com/ROCm/aiter/pull/5574) |
+| Triton | [source](<../../../../aiter/aiter/ops/triton/normalization/fused_rmsnorm_add.py>) `aiter/ops/triton/normalization/fused_rmsnorm_add.py` (python-kernel-or-dispatch) | [#3444](https://github.com/ROCm/aiter/pull/3444) | [#4403](https://github.com/ROCm/aiter/pull/4403) |
+| Triton | [source](<../../../../aiter/aiter/ops/triton/normalization/norm.py>) `aiter/ops/triton/normalization/norm.py` (python-kernel-or-dispatch) | [#1638](https://github.com/ROCm/aiter/pull/1638) | [#5545](https://github.com/ROCm/aiter/pull/5545) |
+| Triton | [source](<../../../../aiter/aiter/ops/triton/normalization/rmsnorm.py>) `aiter/ops/triton/normalization/rmsnorm.py` (python-kernel-or-dispatch) | [#1638](https://github.com/ROCm/aiter/pull/1638) | [#5545](https://github.com/ROCm/aiter/pull/5545) |
+| Triton | [source](<../../../../aiter/aiter/ops/triton/utils/normalization_config_utils.py>) `aiter/ops/triton/utils/normalization_config_utils.py` (python-kernel-or-dispatch) | [#5305](https://github.com/ROCm/aiter/pull/5305) | [#5305](https://github.com/ROCm/aiter/pull/5305) |

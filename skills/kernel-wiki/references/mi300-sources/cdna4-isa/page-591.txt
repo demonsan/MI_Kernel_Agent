@@ -1,0 +1,55 @@
+CDNA4 Instruction Set Architecture
+
+
+Opcode # Name                              Opcode # Name
+512      V_LSHL_OR_B32                         203      V_CMP_LE_U32
+513      V_AND_OR_B32                          204      V_CMP_GT_U32
+514      V_OR3_B32                              205      V_CMP_NE_U32
+515      V_MAD_F16                              206      V_CMP_GE_U32
+516      V_MAD_U16                             207      V_CMP_T_U32
+517      V_MAD_I16                              208      V_CMPX_F_I32
+518      V_FMA_F16                              209      V_CMPX_LT_I32
+519       V_DIV_FIXUP_F16                        210      V_CMPX_EQ_I32
+520      V_LSHL_ADD_U64                        211      V_CMPX_LE_I32
+563       V_BITOP3_B16                           212      V_CMPX_GT_I32
+564       V_BITOP3_B32                           213      V_CMPX_NE_I32
+565       V_CVT_SCALEF32_PK_FP8_F32            214      V_CMPX_GE_I32
+566      V_CVT_SCALEF32_PK_BF8_F32            215      V_CMPX_T_I32
+567       V_CVT_SCALEF32_SR_FP8_F32             216      V_CMPX_F_U32
+568       V_CVT_SCALEF32_SR_BF8_F32            217      V_CMPX_LT_U32
+569       V_CVT_SCALEF32_PK_F32_FP8            218      V_CMPX_EQ_U32
+570      V_CVT_SCALEF32_PK_F32_BF8            219      V_CMPX_LE_U32
+571       V_CVT_SCALEF32_F32_FP8                220      V_CMPX_GT_U32
+572       V_CVT_SCALEF32_F32_BF8                221      V_CMPX_NE_U32
+573       V_CVT_SCALEF32_PK_FP4_F32            222      V_CMPX_GE_U32
+574       V_CVT_SCALEF32_SR_PK_FP4_F32         223      V_CMPX_T_U32
+575       V_CVT_SCALEF32_PK_F32_FP4            224      V_CMP_F_I64
+576       V_CVT_SCALEF32_PK_FP8_F16            225      V_CMP_LT_I64
+577      V_CVT_SCALEF32_PK_BF8_F16            226      V_CMP_EQ_I64
+578       V_CVT_SCALEF32_SR_FP8_F16             227      V_CMP_LE_I64
+579       V_CVT_SCALEF32_SR_BF8_F16            228      V_CMP_GT_I64
+580      V_CVT_SCALEF32_PK_FP8_BF16           229      V_CMP_NE_I64
+581      V_CVT_SCALEF32_PK_BF8_BF16           230      V_CMP_GE_I64
+582       V_CVT_SCALEF32_SR_FP8_BF16           231      V_CMP_T_I64
+583       V_CVT_SCALEF32_SR_BF8_BF16           232      V_CMP_F_U64
+584       V_CVT_SCALEF32_PK_F16_FP8            233      V_CMP_LT_U64
+585      V_CVT_SCALEF32_PK_F16_BF8            234      V_CMP_EQ_U64
+586       V_CVT_SCALEF32_F16_FP8                235      V_CMP_LE_U64
+587       V_CVT_SCALEF32_F16_BF8                236      V_CMP_GT_U64
+588       V_CVT_SCALEF32_PK_FP4_F16            237      V_CMP_NE_U64
+589      V_CVT_SCALEF32_PK_FP4_BF16           238      V_CMP_GE_U64
+590       V_CVT_SCALEF32_SR_PK_FP4_F16         239      V_CMP_T_U64
+591       V_CVT_SCALEF32_SR_PK_FP4_BF16        240      V_CMPX_F_I64
+592       V_CVT_SCALEF32_PK_F16_FP4            241      V_CMPX_LT_I64
+593      V_CVT_SCALEF32_PK_BF16_FP4           242      V_CMPX_EQ_I64
+594       V_CVT_SCALEF32_2XPK16_FP6_F32        243      V_CMPX_LE_I64
+595       V_CVT_SCALEF32_2XPK16_BF6_F32        244      V_CMPX_GT_I64
+596       V_CVT_SCALEF32_SR_PK32_FP6_F32       245      V_CMPX_NE_I64
+597       V_CVT_SCALEF32_SR_PK32_BF6_F32       246      V_CMPX_GE_I64
+598       V_CVT_SCALEF32_PK32_F32_FP6          247      V_CMPX_T_I64
+599       V_CVT_SCALEF32_PK32_F32_BF6          248      V_CMPX_F_U64
+600       V_CVT_SCALEF32_PK32_FP6_F16          249      V_CMPX_LT_U64
+
+
+
+13.3. Vector ALU Formats                                                                              583 of 600

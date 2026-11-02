@@ -1,0 +1,58 @@
+CDNA4 Instruction Set Architecture
+
+
+   • NT Non-Temporal: 0=expect temporal reuse; 1=do not expect temporal reuse
+
+
+Loads
+
+                                            Table 49. Load Controls
+
+Scope SC1 SC0 NT CU Cache       L2 Cache Behavior                                      Last-level Cache
+                   Behavior                                                         Behavior
+Wave  0   0   0   Hit LRU          Hit LRU                                               Hit LRU
+                1   Miss Evict        Hit Stream                                            Hit Evict
+Group 0   1   0   Hit LRU          Hit LRU                                               Hit Evict
+                1   Miss Evict        Hit Stream                                            Hit Evict
+Device 1   0   0   Miss Evict         (1 L2 cache): Hit LRU; (>1 L2 cache): Coherent Cache     Hit LRU
+                                    Bypass
+                1   Miss Evict         (1 L2 cache): Hit Stream; (>1 L2 cache): Coherent Cache  Hit Evict
+                                    Bypass
+Syste  1   1   0   Miss Evict        Coherent Cache Bypass                                Hit LRU
+m              1   Miss Evict        Coherent Cache Bypass                                Hit Evict
+
+Note that if TG_SPLIT mode is active, SC1==0, SC0==1, NT==0 case becomes: Miss LRU, Hit LRU, Hit LRU.
+
+
+Stores
+
+                                            Table 50. Store Controls
+
+Scope SC1 SC0 NT CU Cache       L2 Cache Behavior                                      Last-level Cache
+                   Behavior                                                         Behavior
+Wave  0   0   0   Miss LRU         Hit LRU                                               Hit LRU
+                1   Miss Evict        Hit Stream                                            Hit Evict
+Group 0   1   0   Miss LRU         Hit LRU                                               Hit LRU
+                1   Miss Evict        Hit Stream                                            Hit Evict
+Device 1   0   0   Miss Evict         (1 L2 cache): Hit LRU; (>1 L2 cache): Coherent Cache     Hit LRU
+                                    Bypass
+                1   Miss Evict         (1 L2 cache): Hit Stream; (>1 L2 cache): Coherent Cache  Hit Evict
+                                    Bypass
+Syste  1   1   0   Miss Evict        Coherent Cache Bypass                                Hit LRU
+m              1   Miss Evict        Coherent Cache Bypass                                Hit Evict
+
+
+Atomics
+
+For atomics, SC0 indicates whether or not to return the "pre-op" memory value (the value in memory before
+the atomic operation was performed). 0 = no return, 1 = return pre-op value.
+
+SC1 : 0 = device scope atomic, 1 = system scope atomic
+
+NT : 0 = last level cache "allocate" policy; 1 = "no Allocate" policy
+
+
+
+
+
+9.1. Vector Memory Buffer Instructions                                                                   85 of 600

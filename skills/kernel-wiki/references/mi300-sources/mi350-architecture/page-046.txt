@@ -1,0 +1,25 @@
+[10] MI350 TA Delta Specification, 2024.  URL //gfxip/gfx9/doc/mi350/
+
+    design/TX/MI350 TA Delta MAS.docx.
+
+
+[11] MI350 TCC/TCA Micro-Architecture Specification, 2024. URL //gfxip/
+
+    gfx9/doc/mi350/design/CMM/MI350 TCC TCA MAS.docx.          ONLY
+
+[12] MI350 TCP Delta Specification, 2024. URL //gfxip/gfx9/doc/mi350/
+
+    design/TX/MI350 TCP Delta MAS.docx.
+
+
+[13] MI350 TD Delta Specification, 2024.  URL //gfxip/gfx9/doc/mi350/
+
+    design/TX/MI350 TD DELTA MAS.doc.        USE
+
+[14] MI350 Mini PRS, 2024. URL //gpuE.er/mi350/doc/PRAS/MI350 Mini
+
+    PRAS.pptx.
+    INTERNAL
+AMD
+
+                                 38

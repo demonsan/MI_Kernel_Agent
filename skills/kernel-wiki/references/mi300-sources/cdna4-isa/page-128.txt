@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  D0.u32 = ~S0.u32;
+  SCC = D0.u32 != 0U
+
+
+
+
+S_NOT_B64                                                                                5
+
+Calculate bitwise negation on a scalar input, store the result into a scalar register and set SCC iff the result is
+nonzero.
+
+
+  D0.u64 = ~S0.u64;
+  SCC = D0.u64 != 0ULL
+
+
+
+
+S_WQM_B32                                                                               6
+
+Given an active pixel mask in a scalar input, calculate whole quad mode mask for that input, store the result
+into a scalar register and set SCC iff the result is nonzero.
+
+In whole quad mode, if any pixel in a quad is active then all pixels of the quad are marked active.
+
+
+  tmp = 0U;
+  declare i : 6'U;
+  for i in 6'0U : 6'31U do
+      tmp[i] = S0.u32[i & 6'60U +: 6'4U] != 0U
+  endfor;
+  D0.u32 = tmp;
+  SCC = D0.u32 != 0U
+
+
+
+
+S_WQM_B64                                                                               7
+
+Given an active pixel mask in a scalar input, calculate whole quad mode mask for that input, store the result
+into a scalar register and set SCC iff the result is nonzero.
+
+In whole quad mode, if any pixel in a quad is active then all pixels of the quad are marked active.
+
+
+  tmp = 0ULL;
+  declare i : 6'U;
+  for i in 6'0U : 6'63U do
+      tmp[i] = S0.u64[i & 6'60U +: 6'4U] != 0ULL
+  endfor;
+  D0.u64 = tmp;
+  SCC = D0.u64 != 0ULL
+
+
+
+
+
+12.3. SOP1 Instructions                                                                                 120 of 600

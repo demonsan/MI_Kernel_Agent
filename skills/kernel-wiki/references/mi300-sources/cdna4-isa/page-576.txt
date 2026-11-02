@@ -1,0 +1,37 @@
+CDNA4 Instruction Set Architecture
+
+
+Opcode # Name                         Opcode # Name
+37      S_MEMREALTIME                 140      S_ATOMIC_DEC
+40       S_DCACHE_DISCARD              160      S_ATOMIC_SWAP_X2
+41       S_DCACHE_DISCARD_X2           161      S_ATOMIC_CMPSWAP_X2
+64       S_BUFFER_ATOMIC_SWAP         162      S_ATOMIC_ADD_X2
+65       S_BUFFER_ATOMIC_CMPSWAP     163      S_ATOMIC_SUB_X2
+66       S_BUFFER_ATOMIC_ADD           164      S_ATOMIC_SMIN_X2
+67       S_BUFFER_ATOMIC_SUB           165      S_ATOMIC_UMIN_X2
+68       S_BUFFER_ATOMIC_SMIN          166      S_ATOMIC_SMAX_X2
+69       S_BUFFER_ATOMIC_UMIN         167      S_ATOMIC_UMAX_X2
+70       S_BUFFER_ATOMIC_SMAX         168      S_ATOMIC_AND_X2
+71       S_BUFFER_ATOMIC_UMAX         169      S_ATOMIC_OR_X2
+72       S_BUFFER_ATOMIC_AND          170      S_ATOMIC_XOR_X2
+73       S_BUFFER_ATOMIC_OR            171      S_ATOMIC_INC_X2
+74       S_BUFFER_ATOMIC_XOR           172      S_ATOMIC_DEC_X2
+
+13.3. Vector ALU Formats
+
+13.3.1. VOP2
+
+
+
+
+  Format       VOP2
+
+  Description    Vector ALU format with two operands
+
+                                             Table 77. VOP2 Fields
+
+
+
+
+
+13.3. Vector ALU Formats                                                                              568 of 600

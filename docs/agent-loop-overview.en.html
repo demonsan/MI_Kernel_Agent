@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MI Kernel Agent — Agent Loop Design Overview</title>
+<style>
+:root{
+  --bg:#f7f8fa; --card:#fff; --ink:#1f2328; --muted:#5b6470; --line:#d6dbe1;
+  --blue:#2f6fde; --blue-bg:#e8f0fd; --green:#1a7f37; --green-bg:#e6f4ea;
+  --amber:#9a6700; --amber-bg:#fff4d6; --red:#c62828; --red-bg:#fdecea;
+  --purple:#6f42c1; --purple-bg:#f1ebfb; --teal:#0f766e; --teal-bg:#e3f4f2;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+code{font-family:var(--mono);font-size:.88em;background:#eef1f4;padding:.08em .35em;border-radius:4px}
+a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+.layout{display:grid;grid-template-columns:250px 1fr;max-width:1380px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:24px 18px;border-right:1px solid var(--line);background:#fbfcfd}
+nav h2{font-size:14px;margin:0 0 10px;color:var(--muted);letter-spacing:.04em}
+nav ol{margin:0;padding-left:18px} nav li{margin:4px 0;font-size:14px}
+main{padding:28px 40px 80px;min-width:0}
+header.hero{position:relative;background:linear-gradient(135deg,#1d3b72,#2f6fde);color:#fff;border-radius:14px;padding:26px 30px;margin-bottom:22px}
+header.hero h1{margin:0 0 6px;font-size:26px}
+header.hero p{margin:4px 0;opacity:.92}
+header.hero a.lang{position:absolute;top:18px;right:22px;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:2px 12px;font-size:13px}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;margin:2px 4px 2px 0;font-weight:600}
+.pill.design{background:var(--amber-bg);color:var(--amber)} .pill.enf{background:var(--green-bg);color:var(--green)}
+.pill.human{background:var(--red-bg);color:var(--red)} .pill.lead{background:var(--blue-bg);color:var(--blue)}
+.pill.legacy{background:#eceff3;color:#57606a}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 26px;margin:0 0 20px}
+section h2{margin:0 0 12px;font-size:21px;border-left:4px solid var(--blue);padding-left:10px}
+section h3{margin:20px 0 8px;font-size:16.5px}
+.note{border-left:4px solid var(--amber);background:var(--amber-bg);padding:10px 14px;border-radius:6px;margin:12px 0}
+.note.red{border-color:var(--red);background:var(--red-bg)} .note.green{border-color:var(--green);background:var(--green-bg)}
+.note.blue{border-color:var(--blue);background:var(--blue-bg)}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+th{background:#f1f4f7}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:13px 15px;background:#fff}
+.card h4{margin:0 0 6px;font-size:15px}
+.card .k{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:6px}
+.card ul{margin:4px 0;padding-left:18px} .card li{margin:2px 0}
+.role-lead{border-top:4px solid var(--blue)} .role-plan{border-top:4px solid var(--teal)}
+.role-arch{border-top:4px solid var(--purple)} .role-impl{border-top:4px solid #d9480f}
+.role-evid{border-top:4px solid var(--green)} .role-rev{border-top:4px solid var(--red)}
+.role-col{border-top:4px solid #57606a} .role-int{border-top:4px solid var(--amber)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:12px 0}
+.flow .st{flex:1 1 150px;border-radius:9px;padding:10px 12px;font-size:13.5px;border:1px solid var(--line)}
+.flow .arrow{align-self:center;color:var(--muted);font-size:20px}
+.st > b:first-child{display:block;font-size:14px;margin-bottom:3px}
+.st.a{background:var(--purple-bg);border-color:#d6c8f2} .st.i{background:#fdeee6;border-color:#f3cdb8}
+.st.e{background:var(--green-bg);border-color:#bfe3c9} .st.l{background:var(--blue-bg);border-color:#c5d8f8}
+.st.h{background:var(--red-bg);border-color:#f3c5c1}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}
+ol.steps>li{counter-increment:s;position:relative;padding:8px 10px 8px 46px;margin:7px 0;border:1px solid var(--line);border-radius:9px;background:#fff}
+ol.steps>li::before{content:counter(s);position:absolute;left:10px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;text-align:center;line-height:26px;font-size:13px}
+.gantt{position:relative;border:1px solid var(--line);border-radius:10px;padding:10px 12px 26px 120px;background:#fff;margin:12px 0}
+.gantt .row{position:relative;height:30px;border-bottom:1px dashed #e5e8ec}
+.gantt .row span.lab{position:absolute;left:-112px;top:5px;font-size:12.5px;color:var(--muted);width:106px;text-align:right}
+.gantt .bar{position:absolute;top:5px;height:20px;border-radius:5px;font-size:11.5px;color:#fff;padding:1px 6px;white-space:nowrap;overflow:hidden}
+.bar.a{background:#7c5cc4} .bar.i{background:#e0662f} .bar.e{background:#2c8a4a} .bar.g{background:#6b7280} .bar.r{background:#c62828}
+.gantt .axis{position:absolute;left:120px;right:12px;bottom:6px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+svg text{font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
+.svgwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px;margin:10px 0}
+.small{font-size:13px;color:var(--muted)}
+.tag{font-family:var(--mono);font-size:12px;background:#eef1f4;border-radius:4px;padding:1px 5px}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:30px}
+@media (max-width:980px){.layout{grid-template-columns:1fr} nav{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)} .grid2,.grid3{grid-template-columns:1fr} main{padding:18px}}
+@media print{nav{display:none}.layout{display:block} section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <h2>CONTENTS</h2>
+  <ol>
+    <li><a href="#overview">Overview: two loops</a></li>
+    <li><a href="#principles">Core invariants</a></li>
+    <li><a href="#states">State machine and gates</a></li>
+    <li><a href="#intake">Intake and G0/G1</a></li>
+    <li><a href="#roles">Roles and authority</a></li>
+    <li><a href="#loop">Bounded hypothesis loop (9 steps)</a></li>
+    <li><a href="#pipeline">Candidate pipeline and failure path</a></li>
+    <li><a href="#design">Design method: design space and D1–D3</a></li>
+    <li><a href="#evidence">Correctness and measurement</a></li>
+    <li><a href="#parallel">Parallelism, worktrees and GPUs</a></li>
+    <li><a href="#state">Long-horizon state and checkpoints</a></li>
+    <li><a href="#phase2">Phase-1 exits, corpus and Phase 2</a></li>
+    <li><a href="#plugin">DSH plugin enforcement layer</a></li>
+    <li><a href="#human">Human boundary and stop conditions</a></li>
+    <li><a href="#status">Status and known inconsistencies</a></li>
+    <li><a href="#sources">Source index</a></li>
+  </ol>
+</nav>
+<main>
+
+<header class="hero">
+  <a class="lang" href="agent-loop-overview.html">中文</a>
+  <h1>MI Kernel Agent — Agent Loop Design Overview</h1>
+  <p>A multi-role agent that improves AMD GPU kernels and revises itself from the evidence its runs produce. This page summarizes the current design (2026-10-20) from the repository's design documents; where they differ, the source files win.</p>
+  <p><span class="pill design">Design: agent/ is "Defined, not installed"</span><span class="pill enf">Enforcement: dsh_plugin (DSH 0.2.1, installed and tested in the local web profile)</span><span class="pill human">Human gates: G0/G1 · G5 · corpus admission · Phase-2 entry · G7</span></p>
+</header>
+
+<section id="overview">
+  <h2>1. Overview: two loops</h2>
+  <div class="grid2">
+    <div class="card"><h4>Kernel loop (one task)</h4>
+      <p>"How one kernel task runs, start to promotion". It covers:</p>
+      <ul>
+        <li>intake, stage gates and baseline;</li>
+        <li>the bounded hypothesis loop;</li>
+        <li>Phase-1 exits (prototype and/or corpus) and optional Phase-2 integration;</li>
+        <li>resume.</li>
+      </ul>
+      <p>It lives in <code>agent/</code> (loop, roles, policies, method).</p></div>
+    <div class="card"><h4>Agent self-improvement loop</h4>
+      <p>Evidence → proposal in <code>improvements/proposals/</code> → evaluation against a frozen baseline → review by a non-author → admitted, rejected or deferred (recorded in <code>improvements/ledger.md</code>).</p>
+      <p>The loop is "deliberately not automatic". Problems found inside a task flow back only through it, "never by editing the wiki inside the task".</p></div>
+  </div>
+  <div class="note blue">Layering:
+    <ol>
+      <li><b>Design documents</b> (contracts, flow, methods) define the rules.</li>
+      <li><b>Launch prompts</b> hand them to the Lead.</li>
+      <li><b>DSH native Agent Teams</b> provide:
+        <ul>
+          <li>the roster;</li>
+          <li>a task board with a DAG, ready flags and CAS revisions;</li>
+          <li>wake-on-message;</li>
+          <li>parallel subagents.</li>
+        </ul></li>
+      <li>The <b>mi-kernel-team plugin</b> turns the machine-checkable rules into enforcement, such as the intake gate, authority, write scopes, the breadth gate and the debug budget.</li>
+    </ol></div>
+</section>
+
+<section id="principles">
+  <h2>2. Core invariants (AGENTS.md)</h2>
+  <div class="grid3">
+    <div class="card"><h4>Evidence carries its scope</h4>Every performance claim names its code, binary, workload, environment, measurement protocol and evidence. "A claim without them is not a claim."</div>
+    <div class="card"><h4>Missing is not zero</h4>Check a capture before computing from it. Missing, "defined but not collected" and unknown semantics are three distinct states. Refusal is a result.</div>
+    <div class="card"><h4>No fabrication</h4><code>event_name: null</code> means unknown. An unbound counter stays unbound. A negative claim names the sources searched.</div>
+    <div class="card"><h4>Implementation does not certify itself</h4>Acceptance evidence comes from a non-author: the Evidence Owner, the Checkpoint Reviewer or a human.</div>
+    <div class="card"><h4>Intake cannot be bypassed</h4>The first response is intake only. Until the <b>human</b> approves G0/G1 bound to exact revisions, nothing else happens:
+      <ul>
+        <li>no team, delegation, tasks or worktrees;</li>
+        <li>no builds, kernel runs or measurements.</li>
+      </ul></div>
+    <div class="card"><h4>A worktree is not a machine</h4>Separate checkouts do not separate GPUs, clocks, global state or caches. Comparable measurements on one device serialize. Unknown is not idle.</div>
+  </div>
+  <p class="small">Also:</p>
+  <ul class="small">
+    <li>Do not disturb other tenants: no clock, voltage or global-profiling changes, no killing others' jobs, no pushing without authorization.</li>
+    <li>Check wrappers for side effects before reuse.</li>
+    <li>Bulk evidence stays out of Git.</li>
+    <li>The invariants must reach the task workspace's own AGENTS.md.</li>
+  </ul>
+</section>
+
+<section id="states">
+  <h2>3. State machine and stage gates</h2>
+  <div class="svgwrap">
+  <svg viewBox="0 0 1100 430" style="width:100%;min-width:860px;height:auto;display:block" role="img" aria-label="State machine">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6470"/></marker>
+      <marker id="ard" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b08800"/></marker>
+    </defs>
+    <g font-size="13" text-anchor="middle">
+      <rect x="20" y="30" width="130" height="40" rx="8" fill="#fdecea" stroke="#e8a59f"/><text x="85" y="55">INTAKE</text>
+      <rect x="200" y="30" width="190" height="40" rx="8" fill="#e8f0fd" stroke="#a9c3f2"/><text x="295" y="55">SPEC_PLAN_APPROVED</text>
+      <rect x="440" y="30" width="190" height="40" rx="8" fill="#e8f0fd" stroke="#a9c3f2"/><text x="535" y="55">BASELINE_VALIDATED</text>
+      <rect x="680" y="30" width="170" height="40" rx="8" fill="#f1ebfb" stroke="#c9b6ee"/><text x="765" y="55">HYPOTHESIS_LOOP</text>
+    </g>
+    <line x1="150" y1="50" x2="198" y2="50" stroke="#5b6470" marker-end="url(#ar)"/>
+    <text x="174" y="24" font-size="11.5" text-anchor="middle" fill="#c62828">G0/G1 human</text>
+    <line x1="390" y1="50" x2="438" y2="50" stroke="#5b6470" marker-end="url(#ar)"/>
+    <text x="414" y="24" font-size="11.5" text-anchor="middle" fill="#2f6fde">G2</text>
+    <line x1="630" y1="50" x2="678" y2="50" stroke="#5b6470" marker-end="url(#ar)"/>
+    <path d="M850 42 C 900 10, 900 90, 850 60" fill="none" stroke="#6f42c1" marker-end="url(#ar)"/>
+    <text x="765" y="20" font-size="11.5" text-anchor="middle" fill="#6f42c1">rolling window: design → implement → gate → time → decide → refill</text>
+    <path d="M765 70 V100 H520 V128" fill="none" stroke="#5b6470" marker-end="url(#ar)"/>
+    <path d="M520 100 H400 V230 H428" fill="none" stroke="#5b6470" marker-end="url(#ar)"/>
+    <text x="640" y="95" font-size="11.5" fill="#5b6470">prototype branch</text>
+    <text x="392" y="165" font-size="11.5" fill="#5b6470" text-anchor="end">corpus branch</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="430" y="130" width="180" height="40" rx="8" fill="#fff" stroke="#c8ced6"/><text x="520" y="155">PROTOTYPE_CANDIDATE</text>
+      <rect x="640" y="130" width="170" height="40" rx="8" fill="#fff" stroke="#c8ced6"/><text x="725" y="155">PROTOTYPE_REVIEWED</text>
+      <rect x="840" y="130" width="230" height="40" rx="8" fill="#fdecea" stroke="#e8a59f"/><text x="955" y="155">HUMAN_PROTOTYPE_ACCEPTED</text>
+    </g>
+    <line x1="610" y1="150" x2="638" y2="150" stroke="#5b6470" marker-end="url(#ar)"/>
+    <line x1="810" y1="150" x2="838" y2="150" stroke="#5b6470" marker-end="url(#ar)"/>
+    <text x="625" y="124" font-size="11" text-anchor="middle" fill="#2f6fde">G3 nominate</text>
+    <text x="725" y="186" font-size="11" text-anchor="middle" fill="#2f6fde">G4 Reviewer</text>
+    <text x="955" y="124" font-size="11" text-anchor="middle" fill="#c62828">G5 human</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="430" y="210" width="180" height="40" rx="8" fill="#fff" stroke="#c8ced6"/><text x="520" y="235">CORPUS_REVIEWED</text>
+      <rect x="640" y="210" width="200" height="40" rx="8" fill="#fdecea" stroke="#e8a59f"/><text x="740" y="235">HUMAN_CORPUS_ADMITTED</text>
+    </g>
+    <line x1="610" y1="230" x2="638" y2="230" stroke="#5b6470" marker-end="url(#ar)"/>
+    <text x="740" y="266" font-size="11" text-anchor="middle" fill="#c62828">separate human corpus admission</text>
+    <rect x="840" y="290" width="230" height="40" rx="8" fill="#e6f4ea" stroke="#9fd2ae"/><text x="955" y="315" font-size="13" text-anchor="middle">STAGE1_COMPLETE</text>
+    <line x1="955" y1="170" x2="955" y2="288" stroke="#5b6470" marker-end="url(#ar)"/>
+    <path d="M840 230 H900 V288" fill="none" stroke="#5b6470" marker-end="url(#ar)"/>
+    <text x="1080" y="250" font-size="11" fill="#5b6470" text-anchor="end">all selected</text>
+    <text x="1080" y="264" font-size="11" fill="#5b6470" text-anchor="end">deliverables admitted</text>
+    <path d="M955 330 V352 H115 V376" fill="none" stroke="#b08800" stroke-dasharray="5 4" marker-end="url(#ard)"/>
+    <text x="560" y="343" font-size="11.5" text-anchor="middle" fill="#9a6700">optional Phase 2: separate integration authorization of an exact G5 prototype</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="20" y="378" width="190" height="40" rx="8" fill="#fff4d6" stroke="#e7c770"/><text x="115" y="403">AITER_INTEGRATION</text>
+      <rect x="260" y="378" width="210" height="40" rx="8" fill="#fff4d6" stroke="#e7c770"/><text x="365" y="403">PRODUCTION_REVIEWED</text>
+      <rect x="520" y="378" width="210" height="40" rx="8" fill="#fdecea" stroke="#e8a59f"/><text x="625" y="403">RELEASE_AUTHORIZED</text>
+      <rect x="780" y="378" width="130" height="40" rx="8" fill="#fff4d6" stroke="#e7c770"/><text x="845" y="403">RELEASED</text>
+    </g>
+    <line x1="210" y1="398" x2="258" y2="398" stroke="#b08800" marker-end="url(#ard)"/>
+    <line x1="470" y1="398" x2="518" y2="398" stroke="#b08800" marker-end="url(#ard)"/>
+    <line x1="730" y1="398" x2="778" y2="398" stroke="#b08800" marker-end="url(#ard)"/>
+    <text x="234" y="372" font-size="11" text-anchor="middle" fill="#2f6fde">G6</text>
+    <text x="494" y="372" font-size="11" text-anchor="middle" fill="#c62828">G7 human</text>
+  </svg>
+  </div>
+  <ul class="small">
+    <li><b>Two branches:</b> the prototype and corpus branches may both run; "neither admits the other".</li>
+    <li><b>Corpus-only runs</b> can end at STAGE1_COMPLETE. Without a speed-up, the kernel verdict is still <code>NO_IMPROVEMENT_STOP</code>.</li>
+    <li><b>No reapproval needed:</b> returning to design or measurement inside the accepted spec, permissions and budget.</li>
+    <li><b>Reapproval needed:</b> changes to semantics, tolerance, scope, routing, budget or environment assumptions. They invalidate the affected evidence.</li>
+    <li><b>After G5:</b> a changed prototype needs new acceptance of its exact revision.</li>
+  </ul>
+  <h3>Stage gates</h3>
+  <table>
+    <tr><th style="width:120px">Gate</th><th>Requires (summary)</th><th style="width:270px">Authority</th></tr>
+    <tr><td><b>G0/G1</b></td><td>
+      <ul>
+        <li>Every active role's model/backend row confirmed; deliverable mode; finite budgets.</li>
+        <li>Concurrency caps for Architect designs, disjoint writers and Evidence validation, with a verification reserve.</li>
+        <li>Minimum design-space breadth per round and the exploration budget share.</li>
+        <li>Per-candidate bring-up budget and correctness-debug rounds.</li>
+        <li>intent/spec/plan, <code>goal.md</code>, <code>checkpoints.md</code>.</li>
+        <li>Frozen legal-domain, reference, all-output and numeric contract; V0–V6 inputs; holdout.</li>
+        <li>Long-term finish condition; corpus policy.</li>
+      </ul></td><td><span class="pill human">Human</span>, by sending <code>MI-G0G1-APPROVED: &lt;exact revisions&gt;</code> in person. Agent messages cannot approve.</td></tr>
+    <tr><td><b>G2</b></td><td>The Evidence Owner establishes the golden <b>once</b> for the frozen spec revision: oracle, comparator, frozen tolerance, legal domain and V0–V6, split into public golden cases and a hidden gate set. Separately: V0–V3 baseline correctness, a pinned environment and the unprofiled timing protocol.</td><td>Evidence signs both evidence sections; the Reviewer does one exit review; the Planner marks MET; the Lead proceeds.</td></tr>
+    <tr><td><b>G3</b></td><td>
+      <ul>
+        <li><code>FROZEN</code> implementation: brought up and debugged against the current public golden cases.</li>
+        <li>Bound to the pre-build D1–D3 card and the post-build ISA/resource review.</li>
+        <li>Hidden-gate <code>PASS</code> on the exact binary to be timed.</li>
+        <li>Valid unprofiled A/B and a held-out winner rerun.</li>
+      </ul></td><td><span class="pill lead">Lead nominates</span>; this is not human acceptance.</td></tr>
+    <tr><td><b>G4</b></td><td>Phase-1 V0–V6 suite, the hidden-gate result on the frozen binary, and a separately signed timing/ATT/PMC report. <b>One</b> Checkpoint Reviewer challenges it in the <code>PROPOSED_MET</code> review.</td><td>Reviewer <code>ACCEPT</code> supports the Planner's MET; the Lead records it.</td></tr>
+    <tr><td><b>G5</b></td><td>A human sees the exact source/build/spec/evidence revisions and approves the prototype. <code>integration-brief.md</code> is needed only before Phase-2 authorization.</td><td><span class="pill human">Human</span>. Not corpus admission, not integration authorization.</td></tr>
+    <tr><td><b>Corpus admission</b></td><td>
+      <ul>
+        <li>The exact private corpus manifest, labels and provenance; completeness flags; retained negatives; held-out exclusion.</li>
+        <li>Evidence validates the referenced hashes.</li>
+        <li>The Reviewer samples independently.</li>
+      </ul></td><td><span class="pill human">Separate human decision</span>; "review alone does not admit".</td></tr>
+    <tr><td><b>Phase-2 entry</b></td><td>A G5 prototype plus the exact destination/base/branch, the integration brief and extension envelope, and approved Phase-2 routes and budget.</td><td><span class="pill human">Separate human integration authorization</span></td></tr>
+    <tr><td><b>G6</b></td><td>Evidence rebuilds V0–V6 on the expanded framework/dispatch/fallback domain, plus separately signed end-to-end timing, whole-surface regression and tuning validity. One Reviewer pass.</td><td>Reviewer <code>ACCEPT</code> supports MET; no implementation self-certification.</td></tr>
+    <tr><td><b>G7</b></td><td>The exact integration revision, destination, branch, disclosure, and merge/push scope.</td><td><span class="pill human">Separate human authorization</span></td></tr>
+  </table>
+</section>
+
+<section id="intake">
+  <h2>4. Intake and G0/G1</h2>
+  <div class="grid2">
+    <div class="card"><h4>The first response is intake only</h4>
+      <ul>
+        <li>Objective and non-goals, owner, deadline. Phase-1 only, or with optional Phase 2. Deliverables: prototype, corpus or both.</li>
+        <li>Kernel semantics and reference revision; workload buckets and weights; numerical policy and tolerances; per-bucket targets and regression limits.</li>
+        <li>The requested hardware family, kept apart from the <b>to-be-validated</b> exact device, gfx target and toolchain.</li>
+        <li>Model aliases and their <b>resolved</b> provider/backend/model; finite budgets; per-role concurrency caps; a reserved verification budget.</li>
+        <li>An explicit question whether the human authorizes "bounded in-scope autonomous multi-design exploration after G0/G1".</li>
+      </ul></div>
+    <div class="card"><h4>Mandatory per-role model/backend table</h4>
+      <ul>
+        <li>Covers:
+          <ul>
+            <li>the Lead and the Planner;</li>
+            <li>the Architect;</li>
+            <li>the Implementor and its writers;</li>
+            <li>one Independent Evidence Owner;</li>
+            <li>the Collector, when a corpus is selected;</li>
+            <li>one fresh Checkpoint Reviewer.</li>
+          </ul>
+          The Phase-2 Integration Owner is listed as <code>deferred</code>.</li>
+        <li>Each row lists the alias, the resolved identity, cost tier, whether the route may receive internal data, the fallback and a confirmation field. Unresolvable rows stay <code>unresolved</code>; "never guess".</li>
+        <li>The Reviewer must be independent and use a different backend. "A same-name fork is not independent."</li>
+        <li>"Do not instantiate a role whose row is unconfirmed."</li>
+      </ul></div>
+  </div>
+  <h3>Enforcement (mi-kernel-team plugin)</h3>
+  <div class="flow">
+    <div class="st h"><b>Human launch message carries <span class="tag">MI-INTAKE</span></b>The session enters the intake gate (it can also be forced with <code>intakeRootSessionIds</code>).</div><div class="arrow">→</div>
+    <div class="st l"><b>Gate open: the Lead can only do intake</b>Denied: <code>spawn_teammate</code> <code>replace_teammate</code> <code>team_task_create</code> <code>subagent</code> <code>subagent_fork</code> <code>workflow</code> <code>create_worktree</code> <code>mi_design_round</code> <code>mi_candidate_pipeline</code> <code>mi_correctness_debug_round</code>. Read-only work is allowed.</div><div class="arrow">→</div>
+    <div class="st h"><b>The human sends</b><span class="tag">MI-G0G1-APPROVED: &lt;revisions/hashes&gt;</span><br>Only host-attested messages with <code>source.kind === 'user'</code> in the root session count. Teammates, subagents, relayed messages and the Lead's own text never do.</div><div class="arrow">→</div>
+    <div class="st e"><b>Open</b>The Lead's context shows "Intake: G0/G1 approved by the human (…)". <span class="tag">MI-G0G1-REVOKED</span> closes the gate again.</div>
+  </div>
+  <div class="note">Limitation: shell commands such as <code>pwsh</code> are not intercepted, so "no build or run before approval" remains a rule. Team building and delegation are blocked, though, so the team cannot start work before approval.</div>
+</section>
+
+<section id="roles">
+  <h2>5. Roles and authority</h2>
+  <div class="grid2">
+    <div class="card role-lead"><h4>Orchestrator / Lead</h4>
+      <div class="k">Owns</div>
+      <ul>
+        <li>Run state, task DAG, budgets, stage gates, task packets and decisions.</li>
+        <li>The Team task board: the <b>only</b> member who creates and assigns tasks.</li>
+        <li>The runtime goal.</li>
+        <li>Opens a design-space round each round and refills designs from the "Design pipeline" line.</li>
+        <li>Opens debug rounds after a gate FAIL; first receiver for triage.</li>
+      </ul>
+      <div class="k">Must not</div>
+      <ul>
+        <li>Edit kernels, or certify in place of an independent function.</li>
+        <li>Self-sign human approvals.</li>
+        <li>Send plain implementation bugs to the Architect.</li>
+        <li>Build a team or delegate before G0/G1.</li>
+      </ul></div>
+    <div class="card role-plan"><h4>Planner</h4>
+      <div class="k">Owns</div>
+      <ul>
+        <li>intent and spec.</li>
+        <li><code>records/goal.md</code>, <code>records/checkpoints.md</code> and each checkpoint record.</li>
+        <li>Freezes <code>PROPOSED_MET</code> proposals.</li>
+        <li>The <b>only</b> member who marks <code>MET</code>, after a Reviewer ACCEPT.</li>
+      </ul>
+      <div class="k">Must not</div>
+      <ul>
+        <li>Silently change accepted goals, tolerances or references.</li>
+        <li>Steer the runtime goal or dispatch hardware work.</li>
+        <li>Write state as narrative instead of "attempt + effect".</li>
+      </ul></div>
+    <div class="card role-arch"><h4>Kernel Architect &amp; Performance Analyst</h4>
+      <div class="k">Owns</div>
+      <ul>
+        <li>Design-space rounds: <code>design-space.md</code> plus <code>sketch-F&lt;n&gt;.md</code>.</li>
+        <li>Promotes a selected sketch to a D1–D3 card.</li>
+        <li>Bottleneck attribution, ATT-first.</li>
+        <li>In triage, answers <code>IMPL_BUG</code> or <code>DESIGN_FLAW</code>.</li>
+        <li>The parameterization design in Phase 2.</li>
+      </ul>
+      <div class="k">Must not</div>
+      <ul>
+        <li>Edit kernels or approve its own report.</li>
+        <li>Treat hypotheses as facts, or analytic rankings as measurements.</li>
+      </ul></div>
+    <div class="card role-impl"><h4>Kernel Implementation Owner + writers</h4>
+      <div class="k">Owns</div>
+      <ul>
+        <li>Prototype code: one writer and one worktree per candidate.</li>
+        <li>End-to-end bring-up: compiles and runs on the GPU, plus public golden-case debug once the golden exists.</li>
+        <li>Post-compile ASM effect review.</li>
+        <li>An iteration manifest every iteration.</li>
+        <li>Debugs its own gate FAILs.</li>
+      </ul>
+      <div class="k">Must not</div>
+      <ul>
+        <li>Edit the frozen golden, or read the hidden gate set.</li>
+        <li>Claim correctness.</li>
+        <li>Run rocprof/ATT/PMC, or rank by bring-up time.</li>
+        <li>Touch aiter before G5.</li>
+      </ul></div>
+    <div class="card role-evid"><h4>Independent Evidence Owner</h4>
+      <div class="k">Owns</div>
+      <ul>
+        <li>The golden, built once per spec revision: public cases plus the hidden gate set.</li>
+        <li>The hidden gate, run once on the exact binary.</li>
+        <li>Timing: unprofiled A/A–A/B, V4/V6 and the held-out rerun.</li>
+        <li>ATT/PMC collection and node-exclusive profiler jobs.</li>
+        <li><code>correctness.md</code> and <code>measurement.md</code>, signed separately.</li>
+      </ul>
+      <div class="k">Must not</div>
+      <ul>
+        <li>Edit kernels or worktrees (read-only).</li>
+        <li>Open debug or re-gate tasks itself.</li>
+        <li>Rebuild tests per candidate, or leak hidden inputs.</li>
+        <li>Call a gate PASS a gain, or an invalid timing a negative.</li>
+      </ul></div>
+    <div class="card role-rev"><h4>Checkpoint Reviewer (on demand)</h4>
+      <div class="k">Owns</div>One fresh-context review of a frozen <code>PROPOSED_MET</code>. It is the only G4/G6 adversarial reviewer. Verdicts: <code>ACCEPT / NEEDS_EVIDENCE / REJECT / REVIEW_UNAVAILABLE</code>.
+      <div class="k">Independence</div>
+      <ul>
+        <li>Independent of the authors and of Evidence.</li>
+        <li>Uses a different approved backend; forking the author's context is not independent.</li>
+        <li>Never re-runs GPU tests.</li>
+      </ul></div>
+    <div class="card role-col"><h4>Corpus Collector (when a corpus is selected)</h4>
+      <div class="k">Owns</div>
+      <ul>
+        <li>Lossless, script-based collection of every member's session logs, including short-lived subagents.</li>
+        <li>Labelled samples and technique cards.</li>
+        <li>The completeness handshake.</li>
+      </ul>
+      <div class="k">Must not</div>
+      <ul>
+        <li>Paraphrase raw logs into "trajectories".</li>
+        <li>Self-sign labels, or edit kernels.</li>
+        <li>Export internal material to unapproved providers.</li>
+      </ul></div>
+    <div class="card role-int"><h4>aiter Integration Owner (Phase 2)</h4>
+      <div class="k">Requires</div>An exact G5, a separate integration authorization, and acknowledgements from both owners on the integration handoff.
+      <div class="k">Owns</div>
+      <ul>
+        <li>Porting.</li>
+        <li>Support-surface extension by Class A/B/C. Class C returns to Phase 1 and needs a new G5.</li>
+        <li>Dispatch heuristics and tuning.</li>
+      </ul></div>
+  </div>
+  <h3>Authority rules</h3>
+  <ul>
+    <li><b>Only the Lead creates teammates and creates or assigns tasks.</b> A teammate may only:
+      <ul>
+        <li><code>complete</code> its own tasks;</li>
+        <li>message <code>lead</code> and its own subagents;</li>
+        <li>dispatch work to <b>its own</b> subagents.</li>
+      </ul>
+      The plugin enforces this.</li>
+    <li><b>No self-certification:</b>
+      <ul>
+        <li>"a self-test is not acceptance";</li>
+        <li>triage "is diagnosis, not certification";</li>
+        <li><code>ready-for-downstream</code> certifies neither correctness nor gain.</li>
+      </ul></li>
+    <li><b>Who signs what:</b>
+      <ul>
+        <li>the Planner signs spec, goal, checkpoints and <code>PROPOSED_MET</code>, and marks MET;</li>
+        <li>the Architect signs the design space, D1–D3 and the analysis;</li>
+        <li>the Implementor signs the implementation record and the iteration manifest;</li>
+        <li>Evidence signs correctness and measurement separately;</li>
+        <li>the Reviewer signs the review;</li>
+        <li>the Lead signs decisions, best-known and negatives, and <b>records</b> human approvals ("a passed review is evidence, not human approval").</li>
+      </ul></li>
+    <li><b>Source of truth:</b> "Task-board state is only scheduling state; versioned private artifacts and their approval records are the semantic facts."</li>
+  </ul>
+</section>
+
+<section id="loop">
+  <h2>6. Bounded hypothesis loop (Phase 1, after G2)</h2>
+  <p>After G2 the team runs a "rolling window of independently designed candidates". Design, writer, independent-test and CPU-analysis jobs of different candidates overlap; only their task DAG and actual GPU conflicts serialize them. Routine in-scope steps do not ask the human.</p>
+  <ol class="steps">
+    <li><b>Map the design space, then select automatically.</b>
+      <ul>
+        <li>The Lead calls <code>mi_design_round</code>.</li>
+        <li>In one message, the Architect starts one subagent per family or axis, plus a red-team subagent, and merges their sketches into <code>design-space.md</code>.</li>
+        <li>The plugin gates completion on breadth. Defaults: ≥4 families (rejected ones count), ≥3 axes, ≥1 SKETCHED, a ranking, a red-team and ≥3 subagents.</li>
+        <li>The Lead picks candidates from the map by information gain and <b>mechanism diversity</b>, and calls <code>mi_candidate_pipeline(…, sketch)</code>.</li>
+        <li>Never fabricate filler, but always show the considered set.</li>
+      </ul></li>
+    <li><b>Promote the sketch and design before implementing.</b>
+      <ul>
+        <li>ATT/PMC refines; it does not gate ideation. Families a trace would decide are marked <code>NEEDS-DIAGNOSIS</code>.</li>
+        <li>The Architect freezes the D1–D3 card.</li>
+        <li>The Lead checks completeness, spec compatibility and budget before dispatching the Implementor. This is a routine internal gate, not a per-design human vote.</li>
+      </ul></li>
+    <li><b>Implement and inspect the compiled effect.</b>
+      <ul>
+        <li>The writer works only in the candidate's isolated worktree.</li>
+        <li>It checks predicted against emitted ASM, registers, LDS, waits and barriers.</li>
+        <li>It records a manifest every iteration (prompt, A/B sources, logs, hashes).</li>
+        <li>Bring-up stays within the G0/G1 budget and exits <code>FROZEN</code> / <code>NEEDS_TRIAGE</code> / <code>FAILED</code>.</li>
+      </ul></li>
+    <li><b>Gate before timing; failures go back to the implementer, then triage.</b> Evidence runs the hidden gate <b>once</b> on the exact binary to be timed. A FAIL goes back to the original writer with a public reproducer (§7).</li>
+    <li><b>Measure normally.</b>
+      <ul>
+        <li>Use the approved unprofiled protocol: warmup, repetitions, timing method, ordering, cache and thermal state.</li>
+        <li>In the same session, on the same binary, run V4/V6. A V4 failure invalidates the timing.</li>
+        <li>Report central tendency plus dispersion, "not the minimum observed time".</li>
+      </ul></li>
+    <li><b>Diagnose only when needed.</b> Use the narrowest ATT to localize a PC and stall, then the smallest PMC set that separates competing explanations. A new mechanism goes back to the Architect as a <b>new</b> D1–D3 card.</li>
+    <li><b>Check the capture before computing metrics.</b> Refused, missing, unobserved and unknown-semantics are gaps, not zero.</li>
+    <li><b>Analyze.</b>
+      <ul>
+        <li>The Architect reports scoped conclusions.</li>
+        <li>Evidence keeps correctness and measurement separate.</li>
+        <li>When the Planner proposes a checkpoint exit, one Checkpoint Reviewer reviews it.</li>
+      </ul></li>
+    <li><b>Decide, persist and refill automatically.</b>
+      <ul>
+        <li>Keep, reject, retest or nominate each candidate.</li>
+        <li>Charge the budget; update the manifest and the negatives.</li>
+        <li><b>Immediately</b> dispatch the next ready task.</li>
+        <li>When design is not ahead of implementation, start the next <code>mi_design_round</code> now, keeping "ready designs ≥ free writer slots".</li>
+      </ul></li>
+  </ol>
+  <div class="note">
+    <p><b>Stop</b> at the first applicable cap:</p>
+    <ul>
+      <li>experiments, GPU time, model cost, walltime, retries, or N rounds without improvement;</li>
+      <li>a safety blocker;</li>
+      <li>an uncertainty that cannot be resolved within the remaining budget.</li>
+    </ul>
+    <p>Do not extend the budget by relabelling retries or spawning more workers.</p>
+    <p>Interruption outcomes are <code>PAUSED</code>, <code>BLOCKED</code>, <code>BUDGET_EXHAUSTED</code>, <code>NO_IMPROVEMENT_STOP</code> and <code>STOPPED_SAFETY</code>. None of them establishes optimality. "A failed gate … never silently converts to a pass."</p>
+  </div>
+</section>
+
+<section id="pipeline">
+  <h2>7. Candidate pipeline and failure path</h2>
+  <p>For each candidate, <code>mi_candidate_pipeline</code> creates a dependent three-task chain and a worktree at <code>&lt;repo&gt;/worktrees/mi/&lt;candidate&gt;</code> on branch <code>mi/&lt;candidate&gt;</code>.</p>
+  <ul>
+    <li>Each task carries <span class="tag">mi-owner</span> <span class="tag">mi-stage</span> <span class="tag">mi-candidate</span> tags and a write scope.</li>
+    <li>When a task becomes ready, the plugin assigns it to its owner and wakes the owner.</li>
+    <li>The dispatch message names the worktree being handed over.</li>
+  </ul>
+  <div class="flow">
+    <div class="st a"><b>design (Architect)</b>Promote the sketch to a D1–D3 card<br>Write scope: <code>records/experiments/&lt;id&gt;/design</code></div><div class="arrow">→</div>
+    <div class="st i"><b>writer (Implementor)</b>Implement and bring up in the worktree, debug against the public golden cases → <code>FROZEN</code><br>Write scope: the worktree plus the implementation records. The working directory is moved into the worktree.</div><div class="arrow">→</div>
+    <div class="st e"><b>perf (Evidence Owner)</b>Hidden gate once → unprofiled timing plus V4/V6 → held-out rerun; ATT→PMC when needed<br>Write scope: evidence records only (the worktree is read-only)</div><div class="arrow">→</div>
+    <div class="st l"><b>Decision (Lead)</b>KEEP / REJECT / RETEST / NEW_DESIGN; G3 nomination</div>
+  </div>
+  <h3>After a hidden-gate FAIL</h3>
+  <div class="flow">
+    <div class="st e"><b>Evidence records the FAIL</b>Case IDs, V family, error class and a <b>public</b> reproducer (never hidden values). It does not investigate; it completes its task and tells the Lead.</div><div class="arrow">→</div>
+    <div class="st l"><b>Lead: <code>mi_correctness_debug_round</code></b>Creates a debug task for the original writer in the same worktree, and a re-gate task for Evidence blocked by it ("routing, not triage").</div><div class="arrow">→</div>
+    <div class="st i"><b>Original writer debugs</b>The fixed binary is a new identity: "no inherited gate or timing".</div><div class="arrow">→</div>
+    <div class="st e"><b>Re-gate</b>The hidden gate runs once more.</div>
+  </div>
+  <div class="flow">
+    <div class="st h"><b>Rounds spent (default <code>maxDebugRounds</code> = 2; the tool refuses) or not believed to be an implementation bug</b>The Implementor writes <code>triage-request.md</code>.</div><div class="arrow">→</div>
+    <div class="st l"><b>Lead triage</b>One of:
+      <ul>
+        <li>Back to the Implementor, optionally with a bounded extra budget.</li>
+        <li>Ask the Architect for <code>IMPL_BUG</code> or <code>DESIGN_FLAW</code>; the latter means a new D1–D3 revision or rejection.</li>
+        <li>A spec question goes to the Planner, and to the human if material.</li>
+        <li>A golden question goes to Evidence, with a versioned invalidation.</li>
+        <li>Stop as a recorded negative.</li>
+      </ul></div>
+  </div>
+  <ul class="small">
+    <li><b>Public pass, hidden FAIL:</b> the public cases were too weak. Evidence strengthens them in the next golden revision.</li>
+    <li><b>Stale golden:</b> a candidate frozen before the golden existed, or against an older golden revision, goes back to the Implementor. It is debugged and re-frozen.</li>
+  </ul>
+</section>
+
+<section id="design">
+  <h2>8. Design method: design space and D1–D3</h2>
+  <div class="grid2">
+    <div class="card"><h4>Design-space round (diverge first)</h4>
+      <ul>
+        <li>One heading per family in the template: <code>### F&lt;n&gt;: &lt;name&gt; | axis: &lt;axis&gt; | status: &lt;STATUS&gt;</code>.</li>
+        <li>Axes:
+          <ul>
+            <li>memory-access-layout, tiling-blocking, pipelining-overlap;</li>
+            <li>instruction-selection, fusion-epilogue, algorithmic-reformulation;</li>
+            <li>work-decomposition, occupancy-resources, synchronization;</li>
+            <li>launch-dispatch, other.</li>
+          </ul></li>
+        <li>Statuses:
+          <ul>
+            <li><code>SKETCHED</code>;</li>
+            <li><code>REJECTED</code>, with a reason ("evidence of breadth, not filler");</li>
+            <li><code>NEEDS-DIAGNOSIS</code>, naming the trace or counter that decides it.</li>
+          </ul></li>
+        <li><code>## Ranking</code> is required: expected gain × confidence, cost and information value.</li>
+        <li><code>## Red-team</code> is required: the strongest counter-argument to the favourite.</li>
+        <li>A sketch is screening material, "never an implementation handoff".</li>
+      </ul></div>
+    <div class="card"><h4>D1–D3 design card (then converge)</h4>
+      <ul>
+        <li><b>D1 math and numerical equivalence</b>
+          <ul>
+            <li>A step-by-step mapping over the full legal domain.</li>
+            <li>Each step is labelled <code>bitwise-identical</code>, <code>mathematically equivalent</code> or <code>within tolerance</code>; the three are not interchangeable.</li>
+            <li>Counterexamples and an independent falsifier.</li>
+            <li>An algorithmic change with unresolved equivalence does not proceed.</li>
+          </ul></li>
+        <li><b>D2 resource forecast</b>
+          <ul>
+            <li>Per bucket × gfx: computation, data traffic, parallel shape, VGPR/AGPR/SGPR/LDS/spill and the timing envelope.</li>
+            <li>gfx950 and gfx1250 never share constants.</li>
+            <li>A predicted-vs-observed table is filled in after compile.</li>
+          </ul></li>
+        <li><b>D3 dataflow and synchronization</b>
+          <ul>
+            <li>A dependency DAG covering at least load → transform → compute → reduction/epilogue → store, with fallback, tails, waits and memory ordering.</li>
+            <li>"A barrier alone is not proof of memory completion."</li>
+            <li>A negative control.</li>
+          </ul></li>
+      </ul></div>
+  </div>
+  <h3>Design gates</h3>
+  <table>
+    <tr><th>When</th><th>Requires</th><th>Checked by</th></tr>
+    <tr><td>Before selecting candidates</td><td>The design-space map meets minimum breadth (the plugin checks when the ideation task completes).</td><td>Plugin + Lead</td></tr>
+    <tr><td>Before the first build or a material redesign</td><td>A complete D1–D3 card, pinned spec and reference, architecture basis table, hypothesis, expected ASM/resource/PMC signals, verifier falsifier, open risks.</td><td>The Architect writes it; the Lead checks it, then dispatches. "Neither self-certifies correctness."</td></tr>
+    <tr><td>After the build, before Evidence</td><td>Predicted-vs-emitted table; bring-up done; public golden-case debug with the golden revision recorded; status FROZEN, NEEDS_TRIAGE or FAILED.</td><td>Implementor</td></tr>
+    <tr><td>After hidden-gate PASS and valid timing</td><td>Correctness and measurement verdicts.</td><td>Evidence decides; the Reviewer challenges once.</td></tr>
+  </table>
+</section>
+
+<section id="evidence">
+  <h2>9. Correctness and measurement</h2>
+  <div class="grid2">
+    <div class="card"><h4>Golden and V0–V6</h4>
+      <p>The golden is the reference/oracle, comparator, frozen tolerance, legal domain and V0–V6 suite. It is established once per frozen spec revision: "Nothing in the suite is rebuilt per candidate".</p>
+      <table>
+        <tr><th>V</th><th>Content</th><th>Visibility</th></tr>
+        <tr><td>V0</td><td>Full legal-domain contract, covering selected and unselected dispatch</td><td>Public</td></tr>
+        <tr><td>V1</td><td>Private varied inputs controlled by Evidence (salted)</td><td>Hidden</td></tr>
+        <tr><td>V2</td><td>Systematic boundary and stress families</td><td>Public</td></tr>
+        <tr><td>V3</td><td>All-element comparison: outputs pre-filled with sentinels; the comparator self-checks with negative controls</td><td>Public</td></tr>
+        <tr><td>V4</td><td>Post-timing input/state replacement on the same binary</td><td>In Evidence's timing session</td></tr>
+        <tr><td>V5</td><td>External or real-data end-to-end holdout; <code>INCONCLUSIVE</code> if unavailable</td><td>Hidden</td></tr>
+        <tr><td>V6</td><td>Result bound to all identity hashes and rerun on change; Phase 2 never inherits a Phase-1 PASS</td><td>—</td></tr>
+      </table></div>
+    <div class="card"><h4>Measurement and diagnosis</h4>
+      <ul>
+        <li>Correctness before ranking. Gains come only from <b>unprofiled</b> benchmarks; profiler timing never ranks.</li>
+        <li>Compare only valid same-environment baselines; report dispersion and every exclusion; never rank by the minimum.</li>
+        <li>Winners need a fresh held-out rerun. A combination of optimizations is measured as a new candidate.</li>
+        <li><b>ATT-first:</b> frozen baseline and actual path → bounded ATT → targeted PMC → same-architecture kernel-wiki → falsifiable D1–D3 card → Implementor. A labelled PMC-only fallback is allowed only when ATT is unavailable or uninterpretable.</li>
+        <li>Each diagnosis row carries the identity chain: source → symbol → code object → ATT PC → PMC pass → wiki page.</li>
+        <li>Iteration evidence:
+          <ul>
+            <li>Freeze the delivered prompt (SHA-256) before dispatch.</li>
+            <li>Keep both arms' sources, the verbatim build logs and the raw-log hashes.</li>
+            <li><code>manifest.json</code> is <code>COMPLETE</code> or <code>INCOMPLETE</code>.</li>
+          </ul></li>
+      </ul></div>
+  </div>
+</section>
+
+<section id="parallel">
+  <h2>10. Parallelism, worktrees and GPUs</h2>
+  <p><b>One design, three independent lanes; many designs at once.</b></p>
+  <ul>
+    <li>The Architect designs design_i+1 while writer_i builds.</li>
+    <li>Several writers work concurrently in disjoint worktrees.</li>
+    <li>Evidence takes FROZEN candidates as they arrive.</li>
+    <li>Per-role concurrency caps are fixed once at G0/G1.</li>
+  </ul>
+  <div class="gantt" aria-label="Rolling window illustration">
+    <div class="row"><span class="lab">Architect</span>
+      <div class="bar a" style="left:0%;width:16%">design round r1</div>
+      <div class="bar a" style="left:17%;width:12%">D1–D3 c1</div>
+      <div class="bar a" style="left:30%;width:12%">D1–D3 c2</div>
+      <div class="bar a" style="left:52%;width:16%">design round r2</div>
+      <div class="bar a" style="left:69%;width:12%">D1–D3 c3</div></div>
+    <div class="row"><span class="lab">writer A (c1)</span>
+      <div class="bar i" style="left:30%;width:20%">implement + bring-up</div>
+      <div class="bar r" style="left:66%;width:9%">debug round</div></div>
+    <div class="row"><span class="lab">writer B (c2)</span>
+      <div class="bar i" style="left:43%;width:22%">implement + bring-up</div>
+      <div class="bar i" style="left:82%;width:16%">c3 implement</div></div>
+    <div class="row"><span class="lab">Evidence</span>
+      <div class="bar e" style="left:4%;width:12%">golden (once)</div>
+      <div class="bar e" style="left:51%;width:7%">c1 gate✗</div>
+      <div class="bar e" style="left:66%;width:10%">c2 gate✓ + timing</div>
+      <div class="bar e" style="left:77%;width:7%">c1 re-gate</div></div>
+    <div class="row"><span class="lab">GPU scheduler</span>
+      <div class="bar g" style="left:4%;width:12%">baseline</div>
+      <div class="bar g" style="left:30%;width:35%">single-card bring-up reservations (per card)</div>
+      <div class="bar g" style="left:66%;width:17%">timing / rocprof (node-exclusive)</div></div>
+    <div class="axis"><span>after G2</span><span>time →</span><span>checkpoint exit</span></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h4>Subagent fan-out</h4>
+      <ul>
+        <li>Every approved teammate may run subagents in parallel within its task packet, budget and write scope. Children started in the same message run in parallel.</li>
+        <li>Depth is Lead 0 → teammate 1 → child 2 (<code>maxDepth: 2</code>). One Lead's whole tree shares <code>maxActiveSubagents</code>, set to 40 locally.</li>
+        <li>Typical splits:
+          <ul>
+            <li>the Architect starts one child per family or axis, plus a red-team;</li>
+            <li>Evidence splits case preparation, ATT decoding and PMC parsing across children.</li>
+          </ul></li>
+        <li>Children fork by default; independence work uses fresh children. Subagents produce proposals and intermediate results only, never authoritative artifacts.</li>
+      </ul></div>
+    <div class="card"><h4>Worktrees and GPUs</h4>
+      <ul>
+        <li>One worktree per candidate and one writer per worktree at a time. Dispatch messages carry <code>Worktree handoff:</code> and <code>You may write only inside: …</code>.</li>
+        <li>GPU work queues through <b>one</b> resource authority:
+          <ul>
+            <li><code>single-gpu</code> jobs may run concurrently on different idle cards, never overlapping on one card;</li>
+            <li><code>node-exclusive</code> jobs (any rocprofv3 PMC/ATT, multi-GPU tests) need the node free of other GPU jobs.</li>
+          </ul></li>
+        <li>Without a scheduler and per-card locks, GPU execution falls back to serial; CPU-side design and build parallelism is unaffected.</li>
+        <li>"A failed probe is <code>unknown</code>, not idle." Global clock or voltage operations need separate human authorization.</li>
+      </ul></div>
+  </div>
+</section>
+
+<section id="state">
+  <h2>11. Long-horizon state and checkpoints</h2>
+  <table>
+    <tr><th>Record</th><th>Owner</th><th>Role</th></tr>
+    <tr><td><code>records/goal.md</code></td><td>Planner</td><td>One-sentence long-term goal with a checkable finish condition</td></tr>
+    <tr><td><code>records/checkpoints.md</code></td><td>Planner</td><td>Checkpoint index; exactly one active checkpoint, with its short-term goal and exit condition</td></tr>
+    <tr><td><code>evidence/runs/&lt;run-id&gt;/checkpoints/&lt;id&gt;.md</code></td><td>Planner</td><td>One record per checkpoint: Attempted / Effect / Ruled out / Evidence / Next. "Ruled out" is what prevents the loop.</td></tr>
+    <tr><td>Team task board</td><td>Lead</td><td>Tasks, <code>mi-*</code> tags, <code>blocked_by</code>, budgets. It is the authoritative work ledger, replacing the DSH 0.1.x <code>branch-ledger.md</code>.</td></tr>
+    <tr><td>Runtime goal</td><td>Lead</td><td>"an anchor, not a memory"; round cap defaults to 256</td></tr>
+    <tr><td><code>mi-team:work</code> context</td><td>Plugin</td><td>Required per-member context, re-emitted after compaction</td></tr>
+  </table>
+  <ul>
+    <li><b>Preflight every round.</b> Before dispatching or resuming, the Lead reads the goal, the checkpoint index, the active record, <code>mi-team:work</code> and the task board, and reconciles them with reality. If state is stale or contradictory, it pauses new dispatch and asks the Planner to repair it. It never improvises a short-term goal.</li>
+    <li><b>Checkpoint change.</b> Every affected session acknowledges with <code>CONTINUE_UNCHANGED / RESCOPE_PENDING_APPROVAL / PAUSE / CANCEL / SUPERSEDE</code>. "inactive is not ACK".</li>
+    <li><b>Exit review</b>:
+      <ol>
+        <li>The Planner freezes an immutable <code>PROPOSED_MET</code>.</li>
+        <li>The Lead gives the Reviewer only the exit criteria and raw evidence. After the Reviewer writes an evidence-only checklist, the Lead gives it the proposal, to avoid anchoring.</li>
+        <li>The Reviewer issues a report and a <code>.json</code> receipt.</li>
+        <li>The Lead runs <code>checkpoint-review-gate.mjs</code> as a byte-level precheck.</li>
+        <li>The Planner marks <code>MET</code>.</li>
+      </ol>
+      <code>ACCEPT</code> is not G5, G7 or corpus admission.</li>
+  </ul>
+</section>
+
+<section id="phase2">
+  <h2>12. Phase-1 exits, corpus and Phase 2</h2>
+  <div class="grid3">
+    <div class="card"><h4>Phase 1</h4>
+      <ul>
+        <li>Runs in the playground. Deliverables: a prototype (G5) and/or a private corpus (separate human admission).</li>
+        <li>Successful aiter integration is not a Phase-1 completion condition.</li>
+        <li>A parameterization design and extension envelope are needed only when later integration is requested.</li>
+        <li>Envelope corners must be validated: "An unvalidated envelope corner is not evidence".</li>
+      </ul></div>
+    <div class="card"><h4>Corpus</h4>
+      <ul>
+        <li>Lossless collection and curation are separate operations; collection never paraphrases logs.</li>
+        <li>The completeness handshake reports <code>expected / present / missing / live / excluded</code>. Anything missing is <code>INCOMPLETE</code>.</li>
+        <li>Labels: <code>verified-positive / verified-negative / inconclusive</code>. "An invalid measurement is not a negative." Held-out data never enters training.</li>
+      </ul></div>
+    <div class="card"><h4>Phase 2 (optional)</h4>
+      <ul>
+        <li>Requires a G5, a separate integration authorization and a handoff acknowledged by both owners.</li>
+        <li>A dedicated Integration Owner. Change classes A/B/C: T3 is always C, and C returns to Phase 1.</li>
+        <li>A triple budget: compile time, binary size and tuning GPU time.</li>
+        <li>Evidence switches to "coverage and regression first" and rebuilds its evidence.</li>
+        <li>Ends with G6, then G7.</li>
+      </ul></div>
+  </div>
+</section>
+
+<section id="plugin">
+  <h2>13. DSH 0.2.1 enforcement layer (<code>dsh_plugin/</code>, mi-kernel-team)</h2>
+  <p>The plugin never edits kernels, runs GPU work, decides correctness or replaces a human approval. It only turns machine-checkable rules into tool-level denials or automation.</p>
+  <table>
+    <tr><th style="width:200px">Mechanism</th><th>Effect</th></tr>
+    <tr><td>Team scope</td><td>
+      <ul>
+        <li>A team opts in when any of these holds:
+          <ul>
+            <li>its board gets a first task tagged <code>mi-owner:</code> or <code>mi-stage:</code>;</li>
+            <li>its root session is in <code>includeRootSessionIds</code>;</li>
+            <li>it is an intake session.</li>
+          </ul></li>
+        <li>Teams that have not opted in get only the Lead tools.</li>
+        <li>Teams in <code>excludeRootSessionIds</code> are never touched. Locally, another task's team, which uses its own continuity plugin, is excluded.</li>
+      </ul></td></tr>
+    <tr><td>Intake gate</td><td>See §4. The <code>MI-INTAKE</code> marker → 10 team-building, delegation and task tools denied → only the human's own <code>MI-G0G1-APPROVED</code> opens it.</td></tr>
+    <tr><td>Auto-dispatch</td><td>A ready, unowned task tagged <code>mi-owner</code> is reassigned to that teammate with Lead authority, and the teammate is woken. The message names the <code>Worktree handoff:</code> and the write scope. DSH itself never starts an owner when a task becomes ready.</td></tr>
+    <tr><td>Work context</td><td><code>mi-team:work</code>, re-emitted after compaction:
+      <ul>
+        <li>teammates see their tasks, worktrees, write scopes and subagents;</li>
+        <li>the Lead sees counts, pending decisions and the Design-pipeline depth hint.</li>
+      </ul></td></tr>
+    <tr><td>Lead-only task authority</td><td>A teammate may only complete its own tasks. These are denied:
+      <ul>
+        <li>task creation, claim, release, edit, reassign and delete;</li>
+        <li>peer messages;</li>
+        <li><code>create_worktree</code>.</li>
+      </ul></td></tr>
+    <tr><td>Write scopes</td><td><code>write</code>/<code>edit</code> by a teammate <b>and its subagents</b> may only target the <code>write_scopes</code> of the teammate's in-progress tasks.</td></tr>
+    <tr><td><code>mi_design_round</code></td><td>Creates an ideation task. On completion it checks breadth:
+      <ul>
+        <li>families ≥ <code>minDesignFamilies</code> (4);</li>
+        <li>axes ≥ <code>minDesignAxes</code> (3);</li>
+        <li>at least one SKETCHED family;</li>
+        <li>Ranking and Red-team sections;</li>
+        <li>subagents ≥ <code>minIdeationSubagents</code> (3).</li>
+      </ul></td></tr>
+    <tr><td><code>mi_candidate_pipeline</code></td><td>
+      <ul>
+        <li>Creates the design → writer → perf chain.</li>
+        <li>Creates the worktree through DSH's worktree service when it is mounted: sandboxed git, repository hooks and filters disabled, the Lead's directory restored afterwards. Otherwise it falls back to an equally safe git path.</li>
+        <li>Reuses an existing worktree.</li>
+        <li>Moves the writer/debug owner's working directory into the worktree on dispatch.</li>
+        <li><code>sketch</code> is optional; when given, it must be a SKETCHED family of a completed round.</li>
+      </ul></td></tr>
+    <tr><td><code>mi_correctness_debug_round</code></td><td>Creates a debug task for the original writer in the same worktree, and a re-gate task blocked by it. Past <code>maxDebugRounds</code> (2) it refuses, and the Lead triages.</td></tr>
+  </table>
+  <div class="grid2">
+    <div class="note red"><b>Not enforced:</b>
+      <ul>
+        <li>shell writes and execution, including builds and runs during intake;</li>
+        <li>worktree removal and cleanup;</li>
+        <li>coordination across DSH processes;</li>
+        <li>retry after a failed wake.</li>
+      </ul></div>
+    <div class="note green"><b>Test status:</b>
+      <ul>
+        <li>Unit tests 21/21.</li>
+        <li>Integration 7/7 on real DSH 0.2.1 services, including the real WorktreeService, forged approvals being ignored, re-emission after compaction, and restart recovery.</li>
+        <li>Live GUI checks: auto-dispatch, out-of-scope writes denied, the worktree service, writer working-directory binding.</li>
+        <li>Not yet independently evaluated.</li>
+      </ul></div>
+  </div>
+</section>
+
+<section id="human">
+  <h2>14. Human boundary and stop conditions</h2>
+  <div class="grid2">
+    <div class="card"><h4>Needs the human</h4><ul>
+      <li>G0/G1, the exact G5, private corpus admission, Phase-2 entry, G7.</li>
+      <li>Material change to frozen semantics or tolerance; wider scope or budget; new model or data routes; missing permissions.</li>
+      <li>New global hardware-state operations; unresolved safety questions; a revision-scoped waiver when no independent Reviewer route exists.</li>
+    </ul></div>
+    <div class="card"><h4>Does not interrupt the human</h4><ul>
+      <li>Choosing between valid hypotheses; allocating approved slots.</li>
+      <li>Expected experiment failures; routine redesign from ATT/PMC; retries and bring-up iterations within budget.</li>
+      <li>Per-candidate correctness and measurement; non-material triage outcomes; Reviewer feedback.</li>
+      <li>"A <code>REVIEW_UNAVAILABLE</code> waiver never supplies a PASS."</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="status">
+  <h2>15. Status and known inconsistencies</h2>
+  <table>
+    <tr><th>Component</th><th>Status</th></tr>
+    <tr><td><code>agent/</code> (loop, roles, policies, method)</td><td><span class="pill design">Defined, not installed</span>: a design; its controls are "Advisory, not enforced" except where the plugin covers them</td></tr>
+    <tr><td><code>dsh_plugin/</code></td><td><span class="pill enf">Installed and tested</span> (local web profile; unit 21, integration 7, live GUI checks); "not yet independently evaluated"</td></tr>
+    <tr><td><code>agent/runtime/</code> (0.1.x guard)</td><td><span class="pill legacy">Legacy</span>: superseded by the plugin; do not mount</td></tr>
+    <tr><td><code>evaluation/cases/kernel-team.md</code></td><td>Offline evaluation cases E01–E228 (plus E03a–e): paper cases, not executed tests</td></tr>
+    <tr><td>Improvement loop</td><td>Running only at the knowledge layer; no frozen baseline or recorded run yet</td></tr>
+  </table>
+  <div class="note"><b>Inconsistencies found while compiling this page (not yet fixed in the sources):</b>
+    <ul>
+      <li><code>dsh_plugin/README.md</code> says integration 4/4 in its status section and 7 cases in its test section; 7 is correct.</li>
+      <li><code>IMPLEMENTATION_STATUS.md</code> still lists <code>improvements/</code> as "Reserved, empty" (it has a ledger and about 19 proposals) and has no row for <code>dsh_plugin/</code>.</li>
+      <li><code>docs/architecture.md</code> "What exists today" is older than IMPLEMENTATION_STATUS: it still lists <code>agent/</code> and <code>evaluation/</code> as reserved.</li>
+      <li><code>agent/method/performance.md</code> does not define A/A; "A/A/A/B protocol" appears only in <code>att-first-diagnosis.md</code>.</li>
+      <li>The Lead's <code>branch-ledger.md</code> in <code>agent/loop/branches.md</code> is DSH 0.1.x legacy; the Team task board is the authoritative ledger.</li>
+    </ul></div>
+</section>
+
+<section id="sources">
+  <h2>16. Source index</h2>
+  <div class="grid2">
+    <div class="card"><h4>Loop and phases</h4><ul>
+      <li><a href="../agent/loop/task-loop.md">agent/loop/task-loop.md</a>: intake, states and gates, roles, baseline, hypothesis loop, exits, Phase 2, resume</li>
+      <li><a href="../agent/loop/autonomous-exploration.md">agent/loop/autonomous-exploration.md</a>: rolling window and human boundary</li>
+      <li><a href="../agent/loop/two-phase.md">agent/loop/two-phase.md</a> · <a href="../agent/loop/corpus.md">corpus.md</a></li>
+      <li><a href="../agent/loop/checkpoints.md">agent/loop/checkpoints.md</a> · <a href="../agent/loop/checkpoint-review.md">checkpoint-review.md</a> · <a href="../agent/loop/branches.md">branches.md</a></li>
+    </ul></div>
+    <div class="card"><h4>Roles and policies</h4><ul>
+      <li><a href="../agent/roles/contracts.md">agent/roles/contracts.md</a>: role contracts, artifact ownership, handoff gates</li>
+      <li><a href="../agent/policies/parallelism.md">agent/policies/parallelism.md</a> · <a href="../agent/policies/bring-up-and-triage.md">bring-up-and-triage.md</a></li>
+      <li><a href="../agent/policies/gpu-scheduling.md">agent/policies/gpu-scheduling.md</a> · <a href="../agent/policies/change-classes.md">change-classes.md</a></li>
+    </ul></div>
+    <div class="card"><h4>Methods</h4><ul>
+      <li><a href="../agent/method/kernel-design.md">kernel-design.md</a> · <a href="../agent/method/design-space.template.md">design-space.template.md</a></li>
+      <li><a href="../agent/method/verifier-test-construction.md">verifier-test-construction.md</a> · <a href="../agent/method/att-first-diagnosis.md">att-first-diagnosis.md</a></li>
+      <li><a href="../agent/method/iteration-evidence.md">iteration-evidence.md</a> · <a href="../agent/method/performance.md">performance.md</a></li>
+    </ul></div>
+    <div class="card"><h4>Enforcement, launch and evaluation</h4><ul>
+      <li><a href="../dsh_plugin/README.md">dsh_plugin/README.md</a>: plugin install, configuration, verification</li>
+      <li><a href="../prompts/kernel-team-launch.md">prompts/kernel-team-launch.md</a> · <a href="../prompts/kernel-team-launch-short.md">kernel-team-launch-short.md</a></li>
+      <li><a href="../AGENTS.md">AGENTS.md</a> · <a href="rsi-loop.md">docs/rsi-loop.md</a> · <a href="architecture.md">docs/architecture.md</a></li>
+      <li><a href="../evaluation/cases/kernel-team.md">evaluation/cases/kernel-team.md</a> · <a href="../IMPLEMENTATION_STATUS.md">IMPLEMENTATION_STATUS.md</a></li>
+    </ul></div>
+  </div>
+</section>
+
+<footer>MI Kernel Agent · Agent Loop Design Overview · 2026-10-20 · compiled from the repository's design documents; the source files are authoritative · <a href="agent-loop-overview.html">中文版</a></footer>
+</main>
+</div>
+</body>
+</html>

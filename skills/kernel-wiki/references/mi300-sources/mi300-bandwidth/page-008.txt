@@ -1,0 +1,59 @@
+8                                                                                          Xiaomin Lu
+
+
+                        Table 4. MI300 SPI Resource Allocation and Granulatiry
+
+
+                    Resource          Scope  Capacity  Granulatiry
+
+               VGPR          SIMD  512       16
+                SGPR          SIMD  112       8
+                Wave Slot       SIMD  8         1
+                   Bulky Workgroup  CU    1         1
+                LDS          CU    64KB     512
+                       Barrier        CU    32        1
+                Named Barrier    CU    64        4
+                      Scratch Ring      SE      (config)   1
+
+
+
+Essentially, an MI300 system will incur CPC dispatch limit if the workgroup size is less than 8
+waves.
+
+3.1.2  Wave Dispatch. The unroll of workgroups into waves and wave dispatches to CU is done
+by SPI. Figure 3 depicts the high-level SPI performance model. SPI manages all CU resources and
+monitors wave states and events. All required resources by the workgroup have to be satisfied
+before any of the waves can be dispatched. Table 4 lists the SPI managed resources and the allocation
+granularity. The CU wave occupancy is the maximum number of waves a CU can accommodate,
+subject to all the resource constraints. For example, for a kernel configured with 4 waves/workgroup
+requiring 32KB LDS memory, the max wave occupancy per CU is 8. Only two workgroups can run
+on a CU without violating the LDS resource constraint.
+   Similar to the workgroup dispatch bound, wave dispatch bound could occur if a wave’s execution
+time, 𝑇𝑠, is so short that it finishes before SPI can dispatch the next wave to fill its spot. From a
+wave slot perspective, the dispatch period is a result of round-robin work distribution on CPC, SPI,
+and CU. Assuming the workload occupancy is 𝑊𝑜, satisfying the static resource constraints, the
+wave dispatch period, 𝑇𝑝, is
+                                               𝑊𝑜
+                     𝑇𝑝  = 𝐶∗#XCD ∗#SE/XCD ∗#CU/SE ∗                                  (2)
+                                  𝑊𝐺∗𝐶
+                            #TotalCUs ∗𝑊𝑜
+                   =                                  ,                                                      (3)                   𝑊𝐺
+
+  where #TotalCUs is the total amounts of CUs enabled by an SOC. A workload becomes wave
+dispatch bound when 𝑇𝑠< 𝑇𝑝. For example, if a kernel running on MI300X is configured with
+4 waves/group and max static wave occupancy of 32, it becomes wave dispatch bound when
+𝑇𝑠< 304 ∗32/4 = 2432 cycles.
+
+3.2  Compute Unit
+
+The high-level CU performance model is shown in Figure 4. A single VMEM pipeline services
+memory requests from active waves on all four SIMD units. The VMEM pipeline interfaces with
+Vector L1 cache via three separate buses: command, address, and data, respectively. The command
+and address FIFO each has a depth 48, while data FIFO is 64-deep to accommodate the write data to
+memory. MI300 employs a 4-phase design, which serves 16 threads per phase. As such, the VMEM
+pipeline can pass the whole instruction information to the Vector L1 cache in 4 cycles, assuming
+no back pressure from the downstream cache. In the case of backpressure, the VMEM instruction
+issue will be spaced out, further increasing wave life and resulting in lower per-CU bandwidth.
+
+
+, Vol. 1, No. 1, Article . Publication date: June 2024.

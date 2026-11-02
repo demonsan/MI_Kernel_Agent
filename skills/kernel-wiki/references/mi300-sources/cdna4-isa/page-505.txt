@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+BUFFER_STORE_FORMAT_XYZ                                                               6
+
+Convert 96 bits of data from vector input registers into 3-component formatted data and store the data into a
+buffer surface. The instruction specifies the data format of the surface, overriding the resource descriptor.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  MEM[addr + ChannelOffsetX()] = ConvertToFormat(VDATA[31 : 0].b32);
+  // Mem access size depends on format
+  MEM[addr + ChannelOffsetY()] = ConvertToFormat(VDATA[63 : 32].b32);
+  MEM[addr + ChannelOffsetZ()] = ConvertToFormat(VDATA[95 : 64].b32)
+
+
+
+
+BUFFER_STORE_FORMAT_XYZW                                                             7
+
+Convert 128 bits of data from vector input registers into 4-component formatted data and store the data into a
+buffer surface. The instruction specifies the data format of the surface, overriding the resource descriptor.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  MEM[addr + ChannelOffsetX()] = ConvertToFormat(VDATA[31 : 0].b32);
+  // Mem access size depends on format
+  MEM[addr + ChannelOffsetY()] = ConvertToFormat(VDATA[63 : 32].b32);
+  MEM[addr + ChannelOffsetZ()] = ConvertToFormat(VDATA[95 : 64].b32);
+  MEM[addr + ChannelOffsetW()] = ConvertToFormat(VDATA[127 : 96].b32)
+
+
+
+
+BUFFER_LOAD_FORMAT_D16_X                                                              8
+
+Load 1-component formatted data from a buffer surface, convert the data to packed 16 bit integral or floating
+point format, then store the result into the low 16 bits of a 32-bit vector register. The resource descriptor
+specifies the data format of the surface.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[15 : 0].b16 = 16'B(ConvertFromFormat(MEM[addr + ChannelOffsetX()]));
+  // Mem access size depends on format
+  // VDATA[31:16].b16 is preserved.
+
+
+
+
+BUFFER_LOAD_FORMAT_D16_XY                                                             9
+
+Load 2-component formatted data from a buffer surface, convert the data to packed 16 bit integral or floating
+point format, then store the result into a vector register. The resource descriptor specifies the data format of
+the surface.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  VDATA[15 : 0].b16 = 16'B(ConvertFromFormat(MEM[addr + ChannelOffsetX()]));
+
+
+
+12.13. MUBUF Instructions                                                                             497 of 600

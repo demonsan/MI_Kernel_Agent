@@ -1,0 +1,40 @@
+          ONLY
+
+
+
+
+
+Figure 1.1: MI350 Architecture        USE
+
+
+   This document describes the MI350’s GFXIP architecture, performance,
+
+and enhancements, emphasizing its delta from the existing MI300 SoC. This
+
+document does not intend to thoroughly describe each architecture and micro-
+
+architecture feature of the SoC. It is also not a replacement of the MI350
+
+architecture and micro-architecture specifications either. Instead, the audience
+
+is recommended to refer to [2] for the detailed descriptions of the exist GFX9
+
+family SoCs (MI100/MI200/MI300). The references in this document also pro-
+
+vides pointers to the corresponding micro-architecture specifications for the
+
+hardware design.
+
+   Table 1.1 highlights the major architecture parameters for both MI350 and    INTERNALMI300. The follow-on chapters details the architecture and micro-arch design
+
+enhancement for each GFXIP subsystem.
+
+   Like the MI300 SoC, the MI350 SoC also consists of many derivatives,
+
+or SKUs, with various configurations. Unless otherwise noted, this document
+
+refer to the baseline MI350x and MI300x for architecture and performance
+
+comparisons.AMD
+
+                                 2

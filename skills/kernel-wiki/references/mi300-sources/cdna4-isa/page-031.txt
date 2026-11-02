@@ -1,0 +1,29 @@
+CDNA4 Instruction Set Architecture
+
+
+
+  else if (bitcount(mask_fail) < bitcount(mask_pass))
+      exec = mask_fail
+      I_FORK : SGPR[CSP*4] = { (pc + 4 + target_addr_offset), mask_pass }
+      G_FORK: SGPR[CSP*4] = { SGPR[arg1], mask_pass }
+      CSP++
+      PC += 4
+  else
+      exec = mask_pass
+      SGPR[CSP*4] = { (pc+4), mask_fail }
+      CSP++
+      I_FORK : PC += 4 + target_addr_offset
+      G_FORK: PC = SGPR[arg1]
+
+  S_CBRANCH_JOIN arg0
+  if (CSP == SGPR[arg0]) // SGPR[arg0] holds the CSP value when the FORK started
+      PC += 4 // this is the 2nd time to JOIN: continue with pgm
+  else
+      CSP -- // this is the 1st time to JOIN: jump to other FORK path
+      {PC, EXEC} = SGPR[CSP*4] // read 128-bits from 4 consecutive SGPRs
+
+
+
+
+
+4.6. Arbitrary Divergent Control Flow                                                                     23 of 600

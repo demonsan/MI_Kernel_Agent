@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+S_ATOMIC_ADD_X2                                                                       162
+
+Add two unsigned 64-bit integer values stored in the data register and a location in the scalar memory.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u64;
+  MEM[addr].u64 += DATA.u64;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+S_ATOMIC_SUB_X2                                                                       163
+
+Subtract an unsigned 64-bit integer value stored in the data register from a value stored in a location in the
+scalar memory.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u64;
+  MEM[addr].u64 -= DATA.u64;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+S_ATOMIC_SMIN_X2                                                                      164
+
+Select the minimum of two signed 64-bit integer inputs, given two values stored in the data register and a
+location in the scalar memory. Update the scalar memory with the selected value.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].i64;
+  src = DATA.i64;
+  MEM[addr].i64 = src < tmp ? src : tmp;
+  RETURN_DATA.i64 = tmp
+
+
+
+
+S_ATOMIC_UMIN_X2                                                                      165
+
+Select the minimum of two unsigned 64-bit integer inputs, given two values stored in the data register and a
+location in the scalar memory. Update the scalar memory with the selected value.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = src < tmp ? src : tmp;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+12.6. SMEM Instructions                                                                               170 of 600

@@ -1,0 +1,18 @@
+CDNA4 Instruction Set Architecture
+
+
+the data register if the decrement yields a negative value. Store the original value from buffer surface into a
+vector register iff the SC0 bit is set.
+
+
+  addr = CalcBufferAddr(VADDR.b32, SRSRC.b32, SOFFSET.b32, OFFSET.b32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = ((tmp == 0ULL) || (tmp > src)) ? src : tmp - 1ULL;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+
+12.13. MUBUF Instructions                                                                             514 of 600

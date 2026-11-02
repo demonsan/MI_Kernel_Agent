@@ -1,0 +1,53 @@
+CDNA4 Instruction Set Architecture
+
+
+Opcode # Name                      Opcode # Name
+35       DS_INC_RTN_U32               101      DS_MIN_RTN_I64
+36       DS_DEC_RTN_U32               102      DS_MAX_RTN_I64
+37       DS_MIN_RTN_I32               103      DS_MIN_RTN_U64
+38       DS_MAX_RTN_I32               104      DS_MAX_RTN_U64
+39       DS_MIN_RTN_U32              105      DS_AND_RTN_B64
+40       DS_MAX_RTN_U32              106      DS_OR_RTN_B64
+41       DS_AND_RTN_B32              107      DS_XOR_RTN_B64
+42       DS_OR_RTN_B32                108      DS_MSKOR_RTN_B64
+43       DS_XOR_RTN_B32               109      DS_WRXCHG_RTN_B64
+44       DS_MSKOR_RTN_B32            110      DS_WRXCHG2_RTN_B64
+45       DS_WRXCHG_RTN_B32          111      DS_WRXCHG2ST64_RTN_B64
+46       DS_WRXCHG2_RTN_B32         112      DS_CMPST_RTN_B64
+47       DS_WRXCHG2ST64_RTN_B32     113      DS_CMPST_RTN_F64
+48       DS_CMPST_RTN_B32            114      DS_MIN_RTN_F64
+49       DS_CMPST_RTN_F32            115      DS_MAX_RTN_F64
+50       DS_MIN_RTN_F32               118      DS_READ_B64
+51       DS_MAX_RTN_F32              119      DS_READ2_B64
+52       DS_WRAP_RTN_B32             120       DS_READ2ST64_B64
+53       DS_ADD_RTN_F32               124      DS_ADD_RTN_F64
+54       DS_READ_B32                  126      DS_CONDXCHG32_RTN_B64
+55       DS_READ2_B32                 182      DS_READ_ADDTID_B32
+56       DS_READ2ST64_B32             183      DS_PK_ADD_RTN_F16
+57       DS_READ_I8                    184      DS_PK_ADD_RTN_BF16
+58       DS_READ_U8                   189      DS_CONSUME
+59       DS_READ_I16                   190      DS_APPEND
+60       DS_READ_U16                  222      DS_WRITE_B96
+61       DS_SWIZZLE_B32               223      DS_WRITE_B128
+62       DS_PERMUTE_B32              224      DS_READ_B64_TR_B4
+63       DS_BPERMUTE_B32             225      DS_READ_B96_TR_B6
+64       DS_ADD_U64                   226      DS_READ_B64_TR_B8
+65       DS_SUB_U64                    227      DS_READ_B64_TR_B16
+66       DS_RSUB_U64                  254      DS_READ_B96
+67       DS_INC_U64                    255      DS_READ_B128
+
+13.5. Vector Memory Buffer Formats
+
+There are two memory buffer instruction formats:
+
+MTBUF
+   typed buffer access (data type is defined by the instruction)
+
+MUBUF
+   untyped buffer access (data type is defined by the buffer / resource-constant)
+
+
+
+
+
+13.5. Vector Memory Buffer Formats                                                                    594 of 600

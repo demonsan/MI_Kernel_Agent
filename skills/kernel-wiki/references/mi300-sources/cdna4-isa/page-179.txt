@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+S_ATOMIC_SMAX_X2                                                                      166
+
+Select the maximum of two signed 64-bit integer inputs, given two values stored in the data register and a
+location in the scalar memory. Update the scalar memory with the selected value.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].i64;
+  src = DATA.i64;
+  MEM[addr].i64 = src >= tmp ? src : tmp;
+  RETURN_DATA.i64 = tmp
+
+
+
+
+S_ATOMIC_UMAX_X2                                                                     167
+
+Select the maximum of two unsigned 64-bit integer inputs, given two values stored in the data register and a
+location in the scalar memory. Update the scalar memory with the selected value.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].u64;
+  src = DATA.u64;
+  MEM[addr].u64 = src >= tmp ? src : tmp;
+  RETURN_DATA.u64 = tmp
+
+
+
+
+S_ATOMIC_AND_X2                                                                       168
+
+Calculate bitwise AND given two unsigned 64-bit integer values stored in the data register and a location in the
+scalar memory.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].b64;
+  MEM[addr].b64 = (tmp & DATA.b64);
+  RETURN_DATA.b64 = tmp
+
+
+
+
+S_ATOMIC_OR_X2                                                                        169
+
+Calculate bitwise OR given two unsigned 64-bit integer values stored in the data register and a location in the
+scalar memory.
+
+
+  addr = CalcScalarGlobalAddr(SBASE.b32, SOFFSET.b32, OFFSET.i32);
+  tmp = MEM[addr].b64;
+  MEM[addr].b64 = (tmp | DATA.b64);
+
+
+
+
+12.6. SMEM Instructions                                                                               171 of 600

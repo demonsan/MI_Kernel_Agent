@@ -1,0 +1,63 @@
+CDNA4 Instruction Set Architecture
+
+
+GLOBAL_ATOMIC_OR                                                                      73
+
+Calculate bitwise OR given two unsigned 32-bit integer values stored in the data register and a location in the
+global aperture. Store the original value from global aperture into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].b32;
+  MEM[addr].b32 = (tmp | DATA.b32);
+  RETURN_DATA.b32 = tmp
+
+
+
+
+GLOBAL_ATOMIC_XOR                                                                     74
+
+Calculate bitwise XOR given two unsigned 32-bit integer values stored in the data register and a location in the
+global aperture. Store the original value from global aperture into a vector register iff the SC0 bit is set.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].b32;
+  MEM[addr].b32 = (tmp ^ DATA.b32);
+  RETURN_DATA.b32 = tmp
+
+
+
+
+GLOBAL_ATOMIC_INC                                                                      75
+
+Increment an unsigned 32-bit integer value from a location in the global aperture with wraparound to 0 if the
+value exceeds a value in the data register. Store the original value from global aperture into a vector register iff
+the SC0 bit is set.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].u32;
+  src = DATA.u32;
+  MEM[addr].u32 = tmp >= src ? 0U : tmp + 1U;
+  RETURN_DATA.u32 = tmp
+
+
+
+
+GLOBAL_ATOMIC_DEC                                                                     76
+
+Decrement an unsigned 32-bit integer value from a location in the global aperture with wraparound to a value
+in the data register if the decrement yields a negative value. Store the original value from global aperture into a
+vector register iff the SC0 bit is set.
+
+
+  addr = CalcGlobalAddr(ADDR.b32, SADDR.b32, OFFSET.b32);
+  tmp = MEM[addr].u32;
+  src = DATA.u32;
+  MEM[addr].u32 = ((tmp == 0U) || (tmp > src)) ? src : tmp - 1U;
+
+
+
+
+12.15. FLAT, Scratch and Global Instructions                                                             549 of 600

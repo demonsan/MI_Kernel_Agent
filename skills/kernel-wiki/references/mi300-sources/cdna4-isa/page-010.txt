@@ -1,0 +1,29 @@
+CDNA4 Instruction Set Architecture
+
+Conventions
+
+The following conventions are used in this document:
+
+mono-spaced font             A filename, file path or code.
+ *                           Any number of alphanumeric characters in the name of a code format, parameter, or
+                                      instruction.
+< >                             Angle brackets denote streams.
+ [1,2)                      A range that includes the left-most value (in this case, 1), but excludes the right-most
+                                   value (in this case, 2).
+ [1,2]                      A range that includes both the left-most and right-most values.
+ {x | y}                       One of the multiple options listed. In this case, X or Y.
+ 0.0                       A single-precision (32-bit) floating-point value.
+1011b                     A binary value, in this example a 4-bit value.
+ 7:4                       A bit range, from bit 7 to bit 4, inclusive. The high-order bit is shown first.
+ italicized word or phrase           The first use of a term or concept basic to the understanding of stream computing.
+
+Contact Information
+
+For information concerning AMD Accelerated Parallel Processing development, please see:
+http://developer.amd.com/
+
+
+
+
+
+Conventions                                                                                            2 of 600

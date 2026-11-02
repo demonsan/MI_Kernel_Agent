@@ -1,0 +1,53 @@
+CDNA4 Instruction Set Architecture
+
+
+     ◦If a source VGPR is out of range, VGPR0 is used.
+     ◦If a destination VGPR is out-of-range, the instruction is ignored (treated as an NOP).
+   • LDS
+     ◦If the LDS-ADDRESS is out-of-range (addr < 0 or >= (MIN(lds_size, m0)):
+       ▪Writes out-of-range are discarded; it is undefined if SIZE is not a multiple of write-data-size.
+      ▪Reads return the value zero.
+     ◦If any source-VGPR is out-of-range, use the VGPR0 value is used.
+     ◦If the dest-VGPR is out of range, nullify the instruction (issue with exec=0)
+   • Memory, LDS: Reads and atomics with returns.
+     ◦If any source VGPR or SGPR is out-of-range, the data value is undefined.
+     ◦If any destination VGPR is out-of-range, the operation is nullified by issuing the instruction as if the
+      EXEC mask were cleared to 0.
+       ▪This out-of-range check must check all VGPRs that can be returned (for example: VDST to VDST+3
+            for a BUFFER_LOAD_DWORDx4).
+       ▪Atomic operations with out-of-range destination VGPRs are nullified: issued, but with exec mask of
+            zero.
+
+Instructions with multiple destinations (for example: V_ADDC): if any destination is out-of-range, no results
+are written.
+
+3.6.2. SGPR Allocation and storage
+
+A wavefront can be allocated 16 to 102 SGPRs, in units of 16 GPRs (Dwords). These are logically viewed as
+SGPRs 0-101. The VCC is physically stored as part of the wavefront’s SGPRs in the highest numbered two SGPRs
+(SGPR 106 and 107; the source/destination VCC is an alias for those two SGPRs). When a trap handler is present,
+16 additional SGPRs are reserved after VCC to hold the trap addresses, as well as saved-PC and trap-handler
+temps. These all are privileged (cannot be written to unless privilege is set). Note that if a wavefront allocates
+16 SGPRs, 2 SGPRs are typically used as VCC, the remaining 14 are available to the shader. Shader hardware
+does not prevent use of all 16 SGPRs.
+
+3.6.3. SGPR Alignment
+
+Even-aligned SGPRs are required in the following cases.
+
+   • When 64-bit data is used. This is required for moves to/from 64-bit registers, including the PC.
+   • When scalar memory reads that the address-base comes from an SGPR-pair (either in SGPR).
+
+Quad-alignment is required for the data-GPR when a scalar memory read returns four or more Dwords. When a
+64-bit quantity is stored in SGPRs, the LSBs are in SGPR[n], and the MSBs are in SGPR[n+1].
+
+3.6.4. VGPR Allocation and Alignment
+
+VGPRs are allocated in groups of eight Dwords.
+
+VGPRs are allocated out of two pools: regular VGPRs and accumulation VGPRs. Accumulation VGPRs are used
+with matrix VALU instructions, and can also be loaded directly from memory. A wave may have up to 512 total
+
+
+
+3.6. GPRs and LDS                                                                                      12 of 600

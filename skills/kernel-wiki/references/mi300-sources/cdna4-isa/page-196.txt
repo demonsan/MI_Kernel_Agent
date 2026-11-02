@@ -1,0 +1,62 @@
+CDNA4 Instruction Set Architecture
+
+
+Notes
+
+Supports saturation (unsigned 32-bit integer domain).
+
+
+
+V_SUBREV_U32                                                                           54
+
+Subtract the first unsigned 32-bit integer input from the second input and store the result into a vector register.
+No carry-in or carry-out support.
+
+
+  D0.u32 = S1.u32 - S0.u32
+
+
+Notes
+
+Supports saturation (unsigned 32-bit integer domain).
+
+
+
+V_DOT2C_F32_F16                                                                         55
+
+Compute the dot product of two packed 2-D half-precision float inputs in the single-precision float domain and
+accumulate with the single-precision float value in the destination register.
+
+
+  tmp = D0.f32;
+  tmp += f16_to_f32(S0[15 : 0].f16) * f16_to_f32(S1[15 : 0].f16);
+  tmp += f16_to_f32(S0[31 : 16].f16) * f16_to_f32(S1[31 : 16].f16);
+  D0.f32 = tmp
+
+
+
+
+V_DOT2C_I32_I16                                                                          56
+
+Compute the dot product of two packed 2-D signed 16-bit integer inputs in the signed 32-bit integer domain and
+accumulate with the signed 32-bit integer value in the destination register.
+
+
+  tmp = D0.i32;
+  tmp += i16_to_i32(S0[15 : 0].i16) * i16_to_i32(S1[15 : 0].i16);
+  tmp += i16_to_i32(S0[31 : 16].i16) * i16_to_i32(S1[31 : 16].i16);
+  D0.i32 = tmp
+
+
+
+
+V_DOT4C_I32_I8                                                                           57
+
+Compute the dot product of two packed 4-D signed 8-bit integer inputs in the signed 32-bit integer domain and
+accumulate with the signed 32-bit integer value in the destination register.
+
+
+
+
+
+12.7. VOP2 Instructions                                                                                188 of 600

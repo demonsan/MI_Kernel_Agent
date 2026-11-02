@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+      elsif n >= 127 then
+          return 8'0x7f
+      else
+          return n[7 : 0].b8
+      endif);
+  declare tmp : 16'B;
+  tmp[7 : 0] = SAT8(S0.i32 >> S2[4 : 0].u32);
+  tmp[15 : 8] = SAT8(S1.i32 >> S2[4 : 0].u32);
+  D0[15 : 0] = tmp
+
+
+
+
+V_ASHR_PK_U8_I32                                                                       614
+
+Given two signed 32-bit integers and a shift count, calculate the arithmetic shift right (preserving sign bit) of the
+two integers, saturate the two results in the unsigned 8-bit interval [0, 255], pack the bytes and store the result
+into a vector register.
+
+
+  SAT8 = lambda(n) (
+      if n <= 0 then
+          return 8'0x0
+      elsif n >= 255 then
+          return 8'0xff
+      else
+          return n[7 : 0].b8
+      endif);
+  declare tmp : 16'B;
+  tmp[7 : 0] = SAT8(S0.i32 >> S2[4 : 0].u32);
+  tmp[15 : 8] = SAT8(S1.i32 >> S2[4 : 0].u32);
+  D0[15 : 0] = tmp
+
+
+
+
+V_CVT_PK_F16_F32                                                                       615
+
+Convert from two single-precision float inputs to a packed half-precision value and store the result into a vector
+register.
+
+
+  prev_mode = ROUND_MODE;
+  ROUND_MODE = ROUND_NEAREST_EVEN;
+  tmp[15 : 0].f16 = f32_to_f16(S0.f32);
+  tmp[31 : 16].f16 = f32_to_f16(S1.f32);
+  D0 = tmp.b32;
+  ROUND_MODE = prev_mode
+
+
+
+
+V_CVT_PK_BF16_F32                                                                      616
+
+Convert from two single-precision float inputs to a packed BF16 value and store the result into a vector register.
+
+
+
+
+12.11. VOP3A & VOP3B Instructions                                                                     396 of 600

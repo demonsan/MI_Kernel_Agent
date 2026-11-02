@@ -1,0 +1,54 @@
+CDNA4 Instruction Set Architecture
+
+
+SADDR     SVE Mode
+==EXEC_HI  0   ST : addr = flat_scratch + swizzle(inst.offset, threadID)
+!=EXEC_HI   0    SS : addr = flat_scratch + swizzle(sgpr_offset + inst.offset, threadID)
+==EXEC_HI  1   SV : addr = flat_scratch + swizzle(vgpr_offset + inst.offset, threadID)
+!=EXEC_HI   1   SVS : addr = flat_scratch + swizzle(sgpr_offset + vgpr_offset + inst.offset, threadID)
+
+10.2. Instructions
+
+The FLAT instruction set is nearly identical to the Buffer instruction set, but without the FORMAT reads and
+writes. Unlike Buffer instructions, FLAT instructions cannot return data directly to LDS, but only to VGPRs.
+
+FLAT instructions do not use a resource constant (V#), however, they do require a specific SGPR-pair to hold
+scratch-space information in case any threads' address resolves to scratch space. See the Scratch section for
+details.
+
+Internally, FLAT instruction are executed as both an LDS and a Buffer instruction; so, they increment both
+VM_CNT and LGKM_CNT and are not considered done until both have been decremented. There is no way
+beforehand to determine whether a FLAT instruction uses only LDS or TA memory space.
+
+10.2.1. Ordering
+
+Flat instructions can complete out of order with each other. If one flat instruction finds all of its data in Texture
+cache, and the next finds all of its data in LDS, the second instruction might complete first. If the two fetches
+return data to the same VGPR, the result are unknown.
+
+10.2.2. Important Timing Consideration
+
+Since the data for a FLAT load can come from either LDS or the texture cache, and because these units have
+different latencies, there is a potential race condition with respect to the VM_CNT and LGKM_CNT counters.
+Because of this, the only sensible S_WAITCNT value to use after FLAT instructions is zero.
+
+10.3. Addressing
+
+FLAT instructions support both 64- and 32-bit addressing. The address size is set using a mode register (PTR32),
+and a local copy of the value is stored per wave.
+
+The addresses for the aperture check differ in 32- and 64-bit mode; however, this is not covered here.
+
+64-bit addresses are stored with the LSBs in the VGPR at ADDR, and the MSBs in the VGPR at ADDR+1.
+
+For scratch space, the texture unit takes the address from the VGPR and does the following.
+
+
+  Address = VGPR[addr] + TID_in_wave * Size
+            - private aperture base (in SH_MEM_BASES)
+            + offset (from flat_scratch)
+
+
+
+
+10.2. Instructions                                                                                       92 of 600

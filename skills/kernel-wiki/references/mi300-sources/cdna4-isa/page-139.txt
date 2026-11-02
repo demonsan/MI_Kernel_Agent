@@ -1,0 +1,64 @@
+CDNA4 Instruction Set Architecture
+
+
+
+
+  saveexec = EXEC.u64;
+  EXEC.u64 = ~(S0.u64 ^ EXEC.u64);
+  D0.u64 = saveexec.u64;
+  SCC = EXEC.u64 != 0ULL
+
+
+
+
+S_QUADMASK_B32                                                                         40
+
+Reduce a pixel mask from the scalar input into a quad mask, store the result in a scalar register and set SCC iff
+the result is nonzero.
+
+
+  tmp = 0U;
+  for i in 0 : 7 do
+      tmp[i] = S0.u32[i * 4 +: 4] != 0U
+  endfor;
+  D0.u32 = tmp;
+  SCC = D0.u32 != 0U
+
+
+Notes
+
+To perform the inverse operation see S_BITREPLICATE_B64_B32.
+
+
+
+S_QUADMASK_B64                                                                         41
+
+Reduce a pixel mask from the scalar input into a quad mask, store the result in a scalar register and set SCC iff
+the result is nonzero.
+
+
+  tmp = 0ULL;
+  for i in 0 : 15 do
+      tmp[i] = S0.u64[i * 4 +: 4] != 0ULL
+  endfor;
+  D0.u64 = tmp;
+  SCC = D0.u64 != 0ULL
+
+
+Notes
+
+To perform the inverse operation see S_BITREPLICATE_B64_B32.
+
+
+
+S_MOVRELS_B32                                                                          42
+
+Move data from a relatively-indexed scalar register into another scalar register.
+
+
+  addr = SRC0.u32;
+  // Raw value from instruction
+
+
+
+12.3. SOP1 Instructions                                                                                 131 of 600

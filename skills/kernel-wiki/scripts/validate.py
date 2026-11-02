@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -38,6 +39,38 @@ from lib.wiki_core import (
     CONFIDENCE_VALUES, PAGE_TYPES, BINDING_STATUSES,
     is_safe_id, KNOWN_ARCHES, _infer_arch_from_path,
 )
+
+
+_MD_LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+
+
+def _iter_markdown_files(skill_root: Path):
+    """Markdown files whose body links are validated: wiki pages, root docs, queries."""
+    wiki_dir = skill_root / "wiki"
+    if wiki_dir.is_dir():
+        yield from sorted(wiki_dir.rglob("*.md"))
+    for name in ("index.md", "README.md", "SKILL.md"):
+        p = skill_root / name
+        if p.is_file():
+            yield p
+    queries_dir = skill_root / "queries"
+    if queries_dir.is_dir():
+        yield from sorted(queries_dir.glob("*.md"))
+
+
+def _markdown_links(md_file: Path):
+    """Yield (lineno, link-target) for each relative .md link in the file body."""
+    try:
+        lines = md_file.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return
+    for lineno, line in enumerate(lines, 1):
+        for m in _MD_LINK_RE.finditer(line):
+            target = m.group(1).split("#")[0]
+            if not target or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target):
+                continue  # external URL or anchor-only
+            if target.endswith(".md"):
+                yield lineno, target
 
 
 def validate_corpus(skill_root: Path) -> tuple[bool, list[str]]:
@@ -121,6 +154,18 @@ def validate_corpus(skill_root: Path) -> tuple[bool, list[str]]:
         for rel_id in page.related:
             if rel_id not in page_ids:
                 errors.append(f"{page.file_path}: related page {rel_id!r} not found")
+
+    # Body-link validation: frontmatter ids are checked above; markdown body
+    # links were not, and a full sweep of the corpus found them broken in
+    # generated navigation files. Resolve every [text](path.md) link against
+    # the filesystem. External URLs are skipped.
+    for md_file in _iter_markdown_files(skill_root):
+        for lineno, target in _markdown_links(md_file):
+            resolved = (md_file.parent / target).resolve()
+            if not resolved.is_file():
+                errors.append(
+                    f"{md_file}:{lineno}: broken body link -> {target}"
+                )
 
     # Validate PMC data
     pmc_path = skill_root / "data" / "pmc.json"
