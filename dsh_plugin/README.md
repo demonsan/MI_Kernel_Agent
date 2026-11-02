@@ -5,7 +5,7 @@
 **状态**：已安装在本机 `web` profile。
 
 - 2026-10-19 在真实 GUI 上实测通过：就绪任务自动指派、链式派发、工作上下文。
-- 在真实 DSH 0.2.1 服务上的集成测试 4/4 通过：三角色完整流水线（含 worktree 交接和 debug 轮）、teammate 越权被拦截、压缩后上下文重新注入、重启后恢复。
+- 在真实 DSH 0.2.1 服务上的集成测试 8/8 通过：三角色完整流水线（含 worktree 交接和 debug 轮）、teammate 越权被拦截、压缩后上下文重新注入、重启后恢复。
 - 重启 DSH Web 后，在 GUI 上用三个真实模型 teammate 实测通过（2026-10-19）：
   - 完整流水线加一轮 debug，5 个任务全部自动派发完成；
   - 每条派发消息都注明了 worktree；
@@ -20,6 +20,8 @@
 | 文件 | 作用 |
 |---|---|
 | [`index.mjs`](index.mjs) | Cordis 插件入口：事件订阅、自动派发、运行时上下文、Lead 工具 |
+| [`round-loop.mjs`](round-loop.mjs) | 固定目标、轮次、实际 wiki 检索、个人回执、独立证据与自动状态转换 |
+| [`round-tools.mjs`](round-tools.mjs) | mi_loop/mi_wiki 的 DSH 作用域工具 |
 | [`policy.mjs`](policy.mjs) | 纯逻辑：标签解析、派发计划、上下文渲染、候选流水线模板；不依赖 DSH |
 | [`plugin.test.mjs`](plugin.test.mjs) | 单元测试（策略逻辑 + 用假服务测 DSH 接入 + 真实临时 git 仓库测 worktree） |
 | [`tests/dsh-integration.spec.ts`](tests/dsh-integration.spec.ts) | 在真实 DSH 0.2.1 服务上的集成测试（只有模型是脚本） |
@@ -63,6 +65,49 @@
    - **只认人类本人的消息**：判断依据是根会话里 `source.kind === 'user'` 的消息，和 DSH 的 goal 工具用的是同一种人类授权。teammate 转发的消息、其他 agent 的消息、Lead 自己写的文字和摘要，都不能批准，也不能触发这道门。
    - **上下文提示**：Lead 的 `mi-team:work` 会显示 "Intake gate OPEN …" 或 "Intake: G0/G1 approved by the human (…)"。
    - **限制**：shell 命令（`pwsh` 等）不被拦截，intake 期间不 build、不跑 kernel 只能靠规则约束。不过组队和委派都被拦住了，团队无法在批准前开工。
+
+0b. **单主循环试行模式（2026-10-28，临时）。** 用于 [kernel-loop-single.md](../prompts/kernel-loop-single.md)。
+   - **触发**：人类本人的消息里带 `MI-SINGLE-LOOP`，或者根会话列在 `singleLoopRootSessionIds` 里。只认人类消息；agent 发的消息无效。
+   - **生效后的行为**：
+     - 拒绝常驻 teammate，即 `spawn_teammate` 和 `replace_teammate`。
+     - 封存隐藏测试集：根 agent 的文件工具和 shell 命令都不能碰 `records/sealed/`（目录由 `sealedPathSegment` 配置），验证子代理不受此限。
+     - 统计主循环及其子代理的 kernel-wiki 查询次数，包括 `skill kernel-wiki/rocprof-report`、`scripts/*.py` 以及读取 wiki 页面。Lead 的上下文会显示次数、最近 3 次查询和"kernel-wiki 优先"提醒；查询次数为 0 时显示 WARNING。
+     - intake 门照常生效。
+   - **限制**：查询计数只存在内存里，DSH 重启后清零；持久的记录是任务里的 `records/wiki-basis.md`。
+   - **并行 worker 分支**（完整说明见 [single-loop-framework.md](../docs/single-loop-framework.md)）：
+     - `mi_worker(candidate_id, brief, design_card?, ruled_out?, repo_dir?, base?, records_dir?)`：建立或复用 worktree `mi/<id>`，在 `records/branches/registry.json` 里登记分支，并返回 worker 的 prompt。主循环随后用 `subagent({ cwd: <worktree>, prompt })` 启动 worker；同一条消息里启动多个即可并行。重新派发时，旧的 `result.json` 会先归档。
+     - `mi_branch(candidate_id, decision, note?)`：记录主循环对分支的决策（sent-to-verifier / kept / rejected / killed / merged / superseded / retry），使决策幂等。
+     - 插件强制：
+       - 每个分支只能有一个活跃 worker；
+       - 活跃分支数不超过 `maxActiveWorkers`；
+       - worker 及其子代理只能写自己的 worktree 和 records，也不能访问 `records/sealed/`。
+     - **Branches 表**：作为必需上下文，压缩后重新注入。状态由 `registry.json`、各分支的 `result.json` 和 worker 的实际状态推导，并标出 `→ decide` 的行。
+   - **阶段二写入门**：配置 `integrationRepos`（例如本机 aiter 和 ATOM checkout 的路径）后，单循环会话的主循环和 worker 对这些仓库的 `write`/`edit` 一律拒绝，`mi_worker` 也不能在其中建分支，直到人类本人发出 `MI-PHASE2-APPROVED: <G5 revision> aiter:<branch> atom:<branch> <scope>`。`MI-PHASE2-REVOKED` 会重新关闭。上下文里会显示阶段二是否已授权。shell 写入和 `git push` 不被拦截（G7 只靠规则约束）。
+
+
+0c. **固定轮次（2026-10-30，试行）**：[启用/API 协议](../docs/fixed-round-loop.md)。
+   - 功能 kernel 正确可运行后，`mi_loop init` 固定 objective/gfx/spec/golden、功能 kernel 和原生基线、全部 bucket 目标、round/wall cap。
+   - `mi_loop profile → mi_wiki → mi_loop analyze → mi_worker/subagent 或自己实现 → 独立 record_evidence → settle`。未达标自动 round+1/PROFILE；用相同 objective 的运行时 goal 跨 turn 持续执行，不是再次询问人类。
+   - 每轮 analyze 除 wiki 方法审阅外，必须提交两个不同的 `profile_directions`：本轮观察、具体变换、资源代价、预期信号、证伪条件和与 wiki 方法的区别；绑定当前 profile，排序后选择实现，不强制全跑。
+   - `mi_wiki` 实际读取本地 canonical corpus，为每个 actor/round 保存回执。旧轮次、父代理、加载 skill 或 shell 文本计数不产生回执。
+   - 主循环和所有子代理每步恢复固定目标、当前阶段及本人的缺失回执；外部 search 需要本轮本人 wiki 检索和已记录缺口。明确的跨架构访问拒绝。
+   - 只有登记的非作者直接子代理可 record_evidence；correctness/performance/mechanism 分开。FROZEN 不是 PASS，MET 不是人类 G5/G7。
+   - 参考目录可配置 reference_source_roots，只有本轮具体 reference_question 才允许有界 read/grep/glob。
+   - 平台期在下一轮 analyze 中重审结构，不触发询问或停止；max_rounds/墙钟以及真正权限、安全、预算、人类暂停边界才停止。
+   - 初始化后不再派发旧角色任务；切换前结清存量 in-progress Team 工作。任务根指针持久化，cwd 改变不移动目标/分支登记。
+   - Stage1 MET + G5/单独 Phase2 人类授权后，可 init phase=stage2，保留 previous_phase、重建 ATOM 调用路径证据；不能借 re-init 重置同阶段预算。
+   - shell/远程命令及语义真实性不是完整 OS 安全边界。GPU/token 预算仍按获批运行配置管理；新工具不执行 GPU。
+
+0d. **每轮 fresh optimizer + 不同模型（2026-10-30，试行）**。
+   - intake 确认至少两个 optimizer_models（provider/model/实际身份/reasoning effort）、顺序、成本/去向、verification_models 和 fallback；Endpoint/alias/effort 差异不算不同模型。
+   - 新 init 实际启动第一个 optimizer；root 仅控制固定目标/预算/验证，optimizer 拥有 profile/analyze/实现/handoff，以及自己的 mi_worker/mi_branch 和并行子 worker。
+   - handoff data={candidate_ids,summary,manifest_path?} 后 optimizer 收齐 jobs 并结束；root 验证、settle，未达标自动启动新的不同模型 optimizer。日志和状态保留实际模型/agent id，不继承旧上下文。
+   - 只使用已确认且符合 Session allowlist 的模型，不自动扩大路由。验证者与当前优化及写入模型不同；不能让当前或退役 optimizer 自证。
+   - 旧任务在新轮次边界补一次 renewed G0/G1 模型表确认，再 configure_models；目标/golden/baseline/预算不重置。
+   - Root(0)→optimizer(1)→writer(2) 的分支隔离已支持；默认深度 2 时 writer 不再嵌套。
+   - requireOptimizerRotation 默认 true；false 仅用于显式旧部署兼容。optimizerSubagentProvider 默认 spawn（fresh in-process），缺失则暂停，不猜另一个 backend。
+
+0e. **技能方法回执（2026-10-31）**。新工具 `mi_skill` 读取 `MI_Kernel_Agent/skills` 中固定 arch 的方法（kernel-wiki、rocprof-report、mi355-profiling / mi450-*），按 actor+轮次留回执；optimizer 未自己加载就拒绝 profile/analyze/改代码，验证者未加载就拒绝 record_evidence；observed 的 profile 需要 `analysis_path`。配置 `skillsRoot`（默认 `<plugin>/../skills`）、`requireSkillReceipts`（默认 true）。加载不是执行，也不是硬件证据。
 
 1. **就绪任务自动指派并唤醒。** 任务描述里写一行 `mi-owner: <teammate>`。当它处于 `pending`、`ready` 且没有负责人时，插件以 Lead 的权限把它指派给该 teammate，并发消息唤醒对方。DSH 自己从不在任务就绪时启动负责人。
    - 触发时机：每次 `team/task` 或 `team/member` 提交，以及成员状态变化。
@@ -142,7 +187,7 @@
 插件要求 `>=0.2.1-rc.2 <0.3.0`。从 checkout 运行时，可以这样查看版本：
 
 ```powershell
-(Get-Content <DSH_CHECKOUT>\packages\boot\app-boot\package.json -Raw | ConvertFrom-Json).version
+(Get-Content <path-to>\deepseek-harness\packages\boot\app-boot\package.json -Raw | ConvertFrom-Json).version
 ```
 
 ### 第 1 步：Agent Teams 插件的版本必须和宿主一致
@@ -153,7 +198,7 @@
 
 ```powershell
 $prof = "$env:USERPROFILE\.dsh\profiles\web"
-$dsh  = '<DSH_CHECKOUT>'
+$dsh  = '<path-to>\deepseek-harness'
 $bk   = "$prof\backup-$(Get-Date -Format yyyyMMdd-HHmmss)"
 New-Item -ItemType Directory $bk | Out-Null
 Copy-Item "$prof\package.json","$prof\cordis.patch.yml" $bk
@@ -168,9 +213,9 @@ foreach ($n in 'agent-team','tool-agent-team','client-ui-agent-team') {
 然后把 profile 的 `package.json` 里这三项改成 `link:`，避免以后执行 `pnpm install` 又装回旧版：
 
 ```json
-"@deepseek-ai/dsh-experimental-agent-team":           "link:<DSH_CHECKOUT>/packages/experimental/agent-team",
-"@deepseek-ai/dsh-experimental-tool-agent-team":      "link:<DSH_CHECKOUT>/packages/experimental/tool-agent-team",
-"@deepseek-ai/dsh-experimental-client-ui-agent-team": "link:<DSH_CHECKOUT>/packages/experimental/client-ui-agent-team"
+"@deepseek-ai/dsh-experimental-agent-team":           "link:<path-to>/deepseek-harness/packages/experimental/agent-team",
+"@deepseek-ai/dsh-experimental-tool-agent-team":      "link:<path-to>/deepseek-harness/packages/experimental/tool-agent-team",
+"@deepseek-ai/dsh-experimental-client-ui-agent-team": "link:<path-to>/deepseek-harness/packages/experimental/client-ui-agent-team"
 ```
 
 `@deepseek-ai/dsh-experimental-agent-team-web-profile` 在 0.2.1 里已经不存在，可以删掉。
@@ -201,7 +246,7 @@ New-Item -ItemType Junction -Path "$prof\node_modules\@deepseek-ai\dsh-experimen
   -Target "$dsh\packages\experimental\worktree" | Out-Null
 ```
 
-在 `package.json` 里加入 `"@deepseek-ai/dsh-experimental-worktree": "link:<DSH_CHECKOUT>/packages/experimental/worktree"`，并在 `cordis.patch.yml` 里挂**服务**：
+在 `package.json` 里加入 `"@deepseek-ai/dsh-experimental-worktree": "link:<path-to>/deepseek-harness/packages/experimental/worktree"`，并在 `cordis.patch.yml` 里挂**服务**：
 
 ```yaml
 - insert:
@@ -220,7 +265,7 @@ New-Item -ItemType Junction -Path "$prof\node_modules\@deepseek-ai\dsh-experimen
 ```yaml
 - insert:
     - id: mi-kernel-team
-      name: '<REPO>/dsh_plugin/index.mjs'
+      name: '<path-to>/MI_Kernel_Agent/dsh_plugin/index.mjs'
       config:
         autoDispatch: true
         enforceWriteScopes: true
@@ -251,9 +296,18 @@ New-Item -ItemType Junction -Path "$prof\node_modules\@deepseek-ai\dsh-experimen
 | `intakeGate` | `true` | intake 门：带 `MI-INTAKE` 的会话，在人类本人发出 `MI-G0G1-APPROVED: …` 之前，Lead 不能组队、委派或建任务 |
 | `intakeRootSessionIds` | `[]` | 不带标记也强制启用 intake 门的根会话 |
 | `writeTools` | `['write','edit']` | 受写入范围约束的工具名 |
+| `kernelWikiRoot` | `<plugin>/../skills/kernel-wiki` | canonical 本地 corpus；新 mi_wiki 从这里实际检索 |
+| `loopStateDirectory` | 初始化时的任务 cwd | 可覆盖持久任务根；默认由会话事件保存初始化后的根，不跟随 worktree 切换 |
+| `requireOptimizerRotation` | `true` | 新默认启用确认模型轮换；false 仅兼容旧部署 |
+| `optimizerSubagentProvider` | `spawn` | fresh 子代理 backend；不能继承父上下文 |
+| `singleLoop` | `true` | 是否启用单主循环试行模式（仍需 `MI-SINGLE-LOOP` 标记或 `singleLoopRootSessionIds`） |
+| `singleLoopRootSessionIds` | `[]` | 不带标记也按单循环模式处理的根会话 |
+| `integrationRepos` | `[]` | 阶段二集成仓库的绝对路径（aiter、ATOM 等）；单循环会话在人类发出 `MI-PHASE2-APPROVED` 之前对这些路径只读。为空时不启用此门 |
+| `maxActiveWorkers` | `6` | 单循环模式下活跃 worker 上限；CPU 探索可多于 GPU 卡数，实际 GPU 命令须按授权资源经 gpu-lock 排队 |
+| `sealedPathSegment` | `records/sealed` | 单循环模式下根 agent 不得访问的路径片段（隐藏测试集） |
 | `worktreeDirectory` | `worktrees` | 没挂载 DSH worktree 服务时，回退路径使用的 worktree 目录（相对仓库根目录）；挂载了服务时，以服务自己的 `directory` 配置为准 |
 | `includeRootSessionIds` | `[]` | 从一开始就加入的团队（按 Lead 根会话 ID），不必等第一个 `mi` 任务出现 |
-| `excludeRootSessionIds` | `[]` | 插件完全不碰的团队（按 Lead 根会话 ID），例如另一个任务团队用的是它自己获批的连续性插件时，把它的根会话排除 |
+| `excludeRootSessionIds` | `[]` | 插件完全不碰的团队（按 Lead 根会话 ID），例如本机 profile 里排除了 SP4 任务的根会话，因为它用自己获批的连续性插件 |
 | `maxContextItems` | `12` | 工作上下文里每一类最多列多少条，超出部分提示用 `team_task_list` 查看 |
 
 ### 第 5 步：验证安装
@@ -327,14 +381,14 @@ mi-worktree: C:/.../worktrees/mi/cand-a   # 本任务工作的 worktree（绝对
 ## 测试
 
 ```powershell
-cd <REPO>
-# 单元测试：策略逻辑、假服务验证 DSH 接入、真实临时 git 仓库验证 worktree、方案空间检查、团队作用范围、草图溯源、intake 门、worktree（git 回退路径中仓库 hook 不执行、DSH 服务路径恢复 Lead 目录、writer 切目录、teammate 不能建 worktree）（21 个用例）
-node --test dsh_plugin/plugin.test.mjs
-# 集成测试：真实 DSH 0.2.1 服务，只有模型是脚本（7 个用例）
-powershell -NoProfile -ExecutionPolicy Bypass -File dsh_plugin/tests/run-dsh-integration.ps1 -DshCheckout <DSH_CHECKOUT>
+cd <path-to>\MI_Kernel_Agent
+# 单元测试：策略逻辑、假服务验证 DSH 接入、真实临时 git 仓库验证 worktree、方案空间检查、团队作用范围、草图溯源、intake 门、worktree（git 回退路径中仓库 hook 不执行、DSH 服务路径恢复 Lead 目录、writer 切目录、teammate 不能建 worktree）（包含旧功能、固定轮次、个人 wiki 门、独立证据及并行准备回归）
+node --test dsh_plugin/plugin.test.mjs dsh_plugin/round-loop.test.mjs dsh_plugin/round-tools.test.mjs dsh_plugin/optimizer-rotation.test.mjs
+# 集成测试：真实 DSH 0.2.1 服务，只有模型是脚本（8 个用例）
+powershell -NoProfile -ExecutionPolicy Bypass -File dsh_plugin/tests/run-dsh-integration.ps1 -DshCheckout <path-to>\deepseek-harness
 ```
 
-集成测试会把 [`tests/dsh-integration.spec.ts`](tests/dsh-integration.spec.ts) 临时拷到 checkout 的 `packages/experimental/tool-agent-team/tests/` 下运行，跑完删除，不改 checkout 的其他内容。它覆盖七项：
+集成测试会把 [`tests/dsh-integration.spec.ts`](tests/dsh-integration.spec.ts) 临时拷到 checkout 的 `packages/experimental/tool-agent-team/tests/` 下运行，跑完删除，不改 checkout 的其他内容。它覆盖旧的七项及固定循环参与方作用域：
 
 1. 三个 teammate 跑完整流水线，包括 worktree 交接和 debug 轮；
 2. teammate 越权操作被拦截；

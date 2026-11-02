@@ -2,9 +2,9 @@
 # The spec is copied next to DSH's own Agent Team tests (its relative imports
 # need that location), run with the checkout's vitest, then removed.
 #
-#   pwsh -File dsh_plugin/tests/run-dsh-integration.ps1 -DshCheckout <DSH_CHECKOUT>
+#   pwsh -File dsh_plugin/tests/run-dsh-integration.ps1 -DshCheckout <path-to>\deepseek-harness
 param(
-  [Parameter(Mandatory = $true)][string]$DshCheckout
+  [string]$DshCheckout = '<path-to>\deepseek-harness'
 )
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path

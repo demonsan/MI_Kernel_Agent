@@ -19,7 +19,7 @@
 # MI Kernel Agent team plugin: absolute path, forward slashes
 - insert:
     - id: mi-kernel-team
-      name: '<REPO>/dsh_plugin/index.mjs'
+      name: '<path-to>/MI_Kernel_Agent/dsh_plugin/index.mjs'
       config:
         autoDispatch: true            # false: work context + Lead tools only
         enforceWriteScopes: true      # teammate + its subagents: write/edit only inside their in-progress task write_scopes

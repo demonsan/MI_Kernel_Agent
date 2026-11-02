@@ -1,4 +1,4 @@
-﻿// Pure policy for the MI team plugin. No DSH imports: everything here works on
+// Pure policy for the MI team plugin. No DSH imports: everything here works on
 // plain TeamTaskView / TeamMemberView objects so it can be unit-tested.
 //
 // Task tags are plain lines inside a task description, for example:
@@ -465,7 +465,7 @@ const REVOKE = /^\s*MI-G0G1-REVOKED\b/im;
 /** Tools that build the team or start work; blocked while intake is open. */
 export const INTAKE_BLOCKED_TOOLS = new Set([
   'spawn_teammate', 'replace_teammate', 'team_task_create', 'subagent', 'subagent_fork', 'workflow',
-  'create_worktree', 'mi_design_round', 'mi_candidate_pipeline', 'mi_correctness_debug_round',
+  'create_worktree', 'mi_design_round', 'mi_candidate_pipeline', 'mi_correctness_debug_round', 'mi_worker', 'mi_loop',
 ]);
 
 /**
@@ -499,4 +499,111 @@ export function renderIntake(state) {
     ? `Intake: G0/G1 approved by the human ("${state.approved}"). Work only within that approved run config; a material change needs re-approval.`
     : 'Intake gate OPEN: G0/G1 not approved. Intake only — no teammates, delegation, tasks, worktrees, builds, kernel runs, benchmarks or profiling. '
       + 'Present the intake (agent/loop/task-loop.md §1) and ask the human to send "MI-G0G1-APPROVED: <exact revision/hash>".';
+}
+
+// ---------------------------------------------------------------------------
+// Single-loop trial mode (2026-10-28, temporary). A session whose HUMAN launch
+// message carries `MI-SINGLE-LOOP` runs one main agent loop instead of a team
+// of persistent roles (prompts/kernel-loop-single.md). The plugin then:
+//   - refuses persistent teammates (subagents stay available after intake);
+//   - keeps the root agent out of the sealed hidden-test directory, so the
+//     author cannot read what will judge it (fresh verifier subagents can);
+//   - counts kernel-wiki lookups made by the loop and its subagents and keeps a
+//     kernel-wiki-first reminder in the required work context.
+
+export const SINGLE_LOOP_MARKER = /\bMI-SINGLE-LOOP\b/i;
+export const SINGLE_LOOP_BLOCKED_TOOLS = new Set(['spawn_teammate', 'replace_teammate']);
+const SHELL_TOOLS = new Set(['pwsh', 'powershell', 'bash', 'sh', 'shell', 'exec_command', 'run_command']);
+const PATH_TOOLS = new Set(['read', 'write', 'edit', 'grep', 'glob', 'read_image', 'list', 'ls']);
+
+export function singleLoopOn(humanTexts, forced = false) {
+  return forced || humanTexts.some(text => SINGLE_LOOP_MARKER.test(text));
+}
+
+const norm = value => String(value ?? '').replace(/\\/g, '/');
+const argText = (args, keys) => keys.map(k => norm(args?.[k])).filter(Boolean).join(' ');
+
+/** A short label when this tool call consults kernel-wiki (or a skill that reads it), else undefined. */
+export function wikiLookup(toolName, args) {
+  if (toolName === 'skill') {
+    const skill = String(args?.name ?? '');
+    return /^(kernel-wiki|rocprof-report)$/.test(skill) ? `skill ${skill}` : undefined;
+  }
+  if (SHELL_TOOLS.has(toolName)) {
+    const command = norm(args?.command ?? args?.cmd);
+    const m = /kernel-wiki\/scripts\/([\w-]+\.py)[^\n;|&]*/.exec(command) ?? /\b(query|get_page|bottleneck_pmc|pmc_plan|capture_check|analyze)\.py\b[^\n;|&]*/.exec(command)
+      ?? /rocprof-report\/helpers\/(analyze_run\.py)[^\n;|&]*/.exec(command);
+    if (!m) return undefined;
+    if (!/kernel-wiki|rocprof-report/.test(command) && !/(query|get_page|bottleneck_pmc|pmc_plan)\.py/.test(m[0])) return undefined;
+    return m[0].replace(/\s+\d?>.*$/, '').replace(/\s+/g, ' ').trim().slice(0, 140);
+  }
+  if (PATH_TOOLS.has(toolName)) {
+    const target = argText(args, ['file_path', 'path', 'pattern']);
+    return /kernel-wiki\/(wiki|data|queries|references)\//.test(target) ? `${toolName} ${target.slice(-120)}` : undefined;
+  }
+  return undefined;
+}
+
+/** Deny the root agent any file or shell access that names the sealed directory segment. */
+export function sealedDenial(toolName, args, segment = 'records/sealed') {
+  const seg = norm(segment).replace(/^\/+|\/+$/g, '');
+  if (!seg) return undefined;
+  let text = '';
+  if (PATH_TOOLS.has(toolName)) text = argText(args, ['file_path', 'path', 'pattern', 'glob']);
+  else if (SHELL_TOOLS.has(toolName)) text = norm(args?.command ?? args?.cmd);
+  else return undefined;
+  if (!text.toLowerCase().includes(seg.toLowerCase())) return undefined;
+  return `Sealed: "${seg}" holds the hidden gate set and sealed evidence. The main loop authored the candidate, so it must not read or change what judges it. `
+    + 'Ask a fresh verifier subagent (different route) to run the gate there and return PASS/FAIL with case IDs, V family, error class and a public reproducer only.';
+}
+
+export function renderSingleLoop({ wikiCount = 0, recent = [], sealed = 'records/sealed', fixed = false } = {}) {
+  if (fixed) return 'Single-loop trial: fixed rounds active; no persistent teammates. Your per-round, per-actor mi_wiki requirements below replace the lifetime lookup hint.\n' + `Sealed: never read or write "${sealed}" yourself; the independent verifier owns it.`;
+  const lines = [
+    'Single-loop trial (prompts/kernel-loop-single.md): you plan, design, implement and analyze in this one loop. No persistent teammates; '
+      + 'subagents only for independent verification, disposable parallel candidate work, or bulky parsing that returns a compact result.',
+    `kernel-wiki first: lookups so far in this run: ${wikiCount}${recent.length ? ` (latest: ${recent.join(' | ')})` : ''}. `
+      + 'Before any hardware fact, bottleneck call, counter plan or optimization choice, consult the kernel-wiki skill '
+      + '(bottleneck_pmc.py / query.py / get_page.py / pmc_plan.py) for the exact arch and log it in records/wiki-basis.md; '
+      + 'a fact the wiki lacks stays "unknown", never filled from memory.',
+    `Sealed: never read or write "${sealed}" yourself; the verifier subagent owns it.`,
+  ];
+  if (wikiCount === 0) lines.splice(1, 0, 'WARNING: no kernel-wiki lookup recorded yet in this run.');
+  return lines.join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// Phase-2 write gate (single-loop trial). Integration repositories (aiter,
+// ATOM, ...) listed in config.integrationRepos stay read-only for the main loop
+// and its workers until the HUMAN sends
+//   MI-PHASE2-APPROVED: <G5 prototype revision> <destination repo/branch scope>
+// (exact G5 + separate integration authorization). MI-PHASE2-REVOKED closes it.
+
+const PHASE2_APPROVAL = /^\s*MI-PHASE2-APPROVED:\s*(\S.*?)\s*$/im;
+const PHASE2_REVOKE = /^\s*MI-PHASE2-REVOKED\b/im;
+
+export function phase2State(humanTexts) {
+  let approved;
+  for (const text of humanTexts) {
+    if (PHASE2_REVOKE.test(text)) approved = undefined;
+    const m = PHASE2_APPROVAL.exec(text);
+    if (m) approved = m[1];
+  }
+  return { approved };
+}
+
+/** Deny a write into an integration repository before the human's Phase-2 authorization. */
+export function phase2WriteDenial(target, repos, state) {
+  if (!repos.length || state.approved !== undefined || typeof target !== 'string' || !target.trim()) return undefined;
+  if (!insideAny(target, repos)) return undefined;
+  return `Phase-2 gate: ${target} is inside an integration repository (${repos.join(', ')}). It stays read-only until the human sends `
+    + '"MI-PHASE2-APPROVED: <exact G5 prototype revision> <destination repo/branch scope>" (exact G5 + separate integration authorization). '
+    + 'Prepare the integration brief and handoff (prompts/kernel-loop-single.md §9) and ask for it.';
+}
+
+export function renderPhase2(repos, state) {
+  if (!repos.length) return '';
+  return state.approved !== undefined
+    ? `Phase 2 authorized by the human ("${state.approved}"): write only within that scope; G6 evidence through the ATOM call path, G7 before any push/PR.`
+    : `Phase 2 NOT authorized: integration repos are read-only (${repos.join(', ')}). Needs exact G5 + "MI-PHASE2-APPROVED: …" from the human.`;
 }

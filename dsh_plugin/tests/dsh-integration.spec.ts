@@ -7,10 +7,10 @@
 // relative imports below resolve) and sets MI_DSH_PLUGIN to ../index.mjs.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { Context } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
@@ -34,6 +34,8 @@ import WorktreeService from '../../worktree/src/index.ts'
 import { UnusedSandbox } from '../../worktree/tests/harness.ts'
 import { TestSessionQuery } from '../../agent-team/tests/test-session-query.ts'
 import * as toolTeam from '../src/index.ts'
+import SubagentModelSelectionConfig from '../../../subagent/tool-subagent/src/model-selection-settings.ts'
+import GoalService from '../../../goal/goal/src/index.ts'
 
 const PLUGIN = process.env.MI_DSH_PLUGIN
 if (!PLUGIN) throw new Error('set MI_DSH_PLUGIN to the absolute path of dsh_plugin/index.mjs')
@@ -64,13 +66,14 @@ function textOf(message: { content: readonly unknown[] }): string {
 class TeamScriptAdapter extends LlmAdapter {
   requests: GenerateOptions[] = []
   overrides = new Map<string, (options: GenerateOptions) => StreamChunk[] | undefined>()
+  autoScript?: (options: GenerateOptions) => StreamChunk[] | undefined
   private calls = 0
   override resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
     return Promise.resolve({ provider, id: model, name: model })
   }
   async * stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
     this.requests.push(options)
-    const custom = this.overrides.get(String(options.sessionId))?.(options)
+    const custom = this.overrides.get(String(options.sessionId))?.(options) ?? this.autoScript?.(options)
     for (const chunk of custom ?? this.respond(options)) yield chunk
   }
   private respond(options: GenerateOptions): StreamChunk[] {
@@ -413,4 +416,162 @@ describe('mi-kernel-team on real DSH 0.2.1 Agent Teams', () => {
       await resumed.dispose()
     }
   })
+
+  it('fixed rounds: real scoped tools pin the target, give every child its own wiki receipts, and re-emit required context', { timeout: TIMEOUT }, async () => {
+    const repo = tempRepo()
+    const storage = mkdtempSync(join(tmpdir(), 'mi-fixed-store-')); roots.push(storage)
+    const wiki = join(repo, 'knowledge')
+    for (const arch of ['mi350', 'mi400']) {
+      const dir = join(wiki, 'wiki', arch); mkdirSync(dir, { recursive: true })
+      writeFileSync(join(dir, `${arch}-page.md`), `---\n${JSON.stringify({ id: `${arch}-page`, title: 'LDS MFMA recipe measurement', arch, type: 'technique', confidence: 'experimental' })}\n---\n# LDS\nOnly this arch; preserve qualifiers.\n`)
+    }
+    const { ctx, adapter } = await stack(storage, { kernelWikiRoot: wiki, autoAdvance: false, requireOptimizerRotation: false })
+    const lead = await ctx.agentLoop.create(SessionId('fixed-lead'), { provider: 'mock', model: 'mock' }, { cwd: repo })
+    const human = async (text: string) => {
+      const before = adapter.requests.length
+      lead.followup(createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } }))
+      await vi.waitFor(() => { expect(adapter.requests.length).toBeGreaterThan(before); expect(lead.status).toBe('idle') }, { timeout: 15_000 })
+    }
+    await human('MI-INTAKE MI-SINGLE-LOOP: optimize the existing kernel')
+    expect(resultText(await execute(ctx, lead, 'mi_loop', { action: 'init', data: {} }))).toMatch(/Intake gate/)
+    await human('MI-G0G1-APPROVED: config/spec/plan-r1')
+    const kernel = { id: 'base', commit: 'base-commit', code_object_sha256: 'base-object' }
+    const init = await execute(ctx, lead, 'mi_loop', { action: 'init', data: {
+      objective: 'Improve every bucket on gfx950', target_gfx: 'gfx950', spec_revision: 'spec-r1', golden_revision: 'golden-r1',
+      functional_kernel: kernel, targets: [{ bucket: 'small', baseline_ns: 1000, max_ns: 600 }], max_rounds: 5, max_wall_seconds: 3600,
+    } })
+    expect(init.isError, resultText(init)).toBe(false)
+    expect(resultText(init)).toContain('PROFILE')
+    const profile = join(repo, 'profile.json'); writeFileSync(profile, '{}')
+    expect((await execute(ctx, lead, 'mi_loop', { action: 'profile', data: { kernel, status: 'observed', path: profile } })).isError).toBe(false)
+    const profileDirections = ['reuse-placement', 'writeback-overlap'].map((family, i) => ({ id: `extra-${i}`, mechanism_family: family, mechanism: `profile-derived ${family}`, profile_observation: 'synthetic fixture observation', expected_effect: 'less exposed latency', falsifier: 'signal unchanged', resource_tradeoff: 'more live buffers', difference_from_wiki: 'distinct from LDS padding', wiki_ids: ['mi350-page'], status: 'proposed' }))
+    const analysis = { profile_directions: profileDirections, summary: 'LDS issue from profile', proposals: [{ id: 'c1', mechanism: 'LDS padding', expected_effect: 'lower conflicts', falsifier: 'unchanged LDS signal', wiki_ids: ['mi350-page'] }] }
+    expect(resultText(await execute(ctx, lead, 'mi_loop', { action: 'analyze', data: analysis }))).toMatch(/wiki gate/)
+    expect((await execute(ctx, lead, 'mi_wiki', { mode: 'get_page', purpose: 'analysis', page_id: 'mi350-page' })).isError).toBe(false)
+    expect((await execute(ctx, lead, 'mi_wiki', { mode: 'search', purpose: 'reference', query: 'LDS' })).isError).toBe(false)
+    expect((await execute(ctx, lead, 'mi_loop', { action: 'analyze', data: analysis })).isError).toBe(false)
+    expect(resultText(await execute(ctx, lead, 'mi_wiki', { mode: 'get_page', purpose: 'analysis', page_id: 'mi400-page' }))).toMatch(/not in pinned/)
+    // A real in-process child is not given its parent's receipts. Its own tools work in its scope.
+    const childId = SessionId('fixed-child')
+    adapter.overrides.set(String(childId), options => {
+      if (options.messages.at(-1)?.source?.kind === 'tool') return textResponse('child wiki read done')
+      return toolCallResponse('child-wiki', 'mi_wiki', { mode: 'get_page', purpose: 'implementation', page_id: 'mi350-page' })
+    })
+    const activation = await ctx.subagents.startActivation({ provider: 'spawn', label: 'independent design worker', childId,
+      request: { parent: lead, cwd: repo, prompt: [{ type: 'text', text: 'Read exact-arch wiki before designing.' }] }, signal: SIGNAL, delivery: 'caller' })
+    await activation.result
+    const file = join(repo, 'records', 'single-loop', 'fixed-lead', 'state.json')
+    const state = JSON.parse(readFileSync(file, 'utf8'))
+    expect(state.participants[String(childId)].receipts.some((r: { purpose: string }) => r.purpose === 'implementation')).toBe(true)
+    const firstChildRequest = adapter.requests.find(r => String(r.sessionId) === String(childId))!
+    expect(firstChildRequest.messages.map(textOf).join('\n')).toMatch(/Your current-round wiki requirements \(worker\): implementation:/)
+    expect(firstChildRequest.messages.map(textOf).join('\n')).toContain('Improve every bucket on gfx950')
+    // No root self-certification, no advance without independent evidence.
+    expect(resultText(await execute(ctx, lead, 'mi_loop', { action: 'record_evidence', data: {} }))).toMatch(/does not certify itself/)
+    expect(resultText(await execute(ctx, lead, 'mi_loop', { action: 'settle' }))).toMatch(/No independent evidence/)
+    ctx.systemPrompt.suppressRuntimeContext()
+    const context = renderContextSnapshot(await ctx.systemPrompt.assemble({ scope: scopeOf(lead.ctx)! }))
+    expect(context).toContain('Fixed kernel loop: goal="Improve every bucket on gfx950"')
+    expect(context).toContain('RUNNING/IMPLEMENT_VERIFY')
+    expect(lead.session.snapshotEvents().some(e => e.type === 'mi-kernel/loop-root')).toBe(true)
+  })
+
+
+  it('rotating optimizers use real fresh child scopes and a DIFFERENT confirmed model after settle', { timeout: TIMEOUT }, async () => {
+    const repo = tempRepo(), storage = mkdtempSync(join(tmpdir(), 'mi-rotation-store-')); roots.push(storage)
+    const { ctx, adapter } = await stack(storage, { autoAdvance: false })
+    await ctx.plugin(SubagentModelSelectionConfig, { enabled: true, allowedModels: [{ provider: 'mock', model: 'model-a' }, { provider: 'mock', model: 'model-b' }] })
+    const lead = await ctx.agentLoop.create(SessionId('rotation-lead'), { provider: 'mock', model: 'mock' }, { cwd: repo })
+    lead.followup(createUserMessage({ content: [{ type: 'text', text: 'MI-INTAKE MI-SINGLE-LOOP\nMI-G0G1-APPROVED: goal/spec/models-r1' }], source: { kind: 'user' } }))
+    await vi.waitFor(() => expect(lead.status).toBe('idle'), { timeout: 10_000 })
+    const init = await execute(ctx, lead, 'mi_loop', { action: 'init', data: { objective: 'Optimize fixed buckets with confirmed model diversity', target_gfx: 'gfx950', spec_revision: 'spec-r1', golden_revision: 'golden-r1',
+      functional_kernel: { id: 'base', commit: 'base', code_object_sha256: 'base' }, targets: [{ bucket: 'x', baseline_ns: 1000, max_ns: 500 }], max_rounds: 5, max_wall_seconds: 3600,
+      optimizer_models: [{ provider: 'mock', model: 'model-a' }, { provider: 'mock', model: 'model-b' }] } })
+    expect(init.isError, resultText(init)).toBe(false)
+    const first = JSON.parse(resultText(init)).first_optimizer.optimizer
+    await vi.waitFor(() => expect(adapter.requests.some(r => String(r.sessionId) === first.session_id)).toBe(true), { timeout: 10_000 })
+    const file = join(repo, 'records', 'single-loop', 'rotation-lead', 'state.json')
+    await vi.waitFor(() => expect(JSON.parse(readFileSync(file, 'utf8')).optimizer.status).toBe('finished'), { timeout: 10_000 })
+    expect(adapter.requests.find(r => String(r.sessionId) === first.session_id)!.model).toBe('model-a')
+    const childContext = adapter.requests.find(r => String(r.sessionId) === first.session_id)!.messages.map(textOf).join('\n')
+    expect(childContext).toContain('ROUND_OPTIMIZER')
+    expect(childContext).toContain('Optimize fixed buckets with confirmed model diversity')
+    expect(childContext).toMatch(/current-round wiki requirements \(optimizer\)/)
+    expect(resultText(await execute(ctx, lead, 'mi_loop', { action: 'profile', data: {} }))).toMatch(/lightweight controller/)
+    // Inject a synthetic already-admitted verifier record: this test exercises model handoff, not GPU measurement.
+    const s = JSON.parse(readFileSync(file, 'utf8')), originalStart = s.started_at
+    s.stage = 'IMPLEMENT_VERIFY'; s.analysis = { proposals: [{ id: 'c1' }] }
+    s.evidence = { c1: { actor_id: 'fixture-independent-verifier', kernel: { id: 'c1', commit: 'c1', code_object_sha256: 'c1' }, correctness: 'PASS', measurement: 'VALID', mechanism: 'inconclusive', latency_ns: { x: 900 } } }
+    writeFileSync(file, JSON.stringify(s))
+    const settled = await execute(ctx, lead, 'mi_loop', { action: 'settle' })
+    expect(settled.isError, resultText(settled)).toBe(false)
+    const next = JSON.parse(resultText(settled)), second = next.next_optimizer.optimizer
+    expect(next.round).toBe(2); expect(second.session_id).not.toBe(first.session_id)
+    expect(second.model).toBe('model-b')
+    await vi.waitFor(() => expect(adapter.requests.some(r => String(r.sessionId) === second.session_id)).toBe(true), { timeout: 10_000 })
+    expect(adapter.requests.find(r => String(r.sessionId) === second.session_id)!.model).toBe('model-b')
+    const current = JSON.parse(readFileSync(file, 'utf8'))
+    expect(current.objective).toBe(s.objective); expect(current.golden_revision).toBe('golden-r1')
+    expect(current.native_baseline).toEqual(s.native_baseline); expect(current.started_at).toBe(originalStart)
+    expect(current.max_rounds).toBe(5)
+  })
+
+
+  it('automatic goal and round progress drive optimization -> verification -> different model with NO root takeover', { timeout: TIMEOUT }, async () => {
+    const repo = tempRepo(), storage = mkdtempSync(join(tmpdir(), 'mi-auto-store-')); roots.push(storage)
+    const wiki = join(repo, 'knowledge'); mkdirSync(join(wiki, 'wiki', 'mi350'), { recursive: true })
+    writeFileSync(join(wiki, 'wiki', 'mi350', 'page.md'), '---\n'+JSON.stringify({ id: 'mi350-page', arch: 'mi350', title: 'LDS profile recipe measurement', type: 'hardware', confidence: 'experimental' })+'\n---\nSynthetic test fixture, not hardware evidence.\n')
+    const skills = join(repo, 'skills'); for (const n of ['kernel-wiki','rocprof-report','mi355-profiling']) { mkdirSync(join(skills,n),{recursive:true}); writeFileSync(join(skills,n,'SKILL.md'),`# ${n}\nSynthetic test method.\n`) }
+    const { ctx, adapter } = await stack(storage, { kernelWikiRoot: wiki, skillsRoot: skills })
+    await ctx.plugin(GoalService, { defaultMaxGoalRounds: 32 })
+    await ctx.plugin(SubagentModelSelectionConfig, { enabled: true, allowedModels: [{ provider: 'mock', model: 'model-a' }, { provider: 'mock', model: 'model-b' }] })
+    // Only this fixture's write tool: actual tool commit observer must track the file hash.
+    ctx.tools.register({ name: 'write', description: 'CPU fixture file write', parameters: { type: 'object', properties: { file_path: { type: 'string' }, content: { type: 'string' } }, required: ['file_path','content'] },
+      output: { schema: { type: 'object', properties: { wrote: { type: 'boolean' } }, required: ['wrote'] }, render: () => [{ type: 'text', text: 'written' }] },
+      execute: async (args: {file_path:string,content:string}) => { writeFileSync(args.file_path,args.content); return {wrote:true} } })
+    const rootId = 'auto-drive-root', file = join(repo, 'records', 'single-loop', rootId, 'state.json')
+    const profiles = [join(repo, 'profile1.json'),join(repo,'profile2.json')], proofs = [join(repo,'proof1.json'),join(repo,'proof2.json')]
+    for (const p of [...profiles,...proofs]) writeFileSync(p, JSON.stringify({ synthetic: true }))
+    const counts = new Map<string,number>()
+    adapter.autoScript = options => {
+      const id = String(options.sessionId)
+      if (!id.startsWith('optimizer-') && !id.startsWith('verifier-')) return undefined
+      const s = JSON.parse(readFileSync(file,'utf8')), n = (counts.get(id) ?? 0) + 1; counts.set(id,n)
+      const call = (name:string,args:unknown) => toolCallResponse(`auto-${id}-${n}`,name,args)
+      if (id.startsWith('optimizer-')) {
+        const cand = `cand-r${s.round}`, kernel = { id:cand, commit:`fixture-r${s.round}`, code_object_sha256:`object-r${s.round}` }
+        const methods = ['kernel-wiki','rocprof-report','mi355-profiling']
+        if (n<=3) return call('mi_skill',{name:methods[n-1]})
+        if (n===4) return call('mi_loop',{action:'profile',data:{kernel:s.champion,status:'observed',path:profiles[s.round-1],analysis_path:proofs[s.round-1]}})
+        if (n===5) return call('mi_wiki',{mode:'get_page',purpose:'analysis',page_id:'mi350-page'})
+        if (n===6) return call('mi_wiki',{mode:'search',purpose:'reference',query:'LDS'})
+        if (n===7) return call('mi_loop',{action:'analyze',data:{summary:'Synthetic profile test',proposals:[{id:cand,mechanism:'LDS padding',expected_effect:'less conflict',falsifier:'unchanged',wiki_ids:['mi350-page']}],
+          profile_directions:['operand-reuse','writeback-overlap'].map((family,i)=>({id:`extra-${i}`,mechanism_family:family,mechanism:`test ${family}`,profile_observation:'Synthetic observation, not a measured GPU claim',expected_effect:'less exposed time',falsifier:'unchanged',resource_tradeoff:'register lifetime',difference_from_wiki:'different from padding',wiki_ids:['mi350-page'],status:'proposed'}))}})
+        if (n===8) return call('write',{file_path:join(repo,`change-r${s.round}.cpp`),content:`// synthetic round ${s.round} modification`})
+        if (n===9) return call('mi_loop',{action:'handoff',data:{candidate_ids:[cand],summary:'Frozen synthetic fixture',candidates:[{id:cand,kernel,worktree:repo,artifacts:[]}]}})
+        return textResponse('optimizer fixture done')
+      }
+      if (n<=2) return call('mi_skill',{name:['rocprof-report','mi355-profiling'][n-1]})
+      if (n===3) return call('mi_wiki',{mode:'get_page',purpose:'measurement',page_id:'mi350-page'})
+      if (n===4) return call('mi_loop',{action:'record_evidence',data:{round:s.round,spec_revision:s.spec_revision,golden_revision:s.golden_revision,kernel:s.verifier.candidates[0].kernel,correctness:'PASS',measurement:'VALID',mechanism:'inconclusive',latency_ns:{x:s.round===1?900:400},evidence_path:proofs[s.round-1],profile_path:profiles[s.round-1],note:'Synthetic test data, no GPU measurement'}})
+      return textResponse('verifier fixture done')
+    }
+    const lead = await ctx.agentLoop.create(SessionId(rootId), {provider:'mock',model:'mock'}, {cwd:repo})
+    lead.followup(createUserMessage({content:[{type:'text',text:'MI-INTAKE MI-SINGLE-LOOP\nMI-G0G1-APPROVED: auto-config/spec/models'}],source:{kind:'user'}}))
+    await vi.waitFor(()=>expect(lead.status).toBe('idle'),{timeout:10_000})
+    const result = await execute(ctx,lead,'mi_loop',{action:'init',data:{objective:'Run approved kernel optimization autonomously with progress',target_gfx:'gfx950',spec_revision:'spec-auto',golden_revision:'golden-auto',functional_kernel:{id:'base',commit:'base',code_object_sha256:'base'},targets:[{bucket:'x',baseline_ns:1000,max_ns:500}],max_rounds:5,max_wall_seconds:3600,optimizer_models:[{provider:'mock',model:'model-a'},{provider:'mock',model:'model-b'}]}})
+    expect(result.isError,resultText(result)).toBe(false)
+    // No create_goal, register_verifier, settle, or second start call by the root model/test.
+    await vi.waitFor(()=>expect(JSON.parse(readFileSync(file,'utf8')).status).toBe('MET'),{timeout:20_000})
+    const s = JSON.parse(readFileSync(file,'utf8')), g = ctx.goals.get(lead)!
+    expect(g.objective).toBe(s.objective); expect(g.activation).toBe('disarmed')
+    expect(s.history).toHaveLength(2); expect(s.history.map((h:{optimizer:{model:string}})=>h.optimizer.model)).toEqual(['model-a','model-b'])
+    const progress = JSON.parse(readFileSync(join(dirname(file),'progress.json'),'utf8'))
+    expect(progress.rounds).toBeDefined()
+    const markdown = readFileSync(join(dirname(file),'progress.md'),'utf8')
+    expect(markdown).toContain('change-r1.cpp'); expect(markdown).toContain('change-r2.cpp'); expect(markdown).toContain('SETTLED')
+    const rootCalls = adapter.requests.filter(r=>String(r.sessionId)===rootId)
+    expect(rootCalls.every(r=>!textOf(r.messages.at(-1)!).includes('take over'))).toBe(true)
+  })
+
 })
