@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import {
   readSkill, recordSkill, skillNeeds, skillRequirements, skillsAllowedFor,  enforceWallCap, initLoop, loadLoop, loopPath, nextAction, receiptNeeds, recordAnalysis, recordEvidence,
   recordProfile, recordWiki, registerVerifier, renderLoop, retrieveWiki, roundDenial, saveLoop, settleLoop, stopLoop,
+  validateMeasurementProtocol, PERFTEST_HARNESS,
 } from './round-loop.mjs';
 
 const ROOT = 'root-session';
@@ -845,4 +846,34 @@ test('skill receipts are per actor/round, gate analysis and survive the profile 
 });
 test('without pinned skill requirements legacy loops are not gated', () => {
   assert.deepEqual(skillNeeds(fresh(), ROOT, 'root'), []);
+});
+
+
+test('measurement protocol pins aiter perftest graph replay as the only ranking basis', () => {
+  const ok = { harness: PERFTEST_HARNESS, testGraph: true, aiter_commit: '6b5ef5dbd' };
+  assert.deepEqual(validateMeasurementProtocol(ok), { harness: PERFTEST_HARNESS, testGraph: true, aiter_commit: '6b5ef5dbd', num_iters: 101, num_warmup: 2, num_rotate_args: 0, profile_warm_iters: 1 });
+  assert.equal(validateMeasurementProtocol(undefined), null);
+  assert.throws(() => validateMeasurementProtocol({ ...ok, harness: 'my_timing_loop' }), /no private timing loop/);
+  assert.throws(() => validateMeasurementProtocol({ ...ok, testGraph: false }), /testGraph must be true/);
+  assert.throws(() => validateMeasurementProtocol({ ...ok, aiter_commit: '' }), /aiter_commit is required/);
+  assert.throws(() => validateMeasurementProtocol({ ...ok, num_iters: 0 }), /num_iters must be a positive integer/);
+  assert.throws(() => validateMeasurementProtocol({ ...ok, num_rotate_args: -1 }), /non-negative/);
+  assert.throws(() => fresh({ measurement_protocol: { ...ok, testGraph: false } }), /testGraph/);
+});
+test('with a pinned protocol VALID timing needs the raw harness log and it is hashed; legacy loops are unchanged', () => {
+  const s = fresh({ measurement_protocol: { harness: PERFTEST_HARNESS, testGraph: true, aiter_commit: '6b5ef5dbd' } });
+  toImplement(s, ['a']); verifierReady(s);
+  assert.match(renderLoop(s, ROOT), /Performance basis \(frozen\): aiter\.test_common\.perftest\(testGraph=True\)/);
+  assert.throws(() => recordEvidence(s, VERIFIER, evidence(s, 'a', MEETS_ALL), ART), /measurement_log/);
+  recordEvidence(s, VERIFIER, evidence(s, 'a', MEETS_ALL, { measurement_log: evidenceFile('a') }), ART);
+  assert.match(s.evidence.a.measurement_log.sha256, /^[0-9a-f]{64}$/);
+  // A FAIL/INVALID verdict carries no ranking timing, so it does not need the log.
+  const f = fresh({ measurement_protocol: { harness: PERFTEST_HARNESS, testGraph: true, aiter_commit: 'x' } });
+  toImplement(f, ['b']); verifierReady(f);
+  recordEvidence(f, VERIFIER, evidence(f, 'b', undefined, { correctness: 'FAIL', measurement: 'NOT_RUN', latency_ns: undefined, mechanism: 'inconclusive' }), ART);
+  assert.equal(f.evidence.b.measurement_log, null);
+  const legacy = fresh(); toImplement(legacy, ['c']); verifierReady(legacy);
+  recordEvidence(legacy, VERIFIER, evidence(legacy, 'c', MEETS_ALL), ART);
+  assert.equal(legacy.evidence.c.measurement_log, null);
+  assert.doesNotMatch(renderLoop(legacy, ROOT), /Performance basis/);
 });

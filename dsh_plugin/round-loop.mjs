@@ -61,7 +61,7 @@ export function initLoop(config, rootId, approval, now = Date.now()) {
     started_at: now, round: 1, stage: 'PROFILE', status: 'RUNNING', no_gain_rounds: 0,
     reference_source_roots: (config.reference_source_roots ?? []).map(p => resolve(required(p, 'reference source root'))),
     reference_read_limit: config.reference_read_limit ?? 4, reference_reads: 0,
-    skill_requirements: config.skill_requirements ?? null, skills_root: config.skills_root ?? null,
+    measurement_protocol: validateMeasurementProtocol(config.measurement_protocol), skill_requirements: config.skill_requirements ?? null, skills_root: config.skills_root ?? null,
     max_goal_rounds: config.max_goal_rounds, optimizer_models: config.optimizer_models ? normalizeOptimizerModels(config.optimizer_models) : undefined, verification_models: config.verification_models ?? null, optimizer: null, optimizer_history: [],
     participants: {}, verifier_ids: [], evidence: {}, history: [], profile: null, analysis: null };
 }
@@ -295,9 +295,14 @@ export function recordEvidence(state, actorId, data, rootDir) {
     if (!data.profile_path && (typeof data.profile_unavailable !== 'string' || !data.profile_unavailable.trim())) throw new Error('Verified candidate needs a profile artifact or a concrete unavailable reason bound to evidence_path');
   }
   const proof = artifact(data.evidence_path, rootDir);
+  let measurementLog = null;
+  if (state.measurement_protocol && data.measurement === 'VALID') {
+    if (!data.measurement_log) throw new Error(`VALID timing needs measurement_log: the raw ${PERFTEST_HARNESS}(testGraph=True) output/avg us-per-iter for this exact binary, not a re-typed number`);
+    measurementLog = artifact(data.measurement_log, rootDir);
+  }
   const profile = data.profile_path ? artifact(data.profile_path, rootDir) : null;
   state.evidence[kernel.id] = { actor_id: actorId, round: state.round, kernel, correctness: data.correctness,
-    measurement: data.measurement, mechanism: data.mechanism, latency_ns: measured, proof, profile,
+    measurement: data.measurement, mechanism: data.mechanism, latency_ns: measured, proof, profile, measurement_log: measurementLog,
     profile_unavailable: data.profile_unavailable, note: data.note ?? '' };
   state.revision += 1;
 }
@@ -411,6 +416,7 @@ export function renderLoop(state, actorId, role = 'root') {
   return [
     `Fixed kernel loop: goal="${state.objective}"; target=${state.target_gfx}/${state.wiki_arch}; round ${state.round}/${state.max_rounds}; ${state.status}/${state.stage}.`,
     `Pinned spec=${state.spec_revision}, golden=${state.golden_revision}; champion=${state.champion.id}@${state.champion.commit}; native baseline=${state.native_baseline.id} (never replace the oracle or native comparison).`,
+    state.measurement_protocol ? `Performance basis (frozen): ${PERFTEST_HARNESS}(testGraph=True), aiter ${String(state.measurement_protocol.aiter_commit).slice(0, 12)}, num_iters=${state.measurement_protocol.num_iters}, num_warmup=${state.measurement_protocol.num_warmup}, num_rotate_args=${state.measurement_protocol.num_rotate_args}. Rank only on its avg us/iter; rocprof/PMC/ATT/SPM runs diagnose and never rank.` : '',
     `Bucket targets: ${state.targets.map(t => `${t.bucket} <= ${t.max_ns}ns (native ${t.baseline_ns}ns)`).join('; ')}. Next: ${nextAction(state)}.`,
     rotationEnabled(state) ? `Round optimizer: ${state.optimizer ? `${state.optimizer.model_identity} / ${state.optimizer.session_id} [${state.optimizer.status}]` : 'not assigned; controller must start_optimizer'}. Each round is a NEW agent, next model differs; root only controls immutable state/evidence.` : '',
     `Your current-round wiki requirements (${role}): ${needs.length ? needs.join('; ') : 'satisfied'}. Every new participant retrieves for itself; no cross-arch guessing or routine human interruption.`,
@@ -438,6 +444,7 @@ export function handleLoopAction(state, action, data, actorId, rootDir) {
 export function conciseStatus(state) {
   return { objective: state.objective, phase: state.phase, target_gfx: state.target_gfx, wiki_arch: state.wiki_arch,
     revision: state.revision, round: state.round, status: state.status, stage: state.stage, targets: state.targets,
+    measurement_protocol: state.measurement_protocol ?? null,
     champion: state.champion, optimizer: state.optimizer ?? null, optimizer_models: state.optimizer_models ?? null, evidence_candidates: Object.keys(state.evidence),
     profile_directions: (state.analysis?.profile_directions ?? []).map(d => ({ id: d.id, mechanism_family: d.mechanism_family, status: d.status })),
     architecture_review_due: state.no_gain_rounds >= state.architecture_review_after, next_action: nextAction(state) };
@@ -460,7 +467,20 @@ export function referenceSourceLookup(state, tool, args, cwd) {
   const target = key(resolve(cwd, args?.file_path ?? args?.path ?? '.'));
   return (state.reference_source_roots ?? []).some(root => inside(key(root), target));
 }
+export const PERFTEST_HARNESS = 'aiter.test_common.perftest';
+/** The approved performance-ranking basis: aiter perftest in hipgraph replay mode, pinned to an aiter revision. */
+export function validateMeasurementProtocol(m) {
+  if (m === undefined || m === null) return null;
+  if (m.harness !== PERFTEST_HARNESS) throw new Error(`measurement_protocol.harness must be ${PERFTEST_HARNESS}; no private timing loop substitutes for the approved basis`);
+  if (m.testGraph !== true) throw new Error('measurement_protocol.testGraph must be true (perftest with CUDA/HIP graph replay)');
+  const int = (v, name) => { if (!Number.isSafeInteger(v) || v < 1) throw new Error(`measurement_protocol.${name} must be a positive integer`); return v; };
+  return { harness: PERFTEST_HARNESS, testGraph: true, aiter_commit: required(m.aiter_commit, 'measurement_protocol.aiter_commit'),
+    num_iters: int(m.num_iters ?? 101, 'num_iters'), num_warmup: int(m.num_warmup ?? 2, 'num_warmup'),
+    num_rotate_args: m.num_rotate_args === undefined ? 0 : (Number.isSafeInteger(m.num_rotate_args) && m.num_rotate_args >= 0 ? m.num_rotate_args : (() => { throw new Error('measurement_protocol.num_rotate_args must be a non-negative integer (0 = harness-chosen cache rotation)'); })()),
+    profile_warm_iters: int(m.profile_warm_iters ?? 1, 'profile_warm_iters') };
+}
 export function validateInitExtras(c) {
+  validateMeasurementProtocol(c.measurement_protocol);
   if (c.max_goal_rounds !== undefined && (!Number.isSafeInteger(c.max_goal_rounds) || c.max_goal_rounds < 1)) throw new Error('max_goal_rounds must be a positive safe integer');
   if (c.reference_source_roots !== undefined && !Array.isArray(c.reference_source_roots)) throw new Error('reference_source_roots must be an array');
   if (c.reference_read_limit !== undefined && (!Number.isSafeInteger(c.reference_read_limit) || c.reference_read_limit < 1)) throw new Error('reference_read_limit must be a positive integer');

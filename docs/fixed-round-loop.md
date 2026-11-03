@@ -77,6 +77,14 @@ PROFILE（optimizer_r：当前功能 kernel / champion）
     "min_improvement_fraction": 0.01,
     "reference_source_roots": ["<absolute reference-only source directory>"],
     "reference_read_limit": 4,
+    "measurement_protocol": {
+      "harness": "aiter.test_common.perftest",
+      "testGraph": true,
+      "aiter_commit": "<pinned aiter commit>",
+      "num_iters": 101,
+      "num_warmup": 2,
+      "num_rotate_args": 0
+    },
     "optimizer_models": [
       {"provider": "<pA>", "model": "<mA>", "model_identity": "<resolved identity A>", "reasoning_effort": "<eA>"},
       {"provider": "<pB>", "model": "<mB>", "model_identity": "<resolved identity B>", "reasoning_effort": "<eB>"}
@@ -95,6 +103,20 @@ PROFILE（optimizer_r：当前功能 kernel / champion）
 `functional_latency_ns`（bucket → ns）。不提供时，表示功能 kernel 就是该比较基线。
 `baseline_ns` 始终是原生比较值；`max_ns` 是固定验收条件；golden/oracle 不随冠军晋升而变化。
 `min_improvement_fraction` 来自获批计时协议的噪声判据，不用论文的阈值代替。
+
+**性能评估基础（2026-11-02，写入 intake）**：所有用于排序的性能数字（候选、冠军、原生基线）都来自
+`aiter.test_common.perftest(testGraph=True)`（或同路径的 `run_perftest`）。`init` 的 `measurement_protocol` 固定 aiter commit 和
+`num_iters` / `num_warmup` / `num_rotate_args` / `profile_warm_iters`，之后不得按候选调参；其他计时循环、裸 event、墙钟或
+rocprof/PMC/ATT/SPM 都只用于诊断，不排序。固定后：
+
+- 状态上下文向所有参与方显示该基础；optimizer 的 bring-up 计时用同一 harness，验证者的运行才排序。
+- 验证者 `record_evidence` 报 VALID 时必须附 `measurement_log`（harness 原始输出，插件记 hash）；FAIL/INVALID 不需要。`latency_ns` = harness avg（us）× 1000。
+- 被计时的调用必须能被 HIP graph 捕获；不能捕获就如实报告，不换别的方式计时。
+- 度量范围：从源码读到的行为是对 graph replay 做 torch profiler，按迭代累加**设备 kernel 时间**（丢弃 warm 迭代，`num_iters`>30 时剔除 IQR 离群值）。
+  因此**不含 kernel 间空闲间隙、launch 延迟和主机时间**；靠融合消除间隙的收益只通过 kernel 时间体现。每个数字都要带这条范围说明；
+  若间隙/端到端对目标重要，另加明确标注的补充测量（graph replay 墙钟）用于诊断，不替代基础。
+- 不提供 `measurement_protocol` 的旧部署行为不变；新运行应当在 intake 中确认它。
+
 
 ## 3. 每轮工具调用
 

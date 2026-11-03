@@ -56,13 +56,15 @@ validated; repository roots and private task root; the native aiter/ATOM
 baseline; **numeric per-bucket targets** (latency or speed-up against that
 native baseline); budgets (`max_rounds`, wall cap, GPU time, model cost,
 correctness-debug rounds); deliverable (prototype and/or corpus); the
-**model table** candidates (§2b), or "propose from the session allowlist".]
+**model table** candidates (§2b), or "propose from the session allowlist"; the
+**aiter checkout (commit)** that supplies `aiter.test_common` and the callable
+that wraps the kernel for `perftest` (§2c).]
 
 ## 2. Non-negotiables (from the repository AGENTS.md)
 
 - **Intake first.** Your first response is intake only: objective, run config
-  (including the **model table**, §2b), missing decisions, read-only
-  validation plan. No subagents, builds, kernel runs, benchmarks or profiling
+  (including the **model table**, §2b, and the **performance basis**, §2c),
+  missing decisions, read-only validation plan. No subagents, builds, kernel runs, benchmarks or profiling
   until **I** send `MI-G0G1-APPROVED: <exact revisions>`, where the revisions
   include the model table revision. The plugin blocks delegation until then;
   shell is not blocked, so the rule binds you anyway.
@@ -76,7 +78,8 @@ correctness-debug rounds); deliverable (prototype and/or corpus); the
   optimizers and their workers never read or write `records/sealed/`
   (enforced for file tools and shell commands).
 - **Evidence carries its scope; missing is not zero; no fabrication; refusal
-  is a result.** Profiled time never ranks. Do not disturb other tenants: no
+  is a result.** Performance ranks only on the frozen perftest basis (§2c);
+  rocprof/PMC/ATT/SPM runs diagnose and never rank. Do not disturb other tenants: no
   clock/voltage/global profiling changes, one profiler session per node.
 - **Human gates are unchanged:** G0/G1, exact G5 prototype acceptance,
   separate corpus admission, Phase-2 entry, G7.
@@ -110,6 +113,42 @@ approval. There is no per-round model question afterwards.
 
 More identities may be approved at intake, or later through
 `mi_loop configure_models` with a renewed human G0/G1 (§4a).
+
+## 2c. Performance basis (fixed at intake): aiter `perftest` with graph replay
+
+**Every performance number that ranks a candidate, a champion or the native
+baseline comes from `aiter.test_common.perftest(testGraph=True)`** (or
+`run_perftest(func, *args, testGraph=True, ...)`, the same code path). No
+private timing loop, bare CUDA/HIP events, wall clock or profiler-counter
+capture replaces it. The intake reply must state, and I approve inside the same
+G0/G1 revisions (they become `measurement_protocol` in `mi_loop init`):
+
+| Item | Content |
+|---|---|
+| harness | `aiter.test_common.perftest`, `testGraph=True`; the **aiter commit** it is taken from (pinned for the whole run; a later aiter checkout is a protocol change) |
+| parameters | `num_iters` (default 101), `num_warmup` (default 2), `num_rotate_args` (0 lets the harness size the rotation from L2 and free memory; state the value actually used), `profile_warm_iters` (default 1). Freeze them; never tune them per candidate |
+| wrapper | The exact callable passed to `perftest`: per workload bucket, the same inputs, dtypes, layouts and strides for the native baseline and every candidate, with output allocation and any host work either excluded or identical for all |
+| graph-capturable | The call must capture in a HIP graph: no host synchronisation, no host-side branching on device data, no fresh allocation outside the capture pool. A candidate that cannot be captured is reported as such, not timed another way |
+| result | The harness `avg` (device `us/iter`) per bucket, with the raw harness output saved as the evidence artifact (`measurement_log`). `latency_ns` = avg × 1000. The native baseline and the champion are re-measured with the same pinned harness; a number copied from another run or tool is not comparable |
+| noise | `min_improvement_fraction` comes from repeated runs of the same binary through this harness, not from an assumed value |
+
+How the harness measures, so scope is stated honestly (read from the pinned
+source, not assumed): it replays the captured graph under the torch profiler and
+sums **device-kernel time** per iteration (`self_device_time_total`), drops the
+warm iterations and, when `num_iters` > 30, IQR outliers. Therefore the metric
+**excludes inter-kernel idle gaps, launch latency and host time**; a candidate
+that wins by removing gaps (e.g. fusing kernels) is credited only through its
+kernel time. Report that scope with every number. If the gap or end-to-end
+effect matters to the objective, add a separately labelled supplement (graph
+replay wall time) for diagnosis and say so; it never replaces the basis.
+`AITER_LOG_MORE=1` prints the per-kernel table and dropped samples; keep it for
+the evidence log. Exact-arch skills (`rocprof-report`, `mi355-profiling`,
+`mi450-*`) remain the method for explaining **why** a number moved.
+
+Roles: optimizers use the same harness for bring-up timing so numbers are
+comparable, but only the independent verifier's run ranks. The verifier runs it
+under `gpu-lock`, one device per run, on the exact frozen binary, and
+`record_evidence` rejects a VALID timing without its raw `measurement_log`.
 
 ## 3. kernel-wiki first (mandatory, receipted)
 
@@ -344,8 +383,8 @@ is a new identity.
 **Three verdicts per candidate** (the verifier issues each one separately):
 - **Correctness:** PASS/FAIL against the pinned golden, which never changes
   in a run.
-- **Performance:** per-bucket unprofiled latency against the pinned native
-  baseline and the current champion, within the protocol's noise.
+- **Performance:** per-bucket `perftest(testGraph=True)` avg (§2c) against the
+  pinned native baseline and the current champion, within the protocol's noise.
 - **Mechanism:** did the profile move the way the proposal predicted (the
   bottleneck relieved, the lever's recorded effect reproduced or not)? It
   explains this kernel, these shapes, this arch. It is **not** evidence of a
@@ -361,7 +400,7 @@ that results will improve; only verifier evidence counts.
 |---|---|---|
 | Root | intake, human gates, `init`, status/progress, stop, recovery trigger, Reviewer, report | `create_goal`, `register_verifier`, manual `settle`, starting/messaging the round's optimizer or verifier, "continuing" each step, profiling or designing |
 | Optimizer | actual `mi_loop profile` (or documented-unavailable), its own same-arch `mi_wiki` reads, `mi_loop analyze` with the wiki options **and** exactly two `profile_directions`, implementation, `mi_branch` decisions, `mi_loop handoff` with exact FROZEN metadata (commit, code-object hash, worktree), then finish | verify, settle, choose the next model, describe a build it did not freeze |
-| Verifier | its own measurement `mi_wiki` reads, hidden gate per exact binary, unprofiled timing, candidate profile, **`mi_loop record_evidence` for every candidate**, then finish | a chat-only or file-only verdict, edits to candidate code/golden/tolerances, hidden values in public output |
+| Verifier | its own measurement `mi_wiki` reads, hidden gate per exact binary, `perftest(testGraph=True)` timing with its raw log (§2c), candidate profile, **`mi_loop record_evidence` for every candidate**, then finish | a chat-only or file-only verdict, edits to candidate code/golden/tolerances, hidden values in public output |
 | Host driver | freeze check → verifier start/registration → admitted evidence → settle → next optimizer; protocol repair; disarm at boundaries | G5/G7 acceptance, completing the goal, widening budgets or the model allowlist |
 
 ### 4c. Parallel exploration inside the optimizer's round: fan-out / fan-in
@@ -484,7 +523,7 @@ proposal second) for `ACCEPT / NEEDS_EVIDENCE / REJECT`. Not per round.
 | Subagent | Parent | When | Rules |
 |---|---|---|---|
 | **Optimizer** (new, fresh per round; assigned route) | you (started by the host driver) | one per round: `init` starts round 1, the driver starts each later round after settle; `start_optimizer` is only a recovery trigger | runs §4b–§4c; never forked; never continued after hand-off except a same-round protocol repair; never a verifier |
-| **Verifier** (new, fresh per round; verification route ≠ the round optimizer's and authoring routes' identity) | you (per round: started and registered by the host driver; the G2 golden-building verifier before `init`: started by you) | build the golden once per spec revision (public cases + hidden gate set under `records/sealed/`); for each frozen candidate run the hidden gate, evidence timing and the candidate profile | per-round verifiers are registered by the driver (manual `register_verifier` only with `autoAdvance=false`); must record every verdict with `mi_loop record_evidence`, then finish; reads pinned-arch measurement pages via `mi_wiki` first; only it calls `mi_loop record_evidence` (correctness, measurement, profile verdicts and latencies); follows `agent/method/verifier-test-construction.md` and the unprofiled protocol in `agent/method/performance.md`; never shows hidden values; signs `reviews/correctness.md` and `measurement.md` separately |
+| **Verifier** (new, fresh per round; verification route ≠ the round optimizer's and authoring routes' identity) | you (per round: started and registered by the host driver; the G2 golden-building verifier before `init`: started by you) | build the golden once per spec revision (public cases + hidden gate set under `records/sealed/`); for each frozen candidate run the hidden gate, evidence timing and the candidate profile | per-round verifiers are registered by the driver (manual `register_verifier` only with `autoAdvance=false`); must record every verdict with `mi_loop record_evidence`, then finish; reads pinned-arch measurement pages via `mi_wiki` first; only it calls `mi_loop record_evidence` (correctness, measurement, profile verdicts and latencies); follows `agent/method/verifier-test-construction.md`; times only through the frozen perftest basis (§2c), with `agent/method/performance.md` as supporting method; never shows hidden values; signs `reviews/correctness.md` and `measurement.md` separately |
 | **Checkpoint Reviewer** (fresh, approved route, not an optimizer) | you | checkpoint exits, G4 | one pass; no GPU reruns |
 | **Worker** (fresh, disposable) | the optimizer | parallel distinct candidates via `mi_worker` + `subagent` (§4c); bulky parsing | one worktree or one input each; writes `result.json`; no authority over shared records; never reads `records/sealed/`; cannot start subagents |
 

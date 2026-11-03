@@ -109,6 +109,8 @@
 
 0e. **技能方法回执（2026-10-31）**。新工具 `mi_skill` 读取 `MI_Kernel_Agent/skills` 中固定 arch 的方法（kernel-wiki、rocprof-report、mi355-profiling / mi450-*），按 actor+轮次留回执；optimizer 未自己加载就拒绝 profile/analyze/改代码，验证者未加载就拒绝 record_evidence；observed 的 profile 需要 `analysis_path`。配置 `skillsRoot`（默认 `<plugin>/../skills`）、`requireSkillReceipts`（默认 true）。加载不是执行，也不是硬件证据。
 
+0f. **性能评估基础（2026-11-02）**：`mi_loop init` 可固定 `measurement_protocol`（`aiter.test_common.perftest` + `testGraph=true` + aiter commit + 迭代参数）。固定后，状态上下文对所有参与方显示该基础，验证者报 VALID 必须附 `measurement_log`（harness 原始输出，记 hash），并写入 optimizer / 验证者启动 prompt。该度量是 graph replay 下的设备 kernel 时间累加，不含 kernel 间空闲间隙和主机时间。
+
 1. **就绪任务自动指派并唤醒。** 任务描述里写一行 `mi-owner: <teammate>`。当它处于 `pending`、`ready` 且没有负责人时，插件以 Lead 的权限把它指派给该 teammate，并发消息唤醒对方。DSH 自己从不在任务就绪时启动负责人。
    - 触发时机：每次 `team/task` 或 `team/member` 提交，以及成员状态变化。
    - 按 `任务@版本号` 去重。
