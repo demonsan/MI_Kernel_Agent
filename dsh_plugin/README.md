@@ -111,6 +111,8 @@
 
 0f. **性能评估基础（2026-11-02）**：`mi_loop init` 可固定 `measurement_protocol`（`aiter.test_common.perftest` + `testGraph=true` + aiter commit + 迭代参数）。固定后，状态上下文对所有参与方显示该基础，验证者报 VALID 必须附 `measurement_log`（harness 原始输出，记 hash），并写入 optimizer / 验证者启动 prompt。该度量是 graph replay 下的设备 kernel 时间累加，不含 kernel 间空闲间隙和主机时间。
 
+0g. **Round 0 bootstrap（2026-11-05，未经 GPU 验证）**：没有功能 kernel 时，G0/G1 之后 `mi_loop init` 带 `bootstrap: true | {max_attempts}`（默认 3）代替 `functional_kernel`/`functional_latency_ns`（`baseline_ns` 可省略，`max_ns` 必填，`native_baseline` 可选）。round 0 由宿主驱动：fresh optimizer 只对公开 golden 冻结 `functional-v0`（不 profile/analyze，仍需本人 skill/wiki 回执），不同模型的验证者跑隐藏 gate 和 perftest，固定了原生基线时另报 `native_latency_ns`；PASS+VALID 后成为冠军和基线并以下一个模型进入 round 1（全部达标则 MET），否则换模型重试，到次数暂停为 `budget`/`bootstrap-baseline-failed`。round 0 不计 `max_rounds`、计墙钟。见 [fixed-round-loop.md §3f](../docs/fixed-round-loop.md)。
+
 1. **就绪任务自动指派并唤醒。** 任务描述里写一行 `mi-owner: <teammate>`。当它处于 `pending`、`ready` 且没有负责人时，插件以 Lead 的权限把它指派给该 teammate，并发消息唤醒对方。DSH 自己从不在任务就绪时启动负责人。
    - 触发时机：每次 `team/task` 或 `team/member` 提交，以及成员状态变化。
    - 按 `任务@版本号` 去重。

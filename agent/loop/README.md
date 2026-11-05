@@ -11,6 +11,7 @@ How one kernel task runs.
 | [`corpus.md`](corpus.md) | Phase-1 training corpus, Collector curation and private admission contract |
 | [`checkpoints.md`](checkpoints.md) | Planner-owned long/short goals, checkpoint records, and mandatory Lead handoff on every round |
 | [`branches.md`](branches.md) | Task-board branches and teammate children (legacy 0.1.x ledgers noted), early handoffs, checkpoint reconciliation |
+| [`single-loop-portable.md`](single-loop-portable.md) | Running the same fixed single loop without the DSH plugin (Claude Code, Codex, other CLI hosts) via `loop-cli` and the headless driver; mode choice and an honest enforcement comparison |
 
 The gate sequence and the state chain are defined in `task-loop.md`; every
 other file in `agent/` refers to them rather than restating them. Loading the

@@ -73,6 +73,7 @@ is not admission of it.
 | Capture analysis constraints | [docs/agent-flow.md](docs/agent-flow.md) |
 | Multi-role kernel work | [agent/](agent/README.md) |
 | DSH team plugin and its install | [dsh_plugin/README.md](dsh_plugin/README.md) |
+| Single loop without DSH (Claude Code, Codex, other CLI) | [agent/loop/single-loop-portable.md](agent/loop/single-loop-portable.md) |
 | Hardware knowledge | [skills/kernel-wiki/README.md](skills/kernel-wiki/README.md) |
 
 **These invariants also need to reach the actual task workspace.** An agent

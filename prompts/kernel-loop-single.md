@@ -31,6 +31,11 @@
 > root 不再手动 `create_goal` / `register_verifier` / `settle`，也不逐步"继续"，只负责
 > 批准关口、状态/进度查询、停止、恢复触发和报告（§4a）。新部署默认 `autoAdvance=true`；
 > `autoAdvance=false` 只用于手动兼容测试。
+>
+> 2026-11-05 增补四（临时、**未接纳**，未经 GPU 验证）：**round 0 bootstrap**。实际会话中，
+> 没有功能 kernel 时"先由 root 完成 G2 再 init"使 root 在没有严格循环的情况下手工优化数天、
+> 忘记 optimizer 循环。现在 G0/G1 之后可直接 `mi_loop init` 带 `bootstrap`，由宿主在 round 0
+> 用 fresh optimizer + 独立验证者建立功能 kernel 与基线（§4a）。已有已验证功能 kernel 的旧路径不变。
 
 ---
 
@@ -53,7 +58,8 @@ per hour, not for the number of agents.
 [Fill in: kernel and reference revision; workload shapes/dtypes and weights;
 numeric tolerance; target GPU (MI355X/gfx950 or MI450/gfx1250) and how it is
 validated; repository roots and private task root; the native aiter/ATOM
-baseline; **numeric per-bucket targets** (latency or speed-up against that
+baseline; whether a verified functional kernel exists (else `bootstrap`,
+§4a); **numeric per-bucket targets** (latency or speed-up against that
 native baseline); budgets (`max_rounds`, wall cap, GPU time, model cost,
 correctness-debug rounds); deliverable (prototype and/or corpus); the
 **model table** candidates (§2b), or "propose from the session allowlist"; the
@@ -68,6 +74,12 @@ that wraps the kernel for `perftest` (§2c).]
   until **I** send `MI-G0G1-APPROVED: <exact revisions>`, where the revisions
   include the model table revision. The plugin blocks delegation until then;
   shell is not blocked, so the rule binds you anyway.
+- **Functional kernel or bootstrap (intake decision).** Ask whether a correct,
+  runnable functional kernel already exists for every bucket, with verifier
+  evidence. If yes, name its identity and latencies (legacy init). If not,
+  propose `bootstrap` (§4a) and state `max_attempts` (default 3) and whether a
+  native baseline is pinned (then it is re-measured in round 0) or the
+  functional kernel itself is the comparison baseline.
 - **Implementation does not certify itself.** The round's optimizer and its
   workers author candidates. Each round a **fresh verifier** — started and
   registered by the host driver as your direct child, never the author, never
@@ -89,11 +101,19 @@ that wraps the kernel for `perftest` (§2c).]
   performance champion changes. A model change never changes the goal,
   golden, baseline, round counter or budgets. Never edit, complete or replace
   the bound runtime goal, and never create or edit an unrelated goal.
-- **No routine human questions while a run is active.** Which design to try,
-  "no gain, continue?", correctness debugging and **which model runs the next
-  round** are decided by the loop and the approved table; the plugin refuses
-  such questions. A genuine safety, scope or permission issue (including an
-  unavailable approved model, §4a) goes through `mi_loop stop`, then to me.
+- **人只在关键检查点参与（`HUMAN_POLICY`，`dsh_plugin/round-loop.mjs`）。**
+
+  | 检查点 | 何时问人 |
+  |---|---|
+  | (a) 批准 | intake/G0-G1；goal/spec/golden/targets/budgets/模型表/测量协议的任何实质变更（重新批准） |
+  | (b) 硬停 | `mi_loop stop` reason=permission/safety/budget/human_pause，含 `bootstrap-baseline-failed`、已批准模型不可用（§4a） |
+  | (c) 验收 | G5、corpus 准入、Stage2/Phase-2 进入、G7、任何 push/PR/发布 |
+  | (d) 超出授权 | 他人作业、硬件/全局状态、凭据、安装、重启、新机器 |
+  | 其余全部自主决定 | optimizer 定方向/proposal（wiki + 两个 profile 方向：对最差 bucket 预期收益最大、falsifier 最清楚、成本/风险最低；平局取最便宜的 falsifier）、候选数、worker 划分、测试顺序；root 按 `next` 定流程（重试、下一个模型，只在确认表内）；无收益轮/结构审查后是否继续按循环规则；预算内正确性调试、工具失败；有歧义的 spec 细节取与冻结 spec/golden 一致的最保守解读，记下假设并加测试，仅当会改变 goal/spec/targets 才问 |
+  | 决策日志 | 每个自主决定写 `mi_loop decision {topic,chosen,options?,why}`（loop-cli：`decision`）→ `records/single-loop/<root>/decisions.jsonl` |
+
+  协议能回答的问题就是违规：记录决定，继续。RUNNING 时不以问题结束回合；只在
+  `next` 为 done/stopped 时结束；唯一合法的提问方式是带具体细节的 `stop`。
 
 ## 2b. Model table (confirmed once, at intake)
 
@@ -189,21 +209,56 @@ Rules:
   in `records/wiki-feedback.md` for the improvement loop. Never edit the wiki
   inside the task.
 
-## 4. The run (after G0/G1 and the G2 baseline)
+## 4. The run (after G0/G1; G2 already done, or built in round 0)
 
 ### 4a. You: the root controller (the host driver runs the rounds)
 
-**Start once.** Once the current function kernel is correct and runnable
-(G2), call `mi_loop init` to pin its identity, objective, gfx, spec/golden,
+**Start once.** Right after G0/G1, call `mi_loop init`. Without a verified
+functional kernel use `bootstrap` (below); do **not** build the G2 kernel,
+golden or baseline by hand first. Only if the current function kernel is
+already correct, runnable and independently verified (legacy G2) pin its
+identity in `init`. Either way `init` pins objective, gfx, spec/golden,
 numeric bucket targets, native comparison, finite round/wall budgets and the
-approved model table. The function kernel need not be the native library
+approved model table. On the legacy path the function kernel need not be the native library
 implementation: supply `native_baseline` and `functional_latency_ns`
 separately when they differ. Use `reference_source_roots` to identify
 reference-only code; it can be read only for a profile-linked
 `reference_question` in analyze and within `reference_read_limit` (default 4
 tool calls/round).
 
-**What `init` does for you.** After G0/G1 and G2, `init` itself:
+**Round 0 bootstrap** (no functional kernel yet). `init` takes
+`bootstrap: true | {max_attempts}` (default 3) **instead of**
+`functional_kernel`/`functional_latency_ns`; `targets[].baseline_ns` may be
+omitted (measured in round 0), `max_ns` is required; `native_baseline` is
+optional. Round 0 (`state.round=0`, stage IMPLEMENT_VERIFY) runs like any
+round, driven by the host:
+- a **fresh optimizer** on the first approved model builds a correct,
+  runnable functional kernel for all buckets via **public-golden bring-up
+  only**, frozen as candidate `functional-v0` (commit + code-object hash). It
+  still loads its own `mi_skill` methods and `mi_wiki` pages before editing
+  code, never calls `profile`/`analyze`, never reads `records/sealed/`, and
+  ends with `mi_loop handoff {candidate_ids:['functional-v0'], candidates:[…]}`;
+- a **fresh verifier** on a different model builds or reuses the sealed
+  hidden golden from the pinned golden package, runs the hidden gate on that
+  exact binary, measures every bucket with `perftest(testGraph=True)` (§2c;
+  profile optional), and records `functional-v0` with `record_evidence`
+  (`measurement_log` required for VALID). With a pinned `native_baseline` it
+  also measures the native with the same harness and reports
+  `native_latency_ns` per bucket; otherwise the functional kernel is the
+  comparison baseline;
+- **settle:** PASS + VALID → champion = functional kernel, `champion_ns` =
+  its latency, `baseline_ns` = native timings if pinned, else functional;
+  round 1 PROFILE starts automatically with the **next** model (all `max_ns`
+  already met → MET). FAIL, INVALID, no evidence or `protocol-incomplete` →
+  attempt+1, round stays 0, a fresh optimizer on a different model retries.
+  At `max_attempts` the run pauses (stop reason `budget`, code
+  `bootstrap-baseline-failed`) and needs a renewed human decision.
+
+Round 0 does not count toward `max_rounds` but does count toward the wall
+budget; `progress.md` shows it as round 0. The legacy path (`init` with a
+verified `functional_kernel` + `functional_latency_ns`) is unchanged.
+
+**What `init` does for you.** After G0/G1 (and legacy G2), `init` itself:
 - **creates or binds the DSH runtime goal** (GoalService, shown in the UI) with
   **exactly the pinned objective**. Do **not** call `create_goal`. An existing
   goal with a different objective is an error (`runtime-goal-conflict`, the
@@ -213,8 +268,9 @@ tool calls/round).
 - optionally takes `max_goal_rounds`: the **DSH continuation cap** of that
   runtime goal. It is not the kernel `max_rounds`; it never extends
   `max_rounds`, the wall cap or another approved budget;
-- **starts the first fresh optimizer** on the first approved slot and returns
-  its agent id, resolved model and the runtime goal.
+- **starts the first fresh optimizer** on the first approved slot (round 0
+  with `bootstrap`, else round 1) and returns its agent id, resolved model
+  and the runtime goal.
 
 **Each round runs automatically.** Tool and file results, optimizer and
 verifier completion, and settlement of jobs owned by the round's agents wake
@@ -263,6 +319,7 @@ mechanism negative and not a no-gain result; its directions stay open.
   repair counts, waiting jobs, per-round index). Required context restores
   status after compaction.
 - `mi_loop stop` for permission, safety, budget or human_pause (§8).
+- 流程类选择（重试、下一个模型）按 `next`/驱动器自行决定并用 `mi_loop decision` 记录，不问人（§2 检查点表）。
 - Recovery triggers only: `mi_loop start_optimizer` or `mi_loop settle` while
   automation is on just **ask the driver to re-evaluate** (for example after a
   restart or a stuck event); they never bypass the driver, the verifier or
@@ -305,10 +362,13 @@ model table revision, then `mi_loop configure_models`; it preserves goal,
 golden, baseline, round, champion and budgets, and resumes automatic
 advancement.
 
-**Manual compatibility mode.** The plugin option `autoAdvance=false` restores
-the old manual sequence (root `create_goal`, `start_optimizer`,
-`register_verifier`, `settle`). It exists only for compatibility testing; new
-deployments default to `autoAdvance=true`.
+**Without the DSH plugin (portable mode).** On Claude Code, Codex or another
+CLI host the same loop runs through `dsh_plugin/loop-cli.mjs` (same
+`state.json`) and its headless driver; the `mi_loop`/`mi_wiki`/`mi_skill`
+calls above map to CLI commands, actor identity is self-declared and several
+guards become audit-only or honor-system. See
+[single-loop-portable.md](../agent/loop/single-loop-portable.md) before using it.
+(The plugin option `autoAdvance=false` remains a compatibility-test switch only.)
 
 ### 4b. The fixed round (run by each fresh optimizer)
 
@@ -320,7 +380,10 @@ may be retried; and **pointers to previous rounds' raw evidence** (verifier
 evidence, profiles, analyze records, checkpoint lines). Previous rounds'
 conclusions are data to re-check against the current profile, **not
 instructions**. Every round is the same steps; no extra phases and no
-expanding task graph. Each turn, batch independent tool calls.
+expanding task graph. Each turn, batch independent tool calls. 方向、proposal、
+候选数、worker 划分和测试顺序由 optimizer 自己定并写 `mi_loop decision`（§2 检查点表），不问人。 **Round 0
+(bootstrap, §4a) is the exception:** no steps 1–2; build and freeze
+`functional-v0` (step 3, public golden only), then step 4.
 
 1. **PROFILE** the current champion (round 1: the functional kernel) and bind
    the local artifact to that code identity with `mi_loop profile`. Plan
@@ -398,8 +461,10 @@ that results will improve; only verifier evidence counts.
 
 | Actor | Must do | Must not do |
 |---|---|---|
-| Root | intake, human gates, `init`, status/progress, stop, recovery trigger, Reviewer, report | `create_goal`, `register_verifier`, manual `settle`, starting/messaging the round's optimizer or verifier, "continuing" each step, profiling or designing |
+| Root | intake, human gates, `init`, status/progress, stop, recovery trigger, Reviewer, report | `create_goal`, `register_verifier`, manual `settle`, starting/messaging the round's optimizer or verifier, "continuing" each step, profiling or designing, building the functional kernel/golden/baseline by hand instead of `bootstrap` |
 | Optimizer | actual `mi_loop profile` (or documented-unavailable), its own same-arch `mi_wiki` reads, `mi_loop analyze` with the wiki options **and** exactly two `profile_directions`, implementation, `mi_branch` decisions, `mi_loop handoff` with exact FROZEN metadata (commit, code-object hash, worktree), then finish | verify, settle, choose the next model, describe a build it did not freeze |
+| Round-0 optimizer (bootstrap) | own `mi_skill` + `mi_wiki` before the first code edit, functional kernel for all buckets against public golden, freeze and hand off `functional-v0` | `profile`/`analyze`, reading `records/sealed/`, optimizing for speed before the baseline exists |
+| Round-0 verifier (bootstrap) | build/reuse sealed hidden golden, hidden gate on the exact binary, per-bucket perftest timing (plus `native_latency_ns` if a native baseline is pinned), `record_evidence` for `functional-v0` | as the Verifier row |
 | Verifier | its own measurement `mi_wiki` reads, hidden gate per exact binary, `perftest(testGraph=True)` timing with its raw log (§2c), candidate profile, **`mi_loop record_evidence` for every candidate**, then finish | a chat-only or file-only verdict, edits to candidate code/golden/tolerances, hidden values in public output |
 | Host driver | freeze check → verifier start/registration → admitted evidence → settle → next optimizer; protocol repair; disarm at boundaries | G5/G7 acceptance, completing the goal, widening budgets or the model allowlist |
 
@@ -522,8 +587,8 @@ proposal second) for `ACCEPT / NEEDS_EVIDENCE / REJECT`. Not per round.
 
 | Subagent | Parent | When | Rules |
 |---|---|---|---|
-| **Optimizer** (new, fresh per round; assigned route) | you (started by the host driver) | one per round: `init` starts round 1, the driver starts each later round after settle; `start_optimizer` is only a recovery trigger | runs §4b–§4c; never forked; never continued after hand-off except a same-round protocol repair; never a verifier |
-| **Verifier** (new, fresh per round; verification route ≠ the round optimizer's and authoring routes' identity) | you (per round: started and registered by the host driver; the G2 golden-building verifier before `init`: started by you) | build the golden once per spec revision (public cases + hidden gate set under `records/sealed/`); for each frozen candidate run the hidden gate, evidence timing and the candidate profile | per-round verifiers are registered by the driver (manual `register_verifier` only with `autoAdvance=false`); must record every verdict with `mi_loop record_evidence`, then finish; reads pinned-arch measurement pages via `mi_wiki` first; only it calls `mi_loop record_evidence` (correctness, measurement, profile verdicts and latencies); follows `agent/method/verifier-test-construction.md`; times only through the frozen perftest basis (§2c), with `agent/method/performance.md` as supporting method; never shows hidden values; signs `reviews/correctness.md` and `measurement.md` separately |
+| **Optimizer** (new, fresh per round; assigned route) | you (started by the host driver) | one per round: `init` starts round 1 (round 0 with `bootstrap`), the driver starts each later round or bootstrap retry after settle; `start_optimizer` is only a recovery trigger | runs §4b–§4c; never forked; never continued after hand-off except a same-round protocol repair; never a verifier |
+| **Verifier** (new, fresh per round; verification route ≠ the round optimizer's and authoring routes' identity) | you (per round, including round 0 with `bootstrap`: started and registered by the host driver; only on the legacy path, the G2 golden-building verifier before `init` is started by you) | build the golden once per spec revision (public cases + hidden gate set under `records/sealed/`); for each frozen candidate run the hidden gate, evidence timing and the candidate profile | per-round verifiers are registered by the driver (manual `register_verifier` only with `autoAdvance=false`); must record every verdict with `mi_loop record_evidence`, then finish; reads pinned-arch measurement pages via `mi_wiki` first; only it calls `mi_loop record_evidence` (correctness, measurement, profile verdicts and latencies); follows `agent/method/verifier-test-construction.md`; times only through the frozen perftest basis (§2c), with `agent/method/performance.md` as supporting method; never shows hidden values; signs `reviews/correctness.md` and `measurement.md` separately |
 | **Checkpoint Reviewer** (fresh, approved route, not an optimizer) | you | checkpoint exits, G4 | one pass; no GPU reruns |
 | **Worker** (fresh, disposable) | the optimizer | parallel distinct candidates via `mi_worker` + `subagent` (§4c); bulky parsing | one worktree or one input each; writes `result.json`; no authority over shared records; never reads `records/sealed/`; cannot start subagents |
 
@@ -560,7 +625,9 @@ complete the goal: you run the Checkpoint Reviewer and bring me the G5
 package. The driver itself pauses with **permission** when an approved
 optimizer or verifier route is unavailable (no approved different-model
 fallback in the cycle), and with the branch's boundary when a candidate
-result reports a permission/safety/budget block. You call `mi_loop stop`
+result reports a permission/safety/budget block, and with `budget` /
+`bootstrap-baseline-failed` when round 0 exhausts its attempts (bring me the
+attempts' evidence; continuing needs my renewed decision). You call `mi_loop stop`
 only for **permission**, **safety**, **budget** (another intake budget
 exhausted) or **human_pause** (I asked to pause), then report to me. An
 optimizer that hits a permission or safety boundary records it in its
@@ -683,7 +750,7 @@ the verdicts).**
 
 ---
 
-> 实现说明（2026-10-30，2026-10-31 更新）：init 绑定/创建运行时 goal 并直接启动 fresh optimizer；之后的验证者启动/登记、证据接纳、settle 和下一轮 optimizer 由宿主自动控制器完成；handoff 为 `mi_loop handoff`，data={candidate_ids,summary,candidates?:[{id,kernel:{id,commit,code_object_sha256},worktree,artifacts?}],manifest_path?}；恢复为人类直接 `MI-LOOP-RESUME`/继续/恢复（`mi_loop resume`），进度为 `mi_loop progress`。不同模型是实际模型而非不同 endpoint。fallback 只在已确认的不同模型中选择。接口/契约草案由当轮 optimizer 提出，root 保存其版本，不自作优化设计。
+> 实现说明（2026-10-30，2026-10-31 更新）：init 绑定/创建运行时 goal 并直接启动 fresh optimizer；之后的验证者启动/登记、证据接纳、settle 和下一轮 optimizer 由宿主自动控制器完成；handoff 为 `mi_loop handoff`，data={candidate_ids,summary,candidates?:[{id,kernel:{id,commit,code_object_sha256},worktree,artifacts?}],manifest_path?}；恢复为人类直接 `MI-LOOP-RESUME`/继续/恢复（`mi_loop resume`），进度为 `mi_loop progress`。不同模型是实际模型而非不同 endpoint。fallback 只在已确认的不同模型中选择。接口/契约草案由当轮 optimizer 提出，root 保存其版本，不自作优化设计。2026-11-05：无功能 kernel 时 init 用 `bootstrap: true | {max_attempts}`（默认 3），round 0 由宿主建立 `functional-v0` 及基线（§4a）。
 
 > 技能方法强制（2026-10-31）：每个 optimizer 和验证者必须用 `mi_skill` 自己加载 `kernel-wiki`、`rocprof-report` 和对应架构的 profiling 方法
 > （gfx950 为 `mi355-profiling`，gfx1250 为 `mi450-*`），然后实际运行其脚本做方案检索和性能分析；`mi_loop profile` 需要 `analysis_path`。

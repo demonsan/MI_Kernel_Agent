@@ -84,6 +84,9 @@ not Claude Code subagents. Verify runtime capabilities instead of assuming
 them. This skill is advisory; enforcement requires separately verified
 permissions, scheduler or OS locks, hooks, and CI. Where a control is
 missing, reduce autonomy or block the affected gate.
+For the fixed single loop on a host without the DSH plugin, see
+[single-loop-portable.md](single-loop-portable.md) for what is and is not
+enforced there.
 
 ## 1. Intake first
 
