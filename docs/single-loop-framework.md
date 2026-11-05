@@ -27,6 +27,9 @@
 > 冻结交接 → 全新独立验证者 → 精确 binary 证据 → settle → 下一个不同模型 optimizer 由控制器完成。
 > root 只管批准、状态/进度、停止、恢复触发和报告。见第 3d 节和
 > [fixed-round-loop.md §3d](fixed-round-loop.md)。新部署默认 `autoAdvance=true`；`false` 仅用于手动兼容测试。
+>
+> 2026-11-05 增补四（临时实现，**未接纳**，未经 GPU 验证）：没有功能 kernel 时 G2 由 `bootstrap` 的 round 0 完成，
+> 见第 3 节第 2 步和 [fixed-round-loop.md §3f](fixed-round-loop.md)。
 
 ## 1. 一张图
 
@@ -84,7 +87,7 @@
    - 第一次回复只做 intake：目标、**模型表**（root 自己的路由单列；至少两个实际模型不同的 optimizer 路由及顺序；验证路由池；worker 路由；每条路由的成本/数据去向；回退；全部在会话子代理允许列表内，见第 3c 节）、缺失的决策、只读验证计划。
    - 在人类本人发出 `MI-G0G1-APPROVED: <revisions>`（含模型表版本）之前，插件拒绝委派和组队。模型表只在这里确认一次，之后不逐轮询问。
    - kernel-wiki：查目标架构的硬件事实，每条都记页面 ID 和置信度。
-2. **G2 基线**：验证子代理为冻结的 spec 建立 golden（公开用例 + `records/sealed/` 下的隐藏集），并固定未插桩计时协议。当前 function kernel 正确可运行（功能正确性基线）后，root 调用 `mi_loop init` 固定本次运行的目标和模型表（第 3b、3c 节）；init 自动创建或绑定 objective 完全相同的 DSH 运行时 goal（可选 `max_goal_rounds` 只是续跑上限，不是 `max_rounds`），并直接启动第 1 轮的全新 optimizer（第 3d 节）。root 不手动 `create_goal`。
+2. **G2 基线**：验证子代理为冻结的 spec 建立 golden（公开用例 + `records/sealed/` 下的隐藏集），并固定未插桩计时协议。**没有功能 kernel 时**（2026-11-05），root 在 G0/G1 之后直接带 `bootstrap` 调用 `mi_loop init`，G2 由宿主驱动的 **round 0** 完成：全新 optimizer 只对公开 golden 写出并冻结 `functional-v0`，不同模型的全新验证者建/复用隐藏 golden、跑隐藏 gate、用 perftest 测功能 kernel（及固定的原生基线），settle 后成为冠军和基线并自动进入 round 1；失败则换模型重试，到 `max_attempts` 暂停待人类决定（[fixed-round-loop.md §3f](fixed-round-loop.md)）。root 不再手工完成 G2。**已有经验证的功能 kernel 时**（旧路径），root 调用 `mi_loop init` 固定本次运行的目标和模型表（第 3b、3c 节）；init 自动创建或绑定 objective 完全相同的 DSH 运行时 goal（可选 `max_goal_rounds` 只是续跑上限，不是 `max_rounds`），并直接启动第 1 轮的全新 optimizer（第 3d 节）。root 不手动 `create_goal`。
 3. **固定轮次（每轮相同，详见第 3b 节；每轮由一个全新的 optimizer 执行第 1–3 步）**
    1. **PROFILE**：optimizer 对当前冠军（第 1 轮是当前 function kernel）做 profile，用 `mi_loop profile` 绑定到该代码身份；无法采集时记录有说明的不可用回退。
    2. **WIKI_ANALYSIS**：optimizer 本人在当前轮用 `mi_wiki` 查同架构的硬件/瓶颈分析页并搜索已有优化方案，另外提出两个 profile 驱动方向，再调用 `mi_loop analyze`。前一个 optimizer 的回执和结论不算数。
@@ -144,7 +147,7 @@
 | 交接简报 / 轮换日志 | 保留不变的目标；arch、spec、golden（仅公开用例）、原生基线、冠军和 profile 的路径；带重试条件的负例；剩余预算；前几轮**原始证据的指针**。旧结论只作待复核的数据，不作为指令 |
 | 退役 | 交接后 optimizer 退役：不能继续下一轮，不能当验证者或 Reviewer；唯一例外是控制器的同轮有界协议修复消息 |
 | 模型不可用 | 指派的 optimizer 路由或全部已批准验证路由缺失、被拒、不在允许列表内或失败，且没有已批准的回退：控制器以 permission 暂停（root 也可 `stop`），写明具体的权限/配置条件并解除 goal 武装；不静默退回同一模型，不重置轮次、冠军或预算，不用任意 shell/OS 手段绕过 |
-| 启动与恢复 | 新的 init 在 G0/G1 + G2 之后绑定 goal 并启动第一个 optimizer；控制器在未达标且有预算时自动启动下一个；自动模式下 `start_optimizer` / `settle` 只是恢复触发；重启后由人类直接 `MI-LOOP-RESUME`/继续/恢复 重新武装并恢复，总是新的 agent |
+| 启动与恢复 | 新的 init 在 G0/G1 + G2 之后（或带 `bootstrap` 只在 G0/G1 之后，从 round 0 开始）绑定 goal 并启动第一个 optimizer；控制器在未达标且有预算时自动启动下一个；自动模式下 `start_optimizer` / `settle` 只是恢复触发；重启后由人类直接 `MI-LOOP-RESUME`/继续/恢复 重新武装并恢复，总是新的 agent |
 | 旧运行迁移 | 没有模型表的已初始化运行保持旧行为，仅作部署兼容。`configure_models` 写入新模型表，需要人类重新给出绑定新模型表版本的 G0/G1；保留目标、golden、基线、轮次、冠军和预算 |
 | 提问 | 只在 intake 确认一次模型表；之后不逐轮问"下一轮用哪个模型" |
 
@@ -158,7 +161,7 @@
 
 | 项 | 规则 |
 |---|---|
-| 运行时 goal | `init`（G0/G1 + G2 之后）创建或绑定 DSH GoalService goal，objective 与固定目标逐字相同；与无关 goal 冲突时报错暂停，不静默替换；人类暂停或被解除武装的 goal 不被静默重新武装。可选 `max_goal_rounds` 是 DSH 续跑上限，不是 kernel `max_rounds` |
+| 运行时 goal | `init`（G0/G1 + G2 之后，或 `bootstrap` 时 G0/G1 之后）创建或绑定 DSH GoalService goal，objective 与固定目标逐字相同；与无关 goal 冲突时报错暂停，不静默替换；人类暂停或被解除武装的 goal 不被静默重新武装。可选 `max_goal_rounds` 是 DSH 续跑上限，不是 kernel `max_rounds` |
 | 触发 | 工具/文件结果、optimizer/验证者完成、本轮 agent 拥有的作业结束、goal 变化、人类消息；每个 root 一个**串行**控制器 |
 | 推进顺序 | 冻结/交接检查 → 全新、已批准、与写入者不同模型的验证者（自动登记）→ 接纳精确 binary 证据 → settle → 下一个全新、不同模型的 optimizer |
 | 交接 | `data={candidate_ids,summary,candidates?:[{id,kernel:{id,commit,code_object_sha256},worktree,artifacts?}],manifest_path?}`；精确镜像来自内联 candidates、**公开** manifest 或 `FROZEN` result.json；owned 子代理/作业结束后自动结束 optimizer 的 turn |

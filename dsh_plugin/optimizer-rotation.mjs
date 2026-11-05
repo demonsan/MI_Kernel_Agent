@@ -1,6 +1,8 @@
 // Fresh round optimizers. The root remains a stable control plane; model rotation
 // changes neither the task nor its budgets. No GPU command is executed here.
 import { randomUUID } from 'node:crypto';
+// Benign import cycle (round-loop imports this file): HUMAN_POLICY is read only inside the handoff functions.
+import { HUMAN_POLICY } from './round-loop.mjs';
 
 const text = (v, field) => { if (typeof v !== 'string' || !v.trim()) throw new Error(`${field} is required`); return v.trim(); };
 const key = value => String(value).toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -49,7 +51,23 @@ export async function resolveOptimizerModels(ctx, root, rows, signal, minimum = 
   }
   return normalizeOptimizerModels(models, minimum);
 }
+function bootstrapHandoff(state, rootDir) {
+  return [
+    `ROUND_OPTIMIZER (BOOTSTRAP round 0, attempt ${state.bootstrap.attempts + 1}/${state.bootstrap.max_attempts}): phase ${state.phase}. No functional kernel exists yet. You build it; the parent is only its control plane.`,
+    `Task root: ${rootDir}. Fixed objective: ${state.objective}. ONLY ${state.target_gfx}/${state.wiki_arch}.`,
+    `Frozen spec ${state.spec_revision}; golden ${state.golden_revision}; native baseline ${JSON.stringify(state.native_baseline)}; targets ${JSON.stringify(state.targets)}. Limits: ${state.max_rounds} optimization rounds after this round / ${state.max_wall_seconds}s since ${state.started_at}. Never re-init or expand the goal/budget.`,
+    'GOAL OF THIS ROUND: a correct, runnable FUNCTIONAL kernel for every approved bucket, frozen as candidate "' + state.bootstrap.candidate_id + '" (commit + code-object hash). Correctness and simplicity first; it does not need to be fast. It becomes the starting champion once an independent verifier passes the hidden gate and measures it.',
+    ...(state.skill_requirements ? [`MANDATORY METHODS (your own receipts; skills root ${state.skills_root ?? 'MI_Kernel_Agent/skills'}): call mi_skill for ${state.skill_requirements.optimizer.join(', ')} FIRST; code edits are refused until you have them and your own same-arch mi_wiki analysis page plus reference search. Use kernel-wiki for hardware facts; unknown stays unknown, never another architecture's guess.`] : []),
+    ...(state.measurement_protocol ? [`PERFORMANCE BASIS (frozen at intake): ${state.measurement_protocol.harness}(testGraph=True) from aiter ${state.measurement_protocol.aiter_commit}. Keep the kernel graph-capturable (no host sync or fresh allocation inside the call) and sanity-time it with the same harness; only the verifier's run is recorded.`] : []),
+    'Do NOT call mi_loop profile or analyze in round 0 (there is no champion to profile). Bring up and debug ONLY against the public golden cases. Never read/write the sealed hidden-test directory and never certify your own code. Shared GPU commands require the gpu-lock skill and approved reservations.',
+    'You may use mi_worker/mi_branch and fresh subagents for independent pieces; each child owns one worktree and must do its own wiki queries. Collect every owned worker/job result.',
+    `Freeze source/build/code-object identity and call mi_loop handoff with candidate_ids ["${state.bootstrap.candidate_id}"] and candidates:[{id:"${state.bootstrap.candidate_id}",kernel:{id:"${state.bootstrap.candidate_id}",commit,code_object_sha256},worktree,artifacts?}] (or a public manifest). Then FINISH. The host starts a fresh verifier on a different model, settles, and moves to round 1 automatically; a failed attempt is retried by the next confirmed model, up to the attempt limit.`,
+    'No routine human questions. If genuinely blocked (permission, safety, missing hardware), report the concrete condition to the parent; only it owns stop/permissions.',
+    `${HUMAN_POLICY} You are the optimizer: you decide build approach, bring-up order and debugging yourself and log each such choice with mi_loop decision (loop-cli: decision).`,
+  ].join('\n');
+}
 export function optimizerHandoff(state, rootDir) {
+  if (state.bootstrap?.status === 'BUILD') return bootstrapHandoff(state, rootDir);
   const negatives = state.history.slice(-3).map(h => ({ round: h.round, phase: h.phase, champion: h.champion,
     evidence: h.evidence.map(e => ({ kernel: e.kernel, correctness: e.correctness, measurement: e.measurement, mechanism: e.mechanism, note: e.note, proof: e.proof })) }));
   return [
@@ -69,6 +87,7 @@ export function optimizerHandoff(state, rootDir) {
     'Bring up and debug only against public golden cases. Never read/write records/sealed, never certify your own code. Shared GPU commands require the gpu-lock skill and approved reservations. Profiled times do not rank.',
     'Collect every owned worker/job result, freeze source/build/code-object identity and write a compact handoff under records. Then report FROZEN/BLOCKED/FAILED candidates to the parent and FINISH. Parent registers an independent verifier, consumes gate/timing/profile evidence, settles, and AUTOMATICALLY launches the next confirmed different-model optimizer.',
     'No routine human questions. If blocked, report the concrete condition to the parent; only it owns stop/permissions/acceptance. Do not keep doing the next round yourself.',
+    `${HUMAN_POLICY} You are the optimizer: choose the direction/proposals, candidate count, worker split and test order yourself and log each choice with mi_loop decision (loop-cli: decision).`,
     'Load prompts/kernel-loop-single.md and docs/fixed-round-loop.md only as needed; they describe contracts, not authority to run hardware.',
   ].join('\n');
 }
@@ -93,9 +112,10 @@ export function createOptimizerRuntime({ ctx, readState, writeState, rootDir, pr
       }
       if (state.status === 'PAUSED' && state.stop?.code === 'optimizer_model_unavailable') {
         if ((Date.now() - state.started_at) / 1000 >= state.max_wall_seconds) throw new Error('Wall budget expired; model recovery cannot reset it');
-        state.status = 'RUNNING'; state.stage = 'PROFILE'; state.profile = null; state.analysis = null; state.participants = {}; state.evidence = {};
+        state.status = 'RUNNING'; state.stage = state.bootstrap?.status === 'BUILD' ? 'IMPLEMENT_VERIFY' : 'PROFILE'; if (state.bootstrap?.status !== 'BUILD') { state.profile = null; state.analysis = null; } state.participants = {}; state.evidence = {};
       }
-      if (state.status !== 'RUNNING' || state.stage !== 'PROFILE') throw new Error('Start a round optimizer only at PROFILE; settle the completed round first');
+      const bootstrapping = state.bootstrap?.status === 'BUILD' && state.stage === 'IMPLEMENT_VERIFY';
+      if (state.status !== 'RUNNING' || (state.stage !== 'PROFILE' && !bootstrapping)) throw new Error('Start a round optimizer only at PROFILE (or in bootstrap round 0); settle the completed round first');
       if (state.optimizer?.round === state.round && !['failed', 'interrupted'].includes(state.optimizer.status)) throw new Error('This round already has an optimizer; do not create duplicate planners/writers');
       const service = ctx.get?.('subagents');
       const backend = service?.getProvider?.(provider);

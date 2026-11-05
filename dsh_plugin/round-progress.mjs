@@ -23,7 +23,7 @@ import { gitSafe } from './worktree.mjs';
 export const PROGRESS_VERSION = 1;
 export const MUTATION_TOOLS = ['write', 'edit'];
 export const MUTATION_STATUSES = ['modified', 'unchanged', 'missing-after-success', 'failed'];
-const PHASE_ORDER = { stage1: 1, stage2: 2 };
+const PHASE_ORDER = { 'stage1-bootstrap': 0.5, stage1: 1, stage2: 2 };
 const ROUND_FILE = /^[A-Za-z0-9_-]+-r\d{4,}\.json$/;
 const REV = /^(?!-)[A-Za-z0-9._/^~-]{1,200}$/;
 const MAX_CHANGED_FILES = 200;
@@ -179,10 +179,10 @@ function applySettlement(ctx, rec, h, prevChampion) {
   const evidence = h.evidence ?? [];
   rec.settlement = { settled_at: Number.isFinite(h.settled_at) ? iso(h.settled_at) : null, met: Boolean(h.met), champion_before: before,
     champion_after: champion, champion_changed: changed,
-    outcome: h.outcome === 'protocol-incomplete' ? 'protocol-incomplete (not a performance negative)' : h.met ? 'MET' : changed === true ? 'champion-updated' : changed === false ? 'champion-kept' : 'champion-change-unknown',
+    outcome: h.bootstrap && h.outcome === 'baseline-established' ? (h.met ? 'MET' : 'baseline-established') : h.bootstrap && h.outcome === 'baseline-failed' ? 'baseline-failed' : h.outcome === 'protocol-incomplete' ? 'protocol-incomplete (not a performance negative)' : h.met ? 'MET' : changed === true ? 'champion-updated' : changed === false ? 'champion-kept' : 'champion-change-unknown',
     note: h.note ?? null,
     evidence_count: evidence.length, valid_count: evidence.filter(e => e.correctness === 'PASS' && e.measurement === 'VALID').length };
-  rec.status = h.outcome === 'protocol-incomplete' ? 'SETTLED-INCONCLUSIVE' : h.met ? 'SETTLED-MET' : 'SETTLED';
+  rec.status = h.outcome === 'protocol-incomplete' ? 'SETTLED-INCONCLUSIVE' : h.bootstrap && h.outcome === 'baseline-failed' ? 'SETTLED-FAILED' : h.met ? 'SETTLED-MET' : 'SETTLED';
   track(ctx, rec, 'settlement', `${rec.settlement.outcome}|${champion?.id}@${champion?.commit}`, 'history');
   track(ctx, rec, 'status', rec.status, 'history');
 }
@@ -306,6 +306,7 @@ function displayPath(rootDir, p) {
 function renderMarkdown(rootDir, index, rounds) {
   const c = index.current ?? {};
   const all = sortedRounds(rounds);
+  const currentKey = (index.rounds ?? []).find(x => x.is_current)?.key ?? (index.current ? roundKey(c.phase, c.round) : null);
   const lines = [
     `# Round progress — ${index.root_id}`,
     '',
@@ -318,11 +319,11 @@ function renderMarkdown(rootDir, index, rounds) {
     '| Phase | Round | Status | Stage | Optimizer | Profile | Proposals | Candidates frozen/total | Files modified (writes) | Failed writes | Evidence pass/fail/inc (valid timing) | Decision |',
     '|---|---|---|---|---|---|---|---|---|---|---|---|',
     ...all.map(r => {
-      const s = summarizeRound(r, index.current ? roundKey(c.phase, c.round) : null);
+      const s = summarizeRound(r, currentKey);
       return `| ${cell(s.phase)} | ${s.round}${s.is_current ? ' (current)' : ''} | ${cell(s.status)} | ${cell(s.stage)} | ${cell(s.optimizer_models.join(', ') || null)} | ${cell(s.profile_status)} | ${s.proposals} | ${s.candidates.frozen}/${s.candidates.total} | ${s.mutations.files_modified} (${s.mutations.modified}) | ${s.mutations.failed} | ${s.evidence.pass}/${s.evidence.fail}/${s.evidence.inconclusive} (${s.evidence.valid_timing}) | ${cell(s.decision)} |`;
     }),
   ];
-  const cur = rounds.get(roundKey(c.phase, c.round));
+  const cur = rounds.get(currentKey);
   const cands = Object.values(cur?.candidates ?? {});
   if (cands.length) {
     lines.push('', `## Candidates — ${cur.phase} round ${cur.round}`, '',
@@ -348,7 +349,8 @@ function persist(ctx, rootDir, state, before) {
     atomicWrite(join(paths.rounds, rec.file), `${JSON.stringify(rec, null, 1)}\n`);
     changed.push(rec.key);
   }
-  const currentKey = roundKey(state.phase, state.round);
+  const liveBootstrapAttempt = state.bootstrap?.status === 'BUILD' && state.round === 0 ? (state.history ?? []).filter(h => h?.bootstrap).length + 1 : null;
+  const currentKey = liveBootstrapAttempt ? roundKey(`${state.phase}-bootstrap`, liveBootstrapAttempt) : roundKey(state.phase, state.round);
   index.current = currentProjection(state);
   index.rounds = sortedRounds(rounds).map(r => summarizeRound(r, currentKey));
   let indexChanged = false;
@@ -447,10 +449,13 @@ export function syncRoundProgress(rootDir, state, registry, opts = {}) {
   const settledKeys = new Set();
   const pendingOptimizers = new Map();
   let prevChampion = null;
+  let bootstrapAttempts = 0;
   for (const h of history) {
     if (!Number.isFinite(h?.round)) continue;
-    const phase = h.phase ?? state.phase;
-    const rec = ensureRound(ctx, phase, h.round, Number.isFinite(h.settled_at) ? iso(h.settled_at) : ctx.at);
+    // Each bootstrap attempt (round 0) is its own record so retries never overwrite each other.
+    const phase = h.bootstrap ? `${h.phase ?? state.phase}-bootstrap` : (h.phase ?? state.phase);
+    const roundNo = h.bootstrap ? ++bootstrapAttempts : h.round;
+    const rec = ensureRound(ctx, phase, roundNo, Number.isFinite(h.settled_at) ? iso(h.settled_at) : ctx.at);
     settledKeys.add(rec.key);
     if (h.optimizer) collectOptimizer(pendingOptimizers, rec.key, h.optimizer);
     applyProfile(ctx, rec, h.profile, 'history');
@@ -459,7 +464,8 @@ export function syncRoundProgress(rootDir, state, registry, opts = {}) {
     applySettlement(ctx, rec, h, prevChampion);
     prevChampion = h.champion ?? prevChampion;
   }
-  const rec = ensureRound(ctx, state.phase, state.round, ctx.at);
+  const liveBootstrap = state.bootstrap?.status === 'BUILD' && state.round === 0;
+  const rec = liveBootstrap ? ensureRound(ctx, `${state.phase}-bootstrap`, bootstrapAttempts + 1, ctx.at) : ensureRound(ctx, state.phase, state.round, ctx.at);
   const settled = settledKeys.has(rec.key);
   if (!settled && !rec.champion_at_start) rec.champion_at_start = kernelOf(state.champion);
   rec.stage = state.stage ?? null;
@@ -472,7 +478,7 @@ export function syncRoundProgress(rootDir, state, registry, opts = {}) {
     for (const e of Object.values(state.evidence ?? {})) applyEvidence(ctx, rec, e, 'state');
   }
   for (const o of state.optimizer_history ?? []) {
-    if (o?.phase && Number.isFinite(o.round)) collectOptimizer(pendingOptimizers, roundKey(o.phase, o.round), o);
+    if (o?.phase && Number.isFinite(o.round) && !(state.bootstrap && o.round === 0)) collectOptimizer(pendingOptimizers, roundKey(o.phase, o.round), o);
   }
   if (state.optimizer?.phase === state.phase && state.optimizer?.round === state.round) collectOptimizer(pendingOptimizers, rec.key, state.optimizer);
   applyOptimizers(ctx, pendingOptimizers);

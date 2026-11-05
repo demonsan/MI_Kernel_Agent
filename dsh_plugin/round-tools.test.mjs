@@ -113,6 +113,28 @@ test('fixed-round tools are scoped, require human init, gate all participants, a
   assert.equal(JSON.parse(readFileSync(loopPath(f.dir, 'main'), 'utf8')).objective, f.config.objective);
 });
 
+test('DSH: ask_user_question denial carries HUMAN_POLICY; mi_loop decision logs root/verifier choices, refuses workers and state edits', async t => {
+  const { HUMAN_POLICY, decisionsPath } = await import('./round-loop.mjs');
+  const f = fixture(t); await f.tick();
+  await f.call(f.root, 'mi_loop', { action: 'init', data: f.config });
+  const denial = (await f.gate(f.root, 'ask_user_question', { questions: [{ id: 'q', question: 'retry or next model?' }] })).reason;
+  assert.match(denial, /^Fixed loop: no routine human questions.*Continue /); assert.ok(denial.includes(HUMAN_POLICY)); assert.match(denial, /mi_loop decision/);
+  assert.ok(f.contexts.get('main').text().includes(HUMAN_POLICY), 'root context carries the policy');
+  const before = readFileSync(loopPath(f.dir, 'main'), 'utf8');
+  const out = await f.call(f.root, 'mi_loop', { action: 'decision', data: { topic: 'retry', chosen: 'next confirmed model', options: ['same', 'next confirmed model'], why: 'protocol: rotation' } });
+  assert.equal(out.count, 1); assert.equal(out.logged.role, 'root'); assert.equal(out.logged.round, 1);
+  assert.equal(readFileSync(loopPath(f.dir, 'main'), 'utf8'), before, 'a decision does not change the loop state');
+  await assert.rejects(() => f.call(f.root, 'mi_loop', { action: 'decision', data: { topic: 'x' } }), /decision.chosen is required/);
+  const worker = await f.child('worker-d');
+  await assert.rejects(() => f.call(worker, 'mi_loop', { action: 'decision', data: { topic: 't', chosen: 'c' } }), /worker reports its choice/);
+  const verifier = await f.child('verifier-d');
+  await f.call(f.root, 'mi_loop', { action: 'register_verifier', data: { session_id: verifier.id } });
+  assert.equal((await f.call(verifier, 'mi_loop', { action: 'decision', data: { topic: 'case order', chosen: 'large first', options: 'small|large first' } })).count, 2);
+  const rows = readFileSync(decisionsPath(f.dir, 'main'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
+  assert.deepEqual(rows.map(r => [r.actor, r.role, r.topic]), [['main', 'root', 'retry'], ['verifier-d', 'verifier', 'case order']]);
+  assert.deepEqual(rows[1].options, ['small', 'large first']);
+});
+
 test('fixed loop init accepts only host-attested human approval, not an agent relay', async t => {
   const f = fixture(t); f.events[1].data.source = { kind: 'agent-message' }; await f.tick();
   await assert.rejects(() => f.call(f.root, 'mi_loop', { action: 'init', data: f.config }), /Human G0\/G1/);

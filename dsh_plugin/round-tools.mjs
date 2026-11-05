@@ -1,6 +1,6 @@
 // Scoped DSH adapters: root controls immutable state; a fresh confirmed optimizer authors each round.
 import { LOOP_ACTIONS, initLoop, saveLoop, retrieveWiki, recordWiki, handleLoopAction,
-  conciseStatus, validateInitExtras, persistWikiAnswer, readSkill, recordSkill, skillRequirements, skillNeeds } from './round-loop.mjs';
+  conciseStatus, validateInitExtras, persistWikiAnswer, readSkill, recordSkill, skillRequirements, skillNeeds, appendDecision, participantRole } from './round-loop.mjs';
 import { rotationEnabled, isCurrentOptimizer, isOptimizerAuthor } from './optimizer-rotation.mjs';
 import { resolve } from 'node:path';
 
@@ -27,7 +27,7 @@ export function roundTools({ root, owner, ctx, rootDir, wikiRoot, stateOf, appro
   };
   return [{
     name: 'mi_loop',
-    description: 'Fixed rounds with intake-confirmed model rotation. init (root, after human G0/G1 + functional G2) data: objective,target_gfx,spec_revision,golden_revision,'
+    description: 'Fixed rounds with intake-confirmed model rotation. init (root, after human G0/G1; with a verified functional kernel, or with bootstrap) data: objective,target_gfx,spec_revision,golden_revision,bootstrap? (true or {max_attempts}: NO functional kernel yet; omit functional_kernel/functional_latency_ns and round 0 builds it with a fresh optimizer plus an independent verifier; targets[].baseline_ns may then be omitted and is measured; a pinned native_baseline must be measured and reported as native_latency_ns),'
       + 'functional_kernel:{id,commit,code_object_sha256},targets:[{bucket,baseline_ns,max_ns,weight?}],max_rounds,max_wall_seconds,'
       + 'optimizer_models:[at least TWO {provider,model,model_identity?,reasoning_effort?}],verification_models?:[{provider,model,model_identity?,reasoning_effort?}],native_baseline?,functional_latency_ns?,architecture_review_after?,min_improvement_fraction?,reference_source_roots?,reference_read_limit?,measurement_protocol?:{harness:"aiter.test_common.perftest",testGraph:true,aiter_commit,num_iters?,num_warmup?,num_rotate_args?,profile_warm_iters?} (the frozen performance-ranking basis). '
       + 'init automatically creates/binds the actual runtime goal and starts a FRESH optimizer. The automatic driver tracks edits, verifies/settles/rotates without root model tool calls. progress shows durable per-round state; resume requires a direct human request. Root controls goal/permissions only. Assigned optimizer alone calls profile/analyze/handoff. '
@@ -35,9 +35,10 @@ export function roundTools({ root, owner, ctx, rootDir, wikiRoot, stateOf, appro
       + 'profile_directions:[exactly TWO {id,mechanism_family,mechanism,profile_observation,expected_effect,falsifier,resource_tradeoff,difference_from_wiki,wiki_ids,status:"proposed"|"needs-diagnosis",diagnostic_next?}],structure_review?,external_gap?,reference_question?}. '
       + 'handoff data:{candidate_ids,summary,candidates?:[{id,kernel:{id,commit,code_object_sha256},worktree,artifacts?}],manifest_path?}: collect owned workers/jobs and freeze before finishing. '
       + 'Root register_verifier data:{session_id}: fresh nonauthor direct child on a model different from the current optimizer. '
-      + 'record_evidence only verifier data:{round,spec_revision,golden_revision,kernel,correctness,measurement,mechanism,latency_ns,evidence_path,measurement_log? (required for VALID when measurement_protocol is pinned: raw perftest(testGraph=True) output),profile_path?,profile_unavailable?,note?}. '
+      + 'record_evidence only verifier data:{round,spec_revision,golden_revision,kernel,correctness,measurement,mechanism,latency_ns,native_latency_ns? (bootstrap with a pinned native_baseline: per-bucket timing from the same harness),evidence_path,measurement_log? (required for VALID when measurement_protocol is pinned: raw perftest(testGraph=True) output),profile_path?,profile_unavailable?,note?}. '
       + 'Root settle waits for optimizer completion and independent evidence, then AUTOMATICALLY spawns a NEW DIFFERENT confirmed model if unmet. '
       + 'configure_models (root) data:{optimizer_models,verification_models?}, requires renewed human G0/G1 for old-run migration and never resets goal/round/budgets. start_optimizer is boundary/recovery only. '
+      + 'decision (root, round optimizer, registered verifier) data:{topic,chosen,options?,why?}: log a choice you decided yourself (direction, retry, test order, conservative spec reading) to records/single-loop/<root>/decisions.jsonl instead of asking the human. '
       + 'status read-only; stop (root) data:{reason:"permission"|"safety"|"budget"|"human_pause",detail}. Keep the root runtime goal active with the same pinned objective. MET is not G5/G7.',
     parameters: { type: 'object', additionalProperties: false, required: ['action'], properties: {
       action: { type: 'string', enum: LOOP_ACTIONS }, data: { type: 'object', properties: {}, additionalProperties: true },
@@ -47,7 +48,7 @@ export function roundTools({ root, owner, ctx, rootDir, wikiRoot, stateOf, appro
       const id = actor(exec);
       let state = stateOf(root);
       const optimizerAction = isCurrentOptimizer(state, id) && ['profile', 'analyze', 'handoff'].includes(args.action);
-      if (!isRoot() && !optimizerAction && !['status', 'record_evidence'].includes(args.action)) throw new Error('Only the main loop root controls goal/round/models; only the assigned optimizer profiles/analyzes');
+      if (!isRoot() && !optimizerAction && !['status', 'record_evidence', 'decision'].includes(args.action)) throw new Error('Only the main loop root controls goal/round/models; only the assigned optimizer profiles/analyzes');
       if (isRoot() && rotationEnabled(state) && ['profile', 'analyze', 'handoff'].includes(args.action)) throw new Error('Root is a lightweight controller; the assigned fresh optimizer does the actual optimization');
       if (optimizerAction && owner.options && (owner.options.provider !== state.optimizer.provider || owner.options.model !== state.optimizer.model)) throw new Error('Live optimizer route changed from the intake-confirmed assignment');
       const data = args.data ?? {};
@@ -87,6 +88,12 @@ export function roundTools({ root, owner, ctx, rootDir, wikiRoot, stateOf, appro
       if (!state) {
         if (args.action === 'status') return { initialized: false, next_action: 'After functional G2 + human G0/G1, initialize fixed targets AND the confirmed optimizer model table.' };
         throw new Error('No fixed goal: initialize after the functional baseline');
+      }
+      if (args.action === 'decision') {
+        const role = participantRole(state, id, String(root.id));
+        if (role === 'worker') throw new Error('Only the root, a round optimizer or a registered verifier logs loop decisions; a worker reports its choice to its optimizer');
+        const out = appendDecision(rootDir(root), state, id, role, data);
+        return { logged: out.logged, count: out.count };
       }
       if (args.expected_revision !== undefined && args.expected_revision !== state.revision) throw new Error('Stale loop revision; read status and reconcile feedback');
       if (args.action === 'resume') {
