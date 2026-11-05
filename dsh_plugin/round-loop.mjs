@@ -1,12 +1,42 @@
 // Fixed-round, wiki-grounded optimization loop. CPU-only bookkeeping and retrieval;
 // no GPU execution, no self-certification, no new task DAG. Opt in via mi_loop init.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { normalizeOptimizerModels, rotationEnabled, isCurrentOptimizer, isOptimizerAuthor } from './optimizer-rotation.mjs';
 
-export const LOOP_ACTIONS = ['init', 'configure_models', 'start_optimizer', 'profile', 'analyze', 'handoff', 'register_verifier', 'record_evidence', 'settle', 'status', 'progress', 'resume', 'stop'];
+export const LOOP_ACTIONS = ['init', 'configure_models', 'start_optimizer', 'profile', 'analyze', 'handoff', 'register_verifier', 'record_evidence', 'settle', 'status', 'progress', 'resume', 'stop', 'decision'];
 export const STOP_REASONS = ['permission', 'safety', 'budget', 'human_pause'];
+/** When the human is involved, and what every agent decides (and logs) itself. One text for every host. */
+export const HUMAN_POLICY = 'HUMAN POLICY. Ask the human ONLY at: (a) G0/G1 intake or re-approval of a material change to goal/spec/golden/targets/budgets/model table/measurement protocol; '
+  + '(b) hard stops `stop --reason permission|safety|budget|human_pause` (incl. bootstrap-baseline-failed, approved model unavailable); '
+  + '(c) G5, corpus admission, Stage2/Phase-2 entry, G7, any push/PR/publish; '
+  + "(d) beyond granted authority (other tenants' jobs, hardware/global state, credentials, installs, reboots, new machines). "
+  + 'Decide ALL else and LOG it with `decision`: direction/proposal (wiki + two profile directions: top effect on worst-target bucket, clearest falsifier, lowest cost/risk; tie: cheapest falsifier), '
+  + 'candidate count, worker split, test order, continuing after no-gain/architecture review, debugging in budget, retries, tool failures, model fallback within the confirmed table, '
+  + 'ambiguous spec (most conservative reading of frozen spec/golden; log assumption + test; ask only if goal/spec/targets change). '
+  + 'A question the protocol answers is a violation: log, proceed. While RUNNING never end a turn with a question; end only when `next` says done/stopped; the only way to ask is `stop` with concrete detail. '
+  + 'Optimizer decides direction; root decides process (retry, next model) from `next`; neither asks.';
+const QUESTION_TOOLS = new Set(['ask_user_question', 'askuserquestion']);
+/** DSH ask_user_question and Claude Code AskUserQuestion are the same thing to the loop. */
+export const isQuestionTool = tool => QUESTION_TOOLS.has(String(tool ?? '').toLowerCase());
+export function decisionsPath(rootDir, rootId) { return join(dirname(loopPath(rootDir, rootId)), 'decisions.jsonl'); }
+export function countDecisions(rootDir, rootId) {
+  const file = decisionsPath(rootDir, rootId);
+  return existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(l => l.trim()).length : 0;
+}
+/** Append one autonomous decision (JSON line) beside state.json; the loop state itself is not changed. */
+export function appendDecision(rootDir, state, actorId, role, data, now = Date.now()) {
+  const topic = required(data?.topic, 'decision.topic'), chosen = required(data?.chosen, 'decision.chosen');
+  const options = data.options === undefined || data.options === null ? []
+    : (Array.isArray(data.options) ? data.options : String(data.options).split('|')).map(o => String(o).trim()).filter(Boolean);
+  const row = { actor: String(actorId), role, round: state.round, phase: state.phase, ts: new Date(now).toISOString(), topic, options, chosen,
+    why: typeof data.why === 'string' ? data.why.trim() : '' };
+  const file = decisionsPath(rootDir, state.root_id);
+  mkdirSync(dirname(file), { recursive: true });
+  appendFileSync(file, `${JSON.stringify(row)}\n`, 'utf8');
+  return { logged: row, count: countDecisions(rootDir, state.root_id), file };
+}
 const ARCH = { gfx940: 'mi300', gfx941: 'mi300', gfx942: 'mi300', gfx950: 'mi350', gfx1250: 'mi400' };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const required = (v, name) => { if (typeof v !== 'string' || !v.trim()) throw new Error(`${name} is required`); return v.trim(); };
@@ -37,6 +67,7 @@ export function initLoop(config, rootId, approval, now = Date.now()) {
   validateInitExtras(config ?? {});
   const gfx = required(config?.target_gfx, 'target_gfx');
   if (!ARCH[gfx]) throw new Error(`Unsupported target_gfx ${gfx}; do not substitute another architecture.`);
+  const boot = validateBootstrap(config.bootstrap);
   const targets = config.targets;
   if (!Array.isArray(targets) || !targets.length) throw new Error('targets must contain every approved workload bucket');
   const seen = new Set();
@@ -44,26 +75,28 @@ export function initLoop(config, rootId, approval, now = Date.now()) {
     const bucket = required(t.bucket, 'target.bucket');
     if (seen.has(bucket)) throw new Error(`Duplicate bucket ${bucket}`);
     seen.add(bucket);
-    return { bucket, baseline_ns: positive(t.baseline_ns, 'baseline_ns'), max_ns: positive(t.max_ns, 'max_ns'), weight: t.weight === undefined ? 1 : positive(t.weight, 'weight') };
+    return { bucket, baseline_ns: boot && (t.baseline_ns === undefined || t.baseline_ns === null) ? null : positive(t.baseline_ns, 'baseline_ns'), max_ns: positive(t.max_ns, 'max_ns'), weight: t.weight === undefined ? 1 : positive(t.weight, 'weight') };
   });
   const max = positive(config.max_rounds, 'max_rounds');
   if (!Number.isSafeInteger(max)) throw new Error('max_rounds must be an integer');
-  const kernel = kernelIdentity(config.functional_kernel);
+  const kernel = boot ? { id: 'unbuilt', commit: 'unbuilt', code_object_sha256: 'unbuilt' } : kernelIdentity(config.functional_kernel);
   if (config.phase !== undefined && !['stage1', 'stage2'].includes(config.phase)) throw new Error('phase must be stage1 or stage2');
   return { version: 1, revision: 1, root_id: String(rootId), phase: config.phase ?? 'stage1', approval,
     objective: required(config.objective, 'objective'), target_gfx: gfx, wiki_arch: ARCH[gfx],
     spec_revision: required(config.spec_revision, 'spec_revision'), golden_revision: required(config.golden_revision, 'golden_revision'),
-    native_baseline: config.native_baseline ? kernelIdentity(config.native_baseline) : kernel,
-    champion: kernel, champion_ns: Object.fromEntries(pinned.map(t => [t.bucket, config.functional_latency_ns ? positive(config.functional_latency_ns[t.bucket], `functional_latency_ns.${t.bucket}`) : t.baseline_ns])), targets: pinned,
+    native_baseline: config.native_baseline ? kernelIdentity(config.native_baseline) : (boot ? null : kernel),
+    champion: kernel, champion_ns: boot ? {} : Object.fromEntries(pinned.map(t => [t.bucket, config.functional_latency_ns ? positive(config.functional_latency_ns[t.bucket], `functional_latency_ns.${t.bucket}`) : t.baseline_ns])), targets: pinned,
+    bootstrap: boot ? { status: 'BUILD', attempts: 0, max_attempts: boot.max_attempts, candidate_id: BOOTSTRAP_CANDIDATE, native_required: Boolean(config.native_baseline) } : null,
     max_rounds: max, max_wall_seconds: positive(config.max_wall_seconds, 'max_wall_seconds'),
     architecture_review_after: config.architecture_review_after ?? 3,
     min_improvement_fraction: config.min_improvement_fraction ?? 0,
-    started_at: now, round: 1, stage: 'PROFILE', status: 'RUNNING', no_gain_rounds: 0,
+    started_at: now, round: boot ? 0 : 1, stage: boot ? 'IMPLEMENT_VERIFY' : 'PROFILE', status: 'RUNNING', no_gain_rounds: 0,
     reference_source_roots: (config.reference_source_roots ?? []).map(p => resolve(required(p, 'reference source root'))),
     reference_read_limit: config.reference_read_limit ?? 4, reference_reads: 0,
     measurement_protocol: validateMeasurementProtocol(config.measurement_protocol), skill_requirements: config.skill_requirements ?? null, skills_root: config.skills_root ?? null,
     max_goal_rounds: config.max_goal_rounds, optimizer_models: config.optimizer_models ? normalizeOptimizerModels(config.optimizer_models) : undefined, verification_models: config.verification_models ?? null, optimizer: null, optimizer_history: [],
-    participants: {}, verifier_ids: [], evidence: {}, history: [], profile: null, analysis: null };
+    participants: {}, verifier_ids: [], evidence: {}, history: [], profile: null,
+    analysis: boot ? { summary: 'Bootstrap round 0: build and freeze the functional kernel', bootstrap: true, profile_directions: [], proposals: [{ id: BOOTSTRAP_CANDIDATE, origin: 'wiki', mechanism: 'functional baseline kernel from the approved spec', expected_effect: 'correct and measurable baseline', falsifier: 'public golden or hidden gate fails', wiki_ids: [] }] } : null };
 }
 function artifact(path, rootDir) {
   const file = isAbsolute(path ?? '') ? path : resolve(rootDir, required(path, 'artifact path'));
@@ -75,6 +108,7 @@ export function requireStage(state, stage) {
 }
 export function nextAction(s) {
   if (s.status !== 'RUNNING') return s.status === 'MET' ? (s.phase === 'stage2' ? 'G6 review of ATOM call-path golden alignment, then human G7; MET is not release authorization' : 'checkpoint review then human G5; MET is not acceptance') : 'report the exact stop condition';
+  if (s.bootstrap?.status === 'BUILD') return 'BOOTSTRAP round 0: the assigned fresh optimizer builds and freezes the functional kernel (public golden only), then an independent verifier establishes hidden-golden correctness and the perftest baseline; no profile/analyze yet';
   return { PROFILE: 'profile the current champion (or bind its already captured profile)', WIKI_ANALYSIS: 'mi_wiki analysis + reference retrieval, then mi_loop analyze with two extra profile-derived directions', IMPLEMENT_VERIFY: 'implement distinct proposals, independent verification/profile, then mi_loop settle; no routine human question' }[s.stage];
 }
 export function recordProfile(state, data, rootDir) {
@@ -292,7 +326,12 @@ export function recordEvidence(state, actorId, data, rootDir) {
   const measured = {};
   if (data.measurement === 'VALID') {
     for (const t of state.targets) measured[t.bucket] = positive(data.latency_ns?.[t.bucket], `latency_ns.${t.bucket}`);
-    if (!data.profile_path && (typeof data.profile_unavailable !== 'string' || !data.profile_unavailable.trim())) throw new Error('Verified candidate needs a profile artifact or a concrete unavailable reason bound to evidence_path');
+    if (state.bootstrap?.status !== 'BUILD' && !data.profile_path && (typeof data.profile_unavailable !== 'string' || !data.profile_unavailable.trim())) throw new Error('Verified candidate needs a profile artifact or a concrete unavailable reason bound to evidence_path');
+  }
+  let nativeMeasured = null;
+  if (state.bootstrap?.status === 'BUILD' && state.bootstrap.native_required && data.measurement === 'VALID') {
+    nativeMeasured = {};
+    for (const t of state.targets) nativeMeasured[t.bucket] = positive(data.native_latency_ns?.[t.bucket], `native_latency_ns.${t.bucket} (the pinned native baseline measured with the same harness)`);
   }
   const proof = artifact(data.evidence_path, rootDir);
   let measurementLog = null;
@@ -302,12 +341,48 @@ export function recordEvidence(state, actorId, data, rootDir) {
   }
   const profile = data.profile_path ? artifact(data.profile_path, rootDir) : null;
   state.evidence[kernel.id] = { actor_id: actorId, round: state.round, kernel, correctness: data.correctness,
-    measurement: data.measurement, mechanism: data.mechanism, latency_ns: measured, proof, profile, measurement_log: measurementLog,
+    measurement: data.measurement, mechanism: data.mechanism, latency_ns: measured, native_latency_ns: nativeMeasured, proof, profile, measurement_log: measurementLog,
     profile_unavailable: data.profile_unavailable, note: data.note ?? '' };
   state.revision += 1;
 }
+function settleBootstrap(state, now) {
+  const b = state.bootstrap, evidence = Object.values(state.evidence);
+  if (!evidence.length) throw new Error('No independent evidence: run the verifier; a built binary or worker signal is not a verdict');
+  const e = state.evidence[b.candidate_id];
+  const ok = Boolean(e && e.correctness === 'PASS' && e.measurement === 'VALID' && (!b.native_required || e.native_latency_ns));
+  const optimizerCopy = state.optimizer ? { ...state.optimizer } : undefined, analysisCopy = state.analysis;
+  if (state.optimizer) { state.last_optimizer_model = state.optimizer.model_identity; state.last_optimizer_index = state.optimizer.index; state.previous_round_model = state.optimizer.model_identity; }
+  const expired = (now - state.started_at) / 1000 >= state.max_wall_seconds;
+  const reset = () => { state.evidence = {}; state.participants = {}; state.optimizer = null; state.reference_reads = 0; state.author_model_routes = []; };
+  let met = false;
+  if (ok) {
+    state.champion = e.kernel; state.champion_ns = e.latency_ns;
+    if (!state.native_baseline) state.native_baseline = e.kernel; // native comparison equals the functional kernel unless a separate native baseline was pinned
+    for (const t of state.targets) t.baseline_ns = b.native_required ? e.native_latency_ns[t.bucket] : e.latency_ns[t.bucket];
+    b.status = 'DONE'; b.established_at = now; b.kernel = e.kernel;
+    met = state.targets.every(t => e.latency_ns[t.bucket] <= t.max_ns);
+  } else b.attempts += 1;
+  // The entry records the state AFTER the decision, like an ordinary round.
+  state.history.push({ round: 0, phase: state.phase, bootstrap: true, optimizer: optimizerCopy, profile: null, analysis: analysisCopy, evidence,
+    champion: state.champion, met, outcome: ok ? 'baseline-established' : 'baseline-failed', settled_at: now });
+  if (ok) {
+    if (met) { state.status = 'MET'; state.stage = 'REVIEW'; }
+    else if (state.max_rounds < 1 || expired) { state.status = 'BUDGET_EXHAUSTED'; state.stage = 'STOP'; }
+    else { state.round = 1; state.stage = 'PROFILE'; state.profile = null; state.analysis = null; reset(); }
+  } else if (expired) { state.status = 'BUDGET_EXHAUSTED'; state.stage = 'STOP'; }
+  else if (b.attempts >= b.max_attempts) {
+    state.status = 'PAUSED'; state.stage = 'STOP';
+    state.stop = { reason: 'budget', code: 'bootstrap-baseline-failed', detail: `The functional baseline was not established after ${b.attempts} bootstrap attempts on different models. Review the evidence; resolving this needs a renewed human decision, not a silent retry.` };
+  } else reset(); // another fresh optimizer on a different model retries round 0
+  state.revision += 1;
+  return { status: state.status, round: state.round, next_action: nextAction(state), champion: state.champion, bootstrap: { status: b.status, attempts: b.attempts, outcome: ok ? 'baseline-established' : 'baseline-failed' } };
+}
 export function settleLoop(state, now = Date.now()) {
   requireStage(state, 'IMPLEMENT_VERIFY');
+  if (state.bootstrap?.status === 'BUILD') {
+    if (rotationEnabled(state) && !['finished', 'failed'].includes(state.optimizer?.status)) throw new Error('Wait for the bootstrap optimizer to finish and collect its owned jobs before settling; no human vote');
+    return settleBootstrap(state, now);
+  }
   if (rotationEnabled(state) && !['finished', 'failed'].includes(state.optimizer?.status)) throw new Error('Wait for the round optimizer to finish and collect its owned jobs before settling/rotating; no human vote');
   const evidence = Object.values(state.evidence);
   if (!evidence.length) throw new Error('No independent evidence: run the verifier; FROZEN or a worker signal is not a verdict');
@@ -347,7 +422,8 @@ export function roundDenial(state, actorId, role, tool, args, cwd, staleRound, a
   const gate = `Round ${state.round} ${state.target_gfx}/${state.wiki_arch} wiki gate: ${needs.join('; ')}. Use mi_wiki yourself; old-round, another agent's lookups and skill loading do not count.`;
   if (active && ['spawn_teammate', 'replace_teammate', 'team_task_create', 'mi_design_round', 'mi_candidate_pipeline', 'mi_correctness_debug_round'].includes(tool)) return 'Fixed single loop: do not rebuild a role/task DAG. Use current-round proposals and mi_worker + fresh subagent for independent directions.';
   if (active && tool === 'subagent_fork') return 'Use a fresh subagent with the compact approved goal/profile/wiki packet; do not duplicate the main context or fork the author as a verifier.';
-  if (active && tool === 'ask_user_question') return 'Fixed loop: no routine human questions while approved work remains. Continue ' + nextAction(state) + '. Only a genuine permission/safety/budget/human_pause condition permits mi_loop stop, then ask.';
+  if (active && isQuestionTool(tool)) return 'Fixed loop: no routine human questions while approved work remains. Continue ' + nextAction(state) + '. Only a genuine permission/safety/budget/human_pause condition permits mi_loop stop, then ask. '
+    + HUMAN_POLICY + ' Log the choice you would have asked about with mi_loop decision {topic,chosen,options?,why} (loop-cli: decision --topic T --chosen C [--options a|b] [--why W]), then proceed.';
   if (state.status !== 'MET' && tool === 'update_goal' && args?.action === 'complete') return 'Numeric loop targets are not MET; continue the fixed round instead of completing the runtime goal.';
   if (tool === 'update_goal' && args?.action === 'edit' && args?.objective !== state.objective) return 'The accepted goal is pinned; scope/target changes need human reapproval, not a reference-code side quest.';
   if (active && tool === 'create_goal' && args?.objective !== state.objective) return 'Runtime goal must equal the pinned loop objective; do not replace it with a short-term reference-code investigation.';
@@ -415,13 +491,15 @@ export function renderLoop(state, actorId, role = 'root') {
   const needs = receiptNeeds(state, actorId, role);
   return [
     `Fixed kernel loop: goal="${state.objective}"; target=${state.target_gfx}/${state.wiki_arch}; round ${state.round}/${state.max_rounds}; ${state.status}/${state.stage}.`,
-    `Pinned spec=${state.spec_revision}, golden=${state.golden_revision}; champion=${state.champion.id}@${state.champion.commit}; native baseline=${state.native_baseline.id} (never replace the oracle or native comparison).`,
+    `Pinned spec=${state.spec_revision}, golden=${state.golden_revision}; champion=${state.champion.id}@${state.champion.commit}; native baseline=${state.native_baseline?.id ?? 'the functional kernel (measured in round 0)'} (never replace the oracle or native comparison).`,
     state.measurement_protocol ? `Performance basis (frozen): ${PERFTEST_HARNESS}(testGraph=True), aiter ${String(state.measurement_protocol.aiter_commit).slice(0, 12)}, num_iters=${state.measurement_protocol.num_iters}, num_warmup=${state.measurement_protocol.num_warmup}, num_rotate_args=${state.measurement_protocol.num_rotate_args}. Rank only on its avg us/iter; rocprof/PMC/ATT/SPM runs diagnose and never rank.` : '',
-    `Bucket targets: ${state.targets.map(t => `${t.bucket} <= ${t.max_ns}ns (native ${t.baseline_ns}ns)`).join('; ')}. Next: ${nextAction(state)}.`,
+    state.bootstrap?.status === 'BUILD' ? `BOOTSTRAP round 0 (attempt ${state.bootstrap.attempts + 1}/${state.bootstrap.max_attempts}): the functional kernel does not exist yet. Build and freeze candidate "${state.bootstrap.candidate_id}" (public golden bring-up only); the independent verifier then establishes hidden-golden correctness and the baseline timings. No profile/analyze in round 0.` : '',
+    `Bucket targets: ${state.targets.map(t => `${t.bucket} <= ${t.max_ns}ns (native ${t.baseline_ns ?? 'to be measured in round 0'}${t.baseline_ns == null ? '' : 'ns'})`).join('; ')}. Next: ${nextAction(state)}.`,
     rotationEnabled(state) ? `Round optimizer: ${state.optimizer ? `${state.optimizer.model_identity} / ${state.optimizer.session_id} [${state.optimizer.status}]` : 'not assigned; controller must start_optimizer'}. Each round is a NEW agent, next model differs; root only controls immutable state/evidence.` : '',
     `Your current-round wiki requirements (${role}): ${needs.length ? needs.join('; ') : 'satisfied'}. Every new participant retrieves for itself; no cross-arch guessing or routine human interruption.`,
     state.analysis?.profile_directions ? `Extra profile directions: ${state.analysis.profile_directions.map(d => `${d.id}/${d.mechanism_family} [${d.status}]`).join('; ')}. They remain separate from the wiki review; implement the ranked shortlist, not every direction automatically.` : '',
     state.no_gain_rounds >= state.architecture_review_after ? 'STRUCTURE REVIEW DUE inside this round: re-open decomposition/kernel boundaries/live buffers/recompute-store. This is not a stop or a human vote.' : '',
+    role === 'root' ? HUMAN_POLICY : '',
   ].filter(Boolean).join('\n');
 }
 export function stopLoop(state, reason, detail) {
@@ -445,6 +523,7 @@ export function conciseStatus(state) {
   return { objective: state.objective, phase: state.phase, target_gfx: state.target_gfx, wiki_arch: state.wiki_arch,
     revision: state.revision, round: state.round, status: state.status, stage: state.stage, targets: state.targets,
     measurement_protocol: state.measurement_protocol ?? null,
+    bootstrap: state.bootstrap ?? null,
     champion: state.champion, optimizer: state.optimizer ?? null, optimizer_models: state.optimizer_models ?? null, evidence_candidates: Object.keys(state.evidence),
     profile_directions: (state.analysis?.profile_directions ?? []).map(d => ({ id: d.id, mechanism_family: d.mechanism_family, status: d.status })),
     architecture_review_due: state.no_gain_rounds >= state.architecture_review_after, next_action: nextAction(state) };
@@ -479,7 +558,18 @@ export function validateMeasurementProtocol(m) {
     num_rotate_args: m.num_rotate_args === undefined ? 0 : (Number.isSafeInteger(m.num_rotate_args) && m.num_rotate_args >= 0 ? m.num_rotate_args : (() => { throw new Error('measurement_protocol.num_rotate_args must be a non-negative integer (0 = harness-chosen cache rotation)'); })()),
     profile_warm_iters: int(m.profile_warm_iters ?? 1, 'profile_warm_iters') };
 }
+export const BOOTSTRAP_CANDIDATE = 'functional-v0';
+export function validateBootstrap(b) {
+  if (b === undefined || b === null || b === false) return null;
+  const cfg = b === true ? {} : b;
+  if (typeof cfg !== 'object') throw new Error('bootstrap must be true or {max_attempts?}');
+  const max = cfg.max_attempts ?? 3;
+  if (!Number.isSafeInteger(max) || max < 1) throw new Error('bootstrap.max_attempts must be a positive integer');
+  return { max_attempts: max };
+}
 export function validateInitExtras(c) {
+  validateBootstrap(c.bootstrap);
+  if (c.bootstrap && (c.functional_kernel || c.functional_latency_ns)) throw new Error('bootstrap builds the functional kernel in round 0; do not also supply functional_kernel or functional_latency_ns');
   validateMeasurementProtocol(c.measurement_protocol);
   if (c.max_goal_rounds !== undefined && (!Number.isSafeInteger(c.max_goal_rounds) || c.max_goal_rounds < 1)) throw new Error('max_goal_rounds must be a positive safe integer');
   if (c.reference_source_roots !== undefined && !Array.isArray(c.reference_source_roots)) throw new Error('reference_source_roots must be an array');

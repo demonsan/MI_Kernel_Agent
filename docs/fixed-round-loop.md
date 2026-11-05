@@ -5,11 +5,13 @@
 
 入口：[启动 prompt](../prompts/kernel-loop-single.md)；[完整框架](single-loop-framework.md)；
 [插件 README](../dsh_plugin/README.md)；[改进提案](../improvements/proposals/fixed-round-wiki-grounded-loop.md)。
+不用 DSH 插件（Claude Code、Codex 等，经 `loop-cli` 读写同一 state.json）：[可移植模式](../agent/loop/single-loop-portable.md)。
 
 ## 1. 两个层次，不再增加角色或 DAG
 
 - `MI-SINGLE-LOOP`：启用已有单循环、worktree/worker 分支功能。
-- `mi_loop init`：在已有功能 kernel 通过独立 golden 检查后，固定实际优化目标和预算，启用严格轮次。
+- `mi_loop init`：在已有功能 kernel 通过独立 golden 检查后，固定实际优化目标和预算，启用严格轮次；
+  没有功能 kernel 时在 G0/G1 之后直接带 `bootstrap` init，由 round 0 建立功能 kernel 和基线（§3f）。
 - 运行时 goal（DSH GoalService）：**由 `mi_loop init` 自动创建或绑定**，objective 与固定目标逐字相同，
   在 UI 中可见；root 不再手动 `create_goal`。它只提供续跑，不是验收工具。
 - **宿主自动推进**（2026-10-31 增补三，用户反馈"没有 goal、没有逐轮状态、不会自动前进"后的临时实现，
@@ -44,7 +46,8 @@ PROFILE（optimizer_r：当前功能 kernel / champion）
 1. 重启现有 DSH Web 进程，让新插件代码加载；不需要新开 Web server。
 2. 人类发送带 `MI-SINGLE-LOOP` 的启动 prompt。新 kernel 任务保留 `MI-INTAKE`，先完成一次 G0/G1；intake 里提出模型表，人类在 G0/G1 中一并确认（只此一次）。
 3. 已批准的运行沿用其准确语义、golden、硬件、路由和预算；只有实质变更才重新批准，不逐轮询问。改模型表属于实质变更。
-4. 功能 kernel 正确、可运行之后，root 调用 `mi_loop init`（含模型表，可选 `max_goal_rounds`）。init 自动创建或绑定
+4. G0/G1 之后 root 调用 `mi_loop init`（含模型表，可选 `max_goal_rounds`）：已有经独立验证的功能 kernel 时带其身份；
+   否则带 `bootstrap`（§3f），**不要**先由 root 手工完成 G2。init 自动创建或绑定
    objective 完全相同的 DSH 运行时 goal，并通过 DSH 服务直接启动第一个 fresh optimizer（不是只返回建议）。
    仅标记而不 init 的管理/旧测试会话保持旧行为。
 5. 之后 root 不再逐步"继续"，也不手动 `create_goal` / `register_verifier` / `settle`；宿主控制器自动推进（§3d）。
@@ -94,6 +97,22 @@ PROFILE（optimizer_r：当前功能 kernel / champion）
 }
 ```
 
+**bootstrap 变体**（没有功能 kernel，§3f）：去掉 `functional_kernel` / `functional_latency_ns`，其余同上：
+
+```json
+{
+  "bootstrap": {"max_attempts": 3},
+  "native_baseline": {"id": "<native op>", "commit": "<aiter commit>", "code_object_sha256": "<hash>"},
+  "targets": [
+    {"bucket": "small", "max_ns": 8000},
+    {"bucket": "large", "max_ns": 80000}
+  ]
+}
+```
+
+`bootstrap: true` 等同 `{"max_attempts": 3}`；`baseline_ns` 可省略（round 0 实测），`max_ns` 必填；`native_baseline` 可选。
+同时给 `bootstrap` 和 `functional_kernel`/`functional_latency_ns` 会被拒绝。
+
 可选 `"max_goal_rounds": <n>` 是 DSH 运行时 goal 的续跑上限（continuation cap），不是 kernel 的 `max_rounds`，
 也不扩大 `max_rounds`、墙钟或任何其他已批准预算；数值同样来自已批准 run config。
 
@@ -122,16 +141,16 @@ rocprof/PMC/ATT/SPM 都只用于诊断，不排序。固定后：
 
 | 工具/action | 调用方 | 要求与效果 |
 |---|---|---|
-| `mi_loop init` | root | 固定目标、预算和模型表；在 G0/G1 + G2 之后自动创建或绑定 objective 完全相同的 DSH 运行时 goal（可选 `max_goal_rounds` 为续跑上限）；与无关 goal 冲突时报错并暂停（不静默替换）；人类暂停或被解除武装的 goal 不被静默重新武装；然后直接启动第 1 轮 fresh optimizer，返回实际 agent id、解析后的模型和 goal |
+| `mi_loop init` | root | 固定目标、预算和模型表；在 G0/G1 + G2 之后自动创建或绑定 objective 完全相同的 DSH 运行时 goal（可选 `max_goal_rounds` 为续跑上限）；与无关 goal 冲突时报错并暂停（不静默替换）；人类暂停或被解除武装的 goal 不被静默重新武装；然后直接启动第 1 轮 fresh optimizer，返回实际 agent id、解析后的模型和 goal。带 `bootstrap: true \| {max_attempts}`（默认 3）时代替 `functional_kernel`/`functional_latency_ns`，只需 G0/G1，启动 round 0 optimizer（§3f） |
 | `mi_loop configure_models` | root | 仅用于迁移旧的已初始化运行或在批准后增减模型；需要人类重新给出绑定新模型表版本的 G0/G1；保留目标、golden、基线、轮次、冠军和预算 |
 | `mi_loop start_optimizer` | root | 自动模式下只是**恢复触发**：请宿主控制器重新评估（goal 必须已武装），不绕过控制器；`autoAdvance=false` 时显式启动当前指派。总是新 agent，模型身份 ≠ 上一轮，agent id 每次不同 |
-| `mi_loop handoff` | optimizer | `data={candidate_ids,summary,candidates?:[{id,kernel:{id,commit,code_object_sha256},worktree,artifacts?}],manifest_path?}`。candidate_ids 只能是本轮 proposals。每个候选必须以精确镜像交给验证者：内联 `candidates`、**公开**的 manifest（不能在 `records/sealed/` 下）或 worker 的 `FROZEN` result.json；proposal id/origin、D2 预测指针放在 manifest 或 summary。等待 optimizer 自己的子代理/作业结束后自动结束其 turn；之后 optimizer 退役 |
+| `mi_loop handoff` | optimizer | `data={candidate_ids,summary,candidates?:[{id,kernel:{id,commit,code_object_sha256},worktree,artifacts?}],manifest_path?}`。candidate_ids 只能是本轮 proposals。每个候选必须以精确镜像交给验证者：内联 `candidates`、**公开**的 manifest（不能在 `records/sealed/` 下）或 worker 的 `FROZEN` result.json；proposal id/origin、D2 预测指针放在 manifest 或 summary。等待 optimizer 自己的子代理/作业结束后自动结束其 turn；之后 optimizer 退役。round 0：`candidate_ids:['functional-v0']` 加其精确 `candidates` |
 | `mi_loop profile` | optimizer | `data={kernel,status,path,fallback?}`；status 为 observed/unavailable；绑定本地产物 hash 与当前 champion。不可用必须有报告及明确的有界 fallback，不可编造 ATT/PMC |
 | `mi_wiki` | 所有参与方 | mode=search/get_page/bottleneck，purpose=analysis/reference/implementation/measurement；读取本地 canonical corpus，自动注入固定 arch。不执行程序、不联网、不动 GPU |
 | `mi_loop analyze` | optimizer | `data={summary,proposals:[{id,origin?,mechanism,expected_effect,falsifier,wiki_ids}],profile_directions:[两个额外方向，见3b],structure_review?,external_gap?,reference_question?}`；必须有本轮本人同架构分析页及优化参考检索。无方案但有具体 external_gap 时保持 WIKI_ANALYSIS，不跳到实现 |
 | `mi_worker` + `subagent` | optimizer | 只派本轮 proposals 中的方向。每个方向一个隔离 worktree；在同一消息启动多个 fresh worker，作为 optimizer 自己的子代理（深度 2，不能再嵌套）。准备 worktree 的目录切换被串行化，实际探索并行 |
 | `mi_loop register_verifier` | 宿主控制器（`autoAdvance=false` 时 root） | 自动模式下 root 调用被拒：控制器自己启动并登记验证者。要求：live、每轮全新、非作者的 root 直接子代理，实际模型 ≠ 当轮 optimizer 及本轮写入路由；当前或已退役的 optimizer 不能登记。验证者 cwd 留在任务根，不放到 worker worktree |
-| `mi_loop record_evidence` | 已登记验证者 | round/spec/golden/kernel identity，correctness=PASS/FAIL/INCONCLUSIVE，measurement=VALID/INVALID/NOT_RUN，mechanism=confirmed/refuted/inconclusive，latency_ns，evidence_path，profile_path 或具体 profile_unavailable 理由。失败不能有有效排名计时。自动模式下只接纳本轮控制器验证者对**精确冻结 binary**（id、commit、code-object hash）的证据；聊天结论或只写报告文件不算 |
+| `mi_loop record_evidence` | 已登记验证者 | round/spec/golden/kernel identity，correctness=PASS/FAIL/INCONCLUSIVE，measurement=VALID/INVALID/NOT_RUN，mechanism=confirmed/refuted/inconclusive，latency_ns，evidence_path，profile_path 或具体 profile_unavailable 理由（round 0 profile 可选）。round 0 且固定了 `native_baseline` 时，VALID 还必须带 `native_latency_ns`（bucket → ns，同一 harness 实测）。失败不能有有效排名计时。自动模式下只接纳本轮控制器验证者对**精确冻结 binary**（id、commit、code-object hash）的证据；聊天结论或只写报告文件不算 |
 | `mi_loop settle` | 宿主控制器（`autoAdvance=false` 时 root） | 只消费已接纳的独立证据。所有目标满足才 MET；否则保持/晋升冠军并自动 round+1，启动下一个模型不同的 optimizer（PROFILE）。失败或无效测量不被当成机制负例。自动模式下 root 调用只是请控制器重新评估（恢复触发），不手动结算 |
 | `mi_branch` | optimizer | 处理 worker 状态，不代替验收证据 |
 | `mi_loop status` | 所有人 | 返回固定目标、架构、轮次、阶段、冠军、模型分配、待处理证据和下一步；自动模式下另含运行时 goal、控制器状态和进度索引 |
@@ -301,6 +320,26 @@ agent id 与实际模型、启动、交接和结果。
 
 边界：加载只是读取指令，不是执行，也不是硬件证据；脚本是否真的按流程运行，只能由 `analysis_path` 产物、独立验证者证据和评审判断，工具不能证明语义正确。
 
+## 3f. Round 0 bootstrap（2026-11-05，临时实现，未接纳，未经 GPU 验证）
+
+**现象**：没有功能 kernel 时，旧规则"先 G2，再 `mi_loop init`"把漫长的 G2（写功能 kernel、原生基线、隐藏 golden、
+独立验证者）整个留给 root，且没有严格循环；root 因此手工当了数天 optimizer，"忘记"了 optimizer 循环。
+**对策**：G0/G1 之后直接 `init` 带 `bootstrap`，G2 本身变成宿主驱动的 round 0（`state.round=0`，stage IMPLEMENT_VERIFY）：
+
+1. **optimizer**（全新，第一个已确认模型）：目标是所有 bucket 都正确可运行的功能 kernel，只对公开 golden bring-up，
+   冻结为候选 `functional-v0`（commit + code-object hash）。改代码前仍须本人 `mi_skill` + `mi_wiki` 回执（§3e）；
+   round 0 不调用 `profile`/`analyze`，不读 sealed 隐藏测试；`mi_loop handoff {candidate_ids:['functional-v0'],candidates:[…]}`。
+2. **验证者**（全新，不同模型）：按固定的 golden 包建立或复用 sealed 隐藏 golden，在精确 binary 上跑隐藏 gate，
+   每个 bucket 用 `perftest(testGraph=True)` 计时（profile 可选），`record_evidence` 记录 `functional-v0`（VALID 需 `measurement_log`）。
+   固定了 `native_baseline` 时，同一 harness 实测原生并报 `native_latency_ns`；否则功能 kernel 就是比较基线。
+3. **settle**：PASS + VALID → 冠军 = 功能 kernel，`champion_ns` = 其延迟，`baseline_ns` = 原生实测（若固定）否则功能延迟；
+   自动以**下一个**模型开始 round 1 PROFILE；所有 `max_ns` 已满足则 MET。
+   FAIL / INVALID / 无证据 / `protocol-incomplete` → bootstrap attempt+1，轮次保持 0，另一个不同模型的全新 optimizer 重试；
+   达到 `max_attempts` 时暂停（stop reason `budget`，code `bootstrap-baseline-failed`），需要人类重新决定。
+
+round 0 不计入 `max_rounds`，但计入墙钟预算；进度投影把它记为 round 0。旧路径（带已验证 `functional_kernel` +
+`functional_latency_ns` 的 init）不变。
+
 ## 4. 防漂移与长时间执行
 
 状态在 `records/single-loop/<root-session-id>/state.json`，wiki 回执产物按 round/actor 保存。
@@ -324,7 +363,8 @@ records/single-loop/<root-session-id>/progress-rounds/<phase>-rNNNN.json  每轮
 
 **防漂移规则。**
 
-- 运行中 `ask_user_question` 的例行询问被拒；真正的权限/安全边界先 stop，再问。
+- 运行中 `ask_user_question` 的例行询问被拒；真正的权限/安全边界先 stop，再问。哪些情况找人、其余如何自主决定并用
+  `mi_loop decision` 记录，见 `round-loop.mjs` 的 `HUMAN_POLICY` 与 [kernel-loop-single.md §2](../prompts/kernel-loop-single.md) 检查点表。
 - 不能重新 init 同一阶段重置目标/预算；不能把运行时 goal 改成 reference 研究。
 - 换模型（settle 指派、`start_optimizer`、`configure_models`）都不能改变目标、golden、基线、轮次或预算。
 - 新 optimizer 不继承上一轮的对话；只继承交接简报里的原始证据指针和带重试条件的负例。

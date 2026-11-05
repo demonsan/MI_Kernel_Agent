@@ -9,8 +9,10 @@ import { dirname, join } from 'node:path';
 import {
   readSkill, recordSkill, skillNeeds, skillRequirements, skillsAllowedFor,  enforceWallCap, initLoop, loadLoop, loopPath, nextAction, receiptNeeds, recordAnalysis, recordEvidence,
   recordProfile, recordWiki, registerVerifier, renderLoop, retrieveWiki, roundDenial, saveLoop, settleLoop, stopLoop,
-  validateMeasurementProtocol, PERFTEST_HARNESS,
+  validateMeasurementProtocol, PERFTEST_HARNESS, HUMAN_POLICY, isQuestionTool, appendDecision, countDecisions, decisionsPath,
 } from './round-loop.mjs';
+import { optimizerHandoff } from './optimizer-rotation.mjs';
+import { verifierBrief } from './loop-automation.mjs';
 
 const ROOT = 'root-session';
 const WORKER = 'worker-1';
@@ -603,6 +605,48 @@ test('a stopped loop permits safety questions; stop requires a genuine reason an
   const b = fresh();
   stopLoop(b, 'budget', 'cluster quota exhausted');
   assert.equal(b.status, 'BUDGET_EXHAUSTED');
+});
+
+test('HUMAN_POLICY: compact checkpoint text reaches the denial, root context and every round brief', () => {
+  assert.ok(HUMAN_POLICY.length <= 1300, `policy is ${HUMAN_POLICY.length} chars`);
+  for (const needle of ['G0/G1', 'measurement protocol', 'permission|safety|budget|human_pause', 'bootstrap-baseline-failed', 'approved model unavailable',
+    'G5', 'corpus admission', 'Stage2/Phase-2', 'G7', 'push/PR/publish', "other tenants' jobs", 'credentials', 'reboots', 'new machines',
+    '`decision`', 'worst-target bucket', 'cheapest falsifier', 'worker split', 'test order', 'model fallback within the confirmed table',
+    'most conservative reading', 'is a violation', 'never end a turn with a question', '`next` says done/stopped', '`stop` with concrete detail',
+    'Optimizer decides direction', 'root decides process']) assert.ok(HUMAN_POLICY.includes(needle), `policy misses ${needle}`);
+  const s = fresh();
+  for (const tool of ['ask_user_question', 'AskUserQuestion']) {
+    const reason = roundDenial(s, ROOT, 'root', tool, { questions: [{ id: 'q', question: 'which direction?' }] }, ART);
+    assert.match(reason, /^Fixed loop: no routine human questions.*Continue profile the current champion/, tool);
+    assert.ok(reason.includes(HUMAN_POLICY), `${tool}: denial carries the policy`);
+    assert.match(reason, /mi_loop decision .*loop-cli: decision --topic T --chosen C/);
+    assert.ok(!reason.includes('\n'), 'one line, so the leading-phrase regexes keep matching');
+  }
+  assert.equal(isQuestionTool('AskUserQuestion'), true); assert.equal(isQuestionTool('ask_user_question'), true); assert.equal(isQuestionTool('write'), false);
+  assert.ok(renderLoop(s, ROOT, 'root').includes(HUMAN_POLICY), 'root context');
+  assert.ok(!renderLoop(s, WORKER, 'worker').includes(HUMAN_POLICY), 'workers get it through their optimizer, not every turn');
+  const opt = optimizerHandoff(s, 'C:/task');
+  assert.ok(opt.includes(HUMAN_POLICY)); assert.match(opt, /You are the optimizer: choose the direction\/proposals/);
+  const boot = fresh({ functional_kernel: undefined, bootstrap: true });
+  const bootText = optimizerHandoff(boot, 'C:/task');
+  assert.match(bootText.split('\n')[0], /^ROUND_OPTIMIZER \(BOOTSTRAP round 0/); assert.ok(bootText.includes(HUMAN_POLICY));
+  const ver = verifierBrief(s, [], 'C:/task');
+  assert.ok(ver.includes(HUMAN_POLICY)); assert.match(ver, /You are the verifier: decide measurement details .* and ask nothing/);
+});
+
+test('appendDecision writes one JSON line per decision beside state.json; topic and chosen are required', () => {
+  const dir = mkdtempSync(join(FIX, 'decisions-'));
+  const s = fresh();
+  assert.equal(countDecisions(dir, ROOT), 0);
+  const a = appendDecision(dir, s, 'opt-1', 'optimizer', { topic: 'direction', chosen: 'lds-padding', options: 'lds-padding| split-k |', why: 'worst bucket m128' }, T0);
+  assert.equal(a.count, 1); assert.equal(a.file, decisionsPath(dir, ROOT)); assert.equal(dirname(a.file), dirname(loopPath(dir, ROOT)));
+  assert.deepEqual(a.logged, { actor: 'opt-1', role: 'optimizer', round: 1, phase: 'stage1', ts: new Date(T0).toISOString(), topic: 'direction', options: ['lds-padding', 'split-k'], chosen: 'lds-padding', why: 'worst bucket m128' });
+  assert.equal(appendDecision(dir, s, ROOT, 'root', { topic: 'retry', chosen: 'next model', options: ['a', 'b'] }).count, 2);
+  assert.throws(() => appendDecision(dir, s, ROOT, 'root', { topic: 'x' }), /decision.chosen is required/);
+  assert.throws(() => appendDecision(dir, s, ROOT, 'root', { chosen: 'x' }), /decision.topic is required/);
+  const lines = readFileSync(decisionsPath(dir, ROOT), 'utf8').trim().split('\n').map(l => JSON.parse(l));
+  assert.deepEqual(lines.map(l => l.topic), ['direction', 'retry']); assert.equal(lines[1].why, '');
+  assert.equal(existsSync(loopPath(dir, ROOT)), false, 'the decision log never writes the loop state');
 });
 
 test('external search needs the actor\'s own receipts AND a documented same-arch wiki gap', () => {

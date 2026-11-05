@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
-import { loopPath, settleLoop, kernelIdentity, enforceWallCap } from './round-loop.mjs';
+import { loopPath, settleLoop, kernelIdentity, enforceWallCap, HUMAN_POLICY } from './round-loop.mjs';
 import { loadRegistry, readResult } from './branches.mjs';
 import { rotationEnabled } from './optimizer-rotation.mjs';
 import { syncRoundProgress, readRoundProgress, progressPaths } from './round-progress.mjs';
@@ -19,7 +19,8 @@ export function frozenCandidates(state, registry, rootDir) {
   if (handoff?.manifest_path) {
     const path = isAbsolute(handoff.manifest_path) ? handoff.manifest_path : resolve(rootDir, handoff.manifest_path);
     if (path.replace(/\\/g, '/').toLowerCase().includes('/records/sealed')) throw new Error('A handoff manifest must be public, never sealed test data');
-    if (existsSync(path)) { try { const m = JSON.parse(readFileSync(path, 'utf8')); explicit = Array.isArray(m) ? m : (m.candidates ?? m.frozen_candidates ?? []); } catch { explicit = []; } }
+    // A manifest that is not JSON (e.g. a markdown narrative) or lists nothing must not discard the inline candidates.
+    if (existsSync(path)) { try { const m = JSON.parse(readFileSync(path, 'utf8')); const fromManifest = Array.isArray(m) ? m : (m.candidates ?? m.frozen_candidates ?? []); if (Array.isArray(fromManifest) && fromManifest.length) explicit = fromManifest; } catch { /* keep inline candidates */ } }
   }
   const frozen = [], incomplete = [], failures = [];
   for (const id of ids) {
@@ -40,6 +41,21 @@ export function frozenCandidates(state, registry, rootDir) {
     } catch { incomplete.push(id); }
   }
   return { frozen, incomplete, failures };
+}
+/** Pure text of the fresh independent verifier's prompt (no state change). `rootDir` is the task root path. */
+export function verifierBrief(state, candidates, rootDir) {
+  return [
+    `ROUND_VERIFIER phase ${state.phase}, round ${state.round}. You are a FRESH independent verifier, never the optimizer or writer.`,
+    `Root ${rootDir}; immutable objective ${state.objective}; ONLY ${state.target_gfx}/${state.wiki_arch}; spec ${state.spec_revision}; golden ${state.golden_revision}.`,
+    `Frozen candidates: ${JSON.stringify(candidates)}; native baseline ${JSON.stringify(state.native_baseline)}; targets ${JSON.stringify(state.targets)}.`,
+    ...(state.skill_requirements ? [`MANDATORY METHODS (own receipts, skills root ${state.skills_root ?? 'MI_Kernel_Agent/skills'}): call mi_skill for ${state.skill_requirements.verifier.join(', ')} before record_evidence, then use their scripts for timing/profile analysis; the DSH skill tool or a parent load does not count.`] : []),
+    'Read your own exact-arch measurement pages with mi_wiki (purpose measurement). Load gpu-lock and the matching profiling/timing skills before shared GPU commands. Honor approved node/devices and budgets.',
+    ...(state.bootstrap?.status === 'BUILD' ? [`BOOTSTRAP round 0: no champion exists. Candidate "${state.bootstrap.candidate_id}" is the functional kernel. Build or reuse the hidden golden from the pinned golden package (once per spec revision, sealed), run the hidden gate on this exact binary, and measure it with the frozen performance basis for every bucket. ${state.bootstrap.native_required ? 'ALSO measure the pinned native baseline with the same harness and report native_latency_ns per bucket in record_evidence (required). ' : 'No separate native baseline is pinned: the functional kernel is the comparison baseline. '}Call record_evidence for kernel id "${state.bootstrap.candidate_id}" with the exact frozen commit/code_object_sha256. A profile is optional here. A FAIL returns only public case ids/error class; the next fresh optimizer on a different model retries.`] : []),
+    `Use the frozen hidden golden gate from the approved task root. Check actual binary/commit identity and V0-V6. ${state.measurement_protocol ? `PERFORMANCE BASIS (frozen at intake): run ${state.bootstrap?.status === 'BUILD' && !state.bootstrap.native_required ? 'the candidate' : 'the candidate and the pinned native baseline'} through ${state.measurement_protocol.harness}(testGraph=True, num_iters=${state.measurement_protocol.num_iters}, num_warmup=${state.measurement_protocol.num_warmup}, num_rotate_args=${state.measurement_protocol.num_rotate_args}) from aiter ${state.measurement_protocol.aiter_commit}; the call must be graph-capturable. Save the raw harness output and pass it as measurement_log; latency_ns is its avg us/iter x 1000 per bucket. Only PASS gets VALID timing. rocprof/PMC/ATT/SPM runs are diagnosis only and never rank. State that avg sums device-kernel time so inter-kernel idle gaps are outside it.` : 'Only PASS receives VALID unprofiled paired timing and candidate profile; profiled latency never ranks.'} Unknown/unavailable data is explicit, never zero.`,
+    `For EACH candidate call mi_loop record_evidence with current round/spec/golden, EXACT frozen kernel identity, correctness, measurement, mechanism, latency_ns, actual evidence_path and ${state.bootstrap?.status === 'BUILD' ? 'optionally profile_path' : 'profile_path or a specific unavailable reason'}. Do not merely write a chat verdict or a report file without recording it.`,
+    'Do not alter candidate code/golden/tolerances. Public error returns only case IDs, V family, error class and public reproducer, never hidden input values. Finish only after all owned GPU/jobs settle. Parent host driver automatically settles and starts the next model, so no human should operate these tools.',
+    `${HUMAN_POLICY} You are the verifier: decide measurement details within the frozen protocol (case order, retries of a failed run, which diagnostics to attach) yourself, log each with mi_loop decision (loop-cli: decision), and ask nothing.`,
+  ].join('\n');
 }
 export function createLoopAutomation({ ctx, readState, writeState, rootDir, optimizerRuntime, provider = 'spawn', repairLimit = 2, enabled = true, approvalOf }) {
   if (!Number.isSafeInteger(repairLimit) || repairLimit < 0) throw new Error('protocolRepairLimit must be a non-negative safe integer');
@@ -103,7 +119,21 @@ export function createLoopAutomation({ ctx, readState, writeState, rootDir, opti
       return true;
     } catch { actor.status = 'failed'; save(root, state); return false; }
   };
+  const closeBootstrapAttempt = async (root, state, detail) => {
+    const b = state.bootstrap;
+    state.history.push({ round: 0, phase: state.phase, bootstrap: true, optimizer: state.optimizer ? { ...state.optimizer } : null, profile: null, analysis: state.analysis,
+      evidence: Object.values(state.evidence), champion: state.champion, met: false, outcome: 'protocol-incomplete', note: detail, settled_at: Date.now() });
+    if (state.optimizer) { state.previous_round_model = state.optimizer.model_identity; state.last_optimizer_model = state.optimizer.model_identity; state.last_optimizer_index = state.optimizer.index; }
+    b.attempts += 1;
+    if ((Date.now() - state.started_at) / 1000 >= state.max_wall_seconds) { state.status = 'BUDGET_EXHAUSTED'; state.stage = 'STOP'; }
+    else if (b.attempts >= b.max_attempts) { state.status = 'PAUSED'; state.stage = 'STOP'; state.stop = { reason: 'budget', code: 'bootstrap-baseline-failed', detail: `No functional baseline was established after ${b.attempts} bootstrap attempts (${detail}).`, approval_at_stop: approvalOf?.(root) ?? state.models_approval ?? state.approval }; }
+    else { state.evidence = {}; state.participants = {}; state.optimizer = null; state.verifier = null; state.reference_reads = 0; state.author_model_routes = []; state.driver = { mode: 'automatic', repairs: {}, status: 'bootstrap-retry' }; }
+    save(root, state); progress(root);
+    if (state.status === 'RUNNING') { await optimizerRuntime.start(root, stateFor(root).abort.signal); api.request(root, 'bootstrap-retry'); }
+    else disarmBound(root, state);
+  };
   const closeIncomplete = async (root, state, detail) => {
+    if (state.bootstrap?.status === 'BUILD') return closeBootstrapAttempt(root, state, detail);
     state.history.push({ phase: state.phase, round: state.round, optimizer: state.optimizer ? { ...state.optimizer } : null, profile: state.profile,
       analysis: state.analysis, evidence: Object.values(state.evidence), champion: state.champion, met: false, outcome: 'protocol-incomplete', note: detail, settled_at: Date.now() });
     if (state.optimizer) { state.previous_round_model = state.optimizer.model_identity; state.last_optimizer_model = state.optimizer.model_identity; state.last_optimizer_index = state.optimizer.index; }
@@ -128,16 +158,7 @@ export function createLoopAutomation({ ctx, readState, writeState, rootDir, opti
     const id = `verifier-${randomUUID()}`;
     state.verifier = { session_id: id, phase: state.phase, round: state.round, status: 'starting', candidates, ...route };
     state.verifier_ids.push(id); state.driver.status = 'verifying'; save(root, state); // authority before materialization
-    const prompt = [
-      `ROUND_VERIFIER phase ${state.phase}, round ${state.round}. You are a FRESH independent verifier, never the optimizer or writer.`,
-      `Root ${rootDir(root)}; immutable objective ${state.objective}; ONLY ${state.target_gfx}/${state.wiki_arch}; spec ${state.spec_revision}; golden ${state.golden_revision}.`,
-      `Frozen candidates: ${JSON.stringify(candidates)}; native baseline ${JSON.stringify(state.native_baseline)}; targets ${JSON.stringify(state.targets)}.`,
-      ...(state.skill_requirements ? [`MANDATORY METHODS (own receipts, skills root ${state.skills_root ?? 'MI_Kernel_Agent/skills'}): call mi_skill for ${state.skill_requirements.verifier.join(', ')} before record_evidence, then use their scripts for timing/profile analysis; the DSH skill tool or a parent load does not count.`] : []),
-      'Read your own exact-arch measurement pages with mi_wiki (purpose measurement). Load gpu-lock and the matching profiling/timing skills before shared GPU commands. Honor approved node/devices and budgets.',
-      `Use the frozen hidden golden gate from the approved task root. Check actual binary/commit identity and V0-V6. ${state.measurement_protocol ? `PERFORMANCE BASIS (frozen at intake): run the candidate and the pinned native baseline through ${state.measurement_protocol.harness}(testGraph=True, num_iters=${state.measurement_protocol.num_iters}, num_warmup=${state.measurement_protocol.num_warmup}, num_rotate_args=${state.measurement_protocol.num_rotate_args}) from aiter ${state.measurement_protocol.aiter_commit}; the call must be graph-capturable. Save the raw harness output and pass it as measurement_log; latency_ns is its avg us/iter x 1000 per bucket. Only PASS gets VALID timing. rocprof/PMC/ATT/SPM runs are diagnosis only and never rank. State that avg sums device-kernel time so inter-kernel idle gaps are outside it.` : 'Only PASS receives VALID unprofiled paired timing and candidate profile; profiled latency never ranks.'} Unknown/unavailable data is explicit, never zero.`,
-      'For EACH candidate call mi_loop record_evidence with current round/spec/golden, EXACT frozen kernel identity, correctness, measurement, mechanism, latency_ns, actual evidence_path and profile_path or a specific unavailable reason. Do not merely write a chat verdict or a report file without recording it.',
-      'Do not alter candidate code/golden/tolerances. Public error returns only case IDs, V family, error class and public reproducer, never hidden input values. Finish only after all owned GPU/jobs settle. Parent host driver automatically settles and starts the next model, so no human should operate these tools.',
-    ].join('\n');
+    const prompt = verifierBrief(state, candidates, rootDir(root));
     try {
       const activation = await service.startActivation({ provider, childId: id, label: `verify-r${state.round}`, request: { parent: root, cwd: rootDir(root), prompt: [{ type: 'text', text: prompt }],
         agentOptions: { provider: route.provider, model: route.model, ...(route.reasoning_effort ? { reasoningEffort: route.reasoning_effort } : {}) } }, signal: stateFor(root).abort.signal, delivery: 'parent' });
@@ -162,7 +183,8 @@ export function createLoopAutomation({ ctx, readState, writeState, rootDir, opti
     const registry = loadRegistry(rootDir(root)), jobs = pendingJobs(state, registry);
     if (jobs.length) { state.driver.status = 'waiting-owned-jobs'; state.driver.waiting_jobs = jobs; save(root, state); return; }
     state.driver.waiting_jobs = [];
-    if (state.stage === 'PROFILE' && !state.optimizer) { await optimizerRuntime.start(root, stateFor(root).abort.signal); return; }
+    const bootstrapping = state.bootstrap?.status === 'BUILD';
+    if ((state.stage === 'PROFILE' || bootstrapping) && !state.optimizer) { await optimizerRuntime.start(root, stateFor(root).abort.signal); return; }
     if (!terminal(state.optimizer?.status)) return;
     if (state.stage !== 'IMPLEMENT_VERIFY') {
       if (await repair(root, state, 'optimizer', 'You ended before the required PROFILE/own wiki/analyze stage. Complete those tool calls and frozen handoff in this same round.')) return;
@@ -195,7 +217,7 @@ export function createLoopAutomation({ ctx, readState, writeState, rootDir, opti
     }
     const beforeRound = state.round;
     const outcome = settleLoop(state); state.driver.status = state.status === 'RUNNING' ? 'next-round' : 'stopped';
-    if (state.round !== beforeRound) { state.verifier = null; state.driver.repairs = {}; }
+    state.verifier = null; state.driver.repairs = {}; // new round, or a bootstrap retry: a fresh verifier next time
     save(root, state); progress(root);
     if (outcome.status === 'RUNNING') { await optimizerRuntime.start(root, stateFor(root).abort.signal); api.request(root, 'next-round'); }
     else disarmBound(root, state); // MET awaits existing review/human acceptance, not automatic G5/G7
@@ -238,7 +260,12 @@ export function createLoopAutomation({ ctx, readState, writeState, rootDir, opti
         state.verifier_ids = state.verifier_ids.filter(id => id !== state.verifier.session_id);
         state.verifier = null; // a child that never materialized is retried fresh, not messaged as finished
       }
+      if (state.status === 'PAUSED' && renewed && state.stop?.code === 'bootstrap-baseline-failed' && state.bootstrap) {
+        // A renewed human decision grants a fresh set of bootstrap attempts; never reuse the stale failed handoff.
+        state.bootstrap.attempts = 0; state.optimizer = null; state.verifier = null; state.evidence = {}; state.participants = {}; state.author_model_routes = [];
+      }
       if (state.status === 'PAUSED' && (ordinary || renewed)) {
+        state.stop = undefined;
         state.status = 'RUNNING'; state.stage = state.analysis ? 'IMPLEMENT_VERIFY' : 'PROFILE';
         if (state.verifier?.status === 'starting') state.verifier.status = 'failed';
       }

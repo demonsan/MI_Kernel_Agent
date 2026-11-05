@@ -574,4 +574,69 @@ describe('mi-kernel-team on real DSH 0.2.1 Agent Teams', () => {
     expect(rootCalls.every(r=>!textOf(r.messages.at(-1)!).includes('take over'))).toBe(true)
   })
 
+
+  it('bootstrap round 0 builds the functional kernel through a fresh optimizer and verifier, then round 1 starts on the other model', { timeout: TIMEOUT }, async () => {
+    const repo = tempRepo(), storage = mkdtempSync(join(tmpdir(), 'mi-boot-store-')); roots.push(storage)
+    const wiki = join(repo, 'knowledge'); mkdirSync(join(wiki, 'wiki', 'mi350'), { recursive: true })
+    writeFileSync(join(wiki, 'wiki', 'mi350', 'page.md'), '---\n'+JSON.stringify({ id: 'mi350-page', arch: 'mi350', title: 'LDS profile recipe measurement', type: 'hardware', confidence: 'experimental' })+'\n---\nSynthetic test fixture, not hardware evidence.\n')
+    const skills = join(repo, 'skills'); for (const n of ['kernel-wiki','rocprof-report','mi355-profiling']) { mkdirSync(join(skills,n),{recursive:true}); writeFileSync(join(skills,n,'SKILL.md'),`# ${n}\nSynthetic test method.\n`) }
+    const { ctx, adapter } = await stack(storage, { kernelWikiRoot: wiki, skillsRoot: skills })
+    await ctx.plugin(GoalService, { defaultMaxGoalRounds: 32 })
+    await ctx.plugin(SubagentModelSelectionConfig, { enabled: true, allowedModels: [{ provider: 'mock', model: 'model-a' }, { provider: 'mock', model: 'model-b' }] })
+    ctx.tools.register({ name: 'write', description: 'CPU fixture file write', parameters: { type: 'object', properties: { file_path: { type: 'string' }, content: { type: 'string' } }, required: ['file_path','content'] },
+      output: { schema: { type: 'object', properties: { wrote: { type: 'boolean' } }, required: ['wrote'] }, render: () => [{ type: 'text', text: 'written' }] },
+      execute: async (args: {file_path:string,content:string}) => { writeFileSync(args.file_path,args.content); return {wrote:true} } })
+    const rootId = 'boot-drive-root', file = join(repo, 'records', 'single-loop', rootId, 'state.json')
+    const prof = join(repo, 'profile1.json'), proofs = [join(repo,'proof0.json'),join(repo,'proof1.json')]
+    for (const p of [prof,...proofs]) writeFileSync(p, JSON.stringify({ synthetic: true }))
+    const counts = new Map<string,number>()
+    adapter.autoScript = options => {
+      const id = String(options.sessionId)
+      if (!id.startsWith('optimizer-') && !id.startsWith('verifier-')) return undefined
+      const s = JSON.parse(readFileSync(file,'utf8')), n = (counts.get(id) ?? 0) + 1; counts.set(id,n)
+      const call = (name:string,args:unknown) => toolCallResponse(`boot-${id}-${n}`,name,args)
+      if (id.startsWith('optimizer-')) {
+        const methods = ['kernel-wiki','rocprof-report','mi355-profiling']
+        if (n<=3) return call('mi_skill',{name:methods[n-1]})
+        if (s.round === 0) {
+          const kernel = { id:'functional-v0', commit:'fixture-f0', code_object_sha256:'object-f0' }
+          if (n===4) return call('mi_wiki',{mode:'get_page',purpose:'analysis',page_id:'mi350-page'})
+          if (n===5) return call('mi_wiki',{mode:'search',purpose:'reference',query:'LDS'})
+          if (n===6) return call('write',{file_path:join(repo,'functional-kernel.cpp'),content:'// synthetic functional kernel'})
+          if (n===7) return call('mi_loop',{action:'handoff',data:{candidate_ids:['functional-v0'],summary:'Frozen synthetic functional kernel',candidates:[{id:'functional-v0',kernel,worktree:repo,artifacts:[]}]}})
+          return textResponse('bootstrap optimizer done')
+        }
+        const cand = 'cand-r1', kernel = { id:cand, commit:'fixture-r1', code_object_sha256:'object-r1' }
+        if (n===4) return call('mi_loop',{action:'profile',data:{kernel:s.champion,status:'observed',path:prof,analysis_path:proofs[1]}})
+        if (n===5) return call('mi_wiki',{mode:'get_page',purpose:'analysis',page_id:'mi350-page'})
+        if (n===6) return call('mi_wiki',{mode:'search',purpose:'reference',query:'LDS'})
+        if (n===7) return call('mi_loop',{action:'analyze',data:{summary:'Synthetic profile test',proposals:[{id:cand,mechanism:'LDS padding',expected_effect:'less conflict',falsifier:'unchanged',wiki_ids:['mi350-page']}],
+          profile_directions:['operand-reuse','writeback-overlap'].map((family,i)=>({id:`extra-${i}`,mechanism_family:family,mechanism:`test ${family}`,profile_observation:'Synthetic observation, not a measured GPU claim',expected_effect:'less exposed time',falsifier:'unchanged',resource_tradeoff:'register lifetime',difference_from_wiki:'different from padding',wiki_ids:['mi350-page'],status:'proposed'}))}})
+        if (n===8) return call('write',{file_path:join(repo,'change-r1.cpp'),content:'// synthetic round 1 modification'})
+        if (n===9) return call('mi_loop',{action:'handoff',data:{candidate_ids:[cand],summary:'Frozen synthetic fixture',candidates:[{id:cand,kernel,worktree:repo,artifacts:[]}]}})
+        return textResponse('optimizer fixture done')
+      }
+      if (n<=2) return call('mi_skill',{name:['rocprof-report','mi355-profiling'][n-1]})
+      if (n===3) return call('mi_wiki',{mode:'get_page',purpose:'measurement',page_id:'mi350-page'})
+      if (n===4) return call('mi_loop',{action:'record_evidence',data:{round:s.round,spec_revision:s.spec_revision,golden_revision:s.golden_revision,kernel:s.verifier.candidates[0].kernel,correctness:'PASS',measurement:'VALID',mechanism:'inconclusive',latency_ns:{x:s.round===0?900:400},evidence_path:proofs[s.round],...(s.round===0?{}:{profile_path:prof}),note:'Synthetic test data, no GPU measurement'}})
+      return textResponse('verifier fixture done')
+    }
+    const lead = await ctx.agentLoop.create(SessionId(rootId), {provider:'mock',model:'mock'}, {cwd:repo})
+    lead.followup(createUserMessage({content:[{type:'text',text:'MI-INTAKE MI-SINGLE-LOOP\nMI-G0G1-APPROVED: boot-config/spec/models'}],source:{kind:'user'}}))
+    await vi.waitFor(()=>expect(lead.status).toBe('idle'),{timeout:10_000})
+    const result = await execute(ctx,lead,'mi_loop',{action:'init',data:{objective:'Build the functional kernel then optimize it with no root takeover',target_gfx:'gfx950',spec_revision:'spec-boot',golden_revision:'golden-boot',bootstrap:true,targets:[{bucket:'x',max_ns:500}],max_rounds:5,max_wall_seconds:3600,optimizer_models:[{provider:'mock',model:'model-a'},{provider:'mock',model:'model-b'}]}})
+    expect(result.isError,resultText(result)).toBe(false)
+    await vi.waitFor(()=>expect(JSON.parse(readFileSync(file,'utf8')).status).toBe('MET'),{timeout:20_000})
+    const s = JSON.parse(readFileSync(file,'utf8')), g = ctx.goals.get(lead)!
+    expect(g.objective).toBe(s.objective); expect(g.activation).toBe('disarmed')
+    expect(s.bootstrap.status).toBe('DONE'); expect(s.bootstrap.attempts).toBe(0)
+    expect(s.history).toHaveLength(2)
+    expect(s.history[0]).toMatchObject({ round: 0, bootstrap: true, outcome: 'baseline-established' })
+    expect(s.history[0].champion.id).toBe('functional-v0')
+    expect(s.history.map((h:{optimizer:{model:string}})=>h.optimizer.model)).toEqual(['model-a','model-b'])
+    expect(s.targets[0].baseline_ns).toBe(900)
+    const markdown = readFileSync(join(dirname(file),'progress.md'),'utf8')
+    expect(markdown).toContain('stage1-bootstrap'); expect(markdown).toContain('functional-kernel.cpp'); expect(markdown).toContain('change-r1.cpp')
+  })
+
 })
