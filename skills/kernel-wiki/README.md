@@ -25,6 +25,15 @@ methodology. Every page declares its family in frontmatter; `--arch` scopes a
 query to one partition so a page written for one family is never silently
 applied to another.
 
+## Performance method pages
+
+[Estimate before implementing](wiki/common/common-method-estimate-before-implementing.md),
+[fair variant comparison](wiki/common/common-method-fair-variant-comparison.md) and
+[fix ladder](wiki/common/common-method-fix-ladder.md) are arch-neutral; each arch adds
+`<arch>-reference-rates`, `-method-estimate-worksheet`, `-method-wait-vs-contention` and
+`-method-isa-codegen-checklist` (mi350, mi400). All are `experimental`: a method distilled from an
+external review, not validated on our hardware; unknown rates stay unknown.
+
 ## Why this skill carries a corrections ledger
 
 `wiki/mi400/mi400-corrections-ledger.md` records what the knowledge base got

@@ -124,7 +124,7 @@ _**地址位域（SPG §4.7.1，可据此解析预测）**：`ADDR[18:0] = {Segm
 | 对 LDS 布局做 XOR swizzle 或加 padding | 打散同一 bank 上的并发访问；bank = ADDR[7:2]。 | lds_bank_conflict 下降，lds_access_lat 下降。**若 lds_addr_conflict（RAW 冒险）才是主项，此手段无效**——那是时序问题不是布局问题。 |
 | 拉开对同一 LDS 地址的写→读间距 | lds_addr_conflict 计的是 read-after-write hazard（P19 event 195），与 bank 布局无关。 | lds_addr_conflict 下降而 lds_bank_conflict 不变（两者互为阴性对照）。 |
 | 错开 segment：让两条 pipe 不撞同一 segment | segment = ADDR[18:16]，与 bank 位域不重叠，可单独调。 | lds_segment_conflict 下降，而 lds_bank_conflict 不变（互为阴性对照）。 |
-| 均衡两条 pipe 的流量 | SPI 轮转派发，physicalpipe/ROW需actualendpoint验证，WGwaveid奇偶不是通用binding；只让半数 wave 发访存会浪费另一条 pipe 的 direct-copy 额度（每 pipe 64 req）。 | lds_secondary_port_stall 下降；lds_bank_conflict_pipe0/pipe1 趋于接近。 |
+| 均衡两条 pipe 的流量 | SPI 轮转派发，physicalpipe/ROW需actualendpoint验证，WGwaveid奇偶不是通用binding；只让半数 wave 发访存会浪费另一条 pipe 的 direct-copy 额度（每 pipe 64 req）。**实测佐证（B0 d01-3，2026-11-06d，仅计时、未读计数器）**：按 `HW_ID1[9:8]` 的 SIMD_ID 钉住 wave 后，SIMD_ID {0,2} 共用一条 pipe、{1,3} 共用另一条；单条 pipe 封顶 `ds_load_b128` 256 B/clk、`ds_store_b128` 171 B/clk，与 segment 数无关；两条 pipe 各用不同 64 KB segment 才到 512 / 341。同样 16 个 wave 全放一条 pipe 比两条均衡少 50%。这是 SIMD_ID 奇偶，不是 WG 内 wave id 奇偶；ROW0/ROW1 对应哪一奇偶仍未知；64 req 额度既未证实也未排除。见 [reference rates](mi400-reference-rates.md) § Follow-up 2026-11-06d。 | lds_secondary_port_stall 下降；lds_bank_conflict_pipe0/pipe1 趋于接近。 |
 | 把 TDM/async 回写与 shader 的 LDS 读错开 | GL1 回写 LDS 是高优先级，会挤掉 shader 自身的 LDS 访问。 | lds_stall_by_gl1_read / _write 下降。 |
 | 改变访问粒度：用更宽的向量访问减少事务数 | 更少但更宽的访问通常冲突更少。 | lds_util 上升而 lds_stall 下降。 |
 | 区分读写：读写冲突的修法不同 | 读侧冲突常来自广播模式，写侧常来自转置。 | 先看 lds_bank_conflict_rd / _wr 哪个高，只改那一侧再复测。 |

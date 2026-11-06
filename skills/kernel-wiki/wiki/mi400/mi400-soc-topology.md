@@ -40,7 +40,8 @@
     "mi400-lds-gl0",
     "mi400-gl1a-gl1c",
     "mi400-glarb",
-    "mi400-gl2-ea"
+    "mi400-gl2-ea",
+    "mi400-reference-rates"
   ]
 }
 ---
@@ -108,6 +109,20 @@
 > pipe (Perfmon P7: `SIMD0+SIMD1 → TXA0`, `SIMD2+SIMD3 → TXA1` — the pipe boundary *is* the CU
 > boundary), but both pipes converge on **one** GL0 and **one** LDS pool per WGP.
 >
+> **Which SIMD ids share a pipe — the two statements above disagree unless the numberings differ,
+> and the measurement decides for the SPG bitfield.** In the software-visible numbering
+> (`HW_ID1[9:8]` = `SIMD_ID`), the pipes are the **parity** groups: SIMD ids **{0,2}** share one
+> pipe and **{1,3}** the other — exactly the SPG reading `SIMD_ID[0]` = CU. On B0 (d01-3,
+> 2026-11-06d, timing only, grade **M**): waves pinned to {0,2} or {1,3} never exceed one SIMD's
+> LDS rate (`ds_load_b128` 256 B/clk) in any number of 64 KB segments, while all four cross-parity
+> pairs {0,1}, {2,3}, {0,3}, {1,2} reach 512 B/clk when their two SIMDs use different segments; a
+> TDM / async producer on SIMD p slows only workers on SIMDs of p's parity
+> ([reference rates](mi400-reference-rates.md) § Follow-up 2026-11-06d). So the P7 labels
+> `SIMD0+SIMD1` / `SIMD2+SIMD3` (source-reported, kept below as drawn) cannot be `HW_ID1` SIMD
+> ids; read them as "the two SIMDs of CU0 / CU1" (= `SIMD_ID` {0,2} / {1,3}). Still inferred: which
+> pipe is TXA0 / ROW0 (needs counters) and whether P7 uses a CU-major physical numbering or is
+> schematic.
+>
 > *An earlier revision of this page called the SPG bitfield "legacy naming" and denied the CU
 > existed as a unit. That was an over-correction: the rebuttal was about cache scope only.*
 
@@ -125,9 +140,14 @@
 | LDS/GL0 combined | 384 KB per WGP (partitioned: LDS 0–320 KB, WGP$ ≥64 KB) |
 | **LDS/GL0 split shown on P7** | **LDS RAM 320 KB + Cache RAM 64 KB** (fixed labels on the diagram) |
 | SIMD↔LDS/GL0 bus | Dual-port 256 B |
-| **VMEM/LDS pipes per WGP** | **2 — one per CU.** `SIMD0+SIMD1 (CU0) → TXA0`, `SIMD2+SIMD3 (CU1) → TXA1` |
+| **VMEM/LDS pipes per WGP** | **2 — one per CU.** Perfmon P7 as drawn (SR): `SIMD0+SIMD1 (CU0) → TXA0`, `SIMD2+SIMD3 (CU1) → TXA1`. In `HW_ID1` SIMD ids, measured (M, B0 d01-3, 2026-11-06d): **{0,2} → one pipe, {1,3} → the other** (= `SIMD_ID[0]`); TXA0/TXA1 assignment of the two unknown |
 
 ### The two pipes = the two CUs (Perfmon P7 — IMAGE-VERIFIED)
+
+> The `SIMD0…SIMD3` labels in this drawing are **P7's labels**, not `HW_ID1` SIMD ids. In `HW_ID1`
+> numbering CU0's two SIMDs are ids 0 and 2, CU1's are 1 and 3 (SPG bitfield; confirmed by the B0
+> pinning measurement in [reference rates](mi400-reference-rates.md) § Follow-up 2026-11-06d). Do
+> not place waves by "SIMD0+SIMD1 share a pipe".
 
 ```
          ┌──────── CU0 ────────┐
@@ -153,8 +173,14 @@ a real structural unit — and equally why two CUs do **not** give two cache sco
   Cache RAM and LDS RAM. So pipe balance is about **request/port throughput**, not locality.
 - Counter names ending `ROW0` / `ROW1` refer to **these two pipes**, *not* to the 6 LDS segments
   of SPG §4.7.1 — the whole 5768-entry config contains only ROW0/ROW1, never ROW2–5.
+- **Measured pipe limits (B0, timing, M):** one pipe ≈ one LDS load instruction-slot per clock
+  (`ds_load_b128` 256 B/clk, b32 128) and stores b128 171 B/clk, whatever the segments; a 64 KB LDS
+  segment serves one pipe per clock, so the WGP's 512 B/clk needs both pipes busy **and** in
+  different segments. A TDM / async producer costs bandwidth on its own wave's pipe —
+  [reference rates](mi400-reference-rates.md) § Follow-up 2026-11-06d.
 
-*Evidence: GLXSS P5; Perfmon P5, **P6, P7** (pipes, IMAGE-VERIFIED); SPG §3.3.4 pp35–36, §4.7.1.*
+*Evidence: GLXSS P5; Perfmon P5, **P6, P7** (pipes, IMAGE-VERIFIED); SPG §3.3.4 pp35–36, §4.7.1;
+SIMD-id → pipe mapping: B0 timing measurement, reference rates § Follow-up 2026-11-06d (M).*
 
 ## Cache and Transaction Hierarchy (Logical Flow)
 

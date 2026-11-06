@@ -1,6 +1,6 @@
 # kernel-wiki Index
 
-120 pages across four arch partitions. Per-arch entry points carry the detail;
+132 pages across four arch partitions. Per-arch entry points carry the detail;
 this index routes and inventories.
 
 ## Entry Points
@@ -11,6 +11,7 @@ this index routes and inventories.
 - [mi450-bottleneck-triage](wiki/mi400/mi450-bottleneck-triage.md) — MI450/gfx1250 瓶颈分诊与 pass 目录
 - [mi300-sources-registry](wiki/mi300/mi300-sources-registry.md) — MI300/MI350 PDF 来源注册表
 - [mi400-sources-registry](wiki/mi400/mi400-sources-registry.md) — MI400 来源注册表
+- Performance method (experimental; distilled from an external review, not validated on our hardware): [estimate before implementing](wiki/common/common-method-estimate-before-implementing.md) · [fair variant comparison](wiki/common/common-method-fair-variant-comparison.md) · [fix ladder](wiki/common/common-method-fix-ladder.md); per arch `<arch>-reference-rates`, `<arch>-method-estimate-worksheet`, `<arch>-method-wait-vs-contention`, `<arch>-method-isa-codegen-checklist` (query with `--arch`)
 
 ## Pages by Partition
 
@@ -23,29 +24,34 @@ this index routes and inventories.
 - Technique: [mi300-corrections-ledger](wiki/mi300/mi300-corrections-ledger.md) · [mi300-index](wiki/mi300/mi300-index.md) · [mi300-visual-atlas](wiki/mi300/mi300-visual-atlas.md)
 - Source: [mi300-bandwidth-source](wiki/mi300/mi300-bandwidth-source.md) · [mi300-sources-registry](wiki/mi300/mi300-sources-registry.md)
 
-### wiki/mi350/ (37 pages)
+### wiki/mi350/ (41 pages)
 
 - Hardware: [mi350-arch-compute-mfma](wiki/mi350/mi350-arch-compute-mfma.md) · [mi350-arch-cp-spi](wiki/mi350/mi350-arch-cp-spi.md) · [mi350-arch-l2-paths](wiki/mi350/mi350-arch-l2-paths.md) · [mi350-arch-lds](wiki/mi350/mi350-arch-lds.md) · [mi350-arch-memory-coherency-translation](wiki/mi350/mi350-arch-memory-coherency-translation.md) · [mi350-arch-registers-occupancy](wiki/mi350/mi350-arch-registers-occupancy.md) · [mi350-arch-topology](wiki/mi350/mi350-arch-topology.md) · [mi350-arch-vector-l1](wiki/mi350/mi350-arch-vector-l1.md) · [mi350-isa-register-resources](wiki/mi350/mi350-isa-register-resources.md) · [mi350-isa-wave64-state](wiki/mi350/mi350-isa-wave64-state.md)
 - Counter: [mi350-pmc-compute-mfma](wiki/mi350/mi350-pmc-compute-mfma.md) · [mi350-pmc-families](wiki/mi350/mi350-pmc-families.md) · [mi350-pmc-memory-latency-tlb](wiki/mi350/mi350-pmc-memory-latency-tlb.md)
 - Instruction: [mi350-isa-instruction-index](wiki/mi350/mi350-isa-instruction-index.md) · [mi350-isa-lds-permutation](wiki/mi350/mi350-isa-lds-permutation.md) · [mi350-isa-low-precision-sparse](wiki/mi350/mi350-isa-low-precision-sparse.md) · [mi350-isa-memory-ordering](wiki/mi350/mi350-isa-memory-ordering.md) · [mi350-isa-mfma-layouts](wiki/mi350/mi350-isa-mfma-layouts.md) · [mi350-isa-waitcnt-hazards](wiki/mi350/mi350-isa-waitcnt-hazards.md)
 - Pattern: [mi350-arch-performance-patterns](wiki/mi350/mi350-arch-performance-patterns.md) · [mi350-bottleneck-compute-bound](wiki/mi350/mi350-bottleneck-compute-bound.md) · [mi350-bottleneck-dtype-emulation](wiki/mi350/mi350-bottleneck-dtype-emulation.md) · [mi350-bottleneck-launch-bound](wiki/mi350/mi350-bottleneck-launch-bound.md) · [mi350-bottleneck-low-cu-utilization](wiki/mi350/mi350-bottleneck-low-cu-utilization.md) · [mi350-bottleneck-memory-bound](wiki/mi350/mi350-bottleneck-memory-bound.md) · [mi350-bottleneck-moe-load-imbalance](wiki/mi350/mi350-bottleneck-moe-load-imbalance.md) · [mi350-bottleneck-pipeline-stalls](wiki/mi350/mi350-bottleneck-pipeline-stalls.md) · [mi350-bottleneck-register-pressure](wiki/mi350/mi350-bottleneck-register-pressure.md) · [mi350-bottleneck-tail-effect](wiki/mi350/mi350-bottleneck-tail-effect.md)
+- Method (experimental): [mi350-reference-rates](wiki/mi350/mi350-reference-rates.md) · [mi350-method-estimate-worksheet](wiki/mi350/mi350-method-estimate-worksheet.md) · [mi350-method-wait-vs-contention](wiki/mi350/mi350-method-wait-vs-contention.md) · [mi350-method-isa-codegen-checklist](wiki/mi350/mi350-method-isa-codegen-checklist.md)
 - Technique: [mi350-bottleneck-triage](wiki/mi350/mi350-bottleneck-triage.md) · [mi350-index](wiki/mi350/mi350-index.md) · [mi350-pmc-units-normalization](wiki/mi350/mi350-pmc-units-normalization.md) · [mi350-pmc-workflow](wiki/mi350/mi350-pmc-workflow.md)
 - Source: [cdna4-isa](wiki/mi350/cdna4-isa-source.md) · [mi350-architecture](wiki/mi350/mi350-architecture-source.md) · [mi350-perfmon](wiki/mi350/mi350-perfmon-source.md) · [mi350-rocm-pmc-reference](wiki/mi350/mi350-rocm-pmc-reference-source.md)
 
-### wiki/mi400/ (61 pages)
+### wiki/mi400/ (66 pages)
 
 - Hardware: [mi400-cache-scope-temporal-hints](wiki/mi400/mi400-cache-scope-temporal-hints.md) · [mi400-cpc-spi](wiki/mi400/mi400-cpc-spi.md) · [mi400-dependency-counters](wiki/mi400/mi400-dependency-counters.md) · [mi400-ecc-reliability](wiki/mi400/mi400-ecc-reliability.md) · [mi400-gl1a-gl1c](wiki/mi400/mi400-gl1a-gl1c.md) · [mi400-gl2-ea](wiki/mi400/mi400-gl2-ea.md) · [mi400-glarb](wiki/mi400/mi400-glarb.md) · [mi400-gpr-banking](wiki/mi400/mi400-gpr-banking.md) · [mi400-issue-arbitration](wiki/mi400/mi400-issue-arbitration.md) · [mi400-lds-gl0](wiki/mi400/mi400-lds-gl0.md) · [mi400-occupancy-resources](wiki/mi400/mi400-occupancy-resources.md) · [mi400-scalar-pipeline](wiki/mi400/mi400-scalar-pipeline.md) · [mi400-soc-topology](wiki/mi400/mi400-soc-topology.md) · [mi400-sq-sqg](wiki/mi400/mi400-sq-sqg.md)
 - Counter: [mi400-event-accum-prev-level](wiki/mi400/mi400-event-accum-prev-level.md) · [mi400-event-gl1c-multicast-unicast](wiki/mi400/mi400-event-gl1c-multicast-unicast.md) · [mi400-event-lds-bank-conflict](wiki/mi400/mi400-event-lds-bank-conflict.md) · [mi400-event-wmma-cycles](wiki/mi400/mi400-event-wmma-cycles.md) · [mi400-event-xdlmacc](wiki/mi400/mi400-event-xdlmacc.md) · [mi400-pmc-records](wiki/mi400/mi400-pmc-records.md)
 - Instruction: [mi400-instruction-latency](wiki/mi400/mi400-instruction-latency.md) · [mi400-instruction-throughput](wiki/mi400/mi400-instruction-throughput.md) · [mi400-valu-coexec](wiki/mi400/mi400-valu-coexec.md) · [mi400-valu-performance-classes](wiki/mi400/mi400-valu-performance-classes.md) · [mi400-wmma-hazards](wiki/mi400/mi400-wmma-hazards.md) · [mi450-isa-a0-errata](wiki/mi400/mi450-isa-a0-errata.md)
 - Pattern: [mi400-pattern-gl1-hotspots](wiki/mi400/mi400-pattern-gl1-hotspots.md) · [mi400-pattern-gl2-hbm-remote](wiki/mi400/mi400-pattern-gl2-hbm-remote.md) · [mi400-pattern-lds-conflicts](wiki/mi400/mi400-pattern-lds-conflicts.md) · [mi400-pattern-multicast](wiki/mi400/mi400-pattern-multicast.md) · [mi400-pattern-occupancy](wiki/mi400/mi400-pattern-occupancy.md) · [mi400-pattern-return-backpressure](wiki/mi400/mi400-pattern-return-backpressure.md) · [mi400-pattern-spg-stalls](wiki/mi400/mi400-pattern-spg-stalls.md) · [mi400-pattern-translation](wiki/mi400/mi400-pattern-translation.md) · [mi450-bottleneck-compute-bound](wiki/mi400/mi450-bottleneck-compute-bound.md) · [mi450-bottleneck-launch-bound](wiki/mi400/mi450-bottleneck-launch-bound.md) · [mi450-bottleneck-lds-conflict](wiki/mi400/mi450-bottleneck-lds-conflict.md) · [mi450-bottleneck-low-occupancy](wiki/mi400/mi450-bottleneck-low-occupancy.md) · [mi450-bottleneck-memory-bound](wiki/mi400/mi450-bottleneck-memory-bound.md) · [mi450-bottleneck-multicast-cluster](wiki/mi400/mi450-bottleneck-multicast-cluster.md) · [mi450-bottleneck-pipeline-stalls](wiki/mi400/mi450-bottleneck-pipeline-stalls.md) · [mi450-bottleneck-register-pressure](wiki/mi400/mi450-bottleneck-register-pressure.md) · [mi450-bottleneck-scalar-ifetch](wiki/mi400/mi450-bottleneck-scalar-ifetch.md) · [mi450-bottleneck-tail-effect](wiki/mi400/mi450-bottleneck-tail-effect.md) · [mi450-bottleneck-tdm-async](wiki/mi400/mi450-bottleneck-tdm-async.md) · [mi450-bottleneck-translation-tlb](wiki/mi400/mi450-bottleneck-translation-tlb.md)
+- Method (experimental): [mi400-reference-rates](wiki/mi400/mi400-reference-rates.md) · [mi400-method-estimate-worksheet](wiki/mi400/mi400-method-estimate-worksheet.md) · [mi400-method-wait-vs-contention](wiki/mi400/mi400-method-wait-vs-contention.md) · [mi400-method-isa-codegen-checklist](wiki/mi400/mi400-method-isa-codegen-checklist.md)
 - Technique: [mi400-async-multicast-paths](wiki/mi400/mi400-async-multicast-paths.md) · [mi400-attribution-rules](wiki/mi400/mi400-attribution-rules.md) · [mi400-corrections-ledger](wiki/mi400/mi400-corrections-ledger.md) · [mi400-memory-ordering-barriers](wiki/mi400/mi400-memory-ordering-barriers.md) · [mi400-tdm-programming](wiki/mi400/mi400-tdm-programming.md) · [mi400-tdm-sync](wiki/mi400/mi400-tdm-sync.md) · [mi400-technique-pmc-strategy](wiki/mi400/mi400-technique-pmc-strategy.md) · [mi400-trace-att-sqtt](wiki/mi400/mi400-trace-att-sqtt.md) · [mi450-bottleneck-triage](wiki/mi400/mi450-bottleneck-triage.md) · [spg-performance-index](wiki/mi400/spg-performance-index.md)
 - Source: [glxss-mi400](wiki/mi400/glxss-mi400-source.md) · [mi400-sources-registry](wiki/mi400/mi400-sources-registry.md) · [mi450-pmc-reference](wiki/mi400/mi450-pmc-reference-source.md) · [perfmon-mi400](wiki/mi400/perfmon-mi400-source.md) · [spg-mi400](wiki/mi400/spg-mi400-source.md)
 
-### wiki/common/ (3 pages)
+### wiki/common/ (6 pages)
 
 - [matrix-efficiency-metrics](wiki/common/matrix-efficiency-metrics.md) — Arch-neutral efficiency metrics
 - [omniperf-201-performance-model-source](wiki/common/omniperf-201-performance-model-source.md) — Omniperf 2.0.1 在线来源与代际边界
 - [omniperf-201-mi300-mi350-comparison](wiki/common/omniperf-201-mi300-mi350-comparison.md) — 旧性能模型与 MI300/MI350 逐项对照
+- [common-method-estimate-before-implementing](wiki/common/common-method-estimate-before-implementing.md) — method: bucket classification, critical path vs resource bound, drop-by-bound, crossover, worksheet
+- [common-method-fair-variant-comparison](wiki/common/common-method-fair-variant-comparison.md) — method: correctness, what actually ran, interleaved timing, perftest basis semantics
+- [common-method-fix-ladder](wiki/common/common-method-fix-ladder.md) — method: source restructure → helper/intrinsic → single-instruction inline asm
 
 ## Data Files
 

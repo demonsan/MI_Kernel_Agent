@@ -5,6 +5,10 @@
 
 Symptom-bearing sections found in private pages. Headings are copied verbatim from page bodies; none are invented.
 
+## `common-method-estimate-before-implementing` — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
+
+- Symptom: measured time far above the bound
+
 ## `mi350-bottleneck-compute-bound` — [MI350 瓶颈：算力未跑满（Not Reaching Peak FLOPS） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-compute-bound.md)
 
 - 症状
@@ -41,6 +45,10 @@ Symptom-bearing sections found in private pages. Headings are copied verbatim fr
 
 - 症状
 
+## `mi350-method-wait-vs-contention` — [MI350 / gfx950 method: separating waiting from contention with the counters this partition already has](../wiki/mi350/mi350-method-wait-vs-contention.md)
+
+- Symptom → signal map (gfx950)
+
 ## `mi400-async-multicast-paths` — [Async Global-LDS, Cluster Multicast, Direct Copy and Prefetch Paths](../wiki/mi400/mi400-async-multicast-paths.md)
 
 - 6. Bottleneck symptoms
@@ -68,6 +76,10 @@ Symptom-bearing sections found in private pages. Headings are copied verbatim fr
 ## `mi400-memory-ordering-barriers` — [Memory Ordering, Barriers and Producer-Consumer Correctness](../wiki/mi400/mi400-memory-ordering-barriers.md)
 
 - 5. Bottleneck symptoms
+
+## `mi400-method-wait-vs-contention` — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
+
+- Symptom → signal map (gfx1250)
 
 ## `mi400-occupancy-resources` — [Residency Resources — SGPR, VGPR, LDS, Workgroups, Clusters and Barriers](../wiki/mi400/mi400-occupancy-resources.md)
 
@@ -160,4 +172,4 @@ Symptom-bearing sections found in private pages. Headings are copied verbatim fr
 - Cross-index additions — by symptom (Batch 3)
 - Cross-index additions — by symptom
 
-38 pages carry a symptom heading.
+41 pages carry a symptom heading.

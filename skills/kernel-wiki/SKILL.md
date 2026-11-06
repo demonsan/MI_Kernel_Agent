@@ -91,6 +91,15 @@ ROCm 7.2.4, run stage0-pmc-calib-20260928 rounds 1-2) — scope: that node and
 toolchain. On any other node or toolchain, re-run `rocprofv3 -L` and
 `--check-avail` first.
 
+### Performance method pages (experimental)
+
+Before writing a variant: estimate its bound, then check codegen and compare fairly.
+Arch-neutral: `common-method-estimate-before-implementing`, `common-method-fair-variant-comparison`,
+`common-method-fix-ladder`. Per arch (`--arch mi350` / `--arch mi400` only; never cross-read):
+`<arch>-reference-rates`, `<arch>-method-estimate-worksheet`, `<arch>-method-wait-vs-contention`,
+`<arch>-method-isa-codegen-checklist`. Method distilled from an external review, **not validated on
+our hardware**; rate tables carry only numbers already in the arch's pages — the rest is `unknown`.
+
 ### Analyze a capture
 
 ```bash
@@ -115,9 +124,9 @@ Wiki pages are partitioned by architecture under `wiki/<arch>/`:
 | Directory | Content |
 |-----------|---------|
 | `wiki/mi300/` | MI300 source-based architecture, bandwidth, figures and diagnostics (19 pages) |
-| `wiki/mi350/` | MI350 GFXIP/perfmon and CDNA4 ISA, separately scoped supplement (37 pages) |
-| `wiki/mi400/` | Existing MI400-family: MI450, MI430, gfx1250 (61 pages) |
-| `wiki/common/` | Arch-neutral methodology and cross-generation comparisons (3 pages) |
+| `wiki/mi350/` | MI350 GFXIP/perfmon and CDNA4 ISA, separately scoped supplement (41 pages) |
+| `wiki/mi400/` | Existing MI400-family: MI450, MI430, gfx1250 (66 pages) |
+| `wiki/common/` | Arch-neutral methodology and cross-generation comparisons (6 pages) |
 
 Each page carries an `arch` frontmatter field matching its directory.
 Use `--arch mi300`, `--arch mi350`, `--arch mi400` or `--arch common` with `query.py`.

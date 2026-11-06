@@ -127,7 +127,18 @@
     "mi450-bottleneck-triage",
     "mi450-pmc-reference",
     "mi450-pmc-measured-validation",
-    "mi450-isa-a0-errata"
+    "mi450-isa-a0-errata",
+    "common-method-estimate-before-implementing",
+    "common-method-fair-variant-comparison",
+    "common-method-fix-ladder",
+    "mi350-method-wait-vs-contention",
+    "mi350-method-isa-codegen-checklist",
+    "mi350-reference-rates",
+    "mi350-method-estimate-worksheet",
+    "mi400-method-wait-vs-contention",
+    "mi400-method-isa-codegen-checklist",
+    "mi400-reference-rates",
+    "mi400-method-estimate-worksheet"
   ],
   "sources": [
     "cdna4-isa",

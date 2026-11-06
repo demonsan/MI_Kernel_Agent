@@ -3,11 +3,19 @@
 
 # Private Index — by Technique / Tag
 
-Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
+Technique / pattern / instruction pages grouped by tag (75 pages · 382 tags).
+
+## a-b-test
+
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
 
 ## a0
 
 - `mi450-isa-a0-errata` (instruction, source-reported) — [MI450 A0 ISA 勘误与写码约束：A0 vs B0 差异、13 条硬件 BUG、gfx1250-strict 编译目标](../wiki/mi400/mi450-isa-a0-errata.md)
+
+## access-width
+
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
 
 ## accvgpr
 
@@ -24,6 +32,7 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## agpr
 
 - `mi350-bottleneck-register-pressure` (pattern, inferred) — [MI350 瓶颈：寄存器压力 / Occupancy 低（Register Pressure） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-register-pressure.md)
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
 
 ## anti-pattern
 
@@ -31,6 +40,7 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 ## arbitration
 
+- `mi400-method-wait-vs-contention` (technique, experimental) — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
 - `mi400-pattern-return-backpressure` (pattern, source-reported) — [Pattern: Return Data Backpressure and GL1/GLARB Saturation](../wiki/mi400/mi400-pattern-return-backpressure.md)
 
 ## architecture
@@ -41,6 +51,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `mi400-async-multicast-paths` (technique, source-reported) — [Async Global-LDS, Cluster Multicast, Direct Copy and Prefetch Paths](../wiki/mi400/mi400-async-multicast-paths.md)
 - `mi450-bottleneck-tdm-async` (pattern, inferred) — [MI450 瓶颈：TDM / 异步搬运未生效或反压（TDM & Async Copy） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-tdm-async.md)
+
+## async-lds
+
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 
 ## atomic
 
@@ -60,12 +74,14 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 ## b0
 
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 - `mi450-isa-a0-errata` (instruction, source-reported) — [MI450 A0 ISA 勘误与写码约束：A0 vs B0 差异、13 条硬件 BUG、gfx1250-strict 编译目标](../wiki/mi400/mi450-isa-a0-errata.md)
 
 ## backpressure
 
 - `mi300-pattern-bandwidth-diagnosis` (pattern, source-reported) — [MI300 带宽诊断：从图像流程到可检验假设](../wiki/mi300/mi300-pattern-bandwidth-diagnosis.md)
 - `mi300-ta-coalescing` (instruction, source-reported) — [MI300 TA coalescing、访问宽度与回压时序](../wiki/mi300/mi300-ta-coalescing.md)
+- `mi400-method-wait-vs-contention` (technique, experimental) — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
 - `mi400-pattern-return-backpressure` (pattern, source-reported) — [Pattern: Return Data Backpressure and GL1/GLARB Saturation](../wiki/mi400/mi400-pattern-return-backpressure.md)
 
 ## bandwidth
@@ -73,6 +89,7 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `mi300-index` (technique, source-reported) — [MI300 Wiki — 架构、带宽、图像证据与 MI350 对照](../wiki/mi300/mi300-index.md)
 - `mi300-pattern-bandwidth-diagnosis` (pattern, source-reported) — [MI300 带宽诊断：从图像流程到可检验假设](../wiki/mi300/mi300-pattern-bandwidth-diagnosis.md)
 - `mi350-bottleneck-memory-bound` (pattern, inferred) — [MI350 瓶颈：带宽受限（Memory Bandwidth Bound） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-memory-bound.md)
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
 - `mi400-pattern-gl2-hbm-remote` (pattern, source-reported) — [Pattern: GL2 Cache, HBM Bandwidth, and Remote Target Diagnosis](../wiki/mi400/mi400-pattern-gl2-hbm-remote.md)
 - `mi450-bottleneck-memory-bound` (pattern, inferred) — [MI450 瓶颈：带宽/访存受限（Memory Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-memory-bound.md)
 
@@ -83,7 +100,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## bank-conflict
 
 - `mi350-isa-lds-permutation` (instruction, source-reported) — [MI350 / CDNA4 ISA：LDS、跨 lane 置换与矩阵转置 load](../wiki/mi350/mi350-isa-lds-permutation.md)
+- `mi350-method-wait-vs-contention` (technique, experimental) — [MI350 / gfx950 method: separating waiting from contention with the counters this partition already has](../wiki/mi350/mi350-method-wait-vs-contention.md)
+- `mi400-method-wait-vs-contention` (technique, experimental) — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
 - `mi400-pattern-lds-conflicts` (pattern, source-reported) — [Pattern: LDS Bank Conflicts and TDM Destination Layout](../wiki/mi400/mi400-pattern-lds-conflicts.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 
 ## bank冲突
 
@@ -97,6 +117,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## barrier-latency
 
 - `mi400-instruction-latency` (instruction, source-reported) — [Instruction Latency, Waitstates and Sources of Variability](../wiki/mi400/mi400-instruction-latency.md)
+
+## benchmark
+
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
 
 ## bf6
 
@@ -142,6 +166,23 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `mi450-bottleneck-translation-tlb` (pattern, inferred) — [MI450 瓶颈：地址翻译受限（TLB / Translation Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-translation-tlb.md)
 - `mi450-bottleneck-triage` (technique, inferred) — [MI450 瓶颈分诊（gfx1250）：分层 PMC 采集、pass 目录与瓶颈索引](../wiki/mi400/mi450-bottleneck-triage.md)
 
+## bound
+
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
+- `mi350-method-estimate-worksheet` (technique, experimental) — [MI350 / gfx950 method: estimate worksheet instantiated with this partition's resource list](../wiki/mi350/mi350-method-estimate-worksheet.md)
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
+- `mi400-method-estimate-worksheet` (technique, experimental) — [MI400 / MI450 (gfx1250) method: estimate worksheet instantiated with this partition's resource list](../wiki/mi400/mi400-method-estimate-worksheet.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
+
+## bound-check
+
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
+
+## branch
+
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
+
 ## buffer
 
 - `mi350-isa-memory-ordering` (instruction, source-reported) — [MI350 / CDNA4 ISA：内存寻址、缓存作用域与排序](../wiki/mi350/mi350-isa-memory-ordering.md)
@@ -159,6 +200,12 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `mi400-async-multicast-paths` (technique, source-reported) — [Async Global-LDS, Cluster Multicast, Direct Copy and Prefetch Paths](../wiki/mi400/mi400-async-multicast-paths.md)
 
+## bytes-in-flight
+
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
+
 ## cache
 
 - `mi350-isa-memory-ordering` (instruction, source-reported) — [MI350 / CDNA4 ISA：内存寻址、缓存作用域与排序](../wiki/mi350/mi350-isa-memory-ordering.md)
@@ -167,6 +214,11 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## cache-hit
 
 - `omniperf-201-mi300-mi350-comparison` (technique, inferred) — [Omniperf 2.0.1 性能模型与 MI300/MI350 Wiki 对照](../wiki/common/omniperf-201-mi300-mi350-comparison.md)
+
+## cache-knee
+
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 
 ## cache-policy
 
@@ -181,6 +233,14 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `mi350-isa-memory-ordering` (instruction, source-reported) — [MI350 / CDNA4 ISA：内存寻址、缓存作用域与排序](../wiki/mi350/mi350-isa-memory-ordering.md)
 - `mi350-isa-mfma-layouts` (instruction, source-reported) — [MI350 / CDNA4 ISA：MFMA 运算与 lane/register 视觉布局](../wiki/mi350/mi350-isa-mfma-layouts.md)
 - `mi350-isa-waitcnt-hazards` (instruction, source-reported) — [MI350 / CDNA4 ISA：waitcnt、barrier 与软件依赖间隔](../wiki/mi350/mi350-isa-waitcnt-hazards.md)
+- `mi350-method-estimate-worksheet` (technique, experimental) — [MI350 / gfx950 method: estimate worksheet instantiated with this partition's resource list](../wiki/mi350/mi350-method-estimate-worksheet.md)
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi350-method-wait-vs-contention` (technique, experimental) — [MI350 / gfx950 method: separating waiting from contention with the counters this partition already has](../wiki/mi350/mi350-method-wait-vs-contention.md)
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
+
+## chained-drift
+
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
 
 ## channel
 
@@ -222,15 +282,34 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `mi300-ta-coalescing` (instruction, source-reported) — [MI300 TA coalescing、访问宽度与回压时序](../wiki/mi300/mi300-ta-coalescing.md)
 - `mi400-instruction-throughput` (instruction, source-reported) — [Instruction Throughput — Repeat Rates and Shared Bus Limits](../wiki/mi400/mi400-instruction-throughput.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
 - `mi400-pattern-multicast` (pattern, source-reported) — [Pattern: Cluster Multicast Load Coalescing and Synchronization](../wiki/mi400/mi400-pattern-multicast.md)
+
+## code-object-hash
+
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
+
+## codegen
+
+- `common-method-fix-ladder` (technique, experimental) — [Method: Fix Ladder When the ISA Is Wrong — Source Restructure, Helper/Intrinsic, Single-Instruction Inline Asm](../wiki/common/common-method-fix-ladder.md)
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
 
 ## coexec
 
 - `mi400-valu-coexec` (instruction, source-reported) — [VALU Pipelines, Co-Execution, WMMA Hazards and Rate Fuses](../wiki/mi400/mi400-valu-coexec.md)
 
+## cold-cache
+
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
+
 ## collection-design
 
 - `mi400-technique-pmc-strategy` (technique, source-reported) — [Technique: Rotating PMC Collection Strategy and TDM Performance Diagnosis Order](../wiki/mi400/mi400-technique-pmc-strategy.md)
+
+## compiler
+
+- `common-method-fix-ladder` (technique, experimental) — [Method: Fix Ladder When the ISA Is Wrong — Source Restructure, Helper/Intrinsic, Single-Instruction Inline Asm](../wiki/common/common-method-fix-ladder.md)
 
 ## completion
 
@@ -247,6 +326,11 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `mi350-bottleneck-compute-bound` (pattern, inferred) — [MI350 瓶颈：算力未跑满（Not Reaching Peak FLOPS） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-compute-bound.md)
 - `mi450-bottleneck-compute-bound` (pattern, inferred) — [MI450 瓶颈：算力受限（Compute Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-compute-bound.md)
 
+## contention
+
+- `mi350-method-wait-vs-contention` (technique, experimental) — [MI350 / gfx950 method: separating waiting from contention with the counters this partition already has](../wiki/mi350/mi350-method-wait-vs-contention.md)
+- `mi400-method-wait-vs-contention` (technique, experimental) — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
+
 ## corrections
 
 - `mi300-corrections-ledger` (technique, source-reported) — [MI300 来源冲突与不可直接采用的数字](../wiki/mi300/mi300-corrections-ledger.md)
@@ -260,6 +344,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `mi400-pattern-return-backpressure` (pattern, source-reported) — [Pattern: Return Data Backpressure and GL1/GLARB Saturation](../wiki/mi400/mi400-pattern-return-backpressure.md)
 
+## critical-path
+
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
+
 ## cross-index
 
 - `spg-performance-index` (technique, source-reported) — [SPG Performance Topics — Private Entry Index](../wiki/mi400/spg-performance-index.md)
@@ -267,6 +355,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## cross-run
 
 - `mi400-attribution-rules` (technique, cross-checked) — [Strict Attribution Rules for PMC-Derived Performance Claims](../wiki/mi400/mi400-attribution-rules.md)
+
+## crossover
+
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
 
 ## cta
 
@@ -317,6 +409,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `mi350-bottleneck-launch-bound` (pattern, inferred) — [MI350 瓶颈：Launch / Dispatch 受限（Launch Bound） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-launch-bound.md)
 - `mi350-pmc-workflow` (technique, source-reported) — [MI350 PMC采集规划：窗口、实例聚合与拒绝条件](../wiki/mi350/mi350-pmc-workflow.md)
 
+## dispatcher
+
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
+
 ## dma
 
 - `mi400-tdm-programming` (technique, source-reported) — [TDM Programming — Addressing, Direct-Copy Compliance, and Descriptor D#](../wiki/mi400/mi400-tdm-programming.md)
@@ -329,6 +425,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## DPX
 
 - `mi300-cache-policy` (instruction, source-reported) — [MI300 cache policy、访问 scope 与 partition](../wiki/mi300/mi300-cache-policy.md)
+
+## drop-by-bound
+
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
 
 ## ds
 
@@ -354,6 +454,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `mi350-isa-instruction-index` (instruction, source-reported) — [MI350 / CDNA4 ISA：指令类别、章节与 opcode 检索索引](../wiki/mi350/mi350-isa-instruction-index.md)
 
+## engagement
+
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
+
 ## entry
 
 - `spg-performance-index` (technique, source-reported) — [SPG Performance Topics — Private Entry Index](../wiki/mi400/spg-performance-index.md)
@@ -362,7 +466,21 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `mi300-corrections-ledger` (technique, source-reported) — [MI300 来源冲突与不可直接采用的数字](../wiki/mi300/mi300-corrections-ledger.md)
 - `mi400-corrections-ledger` (technique, cross-checked) — [Corrections Ledger — Verified Corrections Against Primary Source Documents](../wiki/mi400/mi400-corrections-ledger.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
 - `mi450-isa-a0-errata` (instruction, source-reported) — [MI450 A0 ISA 勘误与写码约束：A0 vs B0 差异、13 条硬件 BUG、gfx1250-strict 编译目标](../wiki/mi400/mi450-isa-a0-errata.md)
+
+## estimate
+
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
+- `mi350-method-estimate-worksheet` (technique, experimental) — [MI350 / gfx950 method: estimate worksheet instantiated with this partition's resource list](../wiki/mi350/mi350-method-estimate-worksheet.md)
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
+- `mi400-method-estimate-worksheet` (technique, experimental) — [MI400 / MI450 (gfx1250) method: estimate worksheet instantiated with this partition's resource list](../wiki/mi400/mi400-method-estimate-worksheet.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
+
+## exec
+
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
 
 ## experiment
 
@@ -376,13 +494,25 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `mi400-pattern-gl2-hbm-remote` (pattern, source-reported) — [Pattern: GL2 Cache, HBM Bandwidth, and Remote Target Diagnosis](../wiki/mi400/mi400-pattern-gl2-hbm-remote.md)
 
+## fair-comparison
+
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
+
 ## fence
 
 - `mi400-memory-ordering-barriers` (technique, source-reported) — [Memory Ordering, Barriers and Producer-Consumer Correctness](../wiki/mi400/mi400-memory-ordering-barriers.md)
 
+## fifo-full
+
+- `mi350-method-wait-vs-contention` (technique, experimental) — [MI350 / gfx950 method: separating waiting from contention with the counters this partition already has](../wiki/mi350/mi350-method-wait-vs-contention.md)
+
 ## figures
 
 - `mi300-visual-atlas` (technique, source-reported) — [MI300 PDF 图像解析图谱](../wiki/mi300/mi300-visual-atlas.md)
+
+## fix-ladder
+
+- `common-method-fix-ladder` (technique, experimental) — [Method: Fix Ladder When the ISA Is Wrong — Source Restructure, Helper/Intrinsic, Single-Instruction Inline Asm](../wiki/common/common-method-fix-ladder.md)
 
 ## flat
 
@@ -440,6 +570,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 ## gfx1250
 
+- `mi400-method-estimate-worksheet` (technique, experimental) — [MI400 / MI450 (gfx1250) method: estimate worksheet instantiated with this partition's resource list](../wiki/mi400/mi400-method-estimate-worksheet.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
+- `mi400-method-wait-vs-contention` (technique, experimental) — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 - `mi400-trace-att-sqtt` (technique, experimental) — [Instruction Trace (ATT/SQTT) Semantics for gfx12/MI400](../wiki/mi400/mi400-trace-att-sqtt.md)
 - `mi450-bottleneck-compute-bound` (pattern, inferred) — [MI450 瓶颈：算力受限（Compute Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-compute-bound.md)
 - `mi450-bottleneck-launch-bound` (pattern, inferred) — [MI450 瓶颈：启动/调度受限（Launch Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-launch-bound.md)
@@ -472,6 +606,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `mi350-bottleneck-register-pressure` (pattern, inferred) — [MI350 瓶颈：寄存器压力 / Occupancy 低（Register Pressure） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-register-pressure.md)
 - `mi350-bottleneck-tail-effect` (pattern, inferred) — [MI350 瓶颈：尾部效应 / 波次量化（Tail Effect） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-tail-effect.md)
 - `mi350-bottleneck-triage` (technique, inferred) — [MI350 瓶颈分诊：分层 PMC 采集、pass 目录与瓶颈索引](../wiki/mi350/mi350-bottleneck-triage.md)
+- `mi350-method-estimate-worksheet` (technique, experimental) — [MI350 / gfx950 method: estimate worksheet instantiated with this partition's resource list](../wiki/mi350/mi350-method-estimate-worksheet.md)
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi350-method-wait-vs-contention` (technique, experimental) — [MI350 / gfx950 method: separating waiting from contention with the counters this partition already has](../wiki/mi350/mi350-method-wait-vs-contention.md)
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
 
 ## gl1
 
@@ -527,8 +665,14 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## hbm
 
 - `mi350-bottleneck-memory-bound` (pattern, inferred) — [MI350 瓶颈：带宽受限（Memory Bandwidth Bound） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-memory-bound.md)
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
 - `mi400-pattern-gl2-hbm-remote` (pattern, source-reported) — [Pattern: GL2 Cache, HBM Bandwidth, and Remote Target Diagnosis](../wiki/mi400/mi400-pattern-gl2-hbm-remote.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 - `mi450-bottleneck-memory-bound` (pattern, inferred) — [MI450 瓶颈：带宽/访存受限（Memory Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-memory-bound.md)
+
+## hip-graph
+
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
 
 ## hitcount
 
@@ -571,6 +715,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `mi350-arch-performance-patterns` (pattern, source-reported) — [MI350 架构导出的性能排查模式：区分供给、驻留与局部仲裁](../wiki/mi350/mi350-arch-performance-patterns.md)
 
+## inline-asm
+
+- `common-method-fix-ladder` (technique, experimental) — [Method: Fix Ladder When the ISA Is Wrong — Source Restructure, Helper/Intrinsic, Single-Instruction Inline Asm](../wiki/common/common-method-fix-ladder.md)
+
 ## instruction-trace
 
 - `mi400-trace-att-sqtt` (technique, experimental) — [Instruction Trace (ATT/SQTT) Semantics for gfx12/MI400](../wiki/mi400/mi400-trace-att-sqtt.md)
@@ -583,14 +731,30 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `mi400-valu-performance-classes` (instruction, source-reported) — [MI400 Table 85 — Performance Classes of VALU Instruction (image-verified)](../wiki/mi400/mi400-valu-performance-classes.md)
 
+## interleaved-timing
+
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
+
+## intrinsic
+
+- `common-method-fix-ladder` (technique, experimental) — [Method: Fix Ladder When the ISA Is Wrong — Source Restructure, Helper/Intrinsic, Single-Instruction Inline Asm](../wiki/common/common-method-fix-ladder.md)
+
+## isa
+
+- `common-method-fix-ladder` (technique, experimental) — [Method: Fix Ladder When the ISA Is Wrong — Source Restructure, Helper/Intrinsic, Single-Instruction Inline Asm](../wiki/common/common-method-fix-ladder.md)
+- `mi350-isa-instruction-index` (instruction, source-reported) — [MI350 / CDNA4 ISA：指令类别、章节与 opcode 检索索引](../wiki/mi350/mi350-isa-instruction-index.md)
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
+- `mi450-isa-a0-errata` (instruction, source-reported) — [MI450 A0 ISA 勘误与写码约束：A0 vs B0 差异、13 条硬件 BUG、gfx1250-strict 编译目标](../wiki/mi400/mi450-isa-a0-errata.md)
+
 ## ISA
 
 - `mi350-index` (technique, source-reported) — [MI350 补充 Wiki — 架构、Perfmon 与 CDNA4 ISA](../wiki/mi350/mi350-index.md)
 
-## isa
+## issue-rate
 
-- `mi350-isa-instruction-index` (instruction, source-reported) — [MI350 / CDNA4 ISA：指令类别、章节与 opcode 检索索引](../wiki/mi350/mi350-isa-instruction-index.md)
-- `mi450-isa-a0-errata` (instruction, source-reported) — [MI450 A0 ISA 勘误与写码约束：A0 vs B0 差异、13 条硬件 BUG、gfx1250-strict 编译目标](../wiki/mi400/mi450-isa-a0-errata.md)
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 
 ## kernel launch
 
@@ -609,13 +773,20 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `mi300-pattern-bandwidth-diagnosis` (pattern, source-reported) — [MI300 带宽诊断：从图像流程到可检验假设](../wiki/mi300/mi300-pattern-bandwidth-diagnosis.md)
 - `mi350-bottleneck-pipeline-stalls` (pattern, inferred) — [MI350 瓶颈：流水线停顿（Pipeline Stalls） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-pipeline-stalls.md)
 - `mi350-pmc-units-normalization` (technique, source-reported) — [MI350 PMC单位、Level累积与派生指标归一化](../wiki/mi350/mi350-pmc-units-normalization.md)
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
 - `mi400-instruction-latency` (instruction, source-reported) — [Instruction Latency, Waitstates and Sources of Variability](../wiki/mi400/mi400-instruction-latency.md)
 - `mi400-pattern-translation` (pattern, source-reported) — [Pattern: Address Translation Pressure and TLB Miss Diagnosis](../wiki/mi400/mi400-pattern-translation.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 - `mi400-trace-att-sqtt` (technique, experimental) — [Instruction Trace (ATT/SQTT) Semantics for gfx12/MI400](../wiki/mi400/mi400-trace-att-sqtt.md)
 - `spg-performance-index` (technique, source-reported) — [SPG Performance Topics — Private Entry Index](../wiki/mi400/spg-performance-index.md)
 
 ## latency-bound
 
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
+- `mi350-method-estimate-worksheet` (technique, experimental) — [MI350 / gfx950 method: estimate worksheet instantiated with this partition's resource list](../wiki/mi350/mi350-method-estimate-worksheet.md)
+- `mi350-method-wait-vs-contention` (technique, experimental) — [MI350 / gfx950 method: separating waiting from contention with the counters this partition already has](../wiki/mi350/mi350-method-wait-vs-contention.md)
+- `mi400-method-estimate-worksheet` (technique, experimental) — [MI400 / MI450 (gfx1250) method: estimate worksheet instantiated with this partition's resource list](../wiki/mi400/mi400-method-estimate-worksheet.md)
+- `mi400-method-wait-vs-contention` (technique, experimental) — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
 - `mi450-bottleneck-pipeline-stalls` (pattern, inferred) — [MI450 瓶颈：流水线停顿 / 依赖等待（Pipeline Stalls） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-pipeline-stalls.md)
 
 ## latency-hiding
@@ -647,9 +818,13 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## lds
 
 - `mi350-isa-lds-permutation` (instruction, source-reported) — [MI350 / CDNA4 ISA：LDS、跨 lane 置换与矩阵转置 load](../wiki/mi350/mi350-isa-lds-permutation.md)
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
 - `mi400-instruction-throughput` (instruction, source-reported) — [Instruction Throughput — Repeat Rates and Shared Bus Limits](../wiki/mi400/mi400-instruction-throughput.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
 - `mi400-pattern-lds-conflicts` (pattern, source-reported) — [Pattern: LDS Bank Conflicts and TDM Destination Layout](../wiki/mi400/mi400-pattern-lds-conflicts.md)
 - `mi400-pattern-occupancy` (pattern, source-reported) — [Pattern: Occupancy and LDS Staging Ring Diagnosis](../wiki/mi400/mi400-pattern-occupancy.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 - `mi400-tdm-programming` (technique, source-reported) — [TDM Programming — Addressing, Direct-Copy Compliance, and Descriptor D#](../wiki/mi400/mi400-tdm-programming.md)
 - `mi450-bottleneck-lds-conflict` (pattern, inferred) — [MI450 瓶颈：LDS bank 冲突（LDS Bank Conflict） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-lds-conflict.md)
 
@@ -661,6 +836,14 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `mi450-bottleneck-lds-conflict` (pattern, inferred) — [MI450 瓶颈：LDS bank 冲突（LDS Bank Conflict） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-lds-conflict.md)
 
+## lds-pipe
+
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
+
+## lds-segment
+
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
+
 ## ledger
 
 - `mi400-corrections-ledger` (technique, cross-checked) — [Corrections Ledger — Verified Corrections Against Primary Source Documents](../wiki/mi400/mi400-corrections-ledger.md)
@@ -668,6 +851,12 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## level-counting
 
 - `mi350-pmc-units-normalization` (technique, source-reported) — [MI350 PMC单位、Level累积与派生指标归一化](../wiki/mi350/mi350-pmc-units-normalization.md)
+
+## littles-law
+
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
+- `mi350-method-estimate-worksheet` (technique, experimental) — [MI350 / gfx950 method: estimate worksheet instantiated with this partition's resource list](../wiki/mi350/mi350-method-estimate-worksheet.md)
+- `mi400-method-estimate-worksheet` (technique, experimental) — [MI400 / MI450 (gfx1250) method: estimate worksheet instantiated with this partition's resource list](../wiki/mi400/mi400-method-estimate-worksheet.md)
 
 ## load-imbalance
 
@@ -689,6 +878,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `mi350-bottleneck-low-cu-utilization` (pattern, inferred) — [MI350 瓶颈：CU 利用率低（Low CU Utilization） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-low-cu-utilization.md)
 
+## lower-bound
+
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
+
 ## mainloop
 
 - `matrix-efficiency-metrics` (technique, inferred) — [Matrix Computation Efficiency Metrics (Compute-Bound Analysis)](../wiki/common/matrix-efficiency-metrics.md)
@@ -698,6 +891,11 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `matrix-efficiency-metrics` (technique, inferred) — [Matrix Computation Efficiency Metrics (Compute-Bound Analysis)](../wiki/common/matrix-efficiency-metrics.md)
 - `mi350-isa-mfma-layouts` (instruction, source-reported) — [MI350 / CDNA4 ISA：MFMA 运算与 lane/register 视觉布局](../wiki/mi350/mi350-isa-mfma-layouts.md)
 - `mi400-valu-coexec` (instruction, source-reported) — [VALU Pipelines, Co-Execution, WMMA Hazards and Rate Fuses](../wiki/mi400/mi400-valu-coexec.md)
+
+## measured
+
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 
 ## memory
 
@@ -721,8 +919,25 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `omniperf-201-mi300-mi350-comparison` (technique, inferred) — [Omniperf 2.0.1 性能模型与 MI300/MI350 Wiki 对照](../wiki/common/omniperf-201-mi300-mi350-comparison.md)
 
+## method
+
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
+- `common-method-fix-ladder` (technique, experimental) — [Method: Fix Ladder When the ISA Is Wrong — Source Restructure, Helper/Intrinsic, Single-Instruction Inline Asm](../wiki/common/common-method-fix-ladder.md)
+- `mi350-method-estimate-worksheet` (technique, experimental) — [MI350 / gfx950 method: estimate worksheet instantiated with this partition's resource list](../wiki/mi350/mi350-method-estimate-worksheet.md)
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi350-method-wait-vs-contention` (technique, experimental) — [MI350 / gfx950 method: separating waiting from contention with the counters this partition already has](../wiki/mi350/mi350-method-wait-vs-contention.md)
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
+- `mi400-method-estimate-worksheet` (technique, experimental) — [MI400 / MI450 (gfx1250) method: estimate worksheet instantiated with this partition's resource list](../wiki/mi400/mi400-method-estimate-worksheet.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
+- `mi400-method-wait-vs-contention` (technique, experimental) — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
+
 ## methodology
 
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
+- `common-method-fix-ladder` (technique, experimental) — [Method: Fix Ladder When the ISA Is Wrong — Source Restructure, Helper/Intrinsic, Single-Instruction Inline Asm](../wiki/common/common-method-fix-ladder.md)
 - `matrix-efficiency-metrics` (technique, inferred) — [Matrix Computation Efficiency Metrics (Compute-Bound Analysis)](../wiki/common/matrix-efficiency-metrics.md)
 - `mi400-attribution-rules` (technique, cross-checked) — [Strict Attribution Rules for PMC-Derived Performance Claims](../wiki/mi400/mi400-attribution-rules.md)
 - `mi400-trace-att-sqtt` (technique, experimental) — [Instruction Trace (ATT/SQTT) Semantics for gfx12/MI400](../wiki/mi400/mi400-trace-att-sqtt.md)
@@ -763,12 +978,20 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `mi350-isa-memory-ordering` (instruction, source-reported) — [MI350 / CDNA4 ISA：内存寻址、缓存作用域与排序](../wiki/mi350/mi350-isa-memory-ordering.md)
 - `mi350-isa-mfma-layouts` (instruction, source-reported) — [MI350 / CDNA4 ISA：MFMA 运算与 lane/register 视觉布局](../wiki/mi350/mi350-isa-mfma-layouts.md)
 - `mi350-isa-waitcnt-hazards` (instruction, source-reported) — [MI350 / CDNA4 ISA：waitcnt、barrier 与软件依赖间隔](../wiki/mi350/mi350-isa-waitcnt-hazards.md)
+- `mi350-method-estimate-worksheet` (technique, experimental) — [MI350 / gfx950 method: estimate worksheet instantiated with this partition's resource list](../wiki/mi350/mi350-method-estimate-worksheet.md)
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi350-method-wait-vs-contention` (technique, experimental) — [MI350 / gfx950 method: separating waiting from contention with the counters this partition already has](../wiki/mi350/mi350-method-wait-vs-contention.md)
 - `mi350-pmc-units-normalization` (technique, source-reported) — [MI350 PMC单位、Level累积与派生指标归一化](../wiki/mi350/mi350-pmc-units-normalization.md)
 - `mi350-pmc-workflow` (technique, source-reported) — [MI350 PMC采集规划：窗口、实例聚合与拒绝条件](../wiki/mi350/mi350-pmc-workflow.md)
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
 - `omniperf-201-mi300-mi350-comparison` (technique, inferred) — [Omniperf 2.0.1 性能模型与 MI300/MI350 Wiki 对照](../wiki/common/omniperf-201-mi300-mi350-comparison.md)
 
 ## mi400
 
+- `mi400-method-estimate-worksheet` (technique, experimental) — [MI400 / MI450 (gfx1250) method: estimate worksheet instantiated with this partition's resource list](../wiki/mi400/mi400-method-estimate-worksheet.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
+- `mi400-method-wait-vs-contention` (technique, experimental) — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 - `mi450-bottleneck-compute-bound` (pattern, inferred) — [MI450 瓶颈：算力受限（Compute Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-compute-bound.md)
 - `mi450-bottleneck-launch-bound` (pattern, inferred) — [MI450 瓶颈：启动/调度受限（Launch Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-launch-bound.md)
 - `mi450-bottleneck-lds-conflict` (pattern, inferred) — [MI450 瓶颈：LDS bank 冲突（LDS Bank Conflict） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-lds-conflict.md)
@@ -790,6 +1013,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 ## mi450
 
+- `mi400-method-estimate-worksheet` (technique, experimental) — [MI400 / MI450 (gfx1250) method: estimate worksheet instantiated with this partition's resource list](../wiki/mi400/mi400-method-estimate-worksheet.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
+- `mi400-method-wait-vs-contention` (technique, experimental) — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 - `mi400-wmma-hazards` (instruction, source-reported) — [MI400 WMMA/SWMMAC Data Hazards — V_NOP Requirements (image-verified)](../wiki/mi400/mi400-wmma-hazards.md)
 - `mi450-bottleneck-compute-bound` (pattern, inferred) — [MI450 瓶颈：算力受限（Compute Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-compute-bound.md)
 - `mi450-bottleneck-launch-bound` (pattern, inferred) — [MI450 瓶颈：启动/调度受限（Launch Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-launch-bound.md)
@@ -805,6 +1032,11 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `mi450-bottleneck-translation-tlb` (pattern, inferred) — [MI450 瓶颈：地址翻译受限（TLB / Translation Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-translation-tlb.md)
 - `mi450-bottleneck-triage` (technique, inferred) — [MI450 瓶颈分诊（gfx1250）：分层 PMC 采集、pass 目录与瓶颈索引](../wiki/mi400/mi450-bottleneck-triage.md)
 - `mi450-isa-a0-errata` (instruction, source-reported) — [MI450 A0 ISA 勘误与写码约束：A0 vs B0 差异、13 条硬件 BUG、gfx1250-strict 编译目标](../wiki/mi400/mi450-isa-a0-errata.md)
+
+## microbenchmark
+
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 
 ## miss
 
@@ -854,7 +1086,11 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## occupancy
 
 - `mi350-arch-performance-patterns` (pattern, source-reported) — [MI350 架构导出的性能排查模式：区分供给、驻留与局部仲裁](../wiki/mi350/mi350-arch-performance-patterns.md)
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi350-method-wait-vs-contention` (technique, experimental) — [MI350 / gfx950 method: separating waiting from contention with the counters this partition already has](../wiki/mi350/mi350-method-wait-vs-contention.md)
 - `mi350-pmc-units-normalization` (technique, source-reported) — [MI350 PMC单位、Level累积与派生指标归一化](../wiki/mi350/mi350-pmc-units-normalization.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
+- `mi400-method-wait-vs-contention` (technique, experimental) — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
 - `mi400-pattern-occupancy` (pattern, source-reported) — [Pattern: Occupancy and LDS Staging Ring Diagnosis](../wiki/mi400/mi400-pattern-occupancy.md)
 - `mi400-trace-att-sqtt` (technique, experimental) — [Instruction Trace (ATT/SQTT) Semantics for gfx12/MI400](../wiki/mi400/mi400-trace-att-sqtt.md)
 - `mi450-bottleneck-low-occupancy` (pattern, inferred) — [MI450 瓶颈：占用率低（Low Occupancy / WGP Underfill） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-low-occupancy.md)
@@ -910,6 +1146,14 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `mi400-pattern-spg-stalls` (pattern, source-reported) — [Pattern — SPG-Documented Stall Symptoms, Hypotheses and Experiments](../wiki/mi400/mi400-pattern-spg-stalls.md)
 - `mi400-pattern-translation` (pattern, source-reported) — [Pattern: Address Translation Pressure and TLB Miss Diagnosis](../wiki/mi400/mi400-pattern-translation.md)
 
+## per-cu-bandwidth
+
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
+
+## per-wgp
+
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
+
 ## perfmon
 
 - `mi350-index` (technique, source-reported) — [MI350 补充 Wiki — 架构、Perfmon 与 CDNA4 ISA](../wiki/mi350/mi350-index.md)
@@ -926,6 +1170,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## performance-model
 
 - `omniperf-201-mi300-mi350-comparison` (technique, inferred) — [Omniperf 2.0.1 性能模型与 MI300/MI350 Wiki 对照](../wiki/common/omniperf-201-mi300-mi350-comparison.md)
+
+## perftest
+
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
 
 ## permutation
 
@@ -952,9 +1200,11 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `mi350-bottleneck-register-pressure` (pattern, inferred) — [MI350 瓶颈：寄存器压力 / Occupancy 低（Register Pressure） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-register-pressure.md)
 - `mi350-bottleneck-tail-effect` (pattern, inferred) — [MI350 瓶颈：尾部效应 / 波次量化（Tail Effect） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-tail-effect.md)
 - `mi350-bottleneck-triage` (technique, inferred) — [MI350 瓶颈分诊：分层 PMC 采集、pass 目录与瓶颈索引](../wiki/mi350/mi350-bottleneck-triage.md)
+- `mi350-method-wait-vs-contention` (technique, experimental) — [MI350 / gfx950 method: separating waiting from contention with the counters this partition already has](../wiki/mi350/mi350-method-wait-vs-contention.md)
 - `mi350-pmc-units-normalization` (technique, source-reported) — [MI350 PMC单位、Level累积与派生指标归一化](../wiki/mi350/mi350-pmc-units-normalization.md)
 - `mi350-pmc-workflow` (technique, source-reported) — [MI350 PMC采集规划：窗口、实例聚合与拒绝条件](../wiki/mi350/mi350-pmc-workflow.md)
 - `mi400-attribution-rules` (technique, cross-checked) — [Strict Attribution Rules for PMC-Derived Performance Claims](../wiki/mi400/mi400-attribution-rules.md)
+- `mi400-method-wait-vs-contention` (technique, experimental) — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
 - `mi400-technique-pmc-strategy` (technique, source-reported) — [Technique: Rotating PMC Collection Strategy and TDM Performance Diagnosis Order](../wiki/mi400/mi400-technique-pmc-strategy.md)
 - `mi450-bottleneck-compute-bound` (pattern, inferred) — [MI450 瓶颈：算力受限（Compute Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-compute-bound.md)
 - `mi450-bottleneck-launch-bound` (pattern, inferred) — [MI450 瓶颈：启动/调度受限（Launch Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-launch-bound.md)
@@ -969,6 +1219,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `mi450-bottleneck-tdm-async` (pattern, inferred) — [MI450 瓶颈：TDM / 异步搬运未生效或反压（TDM & Async Copy） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-tdm-async.md)
 - `mi450-bottleneck-translation-tlb` (pattern, inferred) — [MI450 瓶颈：地址翻译受限（TLB / Translation Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-translation-tlb.md)
 - `mi450-bottleneck-triage` (technique, inferred) — [MI450 瓶颈分诊（gfx1250）：分层 PMC 采集、pass 目录与瓶颈索引](../wiki/mi400/mi450-bottleneck-triage.md)
+
+## port-contention
+
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 
 ## positive-control
 
@@ -1008,6 +1262,11 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `mi400-instruction-latency` (instruction, source-reported) — [Instruction Latency, Waitstates and Sources of Variability](../wiki/mi400/mi400-instruction-latency.md)
 - `mi400-wmma-hazards` (instruction, source-reported) — [MI400 WMMA/SWMMAC Data Hazards — V_NOP Requirements (image-verified)](../wiki/mi400/mi400-wmma-hazards.md)
 
+## reference-rates
+
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
+
 ## register
 
 - `mi350-bottleneck-register-pressure` (pattern, inferred) — [MI350 瓶颈：寄存器压力 / Occupancy 低（Register Pressure） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-register-pressure.md)
@@ -1024,6 +1283,7 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## repeat-rate
 
 - `mi400-instruction-throughput` (instruction, source-reported) — [Instruction Throughput — Repeat Rates and Shared Bus Limits](../wiki/mi400/mi400-instruction-throughput.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 
 ## reporting-discipline
 
@@ -1032,6 +1292,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## residency
 
 - `mi400-pattern-occupancy` (pattern, source-reported) — [Pattern: Occupancy and LDS Staging Ring Diagnosis](../wiki/mi400/mi400-pattern-occupancy.md)
+
+## restructure
+
+- `common-method-fix-ladder` (technique, experimental) — [Method: Fix Ladder When the ISA Is Wrong — Source Restructure, Helper/Intrinsic, Single-Instruction Inline Asm](../wiki/common/common-method-fix-ladder.md)
 
 ## retrieval
 
@@ -1055,6 +1319,7 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 ## rocprofv3
 
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
 - `mi350-bottleneck-compute-bound` (pattern, inferred) — [MI350 瓶颈：算力未跑满（Not Reaching Peak FLOPS） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-compute-bound.md)
 - `mi350-bottleneck-dtype-emulation` (pattern, inferred) — [MI350 瓶颈：数据类型模拟 / VALU 受限（Dtype Emulation, VALU Bound） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-dtype-emulation.md)
 - `mi350-bottleneck-launch-bound` (pattern, inferred) — [MI350 瓶颈：Launch / Dispatch 受限（Launch Bound） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-launch-bound.md)
@@ -1079,6 +1344,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `mi450-bottleneck-translation-tlb` (pattern, inferred) — [MI450 瓶颈：地址翻译受限（TLB / Translation Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-translation-tlb.md)
 - `mi450-bottleneck-triage` (technique, inferred) — [MI450 瓶颈分诊（gfx1250）：分层 PMC 采集、pass 目录与瓶颈索引](../wiki/mi400/mi450-bottleneck-triage.md)
 
+## roofline
+
+- `mi350-method-estimate-worksheet` (technique, experimental) — [MI350 / gfx950 method: estimate worksheet instantiated with this partition's resource list](../wiki/mi350/mi350-method-estimate-worksheet.md)
+
 ## rotating
 
 - `mi400-technique-pmc-strategy` (technique, source-reported) — [Technique: Rotating PMC Collection Strategy and TDM Performance Diagnosis Order](../wiki/mi400/mi400-technique-pmc-strategy.md)
@@ -1086,6 +1355,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## s_clause
 
 - `mi450-isa-a0-errata` (instruction, source-reported) — [MI450 A0 ISA 勘误与写码约束：A0 vs B0 差异、13 条硬件 BUG、gfx1250-strict 编译目标](../wiki/mi400/mi450-isa-a0-errata.md)
+
+## s_wait
+
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
 
 ## salu
 
@@ -1109,14 +1382,34 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## scratch
 
 - `mi350-isa-memory-ordering` (instruction, source-reported) — [MI350 / CDNA4 ISA：内存寻址、缓存作用域与排序](../wiki/mi350/mi350-isa-memory-ordering.md)
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
 
 ## segment-conflict
 
 - `mi400-pattern-lds-conflicts` (pattern, source-reported) — [Pattern: LDS Bank Conflicts and TDM Destination Layout](../wiki/mi400/mi400-pattern-lds-conflicts.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
+
+## sgpr
+
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
 
 ## shader
 
 - `spg-performance-index` (technique, source-reported) — [SPG Performance Topics — Private Entry Index](../wiki/mi400/spg-performance-index.md)
+
+## shader-clock
+
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
+
+## shape-bucket
+
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
+
+## simd-pinning
+
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 
 ## smem
 
@@ -1150,6 +1443,8 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## spill
 
 - `mi350-bottleneck-register-pressure` (pattern, inferred) — [MI350 瓶颈：寄存器压力 / Occupancy 低（Register Pressure） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-register-pressure.md)
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
 - `mi450-bottleneck-register-pressure` (pattern, inferred) — [MI450 瓶颈：寄存器压力 / spill（Register Pressure） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-register-pressure.md)
 
 ## split-barrier
@@ -1171,7 +1466,9 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## stall
 
 - `mi350-bottleneck-pipeline-stalls` (pattern, inferred) — [MI350 瓶颈：流水线停顿（Pipeline Stalls） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-pipeline-stalls.md)
+- `mi350-method-wait-vs-contention` (technique, experimental) — [MI350 / gfx950 method: separating waiting from contention with the counters this partition already has](../wiki/mi350/mi350-method-wait-vs-contention.md)
 - `mi400-attribution-rules` (technique, cross-checked) — [Strict Attribution Rules for PMC-Derived Performance Claims](../wiki/mi400/mi400-attribution-rules.md)
+- `mi400-method-wait-vs-contention` (technique, experimental) — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
 - `mi400-pattern-spg-stalls` (pattern, source-reported) — [Pattern — SPG-Documented Stall Symptoms, Hypotheses and Experiments](../wiki/mi400/mi400-pattern-spg-stalls.md)
 - `mi400-trace-att-sqtt` (technique, experimental) — [Instruction Trace (ATT/SQTT) Semantics for gfx12/MI400](../wiki/mi400/mi400-trace-att-sqtt.md)
 - `mi450-bottleneck-pipeline-stalls` (pattern, inferred) — [MI450 瓶颈：流水线停顿 / 依赖等待（Pipeline Stalls） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-pipeline-stalls.md)
@@ -1232,10 +1529,12 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 ## tdm
 
+- `mi400-method-estimate-worksheet` (technique, experimental) — [MI400 / MI450 (gfx1250) method: estimate worksheet instantiated with this partition's resource list](../wiki/mi400/mi400-method-estimate-worksheet.md)
 - `mi400-pattern-gl1-hotspots` (pattern, source-reported) — [Pattern: GL1 Channel Hotspots and Hash Distribution](../wiki/mi400/mi400-pattern-gl1-hotspots.md)
 - `mi400-pattern-lds-conflicts` (pattern, source-reported) — [Pattern: LDS Bank Conflicts and TDM Destination Layout](../wiki/mi400/mi400-pattern-lds-conflicts.md)
 - `mi400-pattern-multicast` (pattern, source-reported) — [Pattern: Cluster Multicast Load Coalescing and Synchronization](../wiki/mi400/mi400-pattern-multicast.md)
 - `mi400-pattern-occupancy` (pattern, source-reported) — [Pattern: Occupancy and LDS Staging Ring Diagnosis](../wiki/mi400/mi400-pattern-occupancy.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 - `mi400-tdm-programming` (technique, source-reported) — [TDM Programming — Addressing, Direct-Copy Compliance, and Descriptor D#](../wiki/mi400/mi400-tdm-programming.md)
 - `mi400-tdm-sync` (technique, source-reported) — [TDM Synchronization and Completion — Counters, Ordering, and Limits](../wiki/mi400/mi400-tdm-sync.md)
 - `mi400-technique-pmc-strategy` (technique, source-reported) — [Technique: Rotating PMC Collection Strategy and TDM Performance Diagnosis Order](../wiki/mi400/mi400-technique-pmc-strategy.md)
@@ -1263,14 +1562,30 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `mi400-tdm-programming` (technique, source-reported) — [TDM Programming — Addressing, Direct-Copy Compliance, and Descriptor D#](../wiki/mi400/mi400-tdm-programming.md)
 - `mi400-tdm-sync` (technique, source-reported) — [TDM Synchronization and Completion — Counters, Ordering, and Limits](../wiki/mi400/mi400-tdm-sync.md)
 
+## tensor-load
+
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
+
 ## tensorcnt
 
 - `mi400-tdm-sync` (technique, source-reported) — [TDM Synchronization and Completion — Counters, Ordering, and Limits](../wiki/mi400/mi400-tdm-sync.md)
 
+## throttling
+
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
+
 ## throughput
 
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
 - `mi400-instruction-throughput` (instruction, source-reported) — [Instruction Throughput — Repeat Rates and Shared Bus Limits](../wiki/mi400/mi400-instruction-throughput.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 - `spg-performance-index` (technique, source-reported) — [SPG Performance Topics — Private Entry Index](../wiki/mi400/spg-performance-index.md)
+
+## throughput-bound
+
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
+- `mi350-method-estimate-worksheet` (technique, experimental) — [MI350 / gfx950 method: estimate worksheet instantiated with this partition's resource list](../wiki/mi350/mi350-method-estimate-worksheet.md)
+- `mi400-method-estimate-worksheet` (technique, experimental) — [MI400 / MI450 (gfx1250) method: estimate worksheet instantiated with this partition's resource list](../wiki/mi400/mi400-method-estimate-worksheet.md)
 
 ## timeout
 
@@ -1281,6 +1596,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `mi400-pattern-translation` (pattern, source-reported) — [Pattern: Address Translation Pressure and TLB Miss Diagnosis](../wiki/mi400/mi400-pattern-translation.md)
 - `mi450-bottleneck-translation-tlb` (pattern, inferred) — [MI450 瓶颈：地址翻译受限（TLB / Translation Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-translation-tlb.md)
 
+## tolerance
+
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
+
 ## trace
 
 - `mi400-trace-att-sqtt` (technique, experimental) — [Instruction Trace (ATT/SQTT) Semantics for gfx12/MI400](../wiki/mi400/mi400-trace-att-sqtt.md)
@@ -1289,6 +1608,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `mi400-valu-coexec` (instruction, source-reported) — [VALU Pipelines, Co-Execution, WMMA Hazards and Rate Fuses](../wiki/mi400/mi400-valu-coexec.md)
 - `mi400-valu-performance-classes` (instruction, source-reported) — [MI400 Table 85 — Performance Classes of VALU Instruction (image-verified)](../wiki/mi400/mi400-valu-performance-classes.md)
+
+## transcendental
+
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
 
 ## translation
 
@@ -1318,6 +1641,10 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `mi400-corrections-ledger` (technique, cross-checked) — [Corrections Ledger — Verified Corrections Against Primary Source Documents](../wiki/mi400/mi400-corrections-ledger.md)
 
+## undefined-behaviour
+
+- `common-method-fix-ladder` (technique, experimental) — [Method: Fix Ladder When the ISA Is Wrong — Source Restructure, Helper/Intrinsic, Single-Instruction Inline Asm](../wiki/common/common-method-fix-ladder.md)
+
 ## units
 
 - `mi300-corrections-ledger` (technique, source-reported) — [MI300 来源冲突与不可直接采用的数字](../wiki/mi300/mi300-corrections-ledger.md)
@@ -1338,6 +1665,11 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## v-nop
 
 - `mi400-wmma-hazards` (instruction, source-reported) — [MI400 WMMA/SWMMAC Data Hazards — V_NOP Requirements (image-verified)](../wiki/mi400/mi400-wmma-hazards.md)
+
+## v_cndmask
+
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
 
 ## v_nop
 
@@ -1362,8 +1694,14 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## vgpr
 
 - `mi350-bottleneck-register-pressure` (pattern, inferred) — [MI350 瓶颈：寄存器压力 / Occupancy 低（Register Pressure） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-register-pressure.md)
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
 - `mi400-pattern-occupancy` (pattern, source-reported) — [Pattern: Occupancy and LDS Staging Ring Diagnosis](../wiki/mi400/mi400-pattern-occupancy.md)
 - `mi450-bottleneck-register-pressure` (pattern, inferred) — [MI450 瓶颈：寄存器压力 / spill（Register Pressure） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-register-pressure.md)
+
+## vgpr-msb
+
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
 
 ## visual-evidence
 
@@ -1401,7 +1739,15 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## waitcnt
 
 - `mi350-isa-waitcnt-hazards` (instruction, source-reported) — [MI350 / CDNA4 ISA：waitcnt、barrier 与软件依赖间隔](../wiki/mi350/mi350-isa-waitcnt-hazards.md)
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi350-method-wait-vs-contention` (technique, experimental) — [MI350 / gfx950 method: separating waiting from contention with the counters this partition already has](../wiki/mi350/mi350-method-wait-vs-contention.md)
+- `mi400-method-wait-vs-contention` (technique, experimental) — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
 - `mi450-isa-a0-errata` (instruction, source-reported) — [MI450 A0 ISA 勘误与写码约束：A0 vs B0 差异、13 条硬件 BUG、gfx1250-strict 编译目标](../wiki/mi400/mi450-isa-a0-errata.md)
+
+## waiting
+
+- `mi350-method-wait-vs-contention` (technique, experimental) — [MI350 / gfx950 method: separating waiting from contention with the counters this partition already has](../wiki/mi350/mi350-method-wait-vs-contention.md)
+- `mi400-method-wait-vs-contention` (technique, experimental) — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
 
 ## waitstate
 
@@ -1449,6 +1795,7 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 - `matrix-efficiency-metrics` (technique, inferred) — [Matrix Computation Efficiency Metrics (Compute-Bound Analysis)](../wiki/common/matrix-efficiency-metrics.md)
 - `matrix-efficiency-metrics` (technique, inferred) — [Matrix Computation Efficiency Metrics (Compute-Bound Analysis)](../wiki/common/matrix-efficiency-metrics.md)
 - `mi400-instruction-throughput` (instruction, source-reported) — [Instruction Throughput — Repeat Rates and Shared Bus Limits](../wiki/mi400/mi400-instruction-throughput.md)
+- `mi400-method-estimate-worksheet` (technique, experimental) — [MI400 / MI450 (gfx1250) method: estimate worksheet instantiated with this partition's resource list](../wiki/mi400/mi400-method-estimate-worksheet.md)
 - `mi400-valu-coexec` (instruction, source-reported) — [VALU Pipelines, Co-Execution, WMMA Hazards and Rate Fuses](../wiki/mi400/mi400-valu-coexec.md)
 - `mi400-wmma-hazards` (instruction, source-reported) — [MI400 WMMA/SWMMAC Data Hazards — V_NOP Requirements (image-verified)](../wiki/mi400/mi400-wmma-hazards.md)
 - `mi450-isa-a0-errata` (instruction, source-reported) — [MI450 A0 ISA 勘误与写码约束：A0 vs B0 差异、13 条硬件 BUG、gfx1250-strict 编译目标](../wiki/mi400/mi450-isa-a0-errata.md)
@@ -1456,6 +1803,12 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## workflow
 
 - `mi350-pmc-workflow` (technique, source-reported) — [MI350 PMC采集规划：窗口、实例聚合与拒绝条件](../wiki/mi350/mi350-pmc-workflow.md)
+
+## worksheet
+
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
+- `mi350-method-estimate-worksheet` (technique, experimental) — [MI350 / gfx950 method: estimate worksheet instantiated with this partition's resource list](../wiki/mi350/mi350-method-estimate-worksheet.md)
+- `mi400-method-estimate-worksheet` (technique, experimental) — [MI400 / MI450 (gfx1250) method: estimate worksheet instantiated with this partition's resource list](../wiki/mi400/mi400-method-estimate-worksheet.md)
 
 ## xack
 
@@ -1474,13 +1827,24 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `mi350-bottleneck-moe-load-imbalance` (pattern, inferred) — [MI350 瓶颈：MoE 专家负载不均（MoE Expert Load Imbalance） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-moe-load-imbalance.md)
 
+## 代码生成
+
+- `common-method-fix-ladder` (technique, experimental) — [Method: Fix Ladder When the ISA Is Wrong — Source Restructure, Helper/Intrinsic, Single-Instruction Inline Asm](../wiki/common/common-method-fix-ladder.md)
+- `mi350-method-isa-codegen-checklist` (technique, experimental) — [MI350 / gfx950 method: ISA and code-object checklist before trusting a variant](../wiki/mi350/mi350-method-isa-codegen-checklist.md)
+- `mi400-method-isa-codegen-checklist` (technique, experimental) — [MI400 / MI450 (gfx1250) method: ISA and code-object checklist before trusting a variant](../wiki/mi400/mi400-method-isa-codegen-checklist.md)
+
 ## 低占用
 
 - `mi450-bottleneck-low-occupancy` (pattern, inferred) — [MI450 瓶颈：占用率低（Low Occupancy / WGP Underfill） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-low-occupancy.md)
 
 ## 依赖等待
 
+- `mi400-method-wait-vs-contention` (technique, experimental) — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
 - `mi450-bottleneck-pipeline-stalls` (pattern, inferred) — [MI450 瓶颈：流水线停顿 / 依赖等待（Pipeline Stalls） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-pipeline-stalls.md)
+
+## 公平对比
+
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
 
 ## 写码约束
 
@@ -1490,6 +1854,11 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `mi350-bottleneck-triage` (technique, inferred) — [MI350 瓶颈分诊：分层 PMC 采集、pass 目录与瓶颈索引](../wiki/mi350/mi350-bottleneck-triage.md)
 - `mi450-bottleneck-triage` (technique, inferred) — [MI450 瓶颈分诊（gfx1250）：分层 PMC 采集、pass 目录与瓶颈索引](../wiki/mi400/mi450-bottleneck-triage.md)
+
+## 参考速率
+
+- `mi350-reference-rates` (technique, experimental) — [MI350 / gfx950 reference rates for estimates — partition numbers plus one-node measurements (2026-11-06); unmeasured rows unknown](../wiki/mi350/mi350-reference-rates.md)
+- `mi400-reference-rates` (technique, experimental) — [MI400 / MI450 (gfx1250) reference rates for estimates — partition numbers plus B0 microbenchmarks measured on d01-3 (2026-11-06); every other row unknown](../wiki/mi400/mi400-reference-rates.md)
 
 ## 取指
 
@@ -1536,6 +1905,7 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 ## 延迟受限
 
 - `mi350-bottleneck-pipeline-stalls` (pattern, inferred) — [MI350 瓶颈：流水线停顿（Pipeline Stalls） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-pipeline-stalls.md)
+- `mi350-method-wait-vs-contention` (technique, experimental) — [MI350 / gfx950 method: separating waiting from contention with the counters this partition already has](../wiki/mi350/mi350-method-wait-vs-contention.md)
 
 ## 异步搬运
 
@@ -1553,11 +1923,30 @@ Technique / pattern / instruction pages grouped by tag (64 pages · 316 tags).
 
 - `mi350-bottleneck-pipeline-stalls` (pattern, inferred) — [MI350 瓶颈：流水线停顿（Pipeline Stalls） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-pipeline-stalls.md)
 
+## 瓶颈上界
+
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
+
+## 等待vs竞争
+
+- `mi350-method-wait-vs-contention` (technique, experimental) — [MI350 / gfx950 method: separating waiting from contention with the counters this partition already has](../wiki/mi350/mi350-method-wait-vs-contention.md)
+- `mi400-method-wait-vs-contention` (technique, experimental) — [MI400 / MI450 (gfx1250) method: separating waiting from contention with the signals this partition already has](../wiki/mi400/mi400-method-wait-vs-contention.md)
+
 ## 算力受限
 
 - `mi350-bottleneck-compute-bound` (pattern, inferred) — [MI350 瓶颈：算力未跑满（Not Reaching Peak FLOPS） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-compute-bound.md)
 - `mi450-bottleneck-compute-bound` (pattern, inferred) — [MI450 瓶颈：算力受限（Compute Bound） — 看哪些 PMC（gfx1250）](../wiki/mi400/mi450-bottleneck-compute-bound.md)
 
+## 计时
+
+- `common-method-fair-variant-comparison` (technique, experimental) — [Method: Comparing Kernel Variants Fairly — Correctness, What Actually Ran, Interleaved Timing, Whole Chains](../wiki/common/common-method-fair-variant-comparison.md)
+
 ## 负载不均
 
 - `mi350-bottleneck-moe-load-imbalance` (pattern, inferred) — [MI350 瓶颈：MoE 专家负载不均（MoE Expert Load Imbalance） — 看哪些 PMC、用哪些 gfx950 手段](../wiki/mi350/mi350-bottleneck-moe-load-imbalance.md)
+
+## 预估
+
+- `common-method-estimate-before-implementing` (technique, experimental) — [Method: Estimate Before Implementing — Bucket Classification, Critical Path vs Resource Bound, Crossover Rules](../wiki/common/common-method-estimate-before-implementing.md)
+- `mi350-method-estimate-worksheet` (technique, experimental) — [MI350 / gfx950 method: estimate worksheet instantiated with this partition's resource list](../wiki/mi350/mi350-method-estimate-worksheet.md)
+- `mi400-method-estimate-worksheet` (technique, experimental) — [MI400 / MI450 (gfx1250) method: estimate worksheet instantiated with this partition's resource list](../wiki/mi400/mi400-method-estimate-worksheet.md)
