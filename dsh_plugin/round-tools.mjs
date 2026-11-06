@@ -1,6 +1,6 @@
 // Scoped DSH adapters: root controls immutable state; a fresh confirmed optimizer authors each round.
 import { LOOP_ACTIONS, initLoop, saveLoop, retrieveWiki, recordWiki, handleLoopAction,
-  conciseStatus, validateInitExtras, persistWikiAnswer, readSkill, recordSkill, skillRequirements, skillNeeds, appendDecision, participantRole } from './round-loop.mjs';
+  conciseStatus, validateInitExtras, persistWikiAnswer, readSkill, recordSkill, skillRequirements, skillNeeds, appendDecision, participantRole, validateHandoff } from './round-loop.mjs';
 import { rotationEnabled, isCurrentOptimizer, isOptimizerAuthor } from './optimizer-rotation.mjs';
 import { resolve } from 'node:path';
 
@@ -29,13 +29,16 @@ export function roundTools({ root, owner, ctx, rootDir, wikiRoot, stateOf, appro
     name: 'mi_loop',
     description: 'Fixed rounds with intake-confirmed model rotation. init (root, after human G0/G1; with a verified functional kernel, or with bootstrap) data: objective,target_gfx,spec_revision,golden_revision,bootstrap? (true or {max_attempts}: NO functional kernel yet; omit functional_kernel/functional_latency_ns and round 0 builds it with a fresh optimizer plus an independent verifier; targets[].baseline_ns may then be omitted and is measured; a pinned native_baseline must be measured and reported as native_latency_ns),'
       + 'functional_kernel:{id,commit,code_object_sha256},targets:[{bucket,baseline_ns,max_ns,weight?}],max_rounds,max_wall_seconds,'
-      + 'optimizer_models:[at least TWO {provider,model,model_identity?,reasoning_effort?}],verification_models?:[{provider,model,model_identity?,reasoning_effort?}],native_baseline?,functional_latency_ns?,architecture_review_after?,min_improvement_fraction?,reference_source_roots?,reference_read_limit?,measurement_protocol?:{harness:"aiter.test_common.perftest",testGraph:true,aiter_commit,num_iters?,num_warmup?,num_rotate_args?,profile_warm_iters?} (the frozen performance-ranking basis). '
+      + 'optimizer_models:[at least TWO {provider,model,model_identity?,reasoning_effort?}],verification_models?:[{provider,model,model_identity?,reasoning_effort?}],native_baseline?,functional_latency_ns?,architecture_review_after?,min_improvement_fraction?,reference_source_roots?,reference_read_limit?,measurement_protocol?:{harness:"aiter.test_common.perftest",testGraph:true,aiter_commit,num_iters?,num_warmup?,num_rotate_args?,profile_warm_iters?} (the frozen performance-ranking basis),estimate_policy?:"required"(default for new loops)|"optional"(legacy escape hatch; states without the field behave as optional). '
       + 'init automatically creates/binds the actual runtime goal and starts a FRESH optimizer. The automatic driver tracks edits, verifies/settles/rotates without root model tool calls. progress shows durable per-round state; resume requires a direct human request. Root controls goal/permissions only. Assigned optimizer alone calls profile/analyze/handoff. '
-      + 'profile data:{kernel,status:"observed"|"unavailable",path,analysis_path? (required for observed when skill methods are enforced: output of rocprof-report/capture_check on the capture),fallback?}. analyze data:{summary,proposals:[{id,origin?:"wiki"|"profile",mechanism,expected_effect,falsifier,wiki_ids}],'
-      + 'profile_directions:[exactly TWO {id,mechanism_family,mechanism,profile_observation,expected_effect,falsifier,resource_tradeoff,difference_from_wiki,wiki_ids,status:"proposed"|"needs-diagnosis",diagnostic_next?}],structure_review?,external_gap?,reference_question?}. '
-      + 'handoff data:{candidate_ids,summary,candidates?:[{id,kernel:{id,commit,code_object_sha256},worktree,artifacts?}],manifest_path?}: collect owned workers/jobs and freeze before finishing. '
+      + 'profile data:{kernel,status:"observed"|"unavailable",path,analysis_path? (required for observed when skill methods are enforced: output of rocprof-report/capture_check on the capture),fallback?}. analyze data:{summary,proposals:[{id,origin?:"wiki"|"profile",mechanism,expected_effect,falsifier,wiki_ids,'
+      + 'estimate:{bucket_class:"latency"|"throughput"|"mixed"|"unknown",critical_path,resource_bound:{resource,basis}|"unknown",bound_ns:number|null,bound_basis:"<own same-arch wiki ids or measurement artifact path>"|"unknown",unknown_reason?,vs_baseline:"worse"|"comparable"|"better"|"unknown",decision:"implement"|"drop",drop_reason?,bucket?} OR estimate_unavailable:"<reason>" (required under estimate_policy=required; estimate BEFORE implementing; worse => drop),crossover?:{dimension,models:[{impl,time_model}],crossover}}],'
+      + 'profile_directions:[exactly TWO {id,mechanism_family,mechanism,profile_observation,expected_effect,falsifier,resource_tradeoff,difference_from_wiki,wiki_ids,status:"proposed"|"needs-diagnosis",diagnostic_next?,estimate?}],structure_review?,external_gap?,reference_question?,no_implementable_route? (only when every proposal is "drop": no handoff, the round settles as no-gain)}. Dropped proposals are recorded as ruled-out routes and can never be handed off or verified. '
+      + 'handoff data:{candidate_ids (never dropped ids),summary,candidates?:[{id,kernel:{id,commit,code_object_sha256},worktree,artifacts?,codegen:{registers:{vgpr,agpr,sgpr},scratch_or_spill_bytes,lds_bytes,occupancy_waves,global_access_widths,wait_placement_notes,isa_artifact:"records/... ISA dump",checked_by} OR codegen_unavailable:"<reason>" (required except bootstrap round 0; read the ISA)}],manifest_path? (manifest/result.json descriptors need the same codegen)}: collect owned workers/jobs and freeze before finishing. '
       + 'Root register_verifier data:{session_id}: fresh nonauthor direct child on a model different from the current optimizer. '
-      + 'record_evidence only verifier data:{round,spec_revision,golden_revision,kernel,correctness,measurement,mechanism,latency_ns,native_latency_ns? (bootstrap with a pinned native_baseline: per-bucket timing from the same harness),evidence_path,measurement_log? (required for VALID when measurement_protocol is pinned: raw perftest(testGraph=True) output),profile_path?,profile_unavailable?,note?}. '
+      + 'record_evidence only verifier data:{round,spec_revision,golden_revision,kernel,correctness,measurement,mechanism,latency_ns,native_latency_ns? (bootstrap with a pinned native_baseline: per-bucket timing from the same harness),evidence_path,measurement_log? (required for VALID when measurement_protocol is pinned: raw perftest(testGraph=True) output),profile_path?,profile_unavailable?,note?,'
+      + 'fair_comparison (required for VALID under estimate_policy=required):{interleaved_ab,resolved_runtime_path (+path,code_object_sha256 = frozen hash; must be done for VALID),dispatcher_choice,cold_cache_rotation,clock_throttle_checked,profilers_off_in_timing,whole_chain,chained_drift: each {status:"done"|"not_applicable"|"unavailable",note}},'
+      + 'bound_check (required for VALID):{bound_ns (the proposal estimate bound_ns or null),measured_ns:{bucket:ns equal to latency_ns},gap_note}}; INVALID/FAIL/NOT_RUN do not need them. '
       + 'Root settle waits for optimizer completion and independent evidence, then AUTOMATICALLY spawns a NEW DIFFERENT confirmed model if unmet. '
       + 'configure_models (root) data:{optimizer_models,verification_models?}, requires renewed human G0/G1 for old-run migration and never resets goal/round/budgets. start_optimizer is boundary/recovery only. '
       + 'decision (root, round optimizer, registered verifier) data:{topic,chosen,options?,why?}: log a choice you decided yourself (direction, retry, test order, conservative spec reading) to records/single-loop/<root>/decisions.jsonl instead of asking the human. '
@@ -123,14 +126,12 @@ export function roundTools({ root, owner, ctx, rootDir, wikiRoot, stateOf, appro
         return optimizerRuntime.start(root, exec.signal);
       }
       if (args.action === 'handoff') {
-        if (state.stage !== 'IMPLEMENT_VERIFY') throw new Error('Handoff follows profile, wiki analysis and implementation');
-        if (!Array.isArray(data.candidate_ids) || !data.candidate_ids.length || data.candidate_ids.some(k => !state.analysis.proposals.some(p => p.id === k))) throw new Error('Handoff names only this round\'s proposed frozen/failed candidates');
-        if (typeof data.summary !== 'string' || !data.summary.trim()) throw new Error('Handoff summary is required');
+        const cwd = ctx.get?.('workingDirectory')?.get?.(owner.session) ?? owner.session?.header?.cwd ?? rootDir(root);
+        validateHandoff(state, data, { rootDir: rootDir(root), cwd }); // refuse before waiting on children
         if (automation?.enabled) await ctx.get?.('subagents')?.waitForChildren?.(owner);
         if (automation?.enabled) automation.assertNoOwnedJobs(root);
         state = stateOf(root);
-        const cwd = ctx.get?.('workingDirectory')?.get?.(owner.session) ?? owner.session?.header?.cwd ?? rootDir(root);
-        state.optimizer.handoff = { candidate_ids: data.candidate_ids, summary: data.summary, ...(data.candidates ? { candidates: data.candidates } : {}), ...(data.manifest_path ? { manifest_path: resolve(cwd, data.manifest_path) } : {}) };
+        state.optimizer.handoff = validateHandoff(state, data, { rootDir: rootDir(root), cwd }); // same engine validator as loop-cli; ISA artifacts hashed now
         state.revision += 1; saveLoop(rootDir(root), state);
         automation?.sync(root); if (automation?.enabled) exec.concludeTurn?.();
         automation?.request(root, 'handoff');

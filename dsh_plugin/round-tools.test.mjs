@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { apply } from './index.mjs';
 import { loopPath } from './round-loop.mjs';
+import { withEstimate, withFair } from './estimate-fixtures.mjs';
 
 const testProfileDirections = () => ['reuse-placement', 'writeback-overlap'].map((family, i) => ({
   id: `extra-${i}`, mechanism_family: family, mechanism: `profile-derived ${family}`,
@@ -23,11 +24,11 @@ function fixture(t, rotate = false) {
   }
   const events = [{ type: 'user/message', data: { source: { kind: 'user' }, content: [{ type: 'text', text: 'MI-INTAKE MI-SINGLE-LOOP' }] } },
     { type: 'user/message', data: { source: { kind: 'user' }, content: [{ type: 'text', text: 'MI-G0G1-APPROVED: config/spec/plan@r1' }] } }];
-  const actors = new Map(), hooks = new Map(), dirs = new Map(), contexts = new Map();
+  const actors = new Map(), hooks = new Map(), dirs = new Map(), contexts = new Map(), appended = [];
   const mk = (id, parent) => {
     const toolMap = new Map();
     const session = { header: { cwd: dir, parentSession: parent }, snapshotEvents: () => id === 'main' ? events : [],
-      append: (type, data) => { if (id === 'main') events.push({ type, data }); } };
+      append: (type, data) => { appended.push(type); if (id === 'main') events.push({ type, data }); } };
     const agent = { id, status: 'running', session, ctx: { tools: { register: def => {
       if (toolMap.has(def.name)) throw new Error('duplicate ' + def.name);
       toolMap.set(def.name, def); return () => toolMap.delete(def.name);
@@ -50,7 +51,7 @@ function fixture(t, rotate = false) {
       listTasks: () => [], listMembers: () => [{ id: 'main', role: 'lead' }] } };
   const skillsDir = join(dir, 'skills');
   for (const name of ['kernel-wiki', 'rocprof-report', 'mi355-profiling', 'mi450-pmc-collect']) { mkdirSync(join(skillsDir, name, 'scripts'), { recursive: true }); writeFileSync(join(skillsDir, name, 'SKILL.md'), `# ${name}\nSynthetic fixture method.\n`); writeFileSync(join(skillsDir, name, 'scripts', 'run.py'), '# fixture'); }
-  apply(ctx, { skillsRoot: skillsDir, kernelWikiRoot: wiki, autoAdvance: false, requireOptimizerRotation: rotate });
+  apply(ctx, { skillsRoot: skillsDir, kernelWikiRoot: wiki, autoAdvance: false, requireOptimizerRotation: rotate, loopRootPointerDirectory: join(dir, 'pointers') });
   const tick = async () => { await Promise.resolve(); await Promise.resolve(); };
   const call = async (agent, name, args) => agent.toolMap.get(name).execute(args, { agent });
   const gate = (agent, name, args) => hooks.get('tools/pre-execute')({ agent, name, arguments: args }, async () => ({ kind: 'allow' }));
@@ -64,7 +65,7 @@ function fixture(t, rotate = false) {
   };
   const files = name => { const p = join(dir, name); writeFileSync(p, '{}'); return p; };
   const skillsReady = async (agent, names) => { for (const name of names) await call(agent, 'mi_skill', { name }); };
-  return { skillsReady, dir, root, ctx, config, actors, contexts, dirs, events, call, gate, tick, child, wikiReady, files, requests, completions };
+  return { skillsReady, appended, pointerDir: join(dir, 'pointers'), dir, root, ctx, config, actors, contexts, dirs, events, call, gate, tick, child, wikiReady, files, requests, completions };
 }
 
 test('fixed-round tools are scoped, require human init, gate all participants, and continue automatically', async t => {
@@ -79,7 +80,7 @@ test('fixed-round tools are scoped, require human init, gate all participants, a
   await assert.rejects(() => f.call(f.root, 'mi_loop', { action: 'analyze', data: {} }), /wiki gate/);
   await f.wikiReady(f.root, 'analysis');
   const proposals = [{ id: 'c1', mechanism: 'LDS padding', expected_effect: 'less LDS conflict', falsifier: 'no change', wiki_ids: ['mi350-page'] },
-    { id: 'c2', mechanism: 'different work decomposition', expected_effect: 'more overlap', falsifier: 'no change', wiki_ids: ['mi350-page'] }];
+    { id: 'c2', mechanism: 'different work decomposition', expected_effect: 'more overlap', falsifier: 'no change', wiki_ids: ['mi350-page'] }].map(withEstimate);
   await f.call(f.root, 'mi_loop', { action: 'analyze', data: { profile_directions: testProfileDirections(), summary: 'profile shows LDS issue', proposals, external_gap: 'exact compiler flag missing from same-arch wiki' } });
   const worker = await f.child('worker');
   assert.ok(worker.toolMap.has('mi_wiki'));
@@ -92,9 +93,9 @@ test('fixed-round tools are scoped, require human init, gate all participants, a
   const verifier = await f.child('verifier');
   await f.call(f.root, 'mi_loop', { action: 'register_verifier', data: { session_id: verifier.id } });
   await assert.rejects(() => f.call(verifier, 'mi_loop', { action: 'init', data: f.config }), /Only the main loop/);
-  const ev = { round: 1, spec_revision: 'spec-r1', golden_revision: 'golden-r1', kernel: { id: 'c1', commit: 'c1-commit', code_object_sha256: 'c1-object' },
+  const ev = withFair({ round: 1, spec_revision: 'spec-r1', golden_revision: 'golden-r1', kernel: { id: 'c1', commit: 'c1-commit', code_object_sha256: 'c1-object' },
     correctness: 'PASS', measurement: 'VALID', mechanism: 'inconclusive', latency_ns: { small: 800, large: 8000 },
-    evidence_path: f.files('verification.json'), profile_path: f.files('candidate-profile.json') };
+    evidence_path: f.files('verification.json'), profile_path: f.files('candidate-profile.json') });
   await assert.rejects(() => f.call(f.root, 'mi_loop', { action: 'record_evidence', data: ev }), /does not certify itself/);
   await assert.rejects(() => f.call(verifier, 'mi_loop', { action: 'record_evidence', data: ev }), /wiki gate/);
   await f.wikiReady(verifier, 'measurement');
@@ -107,7 +108,10 @@ test('fixed-round tools are scoped, require human init, gate all participants, a
   assert.match((await f.gate(f.root, 'update_goal', { action: 'complete' })).reason, /not MET/);
   assert.match((await f.gate(f.root, 'write', { file_path: join(f.dir, 'records', 'single-loop', 'main', 'state.json') })).reason, /plugin-owned/);
   // The root pointer is durable and cwd-independent.
-  const pointer = f.events.find(e => e.type === 'mi-kernel/loop-root'); assert.equal(pointer.data.directory, f.dir);
+  // The pointer lives in a plugin-owned file, never in the session log (an unknown required event type makes DSH refuse to load the session).
+  assert.deepEqual(f.appended, [], 'the plugin must not append any custom session event');
+  assert.equal(f.events.some(e => /loop-root/.test(e.type)), false);
+  assert.equal(JSON.parse(readFileSync(join(f.pointerDir, 'main.json'), 'utf8')).directory, f.dir);
   f.dirs.set(f.root.session, join(f.dir, 'other-cwd'));
   const status = await f.call(f.root, 'mi_loop', { action: 'status' }); assert.equal(status.round, 2);
   assert.equal(JSON.parse(readFileSync(loopPath(f.dir, 'main'), 'utf8')).objective, f.config.objective);
@@ -147,13 +151,13 @@ test('Stage2 starts only after Stage1 MET and human integration approval, keepin
   await f.call(f.root, 'mi_loop', { action: 'init', data: f.config });
   await f.call(f.root, 'mi_loop', { action: 'profile', data: { kernel: f.config.functional_kernel, status: 'observed', path: f.files('profile.json') } });
   await f.wikiReady(f.root, 'analysis');
-  await f.call(f.root, 'mi_loop', { action: 'analyze', data: { profile_directions: testProfileDirections(), summary: 'profile-backed LDS change', proposals: [{ id: 'win', mechanism: 'LDS pad', expected_effect: 'less conflict', falsifier: 'same conflicts', wiki_ids: ['mi350-page'] }] } });
+  await f.call(f.root, 'mi_loop', { action: 'analyze', data: { profile_directions: testProfileDirections(), summary: 'profile-backed LDS change', proposals: [withEstimate({ id: 'win', mechanism: 'LDS pad', expected_effect: 'less conflict', falsifier: 'same conflicts', wiki_ids: ['mi350-page'] })] } });
   const verifier = await f.child('independent');
   await f.call(f.root, 'mi_loop', { action: 'register_verifier', data: { session_id: verifier.id } });
   await f.wikiReady(verifier, 'measurement');
-  await f.call(verifier, 'mi_loop', { action: 'record_evidence', data: { round: 1, spec_revision: 'spec-r1', golden_revision: 'golden-r1',
+  await f.call(verifier, 'mi_loop', { action: 'record_evidence', data: withFair({ round: 1, spec_revision: 'spec-r1', golden_revision: 'golden-r1',
     kernel: { id: 'win', commit: 'accepted-commit', code_object_sha256: 'accepted-object' }, correctness: 'PASS', measurement: 'VALID', mechanism: 'confirmed',
-    latency_ns: { small: 500, large: 5000 }, evidence_path: f.files('pass.json'), profile_path: f.files('win-profile.json') } });
+    latency_ns: { small: 500, large: 5000 }, evidence_path: f.files('pass.json'), profile_path: f.files('win-profile.json') }) });
   const met = await f.call(f.root, 'mi_loop', { action: 'settle' }); assert.equal(met.status, 'MET');
   const data = { ...f.config, phase: 'stage2', functional_kernel: met.champion, spec_revision: 'spec-stage2', golden_revision: 'golden-stage2' };
   await assert.rejects(() => f.call(f.root, 'mi_loop', { action: 'init', data }), /already exists/);
@@ -185,7 +189,7 @@ test('default rotating loop auto-starts a new model each round, optimizer owns w
   await assert.rejects(() => f.call(a, 'mi_loop', { action: 'profile', data: { kernel: f.config.functional_kernel, status: 'observed', path: f.files('rot-profile.json') } }), /analysis_path is required/);
   await f.call(a, 'mi_loop', { action: 'profile', data: { kernel: f.config.functional_kernel, status: 'observed', path: f.files('rot-profile.json'), analysis_path: f.files('rot-analysis.json') } });
   await f.wikiReady(a, 'analysis');
-  const proposals = [{ id: 'r1', mechanism: 'LDS padding', expected_effect: 'less conflicts', falsifier: 'unchanged', wiki_ids: ['mi350-page'] }];
+  const proposals = [withEstimate({ id: 'r1', mechanism: 'LDS padding', expected_effect: 'less conflicts', falsifier: 'unchanged', wiki_ids: ['mi350-page'] })];
   await f.call(a, 'mi_loop', { action: 'analyze', data: { summary: 'profile-backed', proposals, profile_directions: testProfileDirections() } });
   // Prepared branch fixture models a mi_worker worktree, without launching compilers or a GPU.
   const wdir = join(f.dir, 'writer-code'), rdir = join(f.dir, 'records', 'experiments', 'r1');
@@ -205,7 +209,7 @@ test('default rotating loop auto-starts a new model each round, optimizer owns w
   await assert.rejects(() => f.call(check, 'mi_loop', { action: 'record_evidence', data: {} }), /skill: mi_skill name=rocprof-report/);
   await f.skillsReady(check, ['rocprof-report', 'mi355-profiling']);
   await f.call(a, 'mi_loop', { action: 'handoff', data: { candidate_ids: ['r1'], summary: 'frozen candidate manifests ready' } });
-  await f.call(check, 'mi_loop', { action: 'record_evidence', data: { round: 1, spec_revision: 'spec-r1', golden_revision: 'golden-r1', kernel: { id: 'r1', commit: 'r1-commit', code_object_sha256: 'r1-object' }, correctness: 'PASS', measurement: 'VALID', mechanism: 'confirmed', latency_ns: { small: 800, large: 8000 }, evidence_path: f.files('rot-evidence.json'), profile_path: f.files('rot-candidate-profile.json') } });
+  await f.call(check, 'mi_loop', { action: 'record_evidence', data: withFair({ round: 1, spec_revision: 'spec-r1', golden_revision: 'golden-r1', kernel: { id: 'r1', commit: 'r1-commit', code_object_sha256: 'r1-object' }, correctness: 'PASS', measurement: 'VALID', mechanism: 'confirmed', latency_ns: { small: 800, large: 8000 }, evidence_path: f.files('rot-evidence.json'), profile_path: f.files('rot-candidate-profile.json') }) });
   await assert.rejects(() => f.call(f.root, 'mi_loop', { action: 'settle' }), /optimizer to finish/);
   f.completions.get(a.id)(); await f.tick();
   const next = await f.call(f.root, 'mi_loop', { action: 'settle' });
@@ -223,7 +227,7 @@ test('default rotating loop auto-starts a new model each round, optimizer owns w
 test('old initialized runs pause at the next boundary until intake confirms models without resetting budgets', async t => {
   const f = fixture(t, true); await f.tick();
   const { initLoop, saveLoop } = await import('./round-loop.mjs');
-  const legacy = initLoop(f.config, 'main', 'config/spec/plan@r1'); saveLoop(f.dir, legacy);
+  const legacy = initLoop(f.config, 'main', 'config/spec/plan@r1'); delete legacy.estimate_policy; saveLoop(f.dir, legacy); // a state saved before estimate_policy existed: behaves as optional
   await f.call(f.root, 'mi_loop', { action: 'profile', data: { kernel: f.config.functional_kernel, status: 'observed', path: f.files('legacy-profile.json') } });
   await f.wikiReady(f.root, 'analysis');
   await f.call(f.root, 'mi_loop', { action: 'analyze', data: { summary: 'legacy round', proposals: [{ id: 'legacy', mechanism: 'LDS pad', expected_effect: 'less conflict', falsifier: 'unchanged', wiki_ids: ['mi350-page'] }], profile_directions: testProfileDirections() } });
@@ -252,4 +256,17 @@ test('lost live optimizer after restart is interrupted, never assumed completed 
   assert.equal(interrupted.status, 'PAUSED'); assert.equal(loadLoop(f.dir, 'main').optimizer.status, 'interrupted');
   const fresh = await afterRestart.start(f.root, new AbortController().signal);
   assert.notEqual(fresh.optimizer.session_id, oldId); assert.equal(loadLoop(f.dir, 'main').started_at, state.started_at);
+});
+
+test('loop-root pointer: written to a plugin-owned side file, survives a cwd change, nothing is ever appended to the session log', async t => {
+  const f = await fixture(t);
+  await f.call(f.root, 'mi_loop', { action: 'init', data: f.config });
+  assert.deepEqual(f.appended, []);
+  // A fresh plugin instance (restart) with an empty event log finds the state through the pointer file.
+  mkdirSync(join(f.dir, 'elsewhere'), { recursive: true });
+  f.dirs.set(f.root.session, join(f.dir, 'elsewhere'));
+  const status = await f.call(f.root, 'mi_loop', { action: 'status' });
+  assert.ok(status.round >= 1, 'state is still found after the cwd changed');
+  assert.equal(JSON.parse(readFileSync(join(f.pointerDir, 'main.json'), 'utf8')).directory, f.dir);
+  assert.deepEqual(f.appended, [], 'still nothing appended after later calls');
 });

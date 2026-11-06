@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loopPath } from './round-loop.mjs';
+import { withCodegen, withEstimate, withFair } from './estimate-fixtures.mjs';
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), 'loop-cli.mjs');
 const SESSION = 'root-1';
@@ -81,17 +82,17 @@ function verifierReady(f, id) {
   for (const name of ['rocprof-report', 'mi355-profiling']) ok(f, as(id, 'skill', '--name', name));
   ok(f, as(id, 'wiki', '--purpose', 'measurement', '--mode', 'get_page', '--page-id', 'mi350-page'));
 }
-const handoffData = (f, kernel, id = kernel.id) => f.json('handoff.json', { candidate_ids: [id], summary: `${id} frozen (synthetic)`, candidates: [{ id, kernel, worktree: f.dir }] });
+const handoffData = (f, kernel, id = kernel.id) => f.json('handoff.json', { candidate_ids: [id], summary: `${id} frozen (synthetic)`, candidates: [withCodegen({ id, kernel, worktree: f.dir })] });
 function evidenceData(f, state, kernel, over = {}) {
-  return f.json('evidence.json', { round: state.round, spec_revision: 'spec@r1', golden_revision: 'golden@r1', kernel, correctness: 'PASS', measurement: 'VALID',
-    mechanism: 'confirmed', latency_ns: SLOW, evidence_path: f.file(`evidence-${kernel.id}-${Math.random()}.json`), ...over });
+  return f.json('evidence.json', withFair({ round: state.round, spec_revision: 'spec@r1', golden_revision: 'golden@r1', kernel, correctness: 'PASS', measurement: 'VALID',
+    mechanism: 'confirmed', latency_ns: SLOW, evidence_path: f.file(`evidence-${kernel.id}-${Math.random()}.json`), ...over }));
 }
 const directions = () => ['reuse-placement', 'writeback-overlap'].map((family, i) => ({
   id: `extra-${i}`, mechanism_family: family, mechanism: `profile-derived ${family}`, profile_observation: 'synthetic profile observation',
   expected_effect: 'lower uncovered latency', falsifier: 'no signal change', resource_tradeoff: 'more live registers',
   difference_from_wiki: 'distinct from wiki LDS padding', wiki_ids: ['mi350-page'], status: 'proposed' }));
 const analysisData = f => f.json('analysis.json', { summary: 'profile shows LDS bank conflicts', profile_directions: directions(),
-  proposals: [{ id: 'c1', mechanism: 'LDS padding', expected_effect: 'less LDS conflict', falsifier: 'no change', wiki_ids: ['mi350-page'] }] });
+  proposals: [withEstimate({ id: 'c1', mechanism: 'LDS padding', expected_effect: 'less LDS conflict', falsifier: 'no change', wiki_ids: ['mi350-page'] })] });
 /** One full bootstrap attempt from assignment to settle, with the given verdict. */
 function bootstrapAttempt(f, optimizer, verifier, verdict = {}) {
   const a = ok(f, ['assign-optimizer', '--actor', optimizer]);

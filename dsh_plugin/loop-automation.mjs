@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
-import { loopPath, settleLoop, kernelIdentity, enforceWallCap, HUMAN_POLICY } from './round-loop.mjs';
+import { loopPath, settleLoop, kernelIdentity, enforceWallCap, HUMAN_POLICY, methodBrief, validateCodegen, isDropped } from './round-loop.mjs';
 import { loadRegistry, readResult } from './branches.mjs';
 import { rotationEnabled } from './optimizer-rotation.mjs';
 import { syncRoundProgress, readRoundProgress, progressPaths } from './round-progress.mjs';
@@ -14,7 +14,7 @@ const terminal = s => ['finished', 'failed', 'interrupted'].includes(s);
 export function directResumeText(text) { return /^\s*(?:MI-LOOP-RESUME\b|resume\b|continue\b|继续(?:任务|优化|执行)?(?:\s|[。！!]|$)|恢复(?:任务|优化|执行)?(?:\s|[。！!]|$))/i.test(text); }
 export function frozenCandidates(state, registry, rootDir) {
   const handoff = state.optimizer?.handoff;
-  const ids = handoff?.candidate_ids ?? (state.analysis?.proposals ?? []).map(p => p.id);
+  const ids = handoff?.candidate_ids ?? (state.analysis?.proposals ?? []).filter(p => !isDropped(p)).map(p => p.id);
   let explicit = handoff?.candidates ?? [];
   if (handoff?.manifest_path) {
     const path = isAbsolute(handoff.manifest_path) ? handoff.manifest_path : resolve(rootDir, handoff.manifest_path);
@@ -22,7 +22,7 @@ export function frozenCandidates(state, registry, rootDir) {
     // A manifest that is not JSON (e.g. a markdown narrative) or lists nothing must not discard the inline candidates.
     if (existsSync(path)) { try { const m = JSON.parse(readFileSync(path, 'utf8')); const fromManifest = Array.isArray(m) ? m : (m.candidates ?? m.frozen_candidates ?? []); if (Array.isArray(fromManifest) && fromManifest.length) explicit = fromManifest; } catch { /* keep inline candidates */ } }
   }
-  const frozen = [], incomplete = [], failures = [];
+  const frozen = [], incomplete = [], failures = [], reasons = {};
   for (const id of ids) {
     const entry = registry.branches[id], result = entry?.round === state.round ? readResult(entry.resultFile) : { missing: true };
     const descriptor = explicit.find(d => (d.id ?? d.candidate_id ?? d.kernel?.id) === id);
@@ -36,11 +36,15 @@ export function frozenCandidates(state, registry, rootDir) {
       if (data.candidate_id !== undefined && data.candidate_id !== id) throw new Error('result candidate id mismatch');
       const kernel = kernelIdentity(data.kernel ?? { id, commit: data.commit, code_object_sha256: data.code_object_sha256 });
       if (kernel.id !== id) throw new Error('handoff kernel id mismatch');
+      // Same codegen rule as handoff, also for manifest/result.json descriptors (required unless bootstrap or legacy policy).
+      let codegen;
+      try { codegen = validateCodegen({ ...data, id }, state, rootDir); } catch (error) { reasons[id] = String(error?.message ?? error); throw error; }
       frozen.push({ id, kernel, worktree: data.worktree ?? entry?.worktree ?? rootDir, branch: data.branch ?? entry?.branch ?? null,
-        result_file: entry?.resultFile ?? null, artifacts: data.artifacts ?? [], summary: data.summary ?? '' });
+        result_file: entry?.resultFile ?? null, artifacts: data.artifacts ?? [], summary: data.summary ?? '', ...codegen });
     } catch { incomplete.push(id); }
   }
-  return { frozen, incomplete, failures };
+  // reasons (only when present) name the codegen rule a descriptor failed, so the repair message can say what to add.
+  return { frozen, incomplete, failures, ...(Object.keys(reasons).length ? { reasons } : {}) };
 }
 /** Pure text of the fresh independent verifier's prompt (no state change). `rootDir` is the task root path. */
 export function verifierBrief(state, candidates, rootDir) {
@@ -53,6 +57,7 @@ export function verifierBrief(state, candidates, rootDir) {
     ...(state.bootstrap?.status === 'BUILD' ? [`BOOTSTRAP round 0: no champion exists. Candidate "${state.bootstrap.candidate_id}" is the functional kernel. Build or reuse the hidden golden from the pinned golden package (once per spec revision, sealed), run the hidden gate on this exact binary, and measure it with the frozen performance basis for every bucket. ${state.bootstrap.native_required ? 'ALSO measure the pinned native baseline with the same harness and report native_latency_ns per bucket in record_evidence (required). ' : 'No separate native baseline is pinned: the functional kernel is the comparison baseline. '}Call record_evidence for kernel id "${state.bootstrap.candidate_id}" with the exact frozen commit/code_object_sha256. A profile is optional here. A FAIL returns only public case ids/error class; the next fresh optimizer on a different model retries.`] : []),
     `Use the frozen hidden golden gate from the approved task root. Check actual binary/commit identity and V0-V6. ${state.measurement_protocol ? `PERFORMANCE BASIS (frozen at intake): run ${state.bootstrap?.status === 'BUILD' && !state.bootstrap.native_required ? 'the candidate' : 'the candidate and the pinned native baseline'} through ${state.measurement_protocol.harness}(testGraph=True, num_iters=${state.measurement_protocol.num_iters}, num_warmup=${state.measurement_protocol.num_warmup}, num_rotate_args=${state.measurement_protocol.num_rotate_args}) from aiter ${state.measurement_protocol.aiter_commit}; the call must be graph-capturable. Save the raw harness output and pass it as measurement_log; latency_ns is its avg us/iter x 1000 per bucket. Only PASS gets VALID timing. rocprof/PMC/ATT/SPM runs are diagnosis only and never rank. State that avg sums device-kernel time so inter-kernel idle gaps are outside it.` : 'Only PASS receives VALID unprofiled paired timing and candidate profile; profiled latency never ranks.'} Unknown/unavailable data is explicit, never zero.`,
     `For EACH candidate call mi_loop record_evidence with current round/spec/golden, EXACT frozen kernel identity, correctness, measurement, mechanism, latency_ns, actual evidence_path and ${state.bootstrap?.status === 'BUILD' ? 'optionally profile_path' : 'profile_path or a specific unavailable reason'}. Do not merely write a chat verdict or a report file without recording it.`,
+    ...methodBrief(state, 'verifier'),
     'Do not alter candidate code/golden/tolerances. Public error returns only case IDs, V family, error class and public reproducer, never hidden input values. Finish only after all owned GPU/jobs settle. Parent host driver automatically settles and starts the next model, so no human should operate these tools.',
     `${HUMAN_POLICY} You are the verifier: decide measurement details within the frozen protocol (case order, retries of a failed run, which diagnostics to attach) yourself, log each with mi_loop decision (loop-cli: decision), and ask nothing.`,
   ].join('\n');
@@ -190,11 +195,12 @@ export function createLoopAutomation({ ctx, readState, writeState, rootDir, opti
       if (await repair(root, state, 'optimizer', 'You ended before the required PROFILE/own wiki/analyze stage. Complete those tool calls and frozen handoff in this same round.')) return;
       await closeIncomplete(root, state, 'Optimizer did not produce an implementation-ready round after bounded repair'); return;
     }
+    if (state.analysis?.no_implementable_route && !state.verifier) { await settleAndAdvance(root, state); return; } // every proposal dropped by its estimate: no handoff, no verifier
     const resolved = frozenCandidates(state, registry, rootDir(root));
     const hardBlock = resolved.failures.find(f => ['permission', 'safety', 'budget'].includes(f.block_kind));
     if (hardBlock) { stop(root, state, hardBlock.block_kind, 'candidate-hard-boundary', hardBlock.summary ?? hardBlock.id); return; }
     if (!resolved.frozen.length || resolved.incomplete.length) {
-      if (await repair(root, state, 'optimizer', `Supply mi_loop handoff with frozen candidates (id, commit, code_object_sha256, worktree/artifacts) or a public manifest/result.json. Missing: ${resolved.incomplete.join(', ') || 'no verifiable frozen candidate'}. Do not fabricate a build or PASS.`)) return;
+      if (await repair(root, state, 'optimizer', `Supply mi_loop handoff with frozen candidates (id, commit, code_object_sha256, worktree/artifacts) or a public manifest/result.json. Missing: ${resolved.incomplete.join(', ') || 'no verifiable frozen candidate'}${Object.keys(resolved.reasons ?? {}).length ? ` (${Object.entries(resolved.reasons).map(([id, r]) => `${id}: ${r}`).join('; ')})` : ''}. Do not fabricate a build, a codegen record or PASS.`)) return;
       if (!resolved.frozen.length) { await closeIncomplete(root, state, 'No frozen candidate after bounded handoff repair; not a performance/mechanism negative'); return; }
       state.driver.unevaluated_candidates = resolved.incomplete;
     }
@@ -215,7 +221,9 @@ export function createLoopAutomation({ ctx, readState, writeState, rootDir, opti
       if (!Object.values(state.evidence).some(e => e.actor_id === state.verifier.session_id)) { await closeIncomplete(root, state, 'Verifier ended without admissible independent evidence after bounded repair'); return; }
       state.driver.unevaluated_candidates = missing.map(c => c.id);
     }
-    const beforeRound = state.round;
+    await settleAndAdvance(root, state);
+  };
+  const settleAndAdvance = async (root, state) => {
     const outcome = settleLoop(state); state.driver.status = state.status === 'RUNNING' ? 'next-round' : 'stopped';
     state.verifier = null; state.driver.repairs = {}; // new round, or a bootstrap retry: a fresh verifier next time
     save(root, state); progress(root);

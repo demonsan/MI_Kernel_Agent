@@ -13,6 +13,7 @@ import {
 } from './round-loop.mjs';
 import { optimizerHandoff } from './optimizer-rotation.mjs';
 import { verifierBrief } from './loop-automation.mjs';
+import { validEstimate, withFair } from './estimate-fixtures.mjs';
 
 const ROOT = 'root-session';
 const WORKER = 'worker-1';
@@ -89,7 +90,7 @@ function rootReceipts(state, actor = ROOT) {
 }
 const proposal = (id, wiki_ids = ['mi350-lds-bank-conflicts']) => ({
   id, mechanism: 'pad LDS rows to remove bank conflicts', expected_effect: 'lower LDS stall cycles',
-  falsifier: 'SQ_LDS_BANK_CONFLICT unchanged', wiki_ids,
+  falsifier: 'SQ_LDS_BANK_CONFLICT unchanged', wiki_ids, estimate: validEstimate(),
 });
 function profile(state) {
   recordProfile(state, { kernel: state.champion, status: 'observed', path: 'artifacts/profile-native.json' }, ART);
@@ -116,11 +117,11 @@ function verifierReady(state, actor = VERIFIER) {
   getPage(state, actor, 'measurement', 'mi350-timing-protocol');
 }
 function evidence(state, id, latency, over = {}) {
-  return {
+  return withFair({
     round: state.round, spec_revision: state.spec_revision, golden_revision: state.golden_revision,
     kernel: cand(id), correctness: 'PASS', measurement: 'VALID', mechanism: 'confirmed',
     latency_ns: latency, profile_path: 'artifacts/cand-profile.json', evidence_path: evidenceFile(id), ...over,
-  };
+  });
 }
 // One complete round with the given candidate latencies; returns the settle result.
 function runRound(state, candidates, now = T0 + 1000) {

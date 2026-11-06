@@ -43,6 +43,17 @@ const SIGNAL = new AbortController().signal
 const TIMEOUT = 60_000
 const roots: string[] = []
 const contexts = new Set<Context>()
+// Performance-method fields (estimate_policy defaults to 'required' for a new loop). Synthetic, CPU-only values:
+// unknown stays unknown unless a test cites its own same-arch wiki receipt as the bound basis.
+const estimate = (over: Record<string, unknown> = {}) => ({ bucket_class: 'latency', critical_path: 'unknown', resource_bound: 'unknown', bound_ns: null, bound_basis: 'unknown',
+  unknown_reason: 'synthetic fixture: no same-arch figure', vs_baseline: 'unknown', decision: 'implement', ...over })
+const codegen = (isa: string, by: string) => ({ registers: { vgpr: 64, agpr: 0, sgpr: 32 }, scratch_or_spill_bytes: 0, lds_bytes: 0, occupancy_waves: 'unknown',
+  global_access_widths: 'synthetic fixture: not inspected', wait_placement_notes: 'synthetic fixture: not inspected', isa_artifact: isa, checked_by: by })
+const fair = (kernel: { id: string; code_object_sha256: string }, latency: Record<string, number>, boundNs: number | null = null) => ({
+  fair_comparison: { ...Object.fromEntries(['interleaved_ab', 'dispatcher_choice', 'cold_cache_rotation', 'clock_throttle_checked', 'profilers_off_in_timing', 'whole_chain', 'chained_drift']
+    .map(k => [k, { status: 'unavailable', note: 'synthetic fixture: no GPU' }])),
+    resolved_runtime_path: { status: 'done', note: 'synthetic fixture: frozen identity', path: `fixture/${kernel.id}.co`, code_object_sha256: kernel.code_object_sha256 } },
+  bound_check: { bound_ns: boundNs, measured_ns: latency, gap_note: 'synthetic fixture: no GPU measurement' } })
 
 afterEach(async () => {
   for (const ctx of [...contexts].reverse()) { await ctx.fiber.dispose(); contexts.delete(ctx) }
@@ -445,11 +456,16 @@ describe('mi-kernel-team on real DSH 0.2.1 Agent Teams', () => {
     const profile = join(repo, 'profile.json'); writeFileSync(profile, '{}')
     expect((await execute(ctx, lead, 'mi_loop', { action: 'profile', data: { kernel, status: 'observed', path: profile } })).isError).toBe(false)
     const profileDirections = ['reuse-placement', 'writeback-overlap'].map((family, i) => ({ id: `extra-${i}`, mechanism_family: family, mechanism: `profile-derived ${family}`, profile_observation: 'synthetic fixture observation', expected_effect: 'less exposed latency', falsifier: 'signal unchanged', resource_tradeoff: 'more live buffers', difference_from_wiki: 'distinct from LDS padding', wiki_ids: ['mi350-page'], status: 'proposed' }))
-    const analysis = { profile_directions: profileDirections, summary: 'LDS issue from profile', proposals: [{ id: 'c1', mechanism: 'LDS padding', expected_effect: 'lower conflicts', falsifier: 'unchanged LDS signal', wiki_ids: ['mi350-page'] }] }
+    const analysis = { profile_directions: profileDirections, summary: 'LDS issue from profile', proposals: [{ id: 'c1', mechanism: 'LDS padding', expected_effect: 'lower conflicts', falsifier: 'unchanged LDS signal', wiki_ids: ['mi350-page'],
+      estimate: estimate({ resource_bound: { resource: 'LDS bandwidth', basis: 'mi350-page' }, bound_ns: 500, bound_basis: 'mi350-page', vs_baseline: 'better', bucket: 'small' }) }] }
+    const { estimate: _omitted, ...unestimated } = analysis.proposals[0]
+    const noEstimate = { ...analysis, proposals: [unestimated] }
     expect(resultText(await execute(ctx, lead, 'mi_loop', { action: 'analyze', data: analysis }))).toMatch(/wiki gate/)
     expect((await execute(ctx, lead, 'mi_wiki', { mode: 'get_page', purpose: 'analysis', page_id: 'mi350-page' })).isError).toBe(false)
     expect((await execute(ctx, lead, 'mi_wiki', { mode: 'search', purpose: 'reference', query: 'LDS' })).isError).toBe(false)
+    expect(resultText(await execute(ctx, lead, 'mi_loop', { action: 'analyze', data: noEstimate }))).toMatch(/estimate is required before implementing/)
     expect((await execute(ctx, lead, 'mi_loop', { action: 'analyze', data: analysis })).isError).toBe(false)
+    expect(JSON.parse(readFileSync(join(repo, 'records', 'single-loop', 'fixed-lead', 'state.json'), 'utf8')).analysis.proposals[0].estimate.bound_refs.wiki_ids).toEqual(['mi350-page'])
     expect(resultText(await execute(ctx, lead, 'mi_wiki', { mode: 'get_page', purpose: 'analysis', page_id: 'mi400-page' }))).toMatch(/not in pinned/)
     // A real in-process child is not given its parent's receipts. Its own tools work in its scope.
     const childId = SessionId('fixed-child')
@@ -473,7 +489,8 @@ describe('mi-kernel-team on real DSH 0.2.1 Agent Teams', () => {
     const context = renderContextSnapshot(await ctx.systemPrompt.assemble({ scope: scopeOf(lead.ctx)! }))
     expect(context).toContain('Fixed kernel loop: goal="Improve every bucket on gfx950"')
     expect(context).toContain('RUNNING/IMPLEMENT_VERIFY')
-    expect(lead.session.snapshotEvents().some(e => e.type === 'mi-kernel/loop-root')).toBe(true)
+    // The pointer is plugin-owned state outside the session log: a custom event type would make DSH refuse to reload the session.
+    expect(lead.session.snapshotEvents().some(e => /loop-root/.test(e.type))).toBe(false)
   })
 
 
@@ -532,6 +549,8 @@ describe('mi-kernel-team on real DSH 0.2.1 Agent Teams', () => {
     const rootId = 'auto-drive-root', file = join(repo, 'records', 'single-loop', rootId, 'state.json')
     const profiles = [join(repo, 'profile1.json'),join(repo,'profile2.json')], proofs = [join(repo,'proof1.json'),join(repo,'proof2.json')]
     for (const p of [...profiles,...proofs]) writeFileSync(p, JSON.stringify({ synthetic: true }))
+    mkdirSync(join(repo, 'records', 'isa'), { recursive: true })
+    for (const r of [1, 2]) writeFileSync(join(repo, 'records', 'isa', `cand-r${r}.s`), `; synthetic ISA r${r}\n`)
     const counts = new Map<string,number>()
     adapter.autoScript = options => {
       const id = String(options.sessionId)
@@ -545,15 +564,16 @@ describe('mi-kernel-team on real DSH 0.2.1 Agent Teams', () => {
         if (n===4) return call('mi_loop',{action:'profile',data:{kernel:s.champion,status:'observed',path:profiles[s.round-1],analysis_path:proofs[s.round-1]}})
         if (n===5) return call('mi_wiki',{mode:'get_page',purpose:'analysis',page_id:'mi350-page'})
         if (n===6) return call('mi_wiki',{mode:'search',purpose:'reference',query:'LDS'})
-        if (n===7) return call('mi_loop',{action:'analyze',data:{summary:'Synthetic profile test',proposals:[{id:cand,mechanism:'LDS padding',expected_effect:'less conflict',falsifier:'unchanged',wiki_ids:['mi350-page']}],
+        if (n===7) return call('mi_loop',{action:'analyze',data:{summary:'Synthetic profile test',proposals:[{id:cand,mechanism:'LDS padding',expected_effect:'less conflict',falsifier:'unchanged',wiki_ids:['mi350-page'],estimate:estimate()}],
           profile_directions:['operand-reuse','writeback-overlap'].map((family,i)=>({id:`extra-${i}`,mechanism_family:family,mechanism:`test ${family}`,profile_observation:'Synthetic observation, not a measured GPU claim',expected_effect:'less exposed time',falsifier:'unchanged',resource_tradeoff:'register lifetime',difference_from_wiki:'different from padding',wiki_ids:['mi350-page'],status:'proposed'}))}})
         if (n===8) return call('write',{file_path:join(repo,`change-r${s.round}.cpp`),content:`// synthetic round ${s.round} modification`})
-        if (n===9) return call('mi_loop',{action:'handoff',data:{candidate_ids:[cand],summary:'Frozen synthetic fixture',candidates:[{id:cand,kernel,worktree:repo,artifacts:[]}]}})
+        if (n===9) return call('mi_loop',{action:'handoff',data:{candidate_ids:[cand],summary:'Frozen synthetic fixture',candidates:[{id:cand,kernel,worktree:repo,artifacts:[],codegen:codegen(`records/isa/${cand}.s`,id)}]}})
         return textResponse('optimizer fixture done')
       }
       if (n<=2) return call('mi_skill',{name:['rocprof-report','mi355-profiling'][n-1]})
       if (n===3) return call('mi_wiki',{mode:'get_page',purpose:'measurement',page_id:'mi350-page'})
-      if (n===4) return call('mi_loop',{action:'record_evidence',data:{round:s.round,spec_revision:s.spec_revision,golden_revision:s.golden_revision,kernel:s.verifier.candidates[0].kernel,correctness:'PASS',measurement:'VALID',mechanism:'inconclusive',latency_ns:{x:s.round===1?900:400},evidence_path:proofs[s.round-1],profile_path:profiles[s.round-1],note:'Synthetic test data, no GPU measurement'}})
+      if (n===4) return call('mi_loop',{action:'record_evidence',data:{round:s.round,spec_revision:s.spec_revision,golden_revision:s.golden_revision,kernel:s.verifier.candidates[0].kernel,correctness:'PASS',measurement:'VALID',mechanism:'inconclusive',latency_ns:{x:s.round===1?900:400},evidence_path:proofs[s.round-1],profile_path:profiles[s.round-1],note:'Synthetic test data, no GPU measurement',
+        ...fair(s.verifier.candidates[0].kernel,{x:s.round===1?900:400})}})
       return textResponse('verifier fixture done')
     }
     const lead = await ctx.agentLoop.create(SessionId(rootId), {provider:'mock',model:'mock'}, {cwd:repo})
@@ -566,6 +586,9 @@ describe('mi-kernel-team on real DSH 0.2.1 Agent Teams', () => {
     const s = JSON.parse(readFileSync(file,'utf8')), g = ctx.goals.get(lead)!
     expect(g.objective).toBe(s.objective); expect(g.activation).toBe('disarmed')
     expect(s.history).toHaveLength(2); expect(s.history.map((h:{optimizer:{model:string}})=>h.optimizer.model)).toEqual(['model-a','model-b'])
+    expect(s.estimate_policy).toBe('required')
+    expect(s.history[0].optimizer.handoff.candidates[0].codegen.isa_artifact.sha256).toMatch(/^[0-9a-f]{64}$/)
+    expect(s.history[1].evidence[0].fair_comparison.resolved_runtime_path.status).toBe('done')
     const progress = JSON.parse(readFileSync(join(dirname(file),'progress.json'),'utf8'))
     expect(progress.rounds).toBeDefined()
     const markdown = readFileSync(join(dirname(file),'progress.md'),'utf8')
@@ -610,15 +633,16 @@ describe('mi-kernel-team on real DSH 0.2.1 Agent Teams', () => {
         if (n===4) return call('mi_loop',{action:'profile',data:{kernel:s.champion,status:'observed',path:prof,analysis_path:proofs[1]}})
         if (n===5) return call('mi_wiki',{mode:'get_page',purpose:'analysis',page_id:'mi350-page'})
         if (n===6) return call('mi_wiki',{mode:'search',purpose:'reference',query:'LDS'})
-        if (n===7) return call('mi_loop',{action:'analyze',data:{summary:'Synthetic profile test',proposals:[{id:cand,mechanism:'LDS padding',expected_effect:'less conflict',falsifier:'unchanged',wiki_ids:['mi350-page']}],
+        if (n===7) return call('mi_loop',{action:'analyze',data:{summary:'Synthetic profile test',proposals:[{id:cand,mechanism:'LDS padding',expected_effect:'less conflict',falsifier:'unchanged',wiki_ids:['mi350-page'],estimate:estimate({bound_ns:300,bound_basis:'mi350-page',vs_baseline:'better',bucket:'x'})}],
           profile_directions:['operand-reuse','writeback-overlap'].map((family,i)=>({id:`extra-${i}`,mechanism_family:family,mechanism:`test ${family}`,profile_observation:'Synthetic observation, not a measured GPU claim',expected_effect:'less exposed time',falsifier:'unchanged',resource_tradeoff:'register lifetime',difference_from_wiki:'different from padding',wiki_ids:['mi350-page'],status:'proposed'}))}})
         if (n===8) return call('write',{file_path:join(repo,'change-r1.cpp'),content:'// synthetic round 1 modification'})
-        if (n===9) return call('mi_loop',{action:'handoff',data:{candidate_ids:[cand],summary:'Frozen synthetic fixture',candidates:[{id:cand,kernel,worktree:repo,artifacts:[]}]}})
+        if (n===9) return call('mi_loop',{action:'handoff',data:{candidate_ids:[cand],summary:'Frozen synthetic fixture',candidates:[{id:cand,kernel,worktree:repo,artifacts:[],codegen_unavailable:'synthetic fixture: no disassembler in a CPU-only test'}]}})
         return textResponse('optimizer fixture done')
       }
       if (n<=2) return call('mi_skill',{name:['rocprof-report','mi355-profiling'][n-1]})
       if (n===3) return call('mi_wiki',{mode:'get_page',purpose:'measurement',page_id:'mi350-page'})
-      if (n===4) return call('mi_loop',{action:'record_evidence',data:{round:s.round,spec_revision:s.spec_revision,golden_revision:s.golden_revision,kernel:s.verifier.candidates[0].kernel,correctness:'PASS',measurement:'VALID',mechanism:'inconclusive',latency_ns:{x:s.round===0?900:400},evidence_path:proofs[s.round],...(s.round===0?{}:{profile_path:prof}),note:'Synthetic test data, no GPU measurement'}})
+      if (n===4) return call('mi_loop',{action:'record_evidence',data:{round:s.round,spec_revision:s.spec_revision,golden_revision:s.golden_revision,kernel:s.verifier.candidates[0].kernel,correctness:'PASS',measurement:'VALID',mechanism:'inconclusive',latency_ns:{x:s.round===0?900:400},evidence_path:proofs[s.round],...(s.round===0?{}:{profile_path:prof}),note:'Synthetic test data, no GPU measurement',
+        ...fair(s.verifier.candidates[0].kernel,{x:s.round===0?900:400},s.round===0?null:300)}})
       return textResponse('verifier fixture done')
     }
     const lead = await ctx.agentLoop.create(SessionId(rootId), {provider:'mock',model:'mock'}, {cwd:repo})
@@ -635,6 +659,8 @@ describe('mi-kernel-team on real DSH 0.2.1 Agent Teams', () => {
     expect(s.history[0].champion.id).toBe('functional-v0')
     expect(s.history.map((h:{optimizer:{model:string}})=>h.optimizer.model)).toEqual(['model-a','model-b'])
     expect(s.targets[0].baseline_ns).toBe(900)
+    expect(s.history[0].optimizer.handoff.candidates[0].codegen).toBeUndefined() // bootstrap round 0: codegen optional
+    expect(s.history[1].evidence[0].bound_check).toMatchObject({ bound_ns: 300, gap_ratio: { x: 1.333 }, below_bound: false })
     const markdown = readFileSync(join(dirname(file),'progress.md'),'utf8')
     expect(markdown).toContain('stage1-bootstrap'); expect(markdown).toContain('functional-kernel.cpp'); expect(markdown).toContain('change-r1.cpp')
   })

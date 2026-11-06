@@ -1,6 +1,6 @@
 # 性能建模与证据标准 — DRAFT
 
-> 供 [task-loop.md](../loop/task-loop.md) 按需加载。本文件不重复内部硬件常量，也不给出具体命令语法——以固定版本的 skill 与实际脚本 help 为准。
+> INTERNAL-ONLY。供 [task-loop.md](../loop/task-loop.md) 按需加载。本文件不重复内部硬件常量，也不给出具体命令语法——以固定版本的 skill 与实际脚本 help 为准。
 
 ## 1. 先定义「接近 roofline」
 
@@ -29,6 +29,19 @@
 只有在必要工作量、必要流量与容量约束都有论证时，才可声称 `t_lb ≤ t_optimum`；此时 `t_lb / t ≤ 1` 才是有意义的效率比。**若比值超过 1，先检查假设、单位与计时，而不是宣布超越理论极限。**
 
 最快的 microbenchmark 结果是参考，不是数学下界。多个独立下界在没有「不重叠」论证时不能直接相加，重叠项也不能重复计数。
+
+### 估算先于实现（single loop 引擎字段）
+
+写代码之前给每个设计一个估算：先判这个 bucket 是 latency 型（少量 wave，依赖关键路径决定：串行访存往返、依赖计算、同步跳数、launch）
+还是 throughput 型（最忙的资源决定：该资源上的工作量 / 其速率），再取适用的较大者作为界。界已劣于当前 champion 的设计
+**不写**，记为 drop（被排除的路线也是证据）。测完后比较实测与界：差距大说明 kernel 没按设计执行，或估算漏了某个效应，
+先查清再调参。更多并发能掩盖等待，但会加剧争用。本架构的参考数字只来自本人本轮的 kernel-wiki 回执（该架构在 kernel-wiki
+里的方法页，用 `mi_wiki` 取）或自己的测量；未知保持未知，不搬用其他架构或厂商的数字。关于 codegen 的说法要有 ISA 证据；
+“更快”“没有收益”都需要测量。
+
+single loop 把这些落成引擎字段：analyze 的 `estimate` / `estimate_unavailable`、handoff 的 `codegen` / `codegen_unavailable`、
+VALID 证据的 `fair_comparison` + `bound_check`，由 `estimate_policy` 控制是否必填。形状与规则见
+[fixed-round-loop §3g](../../docs/fixed-round-loop.md)，执行步骤见 [kernel-loop-single §4b](../../prompts/kernel-loop-single.md)。
 
 ### 不要给 kernel 贴永久标签
 

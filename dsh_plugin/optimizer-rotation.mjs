@@ -2,7 +2,7 @@
 // changes neither the task nor its budgets. No GPU command is executed here.
 import { randomUUID } from 'node:crypto';
 // Benign import cycle (round-loop imports this file): HUMAN_POLICY is read only inside the handoff functions.
-import { HUMAN_POLICY } from './round-loop.mjs';
+import { HUMAN_POLICY, methodBrief } from './round-loop.mjs';
 
 const text = (v, field) => { if (typeof v !== 'string' || !v.trim()) throw new Error(`${field} is required`); return v.trim(); };
 const key = value => String(value).toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -62,6 +62,7 @@ function bootstrapHandoff(state, rootDir) {
     'Do NOT call mi_loop profile or analyze in round 0 (there is no champion to profile). Bring up and debug ONLY against the public golden cases. Never read/write the sealed hidden-test directory and never certify your own code. Shared GPU commands require the gpu-lock skill and approved reservations.',
     'You may use mi_worker/mi_branch and fresh subagents for independent pieces; each child owns one worktree and must do its own wiki queries. Collect every owned worker/job result.',
     `Freeze source/build/code-object identity and call mi_loop handoff with candidate_ids ["${state.bootstrap.candidate_id}"] and candidates:[{id:"${state.bootstrap.candidate_id}",kernel:{id:"${state.bootstrap.candidate_id}",commit,code_object_sha256},worktree,artifacts?}] (or a public manifest). Then FINISH. The host starts a fresh verifier on a different model, settles, and moves to round 1 automatically; a failed attempt is retried by the next confirmed model, up to the attempt limit.`,
+    'PERFORMANCE METHOD (round 0 builds for correctness; the estimate applies from round 1 analyze; codegen is optional in round 0 but read the ISA anyway):', ...methodBrief(state, 'bootstrap'),
     'No routine human questions. If genuinely blocked (permission, safety, missing hardware), report the concrete condition to the parent; only it owns stop/permissions.',
     `${HUMAN_POLICY} You are the optimizer: you decide build approach, bring-up order and debugging yourself and log each such choice with mi_loop decision (loop-cli: decision).`,
   ].join('\n');
@@ -84,6 +85,7 @@ export function optimizerHandoff(state, rootDir) {
     'Use mi_loop status for the actual current round/champion. Hardware facts and tightly coupled optimization levers must come from YOUR current-round kernel-wiki receipts. Unknown is unknown, never another architecture\'s guess.',
     'You may use mi_worker/mi_branch and fresh subagents for distinct directions. Each child owns one worktree; it must do its own wiki queries. At default depth 2, root=0, you=1, writer=2, so writers cannot fan out again.',
     ...(state.measurement_protocol ? [`PERFORMANCE BASIS (frozen at intake): ${state.measurement_protocol.harness}(testGraph=True) from aiter ${state.measurement_protocol.aiter_commit}, num_iters=${state.measurement_protocol.num_iters}, num_warmup=${state.measurement_protocol.num_warmup}, num_rotate_args=${state.measurement_protocol.num_rotate_args}. Keep the candidate graph-capturable (no host sync or fresh allocation inside the call) and use this same harness for your own bring-up timing so numbers are comparable; the independent verifier's run of it ranks. rocprof/PMC/ATT/SPM runs diagnose and never rank.`] : []),
+    'PERFORMANCE METHOD (mi_loop analyze proposals carry estimate; handoff candidates carry codegen; see the data shapes in docs/fixed-round-loop.md):', ...methodBrief(state, 'optimizer'),
     'Bring up and debug only against public golden cases. Never read/write records/sealed, never certify your own code. Shared GPU commands require the gpu-lock skill and approved reservations. Profiled times do not rank.',
     'Collect every owned worker/job result, freeze source/build/code-object identity and write a compact handoff under records. Then report FROZEN/BLOCKED/FAILED candidates to the parent and FINISH. Parent registers an independent verifier, consumes gate/timing/profile evidence, settles, and AUTOMATICALLY launches the next confirmed different-model optimizer.',
     'No routine human questions. If blocked, report the concrete condition to the parent; only it owns stop/permissions/acceptance. Do not keep doing the next round yourself.',

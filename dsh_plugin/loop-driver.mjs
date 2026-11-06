@@ -19,7 +19,7 @@ import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSyn
 import { hostname } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loopPath } from './round-loop.mjs';
+import { loopPath, DATA_SHAPE_EXAMPLES } from './round-loop.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const CLI = join(HERE, 'loop-cli.mjs');
@@ -101,6 +101,12 @@ function checkFields(entry, where, keys, errors) {
 function checkComplete(entry, where, errors) {
   if (!entry.command) { errors.push(`${where}.command is required`); return; }
   const mode = entry.prompt ?? 'stdin';
+  // A deterministic host session id may be given to a process only ONCE (Claude Code refuses a second process with
+  // `--session-id` of an existing session: "Session ID ... is already in use", verified on v2.1.268), so a repair
+  // (always a new process for the same actor) needs its own command, e.g. `--resume {host_session}`.
+  if (entry.command.some(x => placeholdersIn(x).includes('host_session')) && !entry.repair_command) {
+    errors.push(`${where}.command uses {host_session} but no repair_command is given: a second process with the same session id is refused ("already in use"); add a repair_command that resumes it (e.g. --resume {host_session}) or drop {host_session} from command`);
+  }
   for (const name of ['command', 'repair_command']) {
     const c = entry[name]; if (!c) continue;
     const used = new Set(c.flatMap(placeholdersIn));
@@ -187,6 +193,8 @@ export function adapterBlock(ctx, role, actor, extra = {}) {
       '  mi_loop analyze                -> LOOP analyze --data <file.json>',
       '  mi_loop handoff                -> LOOP handoff --data <file.json>',
     ] : ['  mi_loop record_evidence        -> LOOP evidence --data <file.json>']),
+    "  data shapes (same engine validation as DSH; LOOP status shows estimate_policy):",
+    ...(role === 'optimizer' ? DATA_SHAPE_EXAMPLES.slice(0, 2) : DATA_SHAPE_EXAMPLES.slice(2)).map(s => `    ${s}`),
     '  mi_loop status                 -> LOOP status        (read-only; also: LOOP brief --role ' + role + ', LOOP check)',
     '  mi_loop decision               -> LOOP decision --topic T --chosen C [--options "a|b|c"] [--why W]',
     '  before a write/edit/profiler command -> LOOP gate --tool write|edit|bash --path <file> (or --data <args.json>); obey allow:false',
@@ -503,7 +511,7 @@ async function repairActor(ctx, n) {
   await afterRun(ctx, n.actor, res);
 }
 function summarizeNext(n) {
-  const keep = ['action', 'round', 'phase', 'model', 'alternatives', 'actor', 'attempt', 'limit', 'detail', 'status', 'stop', 'interrupt', 'wall_cap', 'closed', 'evidence_candidates', 'unevaluated_candidates'];
+  const keep = ['action', 'round', 'phase', 'model', 'alternatives', 'actor', 'attempt', 'limit', 'detail', 'status', 'stop', 'interrupt', 'wall_cap', 'closed', 'evidence_candidates', 'unevaluated_candidates', 'no_implementable_route'];
   const out = {};
   for (const k of keep) if (n?.[k] !== undefined) out[k] = n[k];
   if (n?.candidates) out.candidates = n.candidates.map(c => c.id);

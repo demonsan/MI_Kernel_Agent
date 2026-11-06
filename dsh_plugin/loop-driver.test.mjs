@@ -64,9 +64,12 @@ else if (role === 'optimizer') {
   if (!boot) cli(['analyze', '--data', data('analysis.json', { summary: 'profile shows LDS bank conflicts',
     profile_directions: ['reuse-placement', 'writeback-overlap'].map((family, i) => ({ id: 'extra-' + i, mechanism_family: family, mechanism: 'profile-derived ' + family,
       profile_observation: 'synthetic', expected_effect: 'lower latency', falsifier: 'no change', resource_tradeoff: 'more registers', difference_from_wiki: 'distinct', wiki_ids: ['mi350-page'], status: 'proposed' })),
-    proposals: [{ id: 'c1', mechanism: 'LDS padding', expected_effect: 'less LDS conflict', falsifier: 'no change', wiki_ids: ['mi350-page'] }] })]);
+    proposals: [{ id: 'c1', mechanism: 'LDS padding', expected_effect: 'less LDS conflict', falsifier: 'no change', wiki_ids: ['mi350-page'],
+      estimate: { bucket_class: 'latency', critical_path: 'unknown', resource_bound: 'unknown', bound_ns: null, bound_basis: 'unknown', unknown_reason: 'fake host: no same-arch figure', vs_baseline: 'unknown', decision: 'implement' } }] })]);
   const k = boot ? FUNC : C1;
-  cli(['handoff', '--data', data('handoff.json', { candidate_ids: [k.id], summary: k.id + ' frozen (fake host)', candidates: [{ id: k.id, kernel: k, worktree: root }] })]);
+  const isa = join(root, 'records', 'isa', k.id + '-' + actor + '.s'); mkdirSync(join(root, 'records', 'isa'), { recursive: true }); writeFileSync(isa, '; fake ISA dump for ' + k.id + '\n');
+  const codegen = { registers: { vgpr: 64, agpr: 0, sgpr: 32 }, scratch_or_spill_bytes: 0, lds_bytes: 0, occupancy_waves: 'unknown', global_access_widths: 'fake host: not inspected', wait_placement_notes: 'fake host: not inspected', isa_artifact: isa, checked_by: actor };
+  cli(['handoff', '--data', data('handoff.json', { candidate_ids: [k.id], summary: k.id + ' frozen (fake host)', candidates: [{ id: k.id, kernel: k, worktree: root, codegen }] })]);
   console.log('optimizer handed off ' + k.id);
 } else {
   const b = cli(['brief', '--role', 'verifier']);
@@ -76,6 +79,11 @@ else if (role === 'optimizer') {
   for (const c of b.candidates) {
     const verdict = fail ? { correctness: 'FAIL', measurement: 'NOT_RUN', mechanism: 'inconclusive' }
       : { correctness: 'PASS', measurement: 'VALID', mechanism: 'confirmed', latency_ns: boot ? { m128: 1500, m4096: 30000 } : { m128: 500, m4096: 11000 }, ...(boot ? {} : { profile_path: data('vprof.json', '{}') }) };
+    if (verdict.measurement === 'VALID') {
+      verdict.fair_comparison = Object.fromEntries(['interleaved_ab', 'dispatcher_choice', 'cold_cache_rotation', 'clock_throttle_checked', 'profilers_off_in_timing', 'whole_chain', 'chained_drift'].map(k => [k, { status: 'unavailable', note: 'fake host: no GPU' }]));
+      verdict.fair_comparison.resolved_runtime_path = { status: 'done', note: 'fake host: frozen identity', path: 'fake/' + c.id + '.co', code_object_sha256: c.kernel.code_object_sha256 };
+      verdict.bound_check = { bound_ns: null, measured_ns: verdict.latency_ns, gap_note: 'fake host: no numeric bound' };
+    }
     cli(['evidence', '--data', data('evidence.json', { round: st.status.round, spec_revision: 'spec@r1', golden_revision: 'golden@r1', kernel: c.kernel, evidence_path: data('ev.json', '{}'), ...verdict })]);
   }
   console.log('verifier recorded ' + b.candidates.length);
@@ -377,7 +385,7 @@ test('--dry-run prints the exact argv/env without spawning, assigning or writing
   const f = fixture(t);
   f.init();
   const before = f.stateBytes();
-  const hosts = f.hosts({ models: { 'prov-a/model-a': { ...f.entry('file'), model_arg: 'alias-a', command: [...f.entry('file').command, '--m', '{model_arg}', '--sid', '{host_session}', '--route', '{route}', '--root', '{task_root}'] } } });
+  const hosts = f.hosts({ models: { 'prov-a/model-a': { ...f.entry('file'), model_arg: 'alias-a', command: [...f.entry('file').command, '--m', '{model_arg}', '--sid', '{host_session}', '--route', '{route}', '--root', '{task_root}'], repair_command: [...f.entry('file').command, '--resume', '{host_session}'] } } });
   const r = await f.drive(hosts, ['--dry-run']);
   assert.equal(r.code, 0, r.err); assert.equal(r.out.dry_run, true); assert.equal(r.out.next_preview.action, 'start_optimizer');
   const sp = r.out.spawn;
@@ -502,4 +510,11 @@ test('hostFor resolves provider/model, then model_identity, then default; role o
   assert.equal(hostFor(hosts, ROUTES[1], 'optimizer').key, 'model b', 'normalized model_identity match');
   assert.equal(hostFor(hosts, { provider: 'p', model: 'z', model_identity: 'Z' }, 'optimizer').key, 'default');
   assert.equal(hostFor({ models: {} }, ROUTES[0], 'optimizer'), null);
+});
+
+test('hosts.json: {host_session} in command without a repair_command is refused (a second process with the same --session-id is rejected by Claude Code)', () => {
+  const entry = extra => ({ models: { 'p/m': { command: ['claude', '-p', '--session-id', '{host_session}'], prompt: 'stdin', ...extra } } });
+  assert.throws(() => validateHosts(entry({})), /uses \{host_session\} but no repair_command/);
+  assert.doesNotThrow(() => validateHosts(entry({ repair_command: ['claude', '-p', '--resume', '{host_session}'] })));
+  assert.doesNotThrow(() => validateHosts({ models: { 'p/m': { command: ['claude', '-p'], prompt: 'stdin' } } }));
 });

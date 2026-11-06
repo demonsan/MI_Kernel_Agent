@@ -19,6 +19,7 @@
 | 回执 | 每个 actor 每轮自己取 wiki（`wiki`）和方法（`skill`）回执；他人、上一轮或宿主自带的 skill 加载不算 | [fixed-round §3、§3e](../../docs/fixed-round-loop.md) |
 | 两个额外方向 | `analyze` 里恰好两个 `profile_directions`，机制不同 | [fixed-round §3b](../../docs/fixed-round-loop.md) |
 | 性能基础 | 只用固定 commit 的 `aiter.test_common.perftest(testGraph=True)` 排序；VALID 证据必须带 `measurement_log` | [prompt §2c](../../prompts/kernel-loop-single.md) |
+| 估算 / codegen / 公平比较 | `estimate_policy`（新循环默认 required）：`analyze` 每个 proposal 带 `estimate`（劣于基线即 drop，全 drop 写 `no_implementable_route`），`handoff` 每个冻结候选带 `codegen`（ISA 放 `records/`），VALID `evidence` 带 `fair_comparison` + `bound_check`；`loop-cli` 与 DSH 用同一组引擎函数校验，`--help` 有 JSON 示例 | [fixed-round §3g](../../docs/fixed-round-loop.md)、[prompt §4b](../../prompts/kernel-loop-single.md) |
 | 预算/停止 | `max_rounds`、`max_wall_seconds` 写入 state；停止原因只有 permission/safety/budget/human_pause | [prompt §8](../../prompts/kernel-loop-single.md) |
 | Stage2 | 需要 Stage1 MET、G5 和单独的 `MI-PHASE2-APPROVED`；`loop-cli init` **只建 stage1**（见 §8） | [fixed-round §5](../../docs/fixed-round-loop.md) |
 

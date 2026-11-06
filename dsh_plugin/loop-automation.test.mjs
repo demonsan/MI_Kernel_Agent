@@ -22,6 +22,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createLoopAutomation, directResumeText, frozenCandidates } from './loop-automation.mjs';
 import { initLoop, loadLoop, saveLoop, enforceWallCap, recordWiki, recordEvidence } from './round-loop.mjs';
+import { withCodegen, withFair } from './estimate-fixtures.mjs';
 import { saveRegistry } from './branches.mjs';
 import { normalizeOptimizerModels, nextOptimizerModels, rotationEnabled } from './optimizer-rotation.mjs';
 import { progressPaths } from './round-progress.mjs';
@@ -234,7 +235,7 @@ function handOff(env, cands, handoffExtra = {}) {
   s.analysis = { summary: 'synthetic analysis fixture', profile_directions: [],
     proposals: cands.map(c => ({ id: c.id, mechanism: `synthetic mechanism ${c.id}`, expected_effect: 'x', falsifier: 'y', wiki_ids: ['synthetic'] })) };
   s.optimizer.handoff = { candidate_ids: cands.map(c => c.id), summary: 'synthetic handoff',
-    candidates: cands.map(c => ({ id: c.id, status: c.status ?? 'FROZEN', ...(c.kernel ? { kernel: c.kernel } : {}), ...(c.block_kind ? { block_kind: c.block_kind, summary: c.summary } : {}) })), ...handoffExtra };
+    candidates: cands.map(c => { const d = { id: c.id, status: c.status ?? 'FROZEN', ...(c.kernel ? { kernel: c.kernel } : {}), ...(c.block_kind ? { block_kind: c.block_kind, summary: c.summary } : {}) }; return d.status === 'FROZEN' ? withCodegen(d) : d; }), ...handoffExtra };
   s.revision += 1; env.writeRaw(s);
 }
 
@@ -245,9 +246,9 @@ function recordVerdict(env, verifierId, cand, latencyNs, { correctness = 'PASS',
   const file = join(env.dir, 'records', 'synthetic-evidence', `${cand.id}-${randomUUID()}.json`);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify({ synthetic: true, note: 'CPU-only test fixture; NOT a GPU measurement', candidate: cand.kernel }));
-  recordEvidence(s, verifierId, { round: s.round, spec_revision: s.spec_revision, golden_revision: s.golden_revision, kernel: cand.kernel,
+  recordEvidence(s, verifierId, withFair({ round: s.round, spec_revision: s.spec_revision, golden_revision: s.golden_revision, kernel: cand.kernel,
     correctness, measurement, mechanism: 'confirmed', ...(measurement === 'VALID' ? { latency_ns: { b1: latencyNs } } : {}),
-    evidence_path: file, profile_unavailable: 'synthetic fixture: no profiler in a CPU-only test', note: 'synthetic' }, env.dir);
+    evidence_path: file, profile_unavailable: 'synthetic fixture: no profiler in a CPU-only test', note: 'synthetic' }), env.dir);
   env.writeRaw(s);
 }
 

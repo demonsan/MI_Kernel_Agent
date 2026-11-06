@@ -17,7 +17,8 @@
 //      worktree per candidate and scopes the writer to it.
 //   5. Lead tools `mi_candidate_pipeline` and `mi_correctness_debug_round`.
 // It never edits kernels, never runs GPU work and never marks anything correct.
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadLoop, saveLoop, roundDenial, renderLoop, participantRole, enforceWallCap, referenceSourceLookup } from './round-loop.mjs';
@@ -155,11 +156,29 @@ export function apply(ctx, config = {}) {
   };
 
   // Stable, session-scoped round state. Worktree cwd switches must not move the goal ledger.
+  // The loop-root pointer is plugin-owned state in a side file, NEVER a custom session event: DSH refuses to load a
+  // session log that holds an unknown event type not marked ignorable, and a plugin may not append "plugin:" records
+  // (appendPluginRecord is reserved for packages/experimental). Older sessions carry the pointer as an event; it is
+  // still read (legacy name and its migrated "plugin:" name) but never written.
   const loopRoots = new WeakMap();
+  const pointerDir = resolve(config.loopRootPointerDirectory ?? process.env.MI_KERNEL_POINTER_DIR ?? join(homedir(), '.dsh', 'mi-kernel', 'loop-roots'));
+  const pointerFile = id => join(pointerDir, `${String(id).replace(/[^A-Za-z0-9._-]/g, '_')}.json`);
+  const readPointer = id => {
+    try { const d = JSON.parse(readFileSync(pointerFile(id), 'utf8'))?.directory; return typeof d === 'string' && d ? d : undefined; } catch { return undefined; }
+  };
+  const writePointer = (id, directory) => {
+    try {
+      mkdirSync(pointerDir, { recursive: true });
+      const file = pointerFile(id), tmp = `${file}.${process.pid}.tmp`;
+      writeFileSync(tmp, JSON.stringify({ directory, written_at: Date.now() }));
+      renameSync(tmp, file);
+    } catch (error) { ctx.logger?.warn?.(`[mi-kernel] could not persist the loop-root pointer: ${error.message}`); }
+  };
   const loopRootDir = root => {
     if (loopRoots.has(root)) return loopRoots.get(root);
     const events = root.session?.snapshotEvents?.() ?? [];
-    const saved = events.filter(e => e.type === 'mi-kernel/loop-root').at(-1)?.data?.directory;
+    const legacy = events.filter(e => e.type === 'mi-kernel/loop-root' || e.type === 'plugin:mi-kernel/loop-root').at(-1)?.data?.directory;
+    const saved = readPointer(root.id) ?? legacy;
     if (saved || config.loopStateDirectory) {
       loopRoots.set(root, resolve(config.loopStateDirectory ?? saved));
       return loopRoots.get(root);
@@ -168,7 +187,7 @@ export function apply(ctx, config = {}) {
   };
   const pinLoopRoot = (root, directory) => {
     loopRoots.set(root, directory);
-    root.session?.append?.('mi-kernel/loop-root', { directory }); // durable pointer across cwd changes/restarts
+    writePointer(root.id, directory); // durable pointer across cwd changes/restarts, outside the session log
     schedule(root); // remove obsolete role-pipeline schemas once strict rounds start
   };
   const kernelWikiRoot = resolve(config.kernelWikiRoot ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'kernel-wiki'));

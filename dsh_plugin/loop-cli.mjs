@@ -18,7 +18,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initLoop, loadLoop, saveLoop, loopPath, conciseStatus, renderLoop, nextAction, participantRole, retrieveWiki, recordWiki,
   persistWikiAnswer, readSkill, recordSkill, skillNeeds, receiptNeeds, skillRequirements, validateInitExtras, handleLoopAction,
-  settleLoop, stopLoop, enforceWallCap, roundDenial, referenceSourceLookup, STOP_REASONS, HUMAN_POLICY, isQuestionTool, appendDecision, countDecisions, decisionsPath } from './round-loop.mjs';
+  settleLoop, stopLoop, enforceWallCap, roundDenial, referenceSourceLookup, STOP_REASONS, HUMAN_POLICY, isQuestionTool, appendDecision, countDecisions, decisionsPath,
+  validateHandoff, estimatePolicy, estimatePolicyText, DATA_SHAPE_EXAMPLES } from './round-loop.mjs';
 import { normalizeOptimizerModels, nextOptimizerModels, rotationEnabled, isCurrentOptimizer, isOptimizerAuthor, optimizerHandoff } from './optimizer-rotation.mjs';
 import { frozenCandidates, verifierBrief } from './loop-automation.mjs';
 import { syncRoundProgress, readRoundProgress, progressPaths } from './round-progress.mjs';
@@ -248,11 +249,12 @@ export function drive(state, env, now = Date.now()) {
     if (r) return r;
     return closeThenContinue(state, env, 'Optimizer did not produce an implementation-ready round after bounded repair', now);
   }
+  if (state.analysis?.no_implementable_route && !state.verifier) return { action: 'settle', round: state.round, no_implementable_route: state.analysis.no_implementable_route, evidence_candidates: [], unevaluated_candidates: [], then: 'settle (root): every proposal was dropped by its own estimate; the round settles as no-gain without a verifier' };
   const resolved = frozenCandidates(state, registry, env.rootDir);
   const hardBlock = resolved.failures.find(f => ['permission', 'safety', 'budget'].includes(f.block_kind));
   if (hardBlock) return driverStop(state, hardBlock.block_kind, 'candidate-hard-boundary', hardBlock.summary ?? hardBlock.id);
   if (!resolved.frozen.length || resolved.incomplete.length) {
-    const r = repair(state, 'optimizer', `Supply mi_loop handoff with frozen candidates (id, commit, code_object_sha256, worktree/artifacts) or a public manifest/result.json. Missing: ${resolved.incomplete.join(', ') || 'no verifiable frozen candidate'}. Do not fabricate a build or PASS.`, env.repairLimit);
+    const r = repair(state, 'optimizer', `Supply mi_loop handoff with frozen candidates (id, commit, code_object_sha256, worktree/artifacts) or a public manifest/result.json. Missing: ${resolved.incomplete.join(', ') || 'no verifiable frozen candidate'}${Object.keys(resolved.reasons ?? {}).length ? ` (${Object.entries(resolved.reasons).map(([id, r]) => `${id}: ${r}`).join('; ')})` : ''}. Do not fabricate a build, a codegen record or PASS.`, env.repairLimit);
     if (r) return r;
     if (!resolved.frozen.length) return closeThenContinue(state, env, 'No frozen candidate after bounded handoff repair; not a performance/mechanism negative', now);
     state.driver.unevaluated_candidates = resolved.incomplete;
@@ -281,7 +283,7 @@ function closeThenContinue(state, env, detail, now) {
 }
 
 // ------------------------------------------------------------------ CLI usage text for briefs
-function cliUsage(env, id) {
+function cliUsage(env, id, state) {
   const base = `node "${CLI}" --root "${env.rootDir}" --session ${env.session}`;
   return [
     `This host drives the loop with loop-cli instead of DSH tools. Identity is SELF-DECLARED: always pass --actor ${id} (or export MI_LOOP_ACTOR=${id}); never use another actor's id.`,
@@ -293,6 +295,8 @@ function cliUsage(env, id) {
     `mi_loop status             -> ${base} --actor ${id} status`,
     `mi_loop decision           -> ${base} --actor ${id} decision --topic T --chosen C [--options 'a|b|c'] [--why W]   (log every choice you made instead of asking a human)`,
     `before a write/edit/profiler command -> ${base} --actor ${id} gate --tool write|edit|bash --path <file> (or --data <args.json>); obey allow:false`,
+    `DATA SHAPES (${state ? estimatePolicyText(state) : 'see help'}):`,
+    ...DATA_SHAPE_EXAMPLES.map(s => `  ${s}`),
   ].join('\n');
 }
 
@@ -376,7 +380,7 @@ const commands = {
       state.last_optimizer_index = choice.index; state.last_optimizer_model = choice.route.model_identity;
       state.optimizer = record; state.optimizer_history ??= []; state.optimizer_history.push({ ...record });
       state.driver ??= { mode: 'cli', repairs: {} }; state.driver.status = 'waiting-optimizer';
-      return { optimizer: record, brief: optimizerHandoff(state, env.rootDir), cli_usage: cliUsage(env, id), attestation: ATTESTATION };
+      return { optimizer: record, brief: optimizerHandoff(state, env.rootDir), cli_usage: cliUsage(env, id, state), attestation: ATTESTATION };
     });
   },
   'finish-actor'(env) {
@@ -419,7 +423,7 @@ const commands = {
       state.verifier_history.push({ session_id: id, phase: state.phase, round: state.round, provider: route.provider, model: route.model, model_identity: route.model_identity,
         optimizer_session_id: state.optimizer.session_id, optimizer_model_identity: state.optimizer.model_identity, optimizer_model: state.optimizer.model, status: 'running', candidate_ids: candidates.map(c => c.id) });
       state.driver ??= { mode: 'cli', repairs: {} }; state.driver.status = 'verifying';
-      return { verifier: state.verifier, brief: verifierBrief(state, candidates, env.rootDir), cli_usage: cliUsage(env, id), attestation: ATTESTATION };
+      return { verifier: state.verifier, brief: verifierBrief(state, candidates, env.rootDir), cli_usage: cliUsage(env, id, state), attestation: ATTESTATION };
     });
   },
   wiki(env) {
@@ -472,9 +476,11 @@ const commands = {
   settle(env) {
     return mutate(env, state => {
       requireRoot(env, state, 'settle');
-      if (!state.verifier) throw new Error(`No registered verifier in this round; settle follows independent verification (next: ${nextAction(state)})`);
-      if (!terminal(state.verifier.status)) throw new Error('Wait for the verifier to finish (finish-actor) before settling');
-      const rejected = dropInadmissible(state);
+      const noRoute = Boolean(state.analysis?.no_implementable_route) && !state.verifier;
+      if (noRoute && !terminal(state.optimizer?.status)) throw new Error('Wait for the round optimizer to finish (finish-actor) before settling its no-implementable-route round');
+      if (!state.verifier && !noRoute) throw new Error(`No registered verifier in this round; settle follows independent verification (next: ${nextAction(state)})`);
+      if (!noRoute && !terminal(state.verifier.status)) throw new Error('Wait for the verifier to finish (finish-actor) before settling');
+      const rejected = noRoute ? [] : dropInadmissible(state);
       const outcome = settleLoop(state);
       state.driver ??= { mode: 'cli', repairs: {} };
       state.driver.status = state.status === 'RUNNING' ? 'next-round' : 'stopped';
@@ -527,10 +533,10 @@ const commands = {
   brief(env) {
     const state = requireState(env);
     const role = env.opts.role;
-    if (role === 'optimizer') return { role, round: state.round, brief: optimizerHandoff(state, env.rootDir), ...(state.optimizer ? { cli_usage: cliUsage(env, state.optimizer.session_id) } : {}) };
+    if (role === 'optimizer') return { role, round: state.round, brief: optimizerHandoff(state, env.rootDir), ...(state.optimizer ? { cli_usage: cliUsage(env, state.optimizer.session_id, state) } : {}) };
     if (role === 'verifier') {
       const candidates = state.verifier?.candidates ?? frozenCandidates(state, loadRegistry(env.rootDir), env.rootDir).frozen;
-      return { role, round: state.round, candidates, brief: verifierBrief(state, candidates, env.rootDir), ...(state.verifier ? { cli_usage: cliUsage(env, state.verifier.session_id) } : {}) };
+      return { role, round: state.round, candidates, brief: verifierBrief(state, candidates, env.rootDir), ...(state.verifier ? { cli_usage: cliUsage(env, state.verifier.session_id, state) } : {}) };
     }
     throw new UsageError('brief needs --role optimizer|verifier');
   },
@@ -597,11 +603,8 @@ function optimizerAction(env, action) {
       if (missing.length) throw new Error(`Profile/analysis methods are not loaded: ${missing.join('; ')}. Load them first, then plan counters with kernel-wiki/mi355-profiling and bind a rocprof-report analysis_path.`);
     }
     if (action === 'handoff') {
-      if (state.stage !== 'IMPLEMENT_VERIFY') throw new Error('Handoff follows profile, wiki analysis and implementation');
-      if (!Array.isArray(data.candidate_ids) || !data.candidate_ids.length || data.candidate_ids.some(k => !state.analysis.proposals.some(p => p.id === k))) throw new Error('Handoff names only this round\'s proposed frozen/failed candidates');
-      if (typeof data.summary !== 'string' || !data.summary.trim()) throw new Error('Handoff summary is required');
-      state.optimizer.handoff = { candidate_ids: data.candidate_ids, summary: data.summary, ...(data.candidates ? { candidates: data.candidates } : {}),
-        ...(data.manifest_path ? { manifest_path: resolve(process.cwd(), data.manifest_path) } : {}) };
+      // The same engine validator as the DSH mi_loop handoff (stage, dropped ids, codegen with hashed ISA artifact).
+      state.optimizer.handoff = validateHandoff(state, data, { rootDir: env.rootDir, cwd: process.cwd() });
       return { handed_off: true, next_action: 'Finish your turn after all owned jobs settle; the host reports finish-actor, then verifies and rotates the next optimizer.' };
     }
     return handleLoopAction(state, action, data, id, env.rootDir);
@@ -653,6 +656,12 @@ function audit(env) {
     if (!h.profile) add('profile-skipped', 'settled round has no bound profile', { phase: h.phase, round: h.round });
     else if (state.skill_requirements && h.profile.status === 'observed' && !h.profile.analysis) add('profile-analysis-missing', 'observed profile without rocprof-report analysis artifact', { phase: h.phase, round: h.round });
     if (!h.analysis || (h.analysis.proposals?.length && (h.analysis.profile_directions ?? []).length !== 2)) add('analysis-skipped', 'settled round lacks a wiki analysis with two profile directions', { phase: h.phase, round: h.round });
+    if (estimatePolicy(state) === 'required') {
+      const unestimated = (h.analysis?.proposals ?? []).filter(p => !p.estimate && !p.estimate_unavailable).map(p => p.id);
+      if (unestimated.length) add('estimate-missing', `proposals without estimate/estimate_unavailable: ${unestimated.join(', ')}`, { phase: h.phase, round: h.round });
+      const unfair = (h.evidence ?? []).filter(e => e.measurement === 'VALID' && (!e.fair_comparison || !e.bound_check)).map(e => e.kernel?.id);
+      if (unfair.length) add('fair-comparison-missing', `VALID evidence without fair_comparison/bound_check: ${unfair.join(', ')}`, { phase: h.phase, round: h.round });
+    }
   }
   if (state.status === 'RUNNING' && boot?.status !== 'BUILD') {
     if (['WIKI_ANALYSIS', 'IMPLEMENT_VERIFY'].includes(state.stage) && !state.profile) add('profile-skipped', `stage ${state.stage} without a bound profile`, { round: state.round });
@@ -706,6 +715,11 @@ function audit(env) {
   collect(state.profile, 'current profile'); collect(state.profile?.analysis, 'current profile analysis');
   for (const h of state.history) { collect(h.profile, `round ${h.round} profile`); for (const e of h.evidence ?? []) { collect(e.proof, `round ${h.round} ${e.kernel?.id} proof`); collect(e.measurement_log, `round ${h.round} ${e.kernel?.id} measurement_log`); collect(e.profile, `round ${h.round} ${e.kernel?.id} profile`); } }
   for (const e of Object.values(state.evidence)) { collect(e.proof, `${e.kernel?.id} proof`); collect(e.measurement_log, `${e.kernel?.id} measurement_log`); collect(e.profile, `${e.kernel?.id} profile`); }
+  // Estimate basis artifacts and codegen ISA dumps are hashed like every other artifact.
+  const analyses = [...state.history.map(h => [h.round, h.analysis]), [state.round, state.analysis]];
+  for (const [round, a] of analyses) for (const p of [...(a?.proposals ?? []), ...(a?.profile_directions ?? [])]) for (const x of p.estimate?.bound_refs?.artifacts ?? []) collect(x, `round ${round} ${p.id} estimate bound_basis`);
+  const handoffs = [...state.history.map(h => [h.round, h.optimizer?.handoff]), [state.round, state.optimizer?.handoff]];
+  for (const [round, ho] of handoffs) for (const c of ho?.candidates ?? []) collect(c.codegen?.isa_artifact, `round ${round} ${c.id ?? c.kernel?.id} isa_artifact`);
   for (const a of artifacts) {
     if (!existsSync(a.path)) add('artifact-missing', `${a.label}: ${a.path}`);
     else if (sha(readFileSync(a.path)) !== a.sha256) add('artifact-changed', `${a.label}: ${a.path} no longer has the recorded sha256`);
@@ -729,6 +743,8 @@ const HELP = [
   'Actor commands (--actor = caller):',
   '  wiki --purpose analysis|reference|implementation|measurement --mode search|get_page|bottleneck [--query q] [--page-id id] [--arch a] [--limit n]',
   '  skill --name <skill>        profile|analyze|handoff --data f (current optimizer only)        evidence --data f (registered verifier only)',
+  '  analyze/handoff/evidence validate through the same engine functions as the DSH mi_loop actions. init config estimate_policy: "required" (default for a new loop) | "optional" (legacy; a state without the field behaves as optional).',
+  ...DATA_SHAPE_EXAMPLES.map(s => `    ${s}`),
   '  gate --tool write|edit|bash|read|web_search|ask_user_question|AskUserQuestion [--path p | --data args.json] [--model p/m] [--cwd dir]   pre-tool check (roundDenial); records code authorship; a question while RUNNING is refused and recorded',
   '  decision --topic T --chosen C [--options "a|b|c"] [--why W]   root or any registered actor: append an autonomous decision to <state dir>/decisions.jsonl',
   `HUMAN POLICY (all actors): ${HUMAN_POLICY}`,
