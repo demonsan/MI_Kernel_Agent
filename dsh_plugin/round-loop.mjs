@@ -1,7 +1,7 @@
 // Fixed-round, wiki-grounded optimization loop. CPU-only bookkeeping and retrieval;
 // no GPU execution, no self-certification, no new task DAG. Opt in via mi_loop init.
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { normalizeOptimizerModels, rotationEnabled, isCurrentOptimizer, isOptimizerAuthor } from './optimizer-rotation.mjs';
 
@@ -40,6 +40,202 @@ export function appendDecision(rootDir, state, actorId, role, data, now = Date.n
 const ARCH = { gfx940: 'mi300', gfx941: 'mi300', gfx942: 'mi300', gfx950: 'mi350', gfx1250: 'mi400' };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const required = (v, name) => { if (typeof v !== 'string' || !v.trim()) throw new Error(`${name} is required`); return v.trim(); };
+
+// ---------------------------------------------------------------- performance method (estimate / codegen / fair comparison)
+// Method only, distilled from a review of a public CUDA performance guide; no vendor or architecture numbers are imported.
+// Reference numbers for the pinned architecture come only from the actor's own current-round kernel-wiki receipts or
+// its own measurement artifacts; unknown stays unknown.
+export const ESTIMATE_POLICIES = ['required', 'optional'];
+/** States saved before the field existed behave as 'optional' so old runs keep working; initLoop defaults NEW loops to 'required'. */
+export const estimatePolicy = state => (state?.estimate_policy === 'required' ? 'required' : 'optional');
+const estimatesRequired = state => estimatePolicy(state) === 'required';
+export const ESTIMATE_METHOD = 'ESTIMATE BEFORE IMPLEMENTING (method; import no reference numbers): for each proposal BEFORE writing code (1) classify the bucket: latency (small/few waves: the dependent critical path decides) | throughput (large: the most loaded resource decides) | mixed | unknown; '
+  + '(2) critical path = dependent memory round trips + dependent compute + sync hops + launch; resource bound = work on the most loaded resource / its rate; the bound is the larger that applies; '
+  + '(3) compare the bound with the current champion: a design whose bound is already worse is DROPPED before it is written (decision "drop" + drop_reason; a ruled-out route is evidence); '
+  + '(4) after measurement compare measured with the bound: a large gap means the kernel does not do what the design says or the estimate misses an effect; find which before tuning. '
+  + 'More concurrency hides waiting but worsens contention: say which side the design trades. '
+  + 'Reference numbers for THIS architecture come only from your own current-round kernel-wiki receipts (cite same-arch page ids in bound_basis; retrieve the method pages with mi_wiki get_page: common-method-estimate-before-implementing, common-method-fair-variant-comparison, common-method-fix-ladder, and for the pinned arch <arch>-method-estimate-worksheet, <arch>-reference-rates, <arch>-method-wait-vs-contention, <arch>-method-isa-codegen-checklist with <arch> = mi350 or mi400) or your own measurement artifacts; unknown stays unknown (bound_ns null, bound_basis "unknown" + unknown_reason), never another architecture\'s number.';
+export const CODEGEN_CHECK = 'CODEGEN CHECK (read the ISA; a claim about codegen needs ISA proof): no spills/scratch; global access widths as designed; loads hoisted ahead of use and none hoisted above dynamic branches; branch-free selects for short conditionals; '
+  + 'single-thread operations not wrapped in lane loops; waits placed where intended; VGPR/AGPR/SGPR, LDS and occupancy as expected. Record it per frozen candidate as handoff codegen with the ISA dump under records/ as isa_artifact.';
+export const FIX_LADDER = 'FIX LADDER when the ISA is wrong: restructure the source -> library helper / DSL primitive / intrinsic -> single-instruction inline asm only after checking the ISA manual for that instruction; never rely on undefined behaviour.';
+export const FAIR_COMPARISON = 'FAIR COMPARISON for VALID timing: interleaved A/B of candidate vs champion in one process/session; resolved runtime path (module/binary actually executed, its code-object hash = the frozen identity); which variant a dispatcher picked; '
+  + 'cold-cache rotation of inputs, outputs and workspaces; clock/throttle checked; profilers off in timing runs; whole chain (baseline includes every op the candidate replaces); chained drift for kernels feeding state back. '
+  + 'Then bound_check: measured vs the proposal\'s estimated bound; a large gap is a finding, not noise.';
+export const MEASUREMENT_CLAIM = 'A claim of "faster" or "no gain" needs a measurement; an estimate or a code reading is not one.';
+export function estimatePolicyText(state) {
+  return estimatesRequired(state)
+    ? 'estimate_policy=required: analyze refuses a proposal without estimate (or estimate_unavailable:<reason>); handoff refuses a frozen candidate without codegen (or codegen_unavailable:<reason>; optional only in bootstrap round 0); VALID evidence needs fair_comparison + bound_check.'
+    : 'estimate_policy=optional (legacy/escape hatch): estimate, codegen, fair_comparison and bound_check are validated when present but not required; supply them anyway.';
+}
+/** Compact method lines for a brief (role: optimizer | bootstrap | verifier). */
+export function methodBrief(state, role) {
+  if (role === 'verifier') return [`${FAIR_COMPARISON} Record each item as fair_comparison.<item> {status:"done"|"not_applicable"|"unavailable",note} (resolved_runtime_path also {path,code_object_sha256}); bound_check {bound_ns (the proposal estimate's bound_ns, else null), measured_ns per bucket, gap_note}. Claims about codegen need ISA proof.`, `${MEASUREMENT_CLAIM} ${estimatePolicyText(state)}`];
+  return [ESTIMATE_METHOD, CODEGEN_CHECK, FIX_LADDER, `${MEASUREMENT_CLAIM} ${estimatePolicyText(state)}`];
+}
+/** One compact JSON example per new data shape, shared by loop-cli usage/help and the loop-driver host adapter. */
+export const DATA_SHAPE_EXAMPLES = [
+  'analyze proposal (estimate BEFORE implementing; or "estimate_unavailable":"<reason>"; all "drop" => add "no_implementable_route":"<reason>"): {"id":"p1","mechanism":"...","expected_effect":"...","falsifier":"...","wiki_ids":["<own same-arch page id>"],"estimate":{"bucket_class":"latency","critical_path":"2 dependent global round trips + 1 barrier + launch","resource_bound":{"resource":"global memory traffic","basis":"<page id>"},"bound_ns":null,"bound_basis":"unknown","unknown_reason":"no same-arch latency figure in my receipts","vs_baseline":"unknown","decision":"implement"}}',
+  'handoff candidate codegen (or "codegen_unavailable":"<reason>"; optional only in bootstrap round 0): {"id":"p1","kernel":{"id":"p1","commit":"<sha>","code_object_sha256":"<sha256>"},"worktree":"<dir>","codegen":{"registers":{"vgpr":96,"agpr":0,"sgpr":40},"scratch_or_spill_bytes":0,"lds_bytes":16384,"occupancy_waves":4,"global_access_widths":"128-bit loads/stores","wait_placement_notes":"one wait before the first dependent use","isa_artifact":"records/isa/p1.s","checked_by":"<your actor id>"}}',
+  'evidence (VALID only; FAIL/INVALID/NOT_RUN need neither): "fair_comparison":{"interleaved_ab":{"status":"done","note":"..."},"resolved_runtime_path":{"status":"done","note":"...","path":"<module or binary executed>","code_object_sha256":"<frozen hash>"},"dispatcher_choice":{...},"cold_cache_rotation":{...},"clock_throttle_checked":{...},"profilers_off_in_timing":{...},"whole_chain":{...},"chained_drift":{"status":"not_applicable","note":"no state fed back"}},"bound_check":{"bound_ns":null,"measured_ns":{"<bucket>":1234},"gap_note":"..."}',
+];
+const FAIR_ITEMS = ['interleaved_ab', 'resolved_runtime_path', 'dispatcher_choice', 'cold_cache_rotation', 'clock_throttle_checked', 'profilers_off_in_timing', 'whole_chain', 'chained_drift'];
+export const FAIR_COMPARISON_ITEMS = FAIR_ITEMS;
+const isObject = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+const sealedPath = p => String(p).replace(/\\/g, '/').toLowerCase().includes('records/sealed');
+const countOrUnknown = (v, name) => { if (v === 'unknown' || (Number.isFinite(v) && v >= 0)) return v; throw new Error(`${name} must be a non-negative number or "unknown"`); };
+function oneOf(v, values, name) { if (!values.includes(v)) throw new Error(`${name} must be ${values.join('|')}`); return v; }
+/**
+ * Validate one design estimate. ctx: { state, hardwareIds (this actor's current-round same-arch page/map ids), rootDir? }.
+ * bound_basis must name at least one same-arch wiki id this actor read or an existing (non-sealed) measurement artifact; 'unknown' needs unknown_reason and bound_ns null.
+ */
+export function validateEstimate(raw, where, ctx) {
+  if (!isObject(raw)) throw new Error(`${where}.estimate must be an object`);
+  const out = {
+    bucket_class: oneOf(raw.bucket_class, ['latency', 'throughput', 'mixed', 'unknown'], `${where}.estimate.bucket_class`),
+    critical_path: required(raw.critical_path, `${where}.estimate.critical_path (dependent round trips/compute/sync hops/launch, or "unknown")`),
+  };
+  if (raw.resource_bound === 'unknown') out.resource_bound = 'unknown';
+  else if (isObject(raw.resource_bound)) out.resource_bound = { resource: required(raw.resource_bound.resource, `${where}.estimate.resource_bound.resource`), basis: required(raw.resource_bound.basis, `${where}.estimate.resource_bound.basis`) };
+  else throw new Error(`${where}.estimate.resource_bound must be {resource,basis} or "unknown"`);
+  if (raw.bound_ns !== null && !(Number.isFinite(raw.bound_ns) && raw.bound_ns > 0)) throw new Error(`${where}.estimate.bound_ns must be a positive number or null`);
+  out.bound_ns = raw.bound_ns;
+  out.bound_basis = required(raw.bound_basis, `${where}.estimate.bound_basis (same-arch wiki page ids or a measurement artifact path; "unknown" with unknown_reason)`);
+  if (out.bound_basis.toLowerCase() === 'unknown') {
+    out.bound_basis = 'unknown';
+    out.unknown_reason = required(raw.unknown_reason, `${where}.estimate.unknown_reason (bound_basis is "unknown")`);
+    if (out.bound_ns !== null) throw new Error(`${where}.estimate: a bound_ns with bound_basis "unknown" has no source; set bound_ns null or cite its basis`);
+  } else {
+    const tokens = out.bound_basis.split(/[\s,;]+/).map(t => t.replace(/^[("'`[]+|[)"'`\].:]+$/g, '')).filter(Boolean);
+    const wikiIds = [...new Set(tokens.filter(t => ctx.hardwareIds?.has(t)))], artifacts = [];
+    for (const t of tokens) {
+      if (wikiIds.includes(t) || !/[\\/]|\.[A-Za-z0-9]+$/.test(t)) continue;
+      if (sealedPath(t)) throw new Error(`${where}.estimate.bound_basis cites the sealed hidden-test directory; the optimizer never reads it`);
+      if (!ctx.rootDir) continue;
+      const file = isAbsolute(t) ? t : resolve(ctx.rootDir, t);
+      try { if (existsSync(file) && statSync(file).isFile()) artifacts.push({ path: file, sha256: sha(readFileSync(file)) }); } catch { /* not an artifact */ }
+    }
+    if (!wikiIds.length && !artifacts.length) throw new Error(`${where}.estimate.bound_basis must cite your own current-round ${ctx.state.wiki_arch} wiki page/map id (get_page/bottleneck) or an existing measurement artifact path; otherwise use "unknown" with unknown_reason. Reference numbers for this architecture come only from your own receipts.`);
+    out.bound_refs = { wiki_ids: wikiIds, artifacts };
+    if (raw.unknown_reason !== undefined) out.unknown_reason = String(raw.unknown_reason);
+  }
+  out.vs_baseline = oneOf(raw.vs_baseline, ['worse', 'comparable', 'better', 'unknown'], `${where}.estimate.vs_baseline`);
+  out.decision = oneOf(raw.decision, ['implement', 'drop'], `${where}.estimate.decision`);
+  if (out.decision === 'drop') out.drop_reason = required(raw.drop_reason, `${where}.estimate.drop_reason (decision is drop)`);
+  if (raw.bucket !== undefined) {
+    out.bucket = required(raw.bucket, `${where}.estimate.bucket`);
+    if (!ctx.state.targets.some(t => t.bucket === out.bucket)) throw new Error(`${where}.estimate.bucket ${out.bucket} is not an approved bucket`);
+    const champion = ctx.state.champion_ns?.[out.bucket];
+    if (out.bound_ns !== null && Number.isFinite(champion) && out.bound_ns > champion && out.vs_baseline !== 'worse') throw new Error(`${where}.estimate: your own bound ${out.bound_ns}ns already exceeds the champion's ${champion}ns on ${out.bucket}; vs_baseline must be "worse" (and the design dropped)`);
+  }
+  if (out.vs_baseline === 'worse' && out.decision !== 'drop') throw new Error(`${where}.estimate: a design whose bound is already worse than the baseline is dropped before it is written (decision "drop" + drop_reason)`);
+  return out;
+}
+function validateCrossover(c, where) {
+  if (!isObject(c)) throw new Error(`${where}.crossover must be {dimension,models:[{impl,time_model}],crossover}`);
+  if (!Array.isArray(c.models) || c.models.length < 2) throw new Error(`${where}.crossover.models needs at least two {impl,time_model} entries (shape-range dispatch between implementations)`);
+  return { dimension: required(c.dimension, `${where}.crossover.dimension`),
+    models: c.models.map((m, i) => ({ impl: required(m?.impl, `${where}.crossover.models[${i}].impl`), time_model: required(m?.time_model, `${where}.crossover.models[${i}].time_model`) })),
+    crossover: required(c.crossover, `${where}.crossover.crossover`) };
+}
+/** estimate | estimate_unavailable for one proposal/direction. Returns the normalized fields to merge. */
+function estimateFields(p, where, ctx, needed) {
+  const has = p.estimate !== undefined && p.estimate !== null, unavailable = p.estimate_unavailable !== undefined && p.estimate_unavailable !== null;
+  if (has && unavailable) throw new Error(`${where}: give estimate OR estimate_unavailable, not both`);
+  if (unavailable) return { estimate_unavailable: required(p.estimate_unavailable, `${where}.estimate_unavailable`) };
+  if (has) return { estimate: validateEstimate(p.estimate, where, ctx) };
+  if (needed) throw new Error(`${where}: estimate is required before implementing (estimate_policy=required): {bucket_class,critical_path,resource_bound,bound_ns,bound_basis,vs_baseline,decision} or estimate_unavailable:<reason>`);
+  return {};
+}
+/** A proposal dropped by its own estimate is evidence of a ruled-out route; it is never handed off or verified. */
+export const isDropped = p => p?.estimate?.decision === 'drop';
+/**
+ * Codegen record of one frozen candidate descriptor: codegen {...} or codegen_unavailable:<reason>.
+ * The ISA dump must be a public records/ path under rootDir; it is hashed like every other artifact.
+ */
+export function validateCodegen(descriptor, state, rootDir, { needed } = {}) {
+  const id = descriptor?.id ?? descriptor?.candidate_id ?? descriptor?.kernel?.id ?? '?';
+  const where = `candidate ${id}`;
+  const has = descriptor?.codegen !== undefined && descriptor?.codegen !== null, unavailable = descriptor?.codegen_unavailable !== undefined && descriptor?.codegen_unavailable !== null;
+  if (has && unavailable) throw new Error(`${where}: give codegen OR codegen_unavailable, not both`);
+  if (unavailable) return { codegen_unavailable: required(descriptor.codegen_unavailable, `${where}.codegen_unavailable`) };
+  if (!has) {
+    if (needed ?? (estimatesRequired(state) && state.bootstrap?.status !== 'BUILD')) throw new Error(`${where}: codegen is required (estimate_policy=required): read the ISA and record {registers:{vgpr,agpr,sgpr},scratch_or_spill_bytes,lds_bytes,occupancy_waves,global_access_widths,wait_placement_notes,isa_artifact,checked_by} or codegen_unavailable:<reason>`);
+    return {};
+  }
+  const c = descriptor.codegen;
+  if (!isObject(c)) throw new Error(`${where}.codegen must be an object`);
+  if (!isObject(c.registers)) throw new Error(`${where}.codegen.registers must be {vgpr,agpr,sgpr}`);
+  const registers = Object.fromEntries(['vgpr', 'agpr', 'sgpr'].map(k => [k, countOrUnknown(c.registers[k], `${where}.codegen.registers.${k}`)]));
+  const isa = typeof c.isa_artifact === 'string' ? c.isa_artifact : c.isa_artifact?.path;
+  required(isa, `${where}.codegen.isa_artifact (public records path of the ISA dump)`);
+  if (sealedPath(isa)) throw new Error(`${where}.codegen.isa_artifact must be public, never under records/sealed`);
+  const file = isAbsolute(isa) ? isa : resolve(rootDir, isa);
+  if (!inside(resolve(rootDir, 'records'), resolve(file))) throw new Error(`${where}.codegen.isa_artifact must be under ${join(rootDir, 'records')} (a public records path)`);
+  if (!existsSync(file)) throw new Error(`${where}.codegen.isa_artifact ${file} does not exist`);
+  const digest = sha(readFileSync(file));
+  if (isObject(c.isa_artifact) && c.isa_artifact.sha256 && c.isa_artifact.sha256 !== digest) throw new Error(`${where}.codegen.isa_artifact changed since handoff (sha256 mismatch)`);
+  return { codegen: { registers, scratch_or_spill_bytes: countOrUnknown(c.scratch_or_spill_bytes, `${where}.codegen.scratch_or_spill_bytes`),
+    lds_bytes: countOrUnknown(c.lds_bytes, `${where}.codegen.lds_bytes`), occupancy_waves: countOrUnknown(c.occupancy_waves, `${where}.codegen.occupancy_waves`),
+    global_access_widths: required(c.global_access_widths, `${where}.codegen.global_access_widths`), wait_placement_notes: required(c.wait_placement_notes, `${where}.codegen.wait_placement_notes`),
+    isa_artifact: { path: file, sha256: digest }, checked_by: required(c.checked_by, `${where}.codegen.checked_by`) } };
+}
+/**
+ * The one handoff validator for every host (DSH mi_loop handoff, loop-cli handoff). Returns the handoff record to store.
+ * cwd resolves a relative manifest_path; rootDir anchors ISA artifacts.
+ */
+export function validateHandoff(state, data, { rootDir, cwd = rootDir } = {}) {
+  if (state.stage !== 'IMPLEMENT_VERIFY') throw new Error('Handoff follows profile, wiki analysis and implementation');
+  if (state.analysis?.no_implementable_route) throw new Error('This round recorded no implementable route (every proposal dropped by its estimate); there is nothing to hand off. Finish; the round settles as no-gain.');
+  if (!Array.isArray(data.candidate_ids) || !data.candidate_ids.length || data.candidate_ids.some(k => !state.analysis.proposals.some(p => p.id === k))) throw new Error('Handoff names only this round\'s proposed frozen/failed candidates');
+  const dropped = data.candidate_ids.filter(k => isDropped(state.analysis.proposals.find(p => p.id === k)));
+  if (dropped.length) throw new Error(`Dropped by its own estimate, never handed off or verified: ${dropped.join(', ')}`);
+  if (typeof data.summary !== 'string' || !data.summary.trim()) throw new Error('Handoff summary is required');
+  let candidates;
+  if (data.candidates !== undefined) {
+    if (!Array.isArray(data.candidates)) throw new Error('handoff.candidates must be an array');
+    candidates = data.candidates.map(d => {
+      const id = d?.id ?? d?.candidate_id ?? d?.kernel?.id;
+      if (!data.candidate_ids.includes(id) || (d.status && d.status !== 'FROZEN')) return d;
+      const { codegen, codegen_unavailable, ...rest } = d;
+      return { ...rest, ...validateCodegen(d, state, rootDir) };
+    });
+  }
+  return { candidate_ids: data.candidate_ids, summary: data.summary, ...(candidates ? { candidates } : {}), ...(data.manifest_path ? { manifest_path: resolve(cwd, data.manifest_path) } : {}) };
+}
+function validateFairComparison(fc, kernel, valid) {
+  if (!isObject(fc)) throw new Error(`fair_comparison must be an object with ${FAIR_ITEMS.join(', ')}`);
+  const out = {};
+  for (const item of FAIR_ITEMS) {
+    const v = fc[item];
+    if (!isObject(v)) throw new Error(`fair_comparison.${item} must be {status:"done"|"not_applicable"|"unavailable",note}`);
+    out[item] = { status: oneOf(v.status, ['done', 'not_applicable', 'unavailable'], `fair_comparison.${item}.status`), note: required(v.note, `fair_comparison.${item}.note`) };
+  }
+  const rp = fc.resolved_runtime_path;
+  if (valid && rp.status !== 'done') throw new Error('fair_comparison.resolved_runtime_path must be "done" for VALID timing: a timing of an unidentified binary is INVALID');
+  if (rp.status === 'done') {
+    out.resolved_runtime_path.path = required(rp.path, 'fair_comparison.resolved_runtime_path.path (module/binary actually executed)');
+    if (rp.code_object_sha256 !== kernel.code_object_sha256) throw new Error('fair_comparison.resolved_runtime_path.code_object_sha256 must equal the frozen code_object_sha256: the executed code is not the frozen candidate');
+    out.resolved_runtime_path.code_object_sha256 = rp.code_object_sha256;
+  }
+  return out;
+}
+function validateBoundCheck(bc, proposal, state, measured, valid) {
+  if (!isObject(bc)) throw new Error('bound_check must be {bound_ns,measured_ns,gap_note}');
+  const expected = proposal?.estimate?.bound_ns ?? null;
+  if ((bc.bound_ns ?? null) !== expected) throw new Error(`bound_check.bound_ns must be the proposal's estimated bound (${expected === null ? 'null: no numeric estimate' : `${expected}ns`})`);
+  const out = { bound_ns: expected, gap_note: required(bc.gap_note, 'bound_check.gap_note') };
+  if (valid) {
+    if (!isObject(bc.measured_ns)) throw new Error('bound_check.measured_ns must hold every bucket');
+    for (const t of state.targets) if (bc.measured_ns[t.bucket] !== measured[t.bucket]) throw new Error(`bound_check.measured_ns.${t.bucket} must equal latency_ns.${t.bucket}`);
+    out.measured_ns = Object.fromEntries(state.targets.map(t => [t.bucket, measured[t.bucket]]));
+    if (expected !== null) {
+      const buckets = proposal.estimate.bucket ? [proposal.estimate.bucket] : state.targets.map(t => t.bucket);
+      out.gap_ratio = Object.fromEntries(buckets.map(b => [b, Math.round((measured[b] / expected) * 1000) / 1000]));
+      out.below_bound = buckets.some(b => measured[b] < expected); // the estimate missed an effect
+    }
+  }
+  return out;
+}
 const positive = (v, name) => { if (!Number.isFinite(v) || v <= 0) throw new Error(`${name} must be positive`); return v; };
 const sameKernel = (a, b) => a?.commit === b?.commit && a?.code_object_sha256 === b?.code_object_sha256;
 export function kernelIdentity(k) {
@@ -87,7 +283,7 @@ export function initLoop(config, rootId, approval, now = Date.now()) {
     native_baseline: config.native_baseline ? kernelIdentity(config.native_baseline) : (boot ? null : kernel),
     champion: kernel, champion_ns: boot ? {} : Object.fromEntries(pinned.map(t => [t.bucket, config.functional_latency_ns ? positive(config.functional_latency_ns[t.bucket], `functional_latency_ns.${t.bucket}`) : t.baseline_ns])), targets: pinned,
     bootstrap: boot ? { status: 'BUILD', attempts: 0, max_attempts: boot.max_attempts, candidate_id: BOOTSTRAP_CANDIDATE, native_required: Boolean(config.native_baseline) } : null,
-    max_rounds: max, max_wall_seconds: positive(config.max_wall_seconds, 'max_wall_seconds'),
+    max_rounds: max, max_wall_seconds: positive(config.max_wall_seconds, 'max_wall_seconds'), estimate_policy: config.estimate_policy ?? 'required',
     architecture_review_after: config.architecture_review_after ?? 3,
     min_improvement_fraction: config.min_improvement_fraction ?? 0,
     started_at: now, round: boot ? 0 : 1, stage: boot ? 'IMPLEMENT_VERIFY' : 'PROFILE', status: 'RUNNING', no_gain_rounds: 0,
@@ -109,7 +305,8 @@ export function requireStage(state, stage) {
 export function nextAction(s) {
   if (s.status !== 'RUNNING') return s.status === 'MET' ? (s.phase === 'stage2' ? 'G6 review of ATOM call-path golden alignment, then human G7; MET is not release authorization' : 'checkpoint review then human G5; MET is not acceptance') : 'report the exact stop condition';
   if (s.bootstrap?.status === 'BUILD') return 'BOOTSTRAP round 0: the assigned fresh optimizer builds and freezes the functional kernel (public golden only), then an independent verifier establishes hidden-golden correctness and the perftest baseline; no profile/analyze yet';
-  return { PROFILE: 'profile the current champion (or bind its already captured profile)', WIKI_ANALYSIS: 'mi_wiki analysis + reference retrieval, then mi_loop analyze with two extra profile-derived directions', IMPLEMENT_VERIFY: 'implement distinct proposals, independent verification/profile, then mi_loop settle; no routine human question' }[s.stage];
+  if (s.stage === 'IMPLEMENT_VERIFY' && s.analysis?.no_implementable_route) return 'no implementable route this round (every proposal dropped by its estimate): the optimizer finishes without handoff, then settle records the round as no-gain';
+  return { PROFILE: 'profile the current champion (or bind its already captured profile)', WIKI_ANALYSIS: 'mi_wiki analysis + reference retrieval, then mi_loop analyze (each proposal with an estimate) with two extra profile-derived directions', IMPLEMENT_VERIFY: 'implement distinct proposals, independent verification/profile, then mi_loop settle; no routine human question' }[s.stage];
 }
 export function recordProfile(state, data, rootDir) {
   requireStage(state, 'PROFILE');
@@ -278,7 +475,7 @@ export function validateProfileDirections(state, data, knownIds, hardwareIds) {
   return directions.map(d => ({ ...d, profile_anchor: { path: state.profile.path, sha256: state.profile.sha256,
     status: state.profile.status, kernel: state.champion } }));
 }
-export function recordAnalysis(state, actorId, data) {
+export function recordAnalysis(state, actorId, data, rootDir) {
   requireStage(state, 'WIKI_ANALYSIS');
   const needs = receiptNeeds(state, actorId, 'root');
   if (needs.length) throw new Error(`Round ${state.round} wiki gate: ${needs.join('; ')}`);
@@ -296,12 +493,30 @@ export function recordAnalysis(state, actorId, data) {
     if (ids.has(p.id)) throw new Error('Duplicate proposal id'); ids.add(p.id);
     if (!Array.isArray(p.wiki_ids) || !p.wiki_ids.length || p.wiki_ids.some(id => !known.has(id))) throw new Error('Every proposal must cite actual current-round wiki retrieval ids');
   }
-  if (state.no_gain_rounds >= state.architecture_review_after && !data.structure_review) throw new Error('Plateau: include a structure_review (work decomposition, kernel boundary, live buffers, recompute/store); do not stop or ask a routine question');
   const hardwareKnown = new Set(state.participants[actorId].receipts.filter(r => r.same_arch_page).flatMap(r => r.ids));
-  const profileDirections = validateProfileDirections(state, data, known, hardwareKnown);
+  const estimateCtx = { state, hardwareIds: hardwareKnown, rootDir };
+  const estimated = data.proposals.map(p => {
+    const { estimate, estimate_unavailable, crossover, ...rest } = p;
+    return { ...rest, ...estimateFields(p, `proposal ${p.id}`, estimateCtx, estimatesRequired(state)),
+      ...(crossover !== undefined && crossover !== null ? { crossover: validateCrossover(crossover, `proposal ${p.id}`) } : {}) };
+  });
+  const implementable = estimated.filter(p => !isDropped(p));
+  const noRoute = data.no_implementable_route === undefined || data.no_implementable_route === null ? null : required(data.no_implementable_route, 'no_implementable_route');
+  if (!implementable.length && !noRoute) throw new Error('Every proposal is dropped by its own estimate: keep at least one decision "implement", or state no_implementable_route:<reason> (the round then settles as no-gain without handoff)');
+  if (implementable.length && noRoute) throw new Error(`no_implementable_route contradicts the implementable proposal(s) ${implementable.map(p => p.id).join(', ')}`);
+  if (state.no_gain_rounds >= state.architecture_review_after && !data.structure_review) throw new Error('Plateau: include a structure_review (work decomposition, kernel boundary, live buffers, recompute/store); do not stop or ask a routine question');
+  const profileDirections = validateProfileDirections(state, data, known, hardwareKnown).map(d => {
+    const { estimate, estimate_unavailable, ...rest } = d;
+    return { ...rest, ...estimateFields(d, `profile_direction ${d.id}`, estimateCtx, false) };
+  });
+  for (const p of implementable) {
+    const d = profileDirections.find(x => x.id === p.id);
+    if (d && isDropped(d)) throw new Error(`proposal ${p.id} implements profile direction ${d.id}, which its own estimate dropped; drop the proposal too or revise the direction's estimate`);
+  }
   state.analysis = { summary: data.summary,
-    proposals: data.proposals.map(p => ({ ...p, origin: profileDirections.some(d => d.id === p.id) ? 'profile' : (p.origin ?? 'wiki') })),
+    proposals: estimated.map(p => ({ ...p, origin: profileDirections.some(d => d.id === p.id) ? 'profile' : (p.origin ?? 'wiki') })),
     profile_directions: profileDirections, structure_review: data.structure_review,
+    ...(noRoute ? { no_implementable_route: noRoute } : {}),
     external_gap: data.external_gap ? required(data.external_gap, 'external_gap') : null,
     reference_question: data.reference_question ? required(data.reference_question, 'reference_question') : null };
   state.stage = 'IMPLEMENT_VERIFY'; state.revision += 1;
@@ -318,7 +533,9 @@ export function recordEvidence(state, actorId, data, rootDir) {
   if (needs.length) throw new Error(`Verifier wiki gate: ${needs.join('; ')}`);
   if (data.round !== state.round || data.spec_revision !== state.spec_revision || data.golden_revision !== state.golden_revision) throw new Error('Stale evidence round/spec/golden');
   const kernel = kernelIdentity(data.kernel);
-  if (!state.analysis.proposals.some(p => p.id === kernel.id)) throw new Error('Evidence candidate was not proposed in this round');
+  const proposal = state.analysis.proposals.find(p => p.id === kernel.id);
+  if (!proposal) throw new Error('Evidence candidate was not proposed in this round');
+  if (isDropped(proposal)) throw new Error(`Candidate ${kernel.id} was dropped by its own estimate; a dropped proposal is never verified`);
   if (!['PASS', 'FAIL', 'INCONCLUSIVE'].includes(data.correctness)) throw new Error('correctness must be PASS/FAIL/INCONCLUSIVE');
   if (!['VALID', 'INVALID', 'NOT_RUN'].includes(data.measurement)) throw new Error('measurement must be VALID/INVALID/NOT_RUN');
   if (!['confirmed', 'refuted', 'inconclusive'].includes(data.mechanism)) throw new Error('mechanism must be confirmed/refuted/inconclusive');
@@ -333,6 +550,11 @@ export function recordEvidence(state, actorId, data, rootDir) {
     nativeMeasured = {};
     for (const t of state.targets) nativeMeasured[t.bucket] = positive(data.native_latency_ns?.[t.bucket], `native_latency_ns.${t.bucket} (the pinned native baseline measured with the same harness)`);
   }
+  const valid = data.measurement === 'VALID';
+  const present = v => v !== undefined && v !== null;
+  if (valid && estimatesRequired(state) && (!present(data.fair_comparison) || !present(data.bound_check))) throw new Error(`VALID timing needs fair_comparison {${FAIR_ITEMS.join(',')}} (each {status:done|not_applicable|unavailable,note}) and bound_check {bound_ns,measured_ns,gap_note} (estimate_policy=required); otherwise record INVALID`);
+  const fairComparison = present(data.fair_comparison) ? validateFairComparison(data.fair_comparison, kernel, valid) : null;
+  const boundCheck = present(data.bound_check) ? validateBoundCheck(data.bound_check, proposal, state, measured, valid) : null;
   const proof = artifact(data.evidence_path, rootDir);
   let measurementLog = null;
   if (state.measurement_protocol && data.measurement === 'VALID') {
@@ -342,7 +564,7 @@ export function recordEvidence(state, actorId, data, rootDir) {
   const profile = data.profile_path ? artifact(data.profile_path, rootDir) : null;
   state.evidence[kernel.id] = { actor_id: actorId, round: state.round, kernel, correctness: data.correctness,
     measurement: data.measurement, mechanism: data.mechanism, latency_ns: measured, native_latency_ns: nativeMeasured, proof, profile, measurement_log: measurementLog,
-    profile_unavailable: data.profile_unavailable, note: data.note ?? '' };
+    profile_unavailable: data.profile_unavailable, note: data.note ?? '', ...(fairComparison ? { fair_comparison: fairComparison } : {}), ...(boundCheck ? { bound_check: boundCheck } : {}) };
   state.revision += 1;
 }
 function settleBootstrap(state, now) {
@@ -385,7 +607,9 @@ export function settleLoop(state, now = Date.now()) {
   }
   if (rotationEnabled(state) && !['finished', 'failed'].includes(state.optimizer?.status)) throw new Error('Wait for the round optimizer to finish and collect its owned jobs before settling/rotating; no human vote');
   const evidence = Object.values(state.evidence);
-  if (!evidence.length) throw new Error('No independent evidence: run the verifier; FROZEN or a worker signal is not a verdict');
+  // A round whose every proposal was dropped by its own estimate has nothing to verify: it settles as no-gain and consumes the round.
+  const noRoute = Boolean(state.analysis?.no_implementable_route) && !evidence.length;
+  if (!evidence.length && !noRoute) throw new Error('No independent evidence: run the verifier; FROZEN or a worker signal is not a verdict');
   const valid = evidence.filter(e => e.correctness === 'PASS' && e.measurement === 'VALID');
   const score = values => state.targets.reduce((sum, t) => sum + t.weight * values[t.bucket] / t.baseline_ns, 0);
   const meets = e => state.targets.every(t => e.latency_ns[t.bucket] <= t.max_ns);
@@ -397,9 +621,9 @@ export function settleLoop(state, now = Date.now()) {
   if (allMet || improves) { state.champion = winner.kernel; state.champion_ns = winner.latency_ns; }
   // Invalid observations do not establish a plateau or a permanent negative.
   if (improves) state.no_gain_rounds = 0;
-  else if (valid.length) state.no_gain_rounds += 1;
+  else if (valid.length || noRoute) state.no_gain_rounds += 1;
   state.history.push({ round: state.round, phase: state.phase, optimizer: state.optimizer ? { ...state.optimizer } : undefined, profile: state.profile, analysis: state.analysis, evidence,
-    champion: state.champion, met: Boolean(allMet), settled_at: now });
+    champion: state.champion, met: Boolean(allMet), ...(noRoute ? { outcome: 'no-implementable-route', note: state.analysis.no_implementable_route } : {}), settled_at: now });
   if (state.optimizer) { state.last_optimizer_model = state.optimizer.model_identity; state.last_optimizer_index = state.optimizer.index; state.previous_round_model = state.optimizer.model_identity; }
   if (allMet) { state.status = 'MET'; state.stage = 'REVIEW'; }
   else if (state.round >= state.max_rounds || (now - state.started_at) / 1000 >= state.max_wall_seconds) {
@@ -409,7 +633,7 @@ export function settleLoop(state, now = Date.now()) {
     state.round += 1; state.stage = 'PROFILE'; state.profile = null; state.analysis = null; state.evidence = {}; state.participants = {}; state.reference_reads = 0; state.optimizer = null; state.author_model_routes = [];
   }
   state.revision += 1;
-  return { status: state.status, round: state.round, next_action: nextAction(state), champion: state.champion,
+  return { status: state.status, round: state.round, next_action: nextAction(state), champion: state.champion, ...(noRoute ? { outcome: 'no-implementable-route' } : {}),
     architecture_review_due: state.no_gain_rounds >= state.architecture_review_after };
 }
 const SEARCH_TOOLS = /^(?:web_search|web_fetch|mcp__.*__(?:web_search|fetch|conduct_research))$/;
@@ -498,6 +722,7 @@ export function renderLoop(state, actorId, role = 'root') {
     rotationEnabled(state) ? `Round optimizer: ${state.optimizer ? `${state.optimizer.model_identity} / ${state.optimizer.session_id} [${state.optimizer.status}]` : 'not assigned; controller must start_optimizer'}. Each round is a NEW agent, next model differs; root only controls immutable state/evidence.` : '',
     `Your current-round wiki requirements (${role}): ${needs.length ? needs.join('; ') : 'satisfied'}. Every new participant retrieves for itself; no cross-arch guessing or routine human interruption.`,
     state.analysis?.profile_directions ? `Extra profile directions: ${state.analysis.profile_directions.map(d => `${d.id}/${d.mechanism_family} [${d.status}]`).join('; ')}. They remain separate from the wiki review; implement the ranked shortlist, not every direction automatically.` : '',
+    `Performance method: ${estimatePolicyText(state)}${state.analysis?.proposals?.some(p => p.estimate || p.estimate_unavailable) ? ` Estimates: ${state.analysis.proposals.map(p => `${p.id}=${p.estimate ? `${p.estimate.decision}/bound ${p.estimate.bound_ns ?? 'unknown'}/${p.estimate.vs_baseline}` : p.estimate_unavailable ? 'unavailable' : 'none'}`).join('; ')}.` : ''}${state.analysis?.no_implementable_route ? ` NO IMPLEMENTABLE ROUTE: ${state.analysis.no_implementable_route}` : ''}`,
     state.no_gain_rounds >= state.architecture_review_after ? 'STRUCTURE REVIEW DUE inside this round: re-open decomposition/kernel boundaries/live buffers/recompute-store. This is not a stop or a human vote.' : '',
     role === 'root' ? HUMAN_POLICY : '',
   ].filter(Boolean).join('\n');
@@ -511,7 +736,7 @@ export function stopLoop(state, reason, detail) {
 export function handleLoopAction(state, action, data, actorId, rootDir) {
   if (action === 'status') return state;
   if (action === 'profile') recordProfile(state, data, rootDir);
-  else if (action === 'analyze') recordAnalysis(state, actorId, data);
+  else if (action === 'analyze') recordAnalysis(state, actorId, data, rootDir);
   else if (action === 'register_verifier') registerVerifier(state, required(data.session_id, 'session_id'));
   else if (action === 'record_evidence') recordEvidence(state, actorId, data, rootDir);
   else if (action === 'settle') return settleLoop(state);
@@ -522,10 +747,12 @@ export function handleLoopAction(state, action, data, actorId, rootDir) {
 export function conciseStatus(state) {
   return { objective: state.objective, phase: state.phase, target_gfx: state.target_gfx, wiki_arch: state.wiki_arch,
     revision: state.revision, round: state.round, status: state.status, stage: state.stage, targets: state.targets,
-    measurement_protocol: state.measurement_protocol ?? null,
+    measurement_protocol: state.measurement_protocol ?? null, estimate_policy: estimatePolicy(state),
     bootstrap: state.bootstrap ?? null,
     champion: state.champion, optimizer: state.optimizer ?? null, optimizer_models: state.optimizer_models ?? null, evidence_candidates: Object.keys(state.evidence),
     profile_directions: (state.analysis?.profile_directions ?? []).map(d => ({ id: d.id, mechanism_family: d.mechanism_family, status: d.status })),
+    proposal_estimates: (state.analysis?.proposals ?? []).map(p => ({ id: p.id, decision: p.estimate?.decision ?? (p.estimate_unavailable ? 'implement (estimate unavailable)' : null), bound_ns: p.estimate?.bound_ns ?? null, vs_baseline: p.estimate?.vs_baseline ?? null })),
+    ...(state.analysis?.no_implementable_route ? { no_implementable_route: state.analysis.no_implementable_route } : {}),
     architecture_review_due: state.no_gain_rounds >= state.architecture_review_after, next_action: nextAction(state) };
 }
 export function participantRole(state, actorId, rootId) {
@@ -571,6 +798,7 @@ export function validateInitExtras(c) {
   validateBootstrap(c.bootstrap);
   if (c.bootstrap && (c.functional_kernel || c.functional_latency_ns)) throw new Error('bootstrap builds the functional kernel in round 0; do not also supply functional_kernel or functional_latency_ns');
   validateMeasurementProtocol(c.measurement_protocol);
+  if (c.estimate_policy !== undefined && !ESTIMATE_POLICIES.includes(c.estimate_policy)) throw new Error(`estimate_policy must be ${ESTIMATE_POLICIES.join('|')} (default required for a new loop)`);
   if (c.max_goal_rounds !== undefined && (!Number.isSafeInteger(c.max_goal_rounds) || c.max_goal_rounds < 1)) throw new Error('max_goal_rounds must be a positive safe integer');
   if (c.reference_source_roots !== undefined && !Array.isArray(c.reference_source_roots)) throw new Error('reference_source_roots must be an array');
   if (c.reference_read_limit !== undefined && (!Number.isSafeInteger(c.reference_read_limit) || c.reference_read_limit < 1)) throw new Error('reference_read_limit must be a positive integer');

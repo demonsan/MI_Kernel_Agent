@@ -21,6 +21,7 @@ import {
 import { createOptimizerRuntime, optimizerHandoff } from './optimizer-rotation.mjs';
 import { createLoopAutomation } from './loop-automation.mjs';
 import { progressPaths, readRoundProgress, syncRoundProgress } from './round-progress.mjs';
+import { validEstimate, withFair } from './estimate-fixtures.mjs';
 
 const ROOT = 'root-session';
 const VERIFIER = 'verifier-1';
@@ -73,8 +74,8 @@ const searchRef = (s, actor) => lookup(s, actor, 'reference', { mode: 'search', 
 function optimizerReceipts(s, actor) { getPage(s, actor, 'analysis', 'mi350-lds-bank-conflicts'); searchRef(s, actor); }
 function verifierReady(s, actor = VERIFIER) { registerVerifier(s, actor); getPage(s, actor, 'measurement', 'mi350-timing-protocol'); }
 function bootEvidence(s, over = {}) {
-  return { round: s.round, spec_revision: s.spec_revision, golden_revision: s.golden_revision, kernel: FUNC,
-    correctness: 'PASS', measurement: 'VALID', mechanism: 'confirmed', latency_ns: SLOW, evidence_path: evidenceFile('functional'), ...over };
+  return withFair({ round: s.round, spec_revision: s.spec_revision, golden_revision: s.golden_revision, kernel: FUNC,
+    correctness: 'PASS', measurement: 'VALID', mechanism: 'confirmed', latency_ns: SLOW, evidence_path: evidenceFile('functional'), ...over });
 }
 const FAILED = { correctness: 'FAIL', measurement: 'NOT_RUN', mechanism: 'inconclusive', latency_ns: undefined };
 function assignOptimizer(s, sessionId, route, index, status = 'running') {
@@ -85,7 +86,7 @@ function finishOptimizer(s) {
   s.optimizer.status = 'finished';
   s.optimizer_history.find(h => h.session_id === s.optimizer.session_id).status = 'finished';
 }
-const proposal = id => ({ id, mechanism: 'pad LDS rows to remove bank conflicts', expected_effect: 'lower LDS stall', falsifier: 'conflicts unchanged', wiki_ids: ['mi350-lds-bank-conflicts'] });
+const proposal = id => ({ id, mechanism: 'pad LDS rows to remove bank conflicts', expected_effect: 'lower LDS stall', falsifier: 'conflicts unchanged', wiki_ids: ['mi350-lds-bank-conflicts'], estimate: validEstimate() });
 const directions = () => ['cross-item-overlap', 'operand-reuse'].map((family, i) => ({
   id: `extra-${i}`, mechanism_family: family, mechanism: i ? 'reuse operands across the inner loop' : 'overlap writeback with next load',
   profile_observation: 'synthetic profile observation', expected_effect: 'lower latency', falsifier: 'signal does not move',
@@ -285,8 +286,8 @@ test('regression: the bootstrap profile relaxation does not leak into ordinary r
   optimizerReceipts(s, ROOT);
   recordAnalysis(s, ROOT, { summary: 'LDS-bound', proposals: [proposal('cand-1')], profile_directions: directions() });
   verifierReady(s);
-  const ev = { round: 1, spec_revision: s.spec_revision, golden_revision: s.golden_revision, kernel: { id: 'cand-1', commit: 'c1', code_object_sha256: sha('c1') },
-    correctness: 'PASS', measurement: 'VALID', mechanism: 'confirmed', latency_ns: { m128: 1400, m4096: 29000 }, evidence_path: evidenceFile('cand-1') };
+  const ev = withFair({ round: 1, spec_revision: s.spec_revision, golden_revision: s.golden_revision, kernel: { id: 'cand-1', commit: 'c1', code_object_sha256: sha('c1') },
+    correctness: 'PASS', measurement: 'VALID', mechanism: 'confirmed', latency_ns: { m128: 1400, m4096: 29000 }, evidence_path: evidenceFile('cand-1') });
   assert.throws(() => recordEvidence(s, VERIFIER, ev, ART), /Verified candidate needs a profile artifact or a concrete unavailable reason/);
   assert.throws(() => recordEvidence(s, VERIFIER, { ...ev, kernel: FUNC, latency_ns: SLOW }, ART), /not proposed in this round/, 'functional-v0 is no longer a proposal');
   recordEvidence(s, VERIFIER, { ...ev, profile_path: 'artifacts/cand-profile.json' }, ART);
@@ -474,8 +475,8 @@ function verifyAndSettle(h, verdict) {
   else {
     s.stage = 'IMPLEMENT_VERIFY';
     s.analysis = { summary: 'x', proposals: [proposal('cand-r1')], profile_directions: [] };
-    recordEvidence(s, v, { round: s.round, spec_revision: s.spec_revision, golden_revision: s.golden_revision, kernel: { id: 'cand-r1', commit: 'r1', code_object_sha256: sha('r1') },
-      correctness: 'PASS', measurement: 'VALID', mechanism: 'confirmed', latency_ns: { m128: 1400, m4096: 29000 }, evidence_path: evidenceFile('r1'), profile_unavailable: 'synthetic fixture' }, ART);
+    recordEvidence(s, v, withFair({ round: s.round, spec_revision: s.spec_revision, golden_revision: s.golden_revision, kernel: { id: 'cand-r1', commit: 'r1', code_object_sha256: sha('r1') },
+      correctness: 'PASS', measurement: 'VALID', mechanism: 'confirmed', latency_ns: { m128: 1400, m4096: 29000 }, evidence_path: evidenceFile('r1'), profile_unavailable: 'synthetic fixture' }), ART);
   }
   const out = settleLoop(s, Date.now());
   h.state = s;
@@ -619,8 +620,8 @@ async function finishOptimizer$(env) { const id = env.state().optimizer.session_
 function verdict(env, verifierId, kernel, over = {}) {
   const s = env.state();
   recordWiki(s, verifierId, 'measurement', { mode: 'get_page', arch: 'mi350', id: 'synthetic-mi350-measurement', sha256: 'synthetic' });
-  recordEvidence(s, verifierId, { round: s.round, spec_revision: s.spec_revision, golden_revision: s.golden_revision, kernel, correctness: 'PASS', measurement: 'VALID',
-    mechanism: 'confirmed', latency_ns: SLOW, evidence_path: evidenceFile('auto'), note: 'synthetic', ...over }, env.dir);
+  recordEvidence(s, verifierId, withFair({ round: s.round, spec_revision: s.spec_revision, golden_revision: s.golden_revision, kernel, correctness: 'PASS', measurement: 'VALID',
+    mechanism: 'confirmed', latency_ns: SLOW, evidence_path: evidenceFile('auto'), note: 'synthetic', ...over }), env.dir);
   env.writeRaw(s);
 }
 async function finishVerifier(env) { const v = env.state().verifier; env.subagents.activations.get(v.session_id).settle({ stopReason: 'completed' }); await env.drain(); return v; }

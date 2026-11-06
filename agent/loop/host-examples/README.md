@@ -198,6 +198,8 @@ to the verifier.
 
 ## Claude Code notes (verify for your version)
 
+Verified on Claude Code v2.1.268 (2026-11-06, small real runs): `claude -p --resume <id>` continues the earlier conversation (the model remembered a word from the first run); a **second process given the same `--session-id` is refused** (`Session ID ... is already in use`), so a `command` that uses `--session-id {host_session}` MUST be paired with a `repair_command` using `--resume {host_session}` (the driver now refuses such a hosts.json). With the AMD gateway used here the `haiku` alias failed (`adaptive thinking is not supported on this model`); use models the gateway supports (sonnet, opus worked).
+
 - `claude -p` runs headless. `--model {model_arg}` takes an alias or a full
   name. In `-p`, a tool that is not allowed is denied, not asked about.
   `--allowedTools`, `--permission-mode` and the settings `permissions` together

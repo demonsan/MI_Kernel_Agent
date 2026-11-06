@@ -10,6 +10,8 @@ import {
   parseDesignSpace, planDispatch, renderWorkContext, teammateTeamToolDenial, writeScopeDenial,
 } from './policy.mjs';
 import { apply, ensureCandidateWorktree } from './index.mjs';
+import { mkdtempSync as __mk } from 'node:fs'; import { tmpdir as __tmp } from 'node:os'; import { join as __join } from 'node:path';
+process.env.MI_KERNEL_POINTER_DIR ??= __mk(__join(__tmp(), 'mi-kernel-pointers-')); // never write loop-root pointers into the real ~/.dsh
 
 const task = (id, over = {}) => ({ id, revision: 1, subject: `subject ${id}`, description: '',
   status: 'pending', blockedBy: [], writeScopes: [], ready: true, ...over });

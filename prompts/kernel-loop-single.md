@@ -413,6 +413,21 @@ expanding task graph. Each turn, batch independent tool calls. 方向、proposal
    If the status reports a **plateau**, this analysis is a structure review:
    reconsider the bottleneck class, the dataflow or the algorithm instead of
    tuning the same family.
+   **估算先于实现（引擎强制；新循环默认 `estimate_policy=required`，`optional` 只用于旧运行/逃生口，
+   未写该字段的旧 state 按 optional 处理）。** 每个 proposal 必须带
+   `estimate={bucket_class:"latency"|"throughput"|"mixed"|"unknown", critical_path, resource_bound:{resource,basis}|"unknown", bound_ns:正数|null, bound_basis, unknown_reason?, vs_baseline:"worse"|"comparable"|"better"|"unknown", decision:"implement"|"drop", drop_reason?, bucket?}`
+   或 `estimate_unavailable:"<原因>"`，两者都缺或都给即拒。规则：`bound_basis` 必须引用**你本人本轮**
+   get_page/bottleneck 读过的同架构 wiki id，或一个存在的测量产物路径（记 hash；不得在 `records/sealed/`）；
+   否则写 `"unknown"` 并给 `unknown_reason`，此时 `bound_ns` 必须为 null；`vs_baseline="worse"` 必须
+   `decision="drop"`；给了 `bucket` 且 `bound_ns` 已超过 champion 时必须标 worse。方法：先判 bucket 类别 →
+   latency 型看依赖关键路径（串行访存往返、依赖计算、同步跳数、launch），throughput 型看最忙资源 → 界已劣于
+   champion 的设计在写代码**之前** drop → 测完比较实测与界，差距大说明 kernel 没按设计执行或估算漏了效应。
+   更多并发能掩盖等待，但会加剧争用：写明设计在哪一侧取舍。本架构的参考数字只来自你本人本轮的 kernel-wiki
+   回执（该架构的方法页用 `mi_wiki` 取）或你自己的测量；未知保持未知，不搬用其他架构或厂商的数字。
+   drop 的 proposal 记作“已排除路线”，永远不能 handoff 或验证；**至少一个 implement**，否则写
+   `no_implementable_route:"<原因>"`：该轮不 handoff、不起验证者，settle 记 `no-implementable-route`
+   （no-gain，计入平台期）并消耗一轮。按 shape 分派多实现时可附
+   `crossover={dimension, models:[{impl,time_model}]（≥2）, crossover}`；`profile_directions` 可带同样的可选 `estimate`。
 3. **IMPLEMENT.**
    - **Proposal:** a D1–D3 self-check (`agent/method/kernel-design.md`, on
      demand): equivalence and falsifier, per-bucket resource forecast with
@@ -422,11 +437,19 @@ expanding task graph. Each turn, batch independent tool calls. 方向、proposal
      with workers (§4c). Bring-up against the **public** golden cases; check
      the emitted ASM against D2 (`agent/method/asm-diagnostics.md`). Freeze:
      worktree path, branch, commit, code-object hash.
+   - **Codegen 检查（读 ISA；关于 codegen 的说法需要 ISA 证据）：** 无 spill/scratch；全局访存宽度符合设计；
+     load 提前到使用之前且不越过动态分支；短条件用无分支 select；单线程操作没有包在 lane 循环里；wait
+     放在预期位置；VGPR/AGPR/SGPR、LDS 与 occupancy 符合预期。ISA 不对时按**修复阶梯**：先改源码结构 →
+     库函数 / DSL 原语 / intrinsic → 查过 ISA 手册后才用单条指令内联 asm；绝不依赖未定义行为。
+     “更快”或“没有收益”都需要测量，估算或读代码不算。
 4. **HAND OFF and stop.** Collect every worker and background job (none may
    still be running), decide every branch with `mi_branch`, then call
    `mi_loop handoff` with
-   `data={candidate_ids, summary, candidates?:[{id, kernel:{id, commit, code_object_sha256}, worktree, artifacts?}], manifest_path?}`.
-   `candidate_ids` name only this round's proposals. Each candidate must
+   `data={candidate_ids, summary, candidates?:[{id, kernel:{id, commit, code_object_sha256}, worktree, artifacts?, codegen|codegen_unavailable}], manifest_path?}`.
+   `candidate_ids` name only this round's proposals, never a dropped one. 每个冻结候选（内联、manifest 或
+   `result.json` 都一样）必须带 `codegen={registers:{vgpr,agpr,sgpr}, scratch_or_spill_bytes, lds_bytes, occupancy_waves, global_access_widths, wait_placement_notes, isa_artifact, checked_by}`
+   （数值可为 `"unknown"`；`isa_artifact` 是 `records/` 下的公开 ISA dump，记 hash，之后被改动则该候选不完整）
+   或 `codegen_unavailable:"<原因>"`；只有 bootstrap round 0 可省略。 Each candidate must
    reach the verifier as an **exact image**: inline in `candidates`, in a
    **public** manifest at `manifest_path` (never under `records/sealed/`),
    or as the worker's `FROZEN` `result.json`. Keep the proposal id/origin and
@@ -454,6 +477,18 @@ is a new identity.
   general speed-up and never substitutes for the performance verdict. A
   contradicted lever goes to `wiki-feedback.md`; the wiki is not edited.
 
+**公平比较（验证者；VALID 必填，INVALID/FAIL/NOT_RUN 不需要）。** `fair_comparison` 八项，每项
+`{status:"done"|"not_applicable"|"unavailable", note}`：`interleaved_ab`（候选与 champion 在同一进程/会话交替测）、
+`resolved_runtime_path`（实际执行的 import/模块路径或 binary，另给 `path` 与 `code_object_sha256`，须等于冻结身份；
+VALID 时必须 done，否则记 INVALID）、`dispatcher_choice`（dispatcher 实际选了哪个变体）、`cold_cache_rotation`
+（输入、输出、workspace 都轮换）、`clock_throttle_checked`、`profilers_off_in_timing`、`whole_chain`（基线包含候选
+替换的每个 op）、`chained_drift`（回写状态的 kernel）。另加 `bound_check={bound_ns:该 proposal 估算的 bound_ns 或 null,
+measured_ns:每个 bucket（须等于 latency_ns）, gap_note}`；插件记录 measured/bound 比值，实测低于界时标出（估算漏了效应）。
+`measurement_log` 规则不变。
+
+**清单（每轮）：** analyze 前有本人同架构 wiki 回执 → 每个 proposal 有 estimate（或原因）且劣于基线的已 drop →
+ISA 已读、codegen 已记（或原因）→ handoff 不含 drop 的 id → 验证者对 VALID 填齐 fair_comparison + bound_check。
+
 A plateau is not a reason to stop or to ask. Rotating models is not a claim
 that results will improve; only verifier evidence counts.
 
@@ -462,10 +497,10 @@ that results will improve; only verifier evidence counts.
 | Actor | Must do | Must not do |
 |---|---|---|
 | Root | intake, human gates, `init`, status/progress, stop, recovery trigger, Reviewer, report | `create_goal`, `register_verifier`, manual `settle`, starting/messaging the round's optimizer or verifier, "continuing" each step, profiling or designing, building the functional kernel/golden/baseline by hand instead of `bootstrap` |
-| Optimizer | actual `mi_loop profile` (or documented-unavailable), its own same-arch `mi_wiki` reads, `mi_loop analyze` with the wiki options **and** exactly two `profile_directions`, implementation, `mi_branch` decisions, `mi_loop handoff` with exact FROZEN metadata (commit, code-object hash, worktree), then finish | verify, settle, choose the next model, describe a build it did not freeze |
+| Optimizer | actual `mi_loop profile` (or documented-unavailable), its own same-arch `mi_wiki` reads, `mi_loop analyze` with the wiki options **and** exactly two `profile_directions` and an `estimate` (or `estimate_unavailable`) per proposal, implementation with an ISA read, `mi_branch` decisions, `mi_loop handoff` with exact FROZEN metadata (commit, code-object hash, worktree) and `codegen` (or `codegen_unavailable`) per candidate, then finish | verify, settle, choose the next model, describe a build it did not freeze |
 | Round-0 optimizer (bootstrap) | own `mi_skill` + `mi_wiki` before the first code edit, functional kernel for all buckets against public golden, freeze and hand off `functional-v0` | `profile`/`analyze`, reading `records/sealed/`, optimizing for speed before the baseline exists |
 | Round-0 verifier (bootstrap) | build/reuse sealed hidden golden, hidden gate on the exact binary, per-bucket perftest timing (plus `native_latency_ns` if a native baseline is pinned), `record_evidence` for `functional-v0` | as the Verifier row |
-| Verifier | its own measurement `mi_wiki` reads, hidden gate per exact binary, `perftest(testGraph=True)` timing with its raw log (§2c), candidate profile, **`mi_loop record_evidence` for every candidate**, then finish | a chat-only or file-only verdict, edits to candidate code/golden/tolerances, hidden values in public output |
+| Verifier | its own measurement `mi_wiki` reads, hidden gate per exact binary, `perftest(testGraph=True)` timing with its raw log (§2c), `fair_comparison` + `bound_check` for every VALID timing, candidate profile, **`mi_loop record_evidence` for every candidate**, then finish | a chat-only or file-only verdict, edits to candidate code/golden/tolerances, hidden values in public output |
 | Host driver | freeze check → verifier start/registration → admitted evidence → settle → next optimizer; protocol repair; disarm at boundaries | G5/G7 acceptance, completing the goal, widening budgets or the model allowlist |
 
 ### 4c. Parallel exploration inside the optimizer's round: fan-out / fan-in

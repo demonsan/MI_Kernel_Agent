@@ -155,13 +155,26 @@ function applyProfile(ctx, rec, p, source) {
   rec.profile = { status: p.status ?? null, path: p.path ?? null, sha256: p.sha256 ?? null, fallback: short(p.fallback), kernel: kernelOf(p.kernel) };
   track(ctx, rec, 'profile', `${rec.profile.status}|${rec.profile.sha256}`, source);
 }
+/** Compact per-proposal estimate (decision, bound_ns, vs_baseline); absent for legacy proposals so old records do not change. */
+function estimateOf(p) {
+  if (p?.estimate) return { estimate: { decision: p.estimate.decision ?? null, bound_ns: p.estimate.bound_ns ?? null, vs_baseline: p.estimate.vs_baseline ?? null } };
+  if (p?.estimate_unavailable) return { estimate: { decision: 'implement', bound_ns: null, vs_baseline: 'unknown', unavailable: short(p.estimate_unavailable, 200) } };
+  return {};
+}
+/** Compact bound check (bound vs measured gap) when the verifier recorded one. */
+function boundOf(e) {
+  const b = e?.bound_check;
+  if (!b) return {};
+  return { bound_check: { bound_ns: b.bound_ns ?? null, gap_ratio: b.gap_ratio ?? null, below_bound: b.below_bound ?? null, gap_note: short(b.gap_note ?? null, 200) } };
+}
 function applyAnalysis(ctx, rec, a, source) {
   if (!a) return;
   rec.analysis = { summary: short(a.summary),
-    proposals: (a.proposals ?? []).map(p => ({ id: p.id, origin: p.origin ?? null, mechanism: short(p.mechanism, 200), wiki_ids: p.wiki_ids ?? [] })),
+    proposals: (a.proposals ?? []).map(p => ({ id: p.id, origin: p.origin ?? null, mechanism: short(p.mechanism, 200), wiki_ids: p.wiki_ids ?? [], ...estimateOf(p) })),
     profile_directions: (a.profile_directions ?? []).map(d => ({ id: d.id, mechanism_family: d.mechanism_family ?? null, status: d.status ?? null })),
-    external_gap: short(a.external_gap ?? null), reference_question: short(a.reference_question ?? null), structure_review: Boolean(a.structure_review) };
-  track(ctx, rec, 'analysis', rec.analysis.proposals.map(p => `${p.id}/${p.origin}`).join(',') + (rec.analysis.external_gap ? ' +gap' : ''), source);
+    external_gap: short(a.external_gap ?? null), reference_question: short(a.reference_question ?? null), structure_review: Boolean(a.structure_review),
+    ...(a.no_implementable_route ? { no_implementable_route: short(a.no_implementable_route) } : {}) };
+  track(ctx, rec, 'analysis', rec.analysis.proposals.map(p => `${p.id}/${p.origin}${p.estimate?.decision === 'drop' ? ':drop' : ''}`).join(',') + (rec.analysis.external_gap ? ' +gap' : '') + (rec.analysis.no_implementable_route ? ' +no-route' : ''), source);
 }
 function applyEvidence(ctx, rec, e, source) {
   const id = e?.kernel?.id;
@@ -169,7 +182,7 @@ function applyEvidence(ctx, rec, e, source) {
   rec.evidence[id] = { candidate_id: id, verifier_id: e.actor_id ?? null, round: e.round ?? rec.round, kernel: kernelOf(e.kernel),
     correctness: e.correctness ?? null, measurement: e.measurement ?? null, mechanism: e.mechanism ?? null,
     latency_ns: e.measurement === 'VALID' ? (e.latency_ns ?? {}) : null, proof: artifactOf(e.proof), profile: artifactOf(e.profile),
-    profile_unavailable: short(e.profile_unavailable ?? null), note: short(e.note ?? '') };
+    profile_unavailable: short(e.profile_unavailable ?? null), note: short(e.note ?? ''), ...boundOf(e) };
   track(ctx, rec, `evidence:${id}`, `${e.correctness}/${e.measurement}/${e.mechanism}|${e.proof?.sha256 ?? '?'}`, source);
 }
 function applySettlement(ctx, rec, h, prevChampion) {
@@ -179,7 +192,7 @@ function applySettlement(ctx, rec, h, prevChampion) {
   const evidence = h.evidence ?? [];
   rec.settlement = { settled_at: Number.isFinite(h.settled_at) ? iso(h.settled_at) : null, met: Boolean(h.met), champion_before: before,
     champion_after: champion, champion_changed: changed,
-    outcome: h.bootstrap && h.outcome === 'baseline-established' ? (h.met ? 'MET' : 'baseline-established') : h.bootstrap && h.outcome === 'baseline-failed' ? 'baseline-failed' : h.outcome === 'protocol-incomplete' ? 'protocol-incomplete (not a performance negative)' : h.met ? 'MET' : changed === true ? 'champion-updated' : changed === false ? 'champion-kept' : 'champion-change-unknown',
+    outcome: h.bootstrap && h.outcome === 'baseline-established' ? (h.met ? 'MET' : 'baseline-established') : h.bootstrap && h.outcome === 'baseline-failed' ? 'baseline-failed' : h.outcome === 'protocol-incomplete' ? 'protocol-incomplete (not a performance negative)' : h.outcome === 'no-implementable-route' ? 'no-implementable-route (no-gain by estimate)' : h.met ? 'MET' : changed === true ? 'champion-updated' : changed === false ? 'champion-kept' : 'champion-change-unknown',
     note: h.note ?? null,
     evidence_count: evidence.length, valid_count: evidence.filter(e => e.correctness === 'PASS' && e.measurement === 'VALID').length };
   rec.status = h.outcome === 'protocol-incomplete' ? 'SETTLED-INCONCLUSIVE' : h.bootstrap && h.outcome === 'baseline-failed' ? 'SETTLED-FAILED' : h.met ? 'SETTLED-MET' : 'SETTLED';
@@ -280,6 +293,7 @@ function phaseRank(phase) { return PHASE_ORDER[phase] ?? 99; }
 function sortedRounds(rounds) {
   return [...rounds.values()].sort((a, b) => phaseRank(a.phase) - phaseRank(b.phase) || String(a.phase).localeCompare(String(b.phase)) || a.round - b.round);
 }
+const dropCount = rec => { const n = (rec.analysis?.proposals ?? []).filter(p => p.estimate?.decision === 'drop').length; return n ? { dropped: n } : {}; };
 function summarizeRound(rec, currentKey) {
   const muts = rec.mutations ?? [];
   const count = s => muts.filter(m => m.status === s).length;
@@ -288,7 +302,7 @@ function summarizeRound(rec, currentKey) {
   const runs = Object.values(rec.optimizer_runs ?? {});
   return { key: rec.key, phase: rec.phase, round: rec.round, file: `progress-rounds/${rec.file}`, is_current: rec.key === currentKey,
     status: rec.status, stage: rec.stage, optimizer_models: runs.map(r => r.model_identity ?? r.model ?? r.session_id),
-    profile_status: rec.profile?.status ?? null, proposals: rec.analysis?.proposals?.length ?? 0,
+    profile_status: rec.profile?.status ?? null, proposals: rec.analysis?.proposals?.length ?? 0, ...dropCount(rec),
     candidates: { total: cands.length, frozen: cands.filter(c => c.frozen).length, decided: cands.filter(c => c.decision).length },
     evidence: { total: ev.length, pass: ev.filter(e => e.correctness === 'PASS').length, fail: ev.filter(e => e.correctness === 'FAIL').length,
       inconclusive: ev.filter(e => e.correctness === 'INCONCLUSIVE').length, valid_timing: ev.filter(e => e.measurement === 'VALID').length },
@@ -320,7 +334,7 @@ function renderMarkdown(rootDir, index, rounds) {
     '|---|---|---|---|---|---|---|---|---|---|---|---|',
     ...all.map(r => {
       const s = summarizeRound(r, currentKey);
-      return `| ${cell(s.phase)} | ${s.round}${s.is_current ? ' (current)' : ''} | ${cell(s.status)} | ${cell(s.stage)} | ${cell(s.optimizer_models.join(', ') || null)} | ${cell(s.profile_status)} | ${s.proposals} | ${s.candidates.frozen}/${s.candidates.total} | ${s.mutations.files_modified} (${s.mutations.modified}) | ${s.mutations.failed} | ${s.evidence.pass}/${s.evidence.fail}/${s.evidence.inconclusive} (${s.evidence.valid_timing}) | ${cell(s.decision)} |`;
+      return `| ${cell(s.phase)} | ${s.round}${s.is_current ? ' (current)' : ''} | ${cell(s.status)} | ${cell(s.stage)} | ${cell(s.optimizer_models.join(', ') || null)} | ${cell(s.profile_status)} | ${s.proposals}${s.dropped ? ` (${s.dropped} dropped)` : ''} | ${s.candidates.frozen}/${s.candidates.total} | ${s.mutations.files_modified} (${s.mutations.modified}) | ${s.mutations.failed} | ${s.evidence.pass}/${s.evidence.fail}/${s.evidence.inconclusive} (${s.evidence.valid_timing}) | ${cell(s.decision)} |`;
     }),
   ];
   const cur = rounds.get(currentKey);
@@ -329,6 +343,14 @@ function renderMarkdown(rootDir, index, rounds) {
     lines.push('', `## Candidates — ${cur.phase} round ${cur.round}`, '',
       '| Candidate | Branch state | Result | Base | Commit | Code object | Changed files | Verification | Decision |', '|---|---|---|---|---|---|---|---|---|',
       ...cands.sort((a, b) => a.candidate_id.localeCompare(b.candidate_id)).map(x => `| ${cell(x.candidate_id)} | ${cell(x.branch_state)} | ${cell(x.result.status ?? (x.result.present ? 'invalid' : 'missing'))} | ${shortSha(x.base)} | ${shortSha(x.result.commit)} | ${shortSha(x.result.code_object_sha256)} | ${x.changed_files ? x.changed_files_total : cell(x.changed_files_error)} | ${x.verification ? `${x.verification.correctness}/${x.verification.measurement}/${x.verification.mechanism}` : 'not verified'} | ${cell(x.decision)} |`));
+  }
+  const estimated = (cur?.analysis?.proposals ?? []).filter(p => p.estimate);
+  const bounded = Object.values(cur?.evidence ?? {}).filter(e => e.bound_check);
+  if (estimated.length || bounded.length || cur?.analysis?.no_implementable_route) {
+    lines.push('', `## Estimates and bound gaps — ${cur.phase} round ${cur.round}`, '');
+    if (cur.analysis?.no_implementable_route) lines.push(`No implementable route: ${cell(cur.analysis.no_implementable_route)}`, '');
+    if (estimated.length) lines.push('| Proposal | Decision | Bound ns | vs baseline |', '|---|---|---|---|', ...estimated.map(p => `| ${cell(p.id)} | ${cell(p.estimate.decision)}${p.estimate.unavailable ? ' (estimate unavailable)' : ''} | ${cell(p.estimate.bound_ns)} | ${cell(p.estimate.vs_baseline)} |`));
+    if (bounded.length) lines.push('', '| Candidate | Bound ns | Measured/bound | Below bound | Gap note |', '|---|---|---|---|---|', ...bounded.map(e => `| ${cell(e.candidate_id)} | ${cell(e.bound_check.bound_ns)} | ${e.bound_check.gap_ratio ? cell(Object.entries(e.bound_check.gap_ratio).map(([b, r]) => `${b}=${r}`).join(', ')) : '—'} | ${cell(e.bound_check.below_bound)} | ${cell(e.bound_check.gap_note)} |`));
   }
   const recent = all.flatMap(r => r.mutations ?? []).sort((a, b) => a.seq - b.seq).slice(-10);
   if (recent.length) {

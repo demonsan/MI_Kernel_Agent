@@ -302,6 +302,7 @@ New-Item -ItemType Junction -Path "$prof\node_modules\@deepseek-ai\dsh-experimen
 | `writeTools` | `['write','edit']` | 受写入范围约束的工具名 |
 | `kernelWikiRoot` | `<plugin>/../skills/kernel-wiki` | canonical 本地 corpus；新 mi_wiki 从这里实际检索 |
 | `loopStateDirectory` | 初始化时的任务 cwd | 可覆盖持久任务根；默认由会话事件保存初始化后的根，不跟随 worktree 切换 |
+| `loopRootPointerDirectory` | `~/.dsh/mi-kernel/loop-roots`（也可用环境变量 `MI_KERNEL_POINTER_DIR`） | 存放「会话 → 任务根目录」指针文件（`<rootId>.json`）。指针**不再写进会话日志**：自定义事件类型会让 DSH 拒绝加载整个会话（`unknown to this harness and not marked ignorable`），而插件也无权写 `plugin:` 记录。旧会话里的 `mi-kernel/loop-root` 事件（及迁移后的 `plugin:mi-kernel/loop-root`）仍可读取，但不再写入 |
 | `requireOptimizerRotation` | `true` | 新默认启用确认模型轮换；false 仅兼容旧部署 |
 | `optimizerSubagentProvider` | `spawn` | fresh 子代理 backend；不能继承父上下文 |
 | `singleLoop` | `true` | 是否启用单主循环试行模式（仍需 `MI-SINGLE-LOOP` 标记或 `singleLoopRootSessionIds`） |

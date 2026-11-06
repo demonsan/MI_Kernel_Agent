@@ -250,6 +250,7 @@ optimizer/root 自己决定并记入 `decisions.jsonl`，「retry」不应再需
 | 对 profiler 引发 hang 的怀疑 | 人类消息 | 在 intake 里限定允许的 profiler 类型 |
 | 同一会话多次 `retry` / `resume` | 人类消息 | 原因未核实；重启后 goal 被撤销续跑，必须由人 `resume` |
 | 在交互 Claude Code 里当 root 时 agent 频繁停下来问人（DSH 下插件会拒绝例行提问） | 用户反馈 | 同一 `HUMAN_POLICY`：只在四类检查点找人，其余自主决定并 `decision` 记录；交互 root 装 Stop hook + `AskUserQuestion` deny，无人值守用无头 driver；见 [single-loop-portable.md §4a](../agent/loop/single-loop-portable.md) |
+| 没有先估算就实现、ISA 未读就声称 codegen 正确、候选与 champion 不在同一条件下比较 | 对一份公开性能方法指南的复核（只取方法，不取数字） | 新循环默认 `estimate_policy=required`：proposal 带 `estimate`、冻结候选带 `codegen`、VALID 证据带 `fair_comparison`+`bound_check`；旧运行按 optional，见 [fixed-round §3g](fixed-round-loop.md) |
 | 多次批准（v1/v2/v3/amendment） | 人类消息 | 第一次 intake 就把模型表、性能口径、设备、预算写全，减少修订 |
 | 并行探索数受 GPU 与机时限制 | 任务配置 | `maxActiveWorkers` 设 2 左右；CPU 侧探索可以更多，GPU 命令仍排队 |
 | 没有功能 kernel 时，root 按旧规则「先 G2 再 init」自己写功能 kernel、原生基线、隐藏 golden 和验证者，长期没有严格循环，实际上手工当了数天 optimizer，忘记了 optimizer 循环 | 实际会话 | G0/G1 后直接 `mi_loop init` 带 `bootstrap`：G2 变成宿主驱动的 round 0（fresh optimizer + 不同模型验证者），通过后自动进入 round 1；见 [fixed-round-loop.md §3f](fixed-round-loop.md) |

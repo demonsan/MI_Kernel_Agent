@@ -141,17 +141,17 @@ rocprof/PMC/ATT/SPM 都只用于诊断，不排序。固定后：
 
 | 工具/action | 调用方 | 要求与效果 |
 |---|---|---|
-| `mi_loop init` | root | 固定目标、预算和模型表；在 G0/G1 + G2 之后自动创建或绑定 objective 完全相同的 DSH 运行时 goal（可选 `max_goal_rounds` 为续跑上限）；与无关 goal 冲突时报错并暂停（不静默替换）；人类暂停或被解除武装的 goal 不被静默重新武装；然后直接启动第 1 轮 fresh optimizer，返回实际 agent id、解析后的模型和 goal。带 `bootstrap: true \| {max_attempts}`（默认 3）时代替 `functional_kernel`/`functional_latency_ns`，只需 G0/G1，启动 round 0 optimizer（§3f） |
+| `mi_loop init` | root | 固定目标、预算和模型表；在 G0/G1 + G2 之后自动创建或绑定 objective 完全相同的 DSH 运行时 goal（可选 `max_goal_rounds` 为续跑上限）；与无关 goal 冲突时报错并暂停（不静默替换）；人类暂停或被解除武装的 goal 不被静默重新武装；然后直接启动第 1 轮 fresh optimizer，返回实际 agent id、解析后的模型和 goal。带 `bootstrap: true \| {max_attempts}`（默认 3）时代替 `functional_kernel`/`functional_latency_ns`，只需 G0/G1，启动 round 0 optimizer（§3f）。可选 `estimate_policy: "required"（默认）\|"optional"`（§3g） |
 | `mi_loop configure_models` | root | 仅用于迁移旧的已初始化运行或在批准后增减模型；需要人类重新给出绑定新模型表版本的 G0/G1；保留目标、golden、基线、轮次、冠军和预算 |
 | `mi_loop start_optimizer` | root | 自动模式下只是**恢复触发**：请宿主控制器重新评估（goal 必须已武装），不绕过控制器；`autoAdvance=false` 时显式启动当前指派。总是新 agent，模型身份 ≠ 上一轮，agent id 每次不同 |
-| `mi_loop handoff` | optimizer | `data={candidate_ids,summary,candidates?:[{id,kernel:{id,commit,code_object_sha256},worktree,artifacts?}],manifest_path?}`。candidate_ids 只能是本轮 proposals。每个候选必须以精确镜像交给验证者：内联 `candidates`、**公开**的 manifest（不能在 `records/sealed/` 下）或 worker 的 `FROZEN` result.json；proposal id/origin、D2 预测指针放在 manifest 或 summary。等待 optimizer 自己的子代理/作业结束后自动结束其 turn；之后 optimizer 退役。round 0：`candidate_ids:['functional-v0']` 加其精确 `candidates` |
+| `mi_loop handoff` | optimizer | `data={candidate_ids,summary,candidates?:[{id,kernel:{id,commit,code_object_sha256},worktree,artifacts?,codegen\|codegen_unavailable}],manifest_path?}`。candidate_ids 只能是本轮未 drop 的 proposals；每个冻结候选（内联/manifest/result.json）带 `codegen` 或 `codegen_unavailable`（§3g；round 0 可省略）；`no_implementable_route` 的轮次拒绝 handoff。每个候选必须以精确镜像交给验证者：内联 `candidates`、**公开**的 manifest（不能在 `records/sealed/` 下）或 worker 的 `FROZEN` result.json；proposal id/origin、D2 预测指针放在 manifest 或 summary。等待 optimizer 自己的子代理/作业结束后自动结束其 turn；之后 optimizer 退役。round 0：`candidate_ids:['functional-v0']` 加其精确 `candidates` |
 | `mi_loop profile` | optimizer | `data={kernel,status,path,fallback?}`；status 为 observed/unavailable；绑定本地产物 hash 与当前 champion。不可用必须有报告及明确的有界 fallback，不可编造 ATT/PMC |
 | `mi_wiki` | 所有参与方 | mode=search/get_page/bottleneck，purpose=analysis/reference/implementation/measurement；读取本地 canonical corpus，自动注入固定 arch。不执行程序、不联网、不动 GPU |
-| `mi_loop analyze` | optimizer | `data={summary,proposals:[{id,origin?,mechanism,expected_effect,falsifier,wiki_ids}],profile_directions:[两个额外方向，见3b],structure_review?,external_gap?,reference_question?}`；必须有本轮本人同架构分析页及优化参考检索。无方案但有具体 external_gap 时保持 WIKI_ANALYSIS，不跳到实现 |
+| `mi_loop analyze` | optimizer | `data={summary,proposals:[{id,origin?,mechanism,expected_effect,falsifier,wiki_ids,estimate\|estimate_unavailable,crossover?}],profile_directions:[两个额外方向，见3b，可带 estimate],structure_review?,external_gap?,reference_question?,no_implementable_route?}`；estimate 规则见 §3g；必须有本轮本人同架构分析页及优化参考检索。无方案但有具体 external_gap 时保持 WIKI_ANALYSIS，不跳到实现 |
 | `mi_worker` + `subagent` | optimizer | 只派本轮 proposals 中的方向。每个方向一个隔离 worktree；在同一消息启动多个 fresh worker，作为 optimizer 自己的子代理（深度 2，不能再嵌套）。准备 worktree 的目录切换被串行化，实际探索并行 |
 | `mi_loop register_verifier` | 宿主控制器（`autoAdvance=false` 时 root） | 自动模式下 root 调用被拒：控制器自己启动并登记验证者。要求：live、每轮全新、非作者的 root 直接子代理，实际模型 ≠ 当轮 optimizer 及本轮写入路由；当前或已退役的 optimizer 不能登记。验证者 cwd 留在任务根，不放到 worker worktree |
-| `mi_loop record_evidence` | 已登记验证者 | round/spec/golden/kernel identity，correctness=PASS/FAIL/INCONCLUSIVE，measurement=VALID/INVALID/NOT_RUN，mechanism=confirmed/refuted/inconclusive，latency_ns，evidence_path，profile_path 或具体 profile_unavailable 理由（round 0 profile 可选）。round 0 且固定了 `native_baseline` 时，VALID 还必须带 `native_latency_ns`（bucket → ns，同一 harness 实测）。失败不能有有效排名计时。自动模式下只接纳本轮控制器验证者对**精确冻结 binary**（id、commit、code-object hash）的证据；聊天结论或只写报告文件不算 |
-| `mi_loop settle` | 宿主控制器（`autoAdvance=false` 时 root） | 只消费已接纳的独立证据。所有目标满足才 MET；否则保持/晋升冠军并自动 round+1，启动下一个模型不同的 optimizer（PROFILE）。失败或无效测量不被当成机制负例。自动模式下 root 调用只是请控制器重新评估（恢复触发），不手动结算 |
+| `mi_loop record_evidence` | 已登记验证者 | round/spec/golden/kernel identity，correctness=PASS/FAIL/INCONCLUSIVE，measurement=VALID/INVALID/NOT_RUN，mechanism=confirmed/refuted/inconclusive，latency_ns，evidence_path，profile_path 或具体 profile_unavailable 理由（round 0 profile 可选）。round 0 且固定了 `native_baseline` 时，VALID 还必须带 `native_latency_ns`（bucket → ns，同一 harness 实测）。失败不能有有效排名计时。VALID 还须带 `fair_comparison` 与 `bound_check`（§3g；INVALID/FAIL/NOT_RUN 不需要）；drop 的 proposal 不能有证据。自动模式下只接纳本轮控制器验证者对**精确冻结 binary**（id、commit、code-object hash）的证据；聊天结论或只写报告文件不算 |
+| `mi_loop settle` | 宿主控制器（`autoAdvance=false` 时 root） | 只消费已接纳的独立证据；`no_implementable_route` 的轮次无证据也可结算，记 `no-implementable-route`（no-gain，消耗一轮）。所有目标满足才 MET；否则保持/晋升冠军并自动 round+1，启动下一个模型不同的 optimizer（PROFILE）。失败或无效测量不被当成机制负例。自动模式下 root 调用只是请控制器重新评估（恢复触发），不手动结算 |
 | `mi_branch` | optimizer | 处理 worker 状态，不代替验收证据 |
 | `mi_loop status` | 所有人 | 返回固定目标、架构、轮次、阶段、冠军、模型分配、待处理证据和下一步；自动模式下另含运行时 goal、控制器状态和进度索引 |
 | `mi_loop progress` | 所有人 | 返回运行时 goal（id/phase/activation/已用轮数/上限）、控制器状态（含修复计数、等待中的作业）、进度文件路径和逐轮索引（§4） |
@@ -339,6 +339,34 @@ agent id 与实际模型、启动、交接和结果。
 
 round 0 不计入 `max_rounds`，但计入墙钟预算；进度投影把它记为 round 0。旧路径（带已验证 `functional_kernel` +
 `functional_latency_ns` 的 init）不变。
+
+## 3g. 估算先于实现、codegen 检查、公平比较（2026-11-05，临时实现，未接纳，未经 GPU 验证）
+
+方法取自对一份公开 CUDA 性能指南的复核，**只取方法，不引入任何厂商/架构数字**。本架构的参考数字只来自
+actor 本人本轮的 kernel-wiki 回执（该架构的方法页用 `mi_wiki` 取）或其自己的测量产物；未知保持未知。
+
+**策略**：`init` 的 `estimate_policy`：`"required"`（新循环默认）| `"optional"`（旧运行/逃生口）。没有该字段的旧
+state 按 optional 处理，旧运行和旧 fixture 不受影响。optional 下新字段不强制，但给了就校验。status/上下文显示策略。
+
+| 数据 | 位置 | 形状与规则 |
+|---|---|---|
+| `estimate` | analyze 每个 proposal（required 下必填；或 `estimate_unavailable:"<原因>"`）；`profile_directions` 可选 | `{bucket_class:latency\|throughput\|mixed\|unknown, critical_path, resource_bound:{resource,basis}\|"unknown", bound_ns:正数\|null, bound_basis, unknown_reason?, vs_baseline:worse\|comparable\|better\|unknown, decision:implement\|drop, drop_reason?, bucket?}`。`bound_basis` 须含本人本轮 get_page/bottleneck 读过的同架构 id 或存在的测量产物路径（记 hash，不得在 sealed 下），否则 `"unknown"`+`unknown_reason` 且 `bound_ns=null`；worse ⇒ drop；给 `bucket` 且 `bound_ns` > champion ⇒ 必须 worse |
+| drop | proposal | 记为已排除路线；不能 handoff、不能有证据；默认候选列表也排除。至少一个 implement，否则须 `no_implementable_route`：不 handoff、不起验证者，settle 记 no-gain 并消耗一轮 |
+| `crossover` | proposal 可选 | `{dimension, models:[{impl,time_model}]（≥2）, crossover}`，只校验形状 |
+| `codegen` | handoff 每个冻结候选（内联、manifest、result.json；required 下必填，round 0 可省略；或 `codegen_unavailable`） | `{registers:{vgpr,agpr,sgpr}, scratch_or_spill_bytes, lds_bytes, occupancy_waves`（数值或 `"unknown"`）`, global_access_widths, wait_placement_notes, isa_artifact`（`<root>/records/` 下公开路径，记 hash；交接后被改动则候选不完整）`, checked_by}` |
+| `fair_comparison` | VALID 证据（required 下必填） | 八项各 `{status:done\|not_applicable\|unavailable, note}`：interleaved_ab、resolved_runtime_path（另需 `path`、`code_object_sha256`=冻结身份；VALID 时必须 done）、dispatcher_choice、cold_cache_rotation、clock_throttle_checked、profilers_off_in_timing、whole_chain、chained_drift |
+| `bound_check` | VALID 证据（required 下必填） | `{bound_ns:该 proposal 的 estimate.bound_ns 或 null, measured_ns:每个 bucket = latency_ns, gap_note}`；插件记 `gap_ratio`（实测/界）和 `below_bound` |
+
+briefs（optimizer / round 0 / 验证者）带同一套文字：估算方法、codegen 清单（读 ISA；无 spill/scratch、访存宽度、
+load 提前且不越过动态分支、短条件无分支 select、单线程操作不包 lane 循环、wait 位置、寄存器/LDS/occupancy）、
+等待与争用（并发多能掩盖等待但加剧争用）、修复阶梯（改源码 → 库/DSL/intrinsic → 查 ISA 手册后单条内联 asm；
+不依赖未定义行为）、验证者的公平比较项，以及“更快/没有收益都需要测量”。进度记录逐 proposal 保存
+`estimate {decision,bound_ns,vs_baseline}`，逐证据保存 `bound_check {bound_ns,gap_ratio,below_bound,gap_note}`；
+progress.md 在有内容时加“Estimates and bound gaps”小节。loop-cli `analyze/handoff/evidence` 走同一组引擎函数，
+`check` 复核 estimate 产物与 ISA 产物的 hash，并在 required 下报 `estimate-missing` / `fair-comparison-missing`。
+
+**不可强制的部分**：各项 `status:"done"` 与数值是否属实、`checked_by` 是否真读过 ISA、wiki 页是否真支持该数字
+（只校验是本人本轮读过的同架构页）、`critical_path`/`resource_bound` 文本是否正确。
 
 ## 4. 防漂移与长时间执行
 
