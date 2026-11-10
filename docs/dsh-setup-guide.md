@@ -88,15 +88,13 @@ profile bundles (dsh.profile.bundles in package.json)
     "@deepseek-ai/dsh-experimental-client-ui-agent-team": "link:<HOME-forward-slash>/deepseek-harness/packages/experimental/client-ui-agent-team",
     "@deepseek-ai/dsh-experimental-tool-agent-team": "link:<HOME-forward-slash>/deepseek-harness/packages/experimental/tool-agent-team",
     "@deepseek-ai/dsh-experimental-worktree": "link:<HOME-forward-slash>/deepseek-harness/packages/experimental/worktree",
-    "ds-harness-remote": "0.6.2",
     "dsh-better-sidebar": "^0.18.0"
   },
   "dsh": {
     "profile": {
       "bundles": [
         "@deepseek-ai/dsh-base",
-        "@deepseek-ai/dsh-web-app",
-        "ds-harness-remote"
+        "@deepseek-ai/dsh-web-app"
       ]
     }
   }
